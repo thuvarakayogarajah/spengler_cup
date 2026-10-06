@@ -1,0 +1,46 @@
+# column_mapping.yaml
+#
+# Uebersetzt die Spalten des Wisehockey-Exports auf unser internes Schema.
+# Format:  internes_feld: Spaltenname_im_CSV
+# Aendert Wisehockey einen Spaltennamen, wird NUR diese Datei angepasst,
+# nicht der Code in src/spengler_pipeline/.
+
+# Angaben zum Spiel. Wisehockey kennt nur "Home"/"Away", die echten
+# Teamnamen stehen in keiner Event-Spalte.
+match:
+  match_id: "2025-12-31_USCS-HCD"
+  home_team: "U.S. Collegiate Selects"
+  away_team: "HC Davos"
+
+events:
+  period: Period
+  game_time_sec: MatchClock
+  timestamp_ms: Timestamp
+  event_type: EventType
+  team_side: EventPrimaryTeam
+  player_id: EventPrimaryPlayerId
+  start_coordinate: EventStartCoordinate
+  zone_label: EventPosition
+  strength_type: TeamStrengthType
+  home_goalie_on_ice: HomeGoalieOnIce
+  away_goalie_on_ice: AwayGoalieOnIce
+  shot_result: ShotResult
+  shot_speed_kmh: ShotSpeed
+  shot_xg: ShotXG
+  assist1_id: GoalAssist1Id
+  assist2_id: GoalAssist2Id
+
+# Spieler stehen nicht in einer eigenen Datei, sondern in den Events
+# (z.B. "#19 Adam Tambellini"). Aus diesen Spalten-Gruppen wird die
+# Spielerliste gebaut.
+players:
+  - { player_id: EventPrimaryPlayerId, player_name: EventPrimaryPlayerName, team_side: EventPrimaryTeam }
+  - { player_id: EventSecondaryPlayerId, player_name: EventSecondaryPlayerName, team_side: EventSecondaryTeam }
+
+# Eisflaeche in Metern, Ursprung = Eismitte (so liefert Wisehockey die
+# Koordinaten: x von -30 bis 30, y von -15 bis 15).
+rink:
+  length: 60
+  width: 30
+  goal_line_x: 26             # Torlinie liegt 4 m vor der Bande
+  home_attacks_positive_x: true   # Home greift Richtung +x an (alle 3 Drittel geprueft)
