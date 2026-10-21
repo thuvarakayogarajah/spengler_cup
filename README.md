@@ -104,6 +104,8 @@ Die Dokumente zur Ausrichtung des Projekts liegen in `docs/vision/`:
 | [`Hitsch_Fan_Quest_Prototyp_v5.pptx`](docs/vision/Hitsch_Fan_Quest_Prototyp_v5.pptx) | Präsentation des Fan-Quest-Prototyps (v5) |
 | [`protokoll_feedback_buenner.md`](docs/vision/protokoll_feedback_buenner.md) | Protokoll des Feedbackgesprächs vom 14.10. (Markdown, diffbar) |
 | [`protokoll_feedback_buenner.docx`](docs/vision/protokoll_feedback_buenner.docx) | Dasselbe Protokoll als Word-Export aus Google Docs |
+| [`projektplan.md`](docs/vision/projektplan.md) | Projektplan Hitsch Fan Quest: Tech Stack, Umfang, Architektur |
+| [`zeitplan.md`](docs/vision/zeitplan.md) | Rollen, Aufgabenverteilung und Meilensteine bis zur Abgabe |
 
 Die Markdown-Version ist die Arbeitsgrundlage; `.docx` und die Binärdateien
 (PDF, PPTX) sind Momentaufnahmen und werden bei neuen Versionen ersetzt.
