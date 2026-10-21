@@ -1,0 +1,13 @@
+{
+  "includeCoAuthoredBy": false,
+  "permissions": {
+    "deny": [
+      "Read(./notebooks/data/**)",
+      "Read(./**/*.csv)",
+      "Read(./**/*.parquet)",
+      "Read(./**/*.xlsx)",
+      "Read(./**/report.html)",
+      "Read(./**/*profiling*.html)"
+    ]
+  }
+}
