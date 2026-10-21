@@ -94,6 +94,20 @@ dem echten Export laufen lässt und Tore/Assists jedes Spielers mit der
 offiziellen Wisehockey-Statistik (`…_Match_Statistics_… All.csv`) vergleicht.
 Liegen die Daten nicht lokal vor (z.B. in CI), wird er übersprungen.
 
+## Vision & Projektdokumente
+
+Die Dokumente zur Ausrichtung des Projekts liegen in `docs/vision/`:
+
+| Datei | Inhalt |
+| ----- | ------ |
+| [`ideen_hackathon.pdf`](docs/vision/ideen_hackathon.pdf) | Ideensammlung und Vision für den Hackathon |
+| [`Hitsch_Fan_Quest_Prototyp_v5.pptx`](docs/vision/Hitsch_Fan_Quest_Prototyp_v5.pptx) | Präsentation des Fan-Quest-Prototyps (v5) |
+| [`protokoll_feedback_buenner.md`](docs/vision/protokoll_feedback_buenner.md) | Protokoll des Feedbackgesprächs vom 14.10. (Markdown, diffbar) |
+| [`protokoll_feedback_buenner.docx`](docs/vision/protokoll_feedback_buenner.docx) | Dasselbe Protokoll als Word-Export aus Google Docs |
+
+Die Markdown-Version ist die Arbeitsgrundlage; `.docx` und die Binärdateien
+(PDF, PPTX) sind Momentaufnahmen und werden bei neuen Versionen ersetzt.
+
 ## Offene Punkte
 
 - **Mehrere Spiele:** Teamnamen und `match_id` stehen aktuell im YAML, weil
