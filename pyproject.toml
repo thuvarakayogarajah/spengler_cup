@@ -10,6 +10,8 @@ dependencies = [
     "PyYAML>=6.0",
     "pydantic>=2.5",
     "click>=8.1",
+    "matplotlib>=3.10.9",
+    "seaborn>=0.13.2",
 ]
 
 [project.optional-dependencies]
@@ -47,3 +49,10 @@ warn_unused_ignores = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --cov=spengler_pipeline --cov-report=term-missing"
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.3.0",
+    "jupyterlab>=4.6.4",
+    "matplotlib>=3.10.9",
+]
