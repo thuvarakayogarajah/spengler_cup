@@ -11,8 +11,13 @@ config/column_mapping.yaml     Einzige Stelle mit Wissen über Wisehockey-Spalte
                                Teamnamen und Eisflächen-Geometrie
 data/tier1_data/               Wisehockey-Export (nicht im Git, lokal hineinkopieren)
 data/processed/                Pipeline-Output (JSON), git-ignoriert
+data/fan_quest.sqlite          Lokale Datenbank (git-ignoriert)
+docs/                          Projektdokumente (vision/, Data Dictionary)
+notebooks/                     Explorative Analysen (EDA), lesen aus data/tier1_data/
+backend/app/                   Backend für Fan-Duell und Rangliste
 
 src/spengler_pipeline/
+  cleaning/                    Datenbereinigung (z.B. shots.py)
   domain/models.py             Typisierte, validierte Entitäten (pydantic)
   adapters/
     base.py                    Protocol: EventSource, PlayerSource
