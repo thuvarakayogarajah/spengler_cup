@@ -1,8 +1,5 @@
 # %% [markdown]
 # # EDA – Spengler Cup Events & Match-Statistik
-# Ziel: Verstehen, welche Daten wir haben und welche Mini-Games damit umsetzbar sind.
-# Jeder Block mit `# %%` ist eine Notebook-Zelle. Nach jedem Abschnitt Erkenntnisse
-# in einer Markdown-Zelle festhalten ("Befund: …", "Entscheidung: …").
 
 # %% 0) Setup – HIER ANPASSEN
 from pathlib import Path
@@ -29,6 +26,7 @@ SPEED = None
 CLOCK = None
 PLAYER = None
 GOAL_VALUE = "Goal"
+SLOTS = range(1, 13) 
 
 
 def save(name: str) -> None:
@@ -324,8 +322,11 @@ stats_profile[["dtype", "n_unique", "example"]]
  
 # %% 9b) Verknüpfung über Trikotnummer
 # In den Events: "#29 Sandro Aeschlimann" → Nummer 29
+# In den Events: "#29 Sandro Aeschlimann" → Nummer 29
 events["shooter_jersey"] = (events["EventPrimaryPlayerName"]
                             .str.extract(r"#(\d+)")[0].astype("Int64"))
+shots["shooter_jersey"] = events.loc[shots.index, "shooter_jersey"]
+
 stats["Jersey"] = pd.to_numeric(stats["Jersey"], errors="coerce").astype("Int64")
  
 jerseys_events = set(events["shooter_jersey"].dropna())
@@ -336,6 +337,8 @@ print(f"{len(jerseys_events & jerseys_stats)} von {len(jerseys_events)} Trikotnu
 # sobald die Team-Spalte der Statistik bekannt ist.
  
 # %% 9c) Abgleich: Tore und xG pro Spieler (Events vs. Statistik)
+shots["shooter_jersey"] = events.loc[shots.index, "shooter_jersey"]
+
 per_player = shots.groupby(["EventPrimaryTeam", "shooter_jersey"]).agg(
     shots=("ShotXG", "size"), xg_sum=("ShotXG", "sum"), goals=("is_goal", "sum")
 ).round(2).reset_index()
@@ -366,3 +369,81 @@ feasibility
 # - Abgleich mit Statistik: …
 # - Entscheidungen für die Bereinigung: …
 # - Machbarkeit der Spiele: …
+
+import os
+from dotenv import load_dotenv
+from sqlalchemy import create_engine, text
+
+# --- Verbindung ---
+load_dotenv("../.env")          # liegt das Notebook direkt im Projektordner: ".env"
+engine = create_engine(
+    f"postgresql+psycopg://{os.environ['POSTGRES_USER']}:{os.environ['POSTGRES_PASSWORD']}"
+    f"@{os.environ['POSTGRES_HOST']}:{os.environ['POSTGRES_PORT']}/{os.environ['POSTGRES_DB']}"
+)
+
+# --- Schusstempo: 0 bedeutet "nicht gemessen" → als fehlend behandeln ---
+speed = shots["ShotSpeed"].mask(shots["ShotSpeed"] <= 0)
+print("Schüsse ohne gemessenes Tempo:", speed.isna().sum(), "von", len(speed))
+
+# --- Goalie spiegeln, Empty Net markieren ---
+shots["goalie_x_norm"] = shots["goalie_x"] * direction
+shots["goalie_y_norm"] = shots["goalie_y"] * direction
+shots["is_empty_net"] = shots["goalie_x"].isna()
+
+# --- Tabellen ans Schema anpassen ---
+events_db = pd.DataFrame({
+    "event_index":     events.index,
+    "period":          events["Period"],
+    "game_clock_s":    events["clock_s"].round().astype("Int64"),
+    "event_type":      events["EventType"],
+    "primary_team":    events["EventPrimaryTeam"],
+    "team_strength":   events["TeamStrength"],
+    "shot_result":     events["ShotResult"],
+    "stoppage_reason": events["StoppageOfPlayReason"],
+    "penalty_reason":  events["PenaltyReason"],
+    "primary_player":  events["EventPrimaryPlayerName"],
+    "assist1_id":      pd.to_numeric(events["GoalAssist1Id"], errors="coerce").astype("Int64"),
+    "assist2_id":      pd.to_numeric(events["GoalAssist2Id"], errors="coerce").astype("Int64"),
+})
+
+valid = shots[shots["ShotXG"].between(0, 1)]
+scenes_db = pd.DataFrame({
+    "event_index":    valid.index,
+    "xg":             valid["ShotXG"],
+    "is_goal":        valid["is_goal"],
+    "x_norm":         valid["x_norm"],
+    "y_norm":         valid["y_norm"],
+    "distance":       valid["distance"],
+    "angle":          valid["angle"],
+    "shot_speed_kmh": speed.loc[valid.index],
+    "goalie_x_norm":  valid["goalie_x_norm"],
+    "goalie_y_norm":  valid["goalie_y_norm"],
+    "is_empty_net":   valid["is_empty_net"],
+})
+
+# --- Speichern (alles oder nichts) ---
+with engine.begin() as con:
+    con.execute(text("TRUNCATE events, shot_scenes CASCADE"))
+    events_db.to_sql("events", con, if_exists="append", index=False)
+    scenes_db.to_sql("shot_scenes", con, if_exists="append", index=False)
+
+print(len(events_db), "Events und", len(scenes_db), "Schussszenen gespeichert")
+
+# --- Prüfen ---
+pd.read_sql("""
+    SELECT e.period, e.primary_team,
+           COUNT(*)                     AS shots,
+           SUM(s.is_goal::int)          AS goals,
+           ROUND(SUM(s.xg)::numeric, 2) AS xg_sum,
+           SUM(s.is_empty_net::int)     AS empty_net
+    FROM shot_scenes s JOIN events e USING (event_index)
+    GROUP BY e.period, e.primary_team
+    ORDER BY e.period, e.primary_team
+""", engine)
+
+
+import sys
+sys.path.insert(0, "../src")
+from spengler_pipeline.games.k1_goal_or_not_goal import build_k1_rounds
+
+pd.Series(build_k1_rounds(engine))
