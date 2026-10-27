@@ -74,6 +74,7 @@ CREATE TABLE rounds (
     period           SMALLINT,                -- für L1 (Fragen zum Drittel)
     question         JSONB NOT NULL,
     solution         JSONB NOT NULL,
+    closes_at        TIMESTAMPTZ,             -- NULL = manuell/offen bis beantwortet
     created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX rounds_game_level_idx ON rounds (game_code, level);
@@ -94,6 +95,7 @@ CREATE TABLE fans (
     nickname         TEXT NOT NULL,
     team             TEXT NOT NULL,
     level            TEXT NOT NULL DEFAULT 'beginner' CHECK (level IN ('beginner', 'expert')),
+    session_token_hash CHAR(64) UNIQUE NOT NULL,
     created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -114,10 +116,10 @@ CREATE TABLE answers (
 -- Teamwertung: Durchschnitt pro Teilnehmer, nicht Summe
 CREATE VIEW team_leaderboard AS
 SELECT f.team,
-       COUNT(*)                        AS participants,
-       ROUND(AVG(t.total_points), 1)   AS avg_points
+       COUNT(DISTINCT f.fan_id)        AS participants,
+       ROUND(AVG(COALESCE(t.total_points, 0)), 1) AS avg_points
 FROM fans f
-JOIN (SELECT fan_id, SUM(points) AS total_points
+LEFT JOIN (SELECT fan_id, SUM(points) AS total_points
       FROM answers GROUP BY fan_id) t USING (fan_id)
 GROUP BY f.team;
 
