@@ -22,6 +22,11 @@ from sqlalchemy.exc import IntegrityError
 app = FastAPI(title="Hitsch Fan Quest API", version="0.1.0")
 
 
+@app.get("/", include_in_schema=False)
+def service_info() -> dict[str, str]:
+    return {"service": "Hitsch Fan Quest API", "docs": "/docs", "frontend": "../frontend"}
+
+
 @lru_cache(maxsize=1)
 def get_engine() -> Engine:
     database_url = os.getenv("DATABASE_URL")

@@ -136,6 +136,35 @@ events["clock_s"] = clock_to_seconds(events["MatchClock"])
 print(events[["Period", "MatchClock", "clock_s", "Timestamp"]].head())
 print(events.groupby("Period")["clock_s"].agg(["min", "max"]))   # zählt die Uhr auf oder ab?
  
+
+ # %% 1i) Zeit pro Schuss
+shots = events[events["ShotResult"].notna()].copy()
+shot_times = shots[["ShotXG", "ShotResult"]].join(
+    events.loc[shots.index, ["Period", "MatchClock", "clock_s", "Timestamp"]]
+)
+print("Schüsse:", len(shot_times))
+print("ohne Timestamp:", shot_times["Timestamp"].isna().sum())
+print("ohne MatchClock:", shot_times["MatchClock"].isna().sum())
+shot_times.sort_values(["Period", "clock_s"]).head(20)
+
+
+# %% 1j) Videoposition pro Schuss
+# %% 1j) Videoposition pro Schuss
+# %% 1j) Videoposition pro Schuss – kalibriert am 2. Schuss
+ANCHOR_VIDEO_S = 17 * 60 + 14            # 2. Schuss (gehalten) im Video bei 17:14
+VIDEO_LENGTH_S = 3 * 3600 + 2 * 60 + 6   # 3:02:06
+
+shot_ms = pd.to_numeric(shot_times["Timestamp"], errors="coerce")
+anchor = shot_times.assign(ms=shot_ms).sort_values("ms").iloc[1]
+print("Anker:", anchor[["Period", "MatchClock", "ShotResult", "ShotXG"]].to_dict())
+
+shot_times["video_s"] = (shot_ms - anchor["ms"]) / 1000 + ANCHOR_VIDEO_S
+shot_times["video_hms"] = pd.to_timedelta(shot_times["video_s"].round(), unit="s").astype(str)
+
+print("ausserhalb des Videos:", (~shot_times["video_s"].between(0, VIDEO_LENGTH_S)).sum())
+shot_times.sort_values("video_s")[["Period", "MatchClock", "ShotResult", "ShotXG", "video_hms"]]
+
+
 # %% 2) Struktur und Datentypen
 def profile(d: pd.DataFrame) -> pd.DataFrame:
     """Eine Zeile pro Spalte: Typ, Füllgrad, Eindeutige, Beispiel."""
