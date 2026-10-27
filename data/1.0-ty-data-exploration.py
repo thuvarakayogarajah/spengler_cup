@@ -444,6 +444,6 @@ pd.read_sql("""
 
 import sys
 sys.path.insert(0, "../src")
-from spengler_pipeline.games.k1_goal_or_not_goal import build_k1_rounds
+from spengler_pipeline.games.goal_or_not_goal import build_k1_rounds
 
 pd.Series(build_k1_rounds(engine))
