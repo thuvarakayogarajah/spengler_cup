@@ -1,0 +1,22 @@
+# Ignore files and directories that should not be tracked by Git
+
+# Dependencies
+node_modules/
+
+# Build files
+dist/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Temporary files
+vite-temp/
+frontend-temp/
+
+# System files
+.DS_Store
+
+# Logs
+*.log

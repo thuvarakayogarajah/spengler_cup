@@ -1,0 +1,15 @@
+# Rohdaten und lokale Artefakte gehören nicht in den Build-Kontext
+data/
+notebooks/
+reports/
+**/node_modules/
+**/dist/
+**/.venv/
+**/__pycache__/
+.git/
+**/.env
+*.csv
+*.parquet
+*.xlsx
+*.sqlite
+*.mp4

@@ -15,6 +15,7 @@ data/fan_quest.sqlite          Lokale Datenbank (git-ignoriert)
 docs/                          Projektdokumente (vision/, Data Dictionary)
 notebooks/                     Explorative Analysen (EDA), lesen aus data/tier1_data/
 backend/app/                   Backend für Fan-Duell und Rangliste
+frontend/                      React/Vite-Frontend aus demo_sprengler_cup, jetzt mit K1-API-Anbindung
 
 src/spengler_pipeline/
   cleaning/                    Datenbereinigung (z.B. shots.py)
@@ -80,8 +81,6 @@ docker build -t spengler-pipeline .
 docker run --rm -v "$(pwd)/data:/app/data" spengler-pipeline
 ```
 
-## Entwicklung
-
 ## Backend (MVP)
 
 Das FastAPI-Backend stellt Fan-Sitzungen, K1-Runden, Antwortauswertung und
@@ -102,6 +101,19 @@ uvicorn backend.app.main:app --reload
 ```
 
 Die API-Doku ist anschliessend unter `http://127.0.0.1:8000/docs` erreichbar.
+Das Frontend startest du in einem zweiten Terminal:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Öffne `http://127.0.0.1:5173/`. Der Vite-Proxy leitet `/api` an das Backend auf
+Port 8000 weiter. Im Fan-Quest unter Challenges → Goal or Not wird beim ersten
+Spielstart die anonyme Fansitzung angelegt. Antwort, Auflösung und Teamwertung
+kommen danach aus der API und PostgreSQL. Für echte Runden müssen vorher
+Szenendaten und K1-Runden in derselben Datenbank vorhanden sein.
 Der Ablauf: `POST /api/v1/fans` erzeugt eine Sitzung und gibt einmalig ein Token
 zurück. Dieses Token bei Folgeaufrufen als `X-Fan-Token` senden. Danach
 `GET /api/v1/rounds/next?game_code=K1` laden, mit
@@ -117,10 +129,12 @@ diesen Teil; die API lädt selbst keine Rohdaten.
 Beispiel Fan anlegen:
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/v1/fans \\
+curl -X POST http://127.0.0.1:8000/api/v1/fans \
   -H 'Content-Type: application/json' \\
   -d '{"nickname":"Hockeyfan","team":"HC Davos","level":"beginner"}'
 ```
+
+## Entwicklung
 
 ```bash
 make install     # Dependencies inkl. dev-tools
