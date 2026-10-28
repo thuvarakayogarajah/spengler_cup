@@ -11,9 +11,12 @@ import json
 import os
 import secrets
 from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine
@@ -21,10 +24,8 @@ from sqlalchemy.exc import IntegrityError
 
 app = FastAPI(title="Hitsch Fan Quest API", version="0.1.0")
 
-
-@app.get("/", include_in_schema=False)
-def service_info() -> dict[str, str]:
-    return {"service": "Hitsch Fan Quest API", "docs": "/docs", "frontend": "../frontend"}
+# Im Deployment-Image liegt hier der Vite-Build (siehe Dockerfile.web).
+STATIC_DIR = Path(__file__).parent / "static"
 
 
 @lru_cache(maxsize=1)
@@ -32,6 +33,9 @@ def get_engine() -> Engine:
     database_url = os.getenv("DATABASE_URL")
     if not database_url:
         raise HTTPException(status_code=503, detail="DATABASE_URL ist nicht konfiguriert")
+    # Hoster (z.B. Render) liefern "postgresql://…"; SQLAlchemy braucht den psycopg-Treiber.
+    if database_url.startswith(("postgres://", "postgresql://")):
+        database_url = "postgresql+psycopg://" + database_url.split("://", 1)[1]
     return create_engine(database_url, pool_pre_ping=True)
 
 
@@ -194,3 +198,24 @@ def team_top_fans(team: str, engine: Engine = Depends(get_engine)) -> list[dict[
             ORDER BY points DESC, f.nickname LIMIT 20
         """), {"team": team}).mappings().all()
     return [dict(row) for row in rows]
+
+
+# Muss zuletzt stehen: der Catch-all würde sonst die API-Routen verdecken.
+if (STATIC_DIR / "index.html").exists():
+    app.mount("/assets", StaticFiles(directory=STATIC_DIR / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def frontend(path: str) -> FileResponse:
+        if path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not Found")
+        file = (STATIC_DIR / path).resolve()
+        if path and file.is_file() and file.is_relative_to(STATIC_DIR.resolve()):
+            return FileResponse(file)
+        # BrowserRouter: unbekannte Pfade gehören dem React-Router.
+        return FileResponse(STATIC_DIR / "index.html")
+
+else:
+
+    @app.get("/", include_in_schema=False)
+    def service_info() -> dict[str, str]:
+        return {"service": "Hitsch Fan Quest API", "docs": "/docs", "frontend": "../frontend"}

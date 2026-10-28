@@ -1,0 +1,83 @@
+.onboarding-content {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 8px 16px 16px;
+}
+
+.onboarding-card {
+  --card-gap: clamp(8px, 1.5svh, 14px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  width: 100%;
+  max-width: 740px;
+  min-height: min(660px, calc(100svh - 112px));
+  padding: clamp(12px, 2svh, 24px);
+  border: 1px solid var(--color-paper-2);
+  border-radius: 6px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 45%);
+}
+
+.onboarding-card > * {
+  margin-block: 0;
+}
+
+.onboarding-card h1 {
+  font-size: clamp(22px, 3.6svh, 34px);
+  font-stretch: 125%;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.onboarding-card form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+}
+
+.onboarding-card form > * {
+  margin-block: 0;
+}
+
+.onboarding-card button,
+.onboarding-card input {
+  flex-shrink: 0;
+}
+
+.onboarding-card .onboarding-navigation {
+  margin-top: auto;
+  padding-top: var(--card-gap);
+}
+
+.onboarding-card .registration-heading {
+  padding-inline: 32px;
+}
+
+@media (min-width: 640px) {
+  .onboarding-content {
+    padding-inline: 32px;
+  }
+
+  .onboarding-card {
+    min-height: min(660px, calc(100svh - 136px));
+  }
+}
+
+/* Short windows need less spacing, while controls remain easy to use. */
+@media (max-height: 740px) {
+  .onboarding-card {
+    --card-gap: 8px;
+    padding: 12px;
+  }
+
+  .onboarding-card .onboarding-info {
+    padding: 10px;
+  }
+}
