@@ -15,6 +15,7 @@ import MyTeamPage from "./pages/fanquest/MyTeamPage";
 import KnowledgeLevelPage from "./pages/fanquest/KnowledgeLevelPage";
 import AboutFanQuestPage from "./pages/fanquest/AboutFanQuestPage";
 import SchedulePage from "./pages/fanquest/SchedulePage";
+import PlayerCardsPage from "./pages/fanquest/PlayerCardsPage";
 
 function App() {
   return (
@@ -42,6 +43,7 @@ function App() {
         <Route path="/home" element={<HomePage />} />
         <Route path="/leaderboard" element={<LeaderboardPage />} />
         <Route path="/my-team" element={<MyTeamPage />} />
+        <Route path="/players" element={<PlayerCardsPage />} />
         <Route path="/knowledge-level" element={<KnowledgeLevelPage />} />
         <Route path="/about" element={<AboutFanQuestPage />} />
         <Route path="/schedule" element={<SchedulePage />} />

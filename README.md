@@ -126,6 +126,20 @@ Die K1-Runden müssen vorher aus den bereinigten Szenen erzeugt und in die
 Datenbank geschrieben werden. Das bestehende `build_k1_rounds(engine)` erledigt
 diesen Teil; die API lädt selbst keine Rohdaten.
 
+### Spielerkarten
+
+Die Seite `/players` (Link auf „My Team“) zeigt pro Spieler eine Karte mit
+Toren, Assists, Punkten, Schüssen und xG. Die Werte kommen aus
+`GET /api/v1/players` (optional `?team=HC%20Davos`), die API liest dafür die
+Tabelle `player_stats`. Befüllen mit:
+
+```bash
+psql "$DATABASE_URL" -f backend/migrations/002_player_stats.sql   # bestehende DB, einmalig
+spengler-pipeline --save-to-db
+```
+
+Karten gibt es nur für Spieler mit mindestens einem Schuss oder Assist.
+
 Beispiel Fan anlegen:
 
 ```bash

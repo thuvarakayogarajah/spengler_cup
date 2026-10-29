@@ -285,14 +285,23 @@ export default function MyTeamPage() {
                 {team.name} was not one of the two teams in this replay. Match statistics here must not be attributed to your 2026 team.
               </p>
             )}
+            <div className="mt-5 flex flex-wrap gap-3">
             <button
               type="button"
               aria-expanded={showReplay}
               onClick={() => setShowReplay((current) => !current)}
-              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md bg-ink px-5 py-3 text-sm font-bold text-paper hover:bg-ink-3"
+              className="inline-flex min-h-11 items-center gap-2 rounded-md bg-ink px-5 py-3 text-sm font-bold text-paper hover:bg-ink-3"
             >
               {showReplay ? "Hide key moment" : "Discover a key moment"} <Icon name={showReplay ? "check" : "play"} size={18} />
             </button>
+            <button
+              type="button"
+              onClick={() => navigate("/players")}
+              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-ink/20 px-5 py-3 text-sm font-bold text-ink hover:bg-ink/5"
+            >
+              View player cards <Icon name="arrow" size={18} />
+            </button>
+            </div>
             {showReplay && (
               <div className="mt-4 rounded-md border border-ink/10 bg-white p-4 sm:p-5">
                 <p className="text-sm font-extrabold">Power play, 1st period</p>

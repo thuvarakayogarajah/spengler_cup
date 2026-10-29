@@ -200,6 +200,21 @@ def team_top_fans(team: str, engine: Engine = Depends(get_engine)) -> list[dict[
     return [dict(row) for row in rows]
 
 
+@app.get("/api/v1/players")
+def players(
+    team: str | None = None, engine: Engine = Depends(get_engine)
+) -> list[dict[str, Any]]:
+    with engine.connect() as connection:
+        rows = connection.execute(text("""
+            SELECT player_id, full_name, jersey_number, team_name, shot_attempts,
+                   shots_on_goal, goals, assists, points, xg_total
+            FROM player_stats
+            WHERE CAST(:team AS TEXT) IS NULL OR team_name = :team
+            ORDER BY points DESC, goals DESC, shots_on_goal DESC, full_name
+        """), {"team": team}).mappings().all()
+    return [dict(row) for row in rows]
+
+
 # Muss zuletzt stehen: der Catch-all würde sonst die API-Routen verdecken.
 if (STATIC_DIR / "index.html").exists():
     app.mount("/assets", StaticFiles(directory=STATIC_DIR / "assets"), name="assets")

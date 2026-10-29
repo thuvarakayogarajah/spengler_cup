@@ -217,6 +217,22 @@ html.is-loading body * {
   }
 }
 
+/* Player cards lift slightly on hover (pointer devices only). */
+.player-card {
+  transition: transform 250ms var(--ease-out), box-shadow 250ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .player-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-card:hover {
+    transform: none;
+  }
+}
+
 /* Press feedback for every button. Unlayered so it wins over transition-colors utilities. */
 button:not(:disabled),
 a.arrow-link {
