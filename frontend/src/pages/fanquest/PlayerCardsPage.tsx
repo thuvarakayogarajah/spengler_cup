@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import PlayerCard, { type CardTheme, type PlayerStats } from "../../components/PlayerCard";
+import { DEMO_PLAYERS } from "./demoPlayers";
 
 /**
  * Hitsch Fan Quest — Player cards.
@@ -9,6 +10,8 @@ import PlayerCard, { type CardTheme, type PlayerStats } from "../../components/P
  * - The data is the 2025 replay match HC Davos vs. U.S. Collegiate Selects,
  *   so only teams that appear in the API response get a tab.
  * - Players without a shot or assist in that match have no stats row and no card.
+ * - While the API has no data, FICTIONAL demo players (demoPlayers.ts) are shown
+ *   and clearly labelled as such.
  */
 
 type TeamId = "hcd" | "scl" | "man" | "usc" | "fhc" | "ilv";
@@ -57,7 +60,7 @@ export default function PlayerCardsPage() {
     level: localStorage.getItem("hitsch-fan-quest.level") || "beginner",
   }));
   const ownTeam = TEAMS.find((team) => team.id === profile.team) ?? TEAMS[0];
-  const [players, setPlayers] = useState<PlayerStats[]>([]);
+  const [apiPlayers, setPlayers] = useState<PlayerStats[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedTeam, setSelectedTeam] = useState<string | null>(null);
@@ -74,6 +77,9 @@ export default function PlayerCardsPage() {
       .finally(() => active && setLoading(false));
     return () => { active = false; };
   }, []);
+
+  const isDemo = !loading && apiPlayers.length === 0;
+  const players = isDemo ? DEMO_PLAYERS : apiPlayers;
 
   // Only teams that actually have stats get a tab; the fan's own team first.
   const teamNames = useMemo(() => {
@@ -147,11 +153,17 @@ export default function PlayerCardsPage() {
         <div className="stagger mx-auto max-w-[1180px] space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="tag text-[var(--accent-soft)]">PLAYER CARDS · 2025 REPLAY</p>
+              <p className="tag text-[var(--accent-soft)]">{isDemo ? "PLAYER CARDS · PREVIEW" : "PLAYER CARDS · 2025 REPLAY"}</p>
               <h2 className="display mt-2 text-3xl sm:text-4xl">Know the faces on the ice.</h2>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-paper/75">Every card shows what a player did in the 2025 game HC Davos vs. U.S. Collegiate Selects.</p>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-paper/75">
+                {isDemo
+                  ? "A preview of the card design with fictional players. Real cards appear once match data is loaded."
+                  : "Every card shows what a player did in the 2025 game HC Davos vs. U.S. Collegiate Selects."}
+              </p>
             </div>
-            <span className="rounded-md border border-white/20 bg-[var(--surface)] px-3 py-2 text-xs font-bold text-paper">2025 MATCH DATA · NOT LIVE</span>
+            {isDemo
+              ? <span className="rounded-md border border-amber-300/40 bg-amber-100 px-3 py-2 text-xs font-extrabold tracking-wide text-ink/60">FICTIONAL PLAYERS · DEMO DATA</span>
+              : <span className="rounded-md border border-white/20 bg-[var(--surface)] px-3 py-2 text-xs font-bold text-paper">2025 MATCH DATA · NOT LIVE</span>}
           </div>
 
           {teamNames.length > 1 && (
@@ -176,11 +188,8 @@ export default function PlayerCardsPage() {
           )}
 
           {loading && <p className="rounded-md border border-white/15 bg-[var(--surface)] p-5 text-sm text-paper/75">Loading player cards…</p>}
-          {!loading && error && (
-            <p role="alert" className="rounded-md border border-white/15 bg-[var(--surface)] p-5 text-sm text-paper/75">Player cards are not available right now ({error}).</p>
-          )}
-          {!loading && !error && players.length === 0 && (
-            <p className="rounded-md border border-white/15 bg-[var(--surface)] p-5 text-sm text-paper/75">No player statistics have been loaded yet.</p>
+          {isDemo && error && (
+            <p role="status" className="rounded-md border border-white/15 bg-[var(--surface)] p-3 text-xs text-paper/75">Match data could not be loaded ({error}), showing demo players instead.</p>
           )}
 
           {teamPlayers.length > 0 && (
@@ -197,7 +206,8 @@ export default function PlayerCardsPage() {
           )}
 
           <p className="text-xs leading-relaxed text-paper/75">
-            Data note: G = goals, A = assists, PTS = points, SOG = shots on goal, SHOTS = all shot attempts, xG = expected goals. Only players with at least one shot or assist in the 2025 replay match have a card.
+            {isDemo && "Data note: All names and numbers on this page are invented for the design preview. "}
+            {!isDemo && "Data note: "}G = goals, A = assists, PTS = points, SOG = shots on goal, SHOTS = all shot attempts, xG = expected goals. {!isDemo && "Only players with at least one shot or assist in the 2025 replay match have a card."}
           </p>
           <button type="button" onClick={() => navigate("/my-team")} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--accent)] hover:underline">
             Back to My Team <Icon name="arrow" size={18} />
