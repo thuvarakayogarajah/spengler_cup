@@ -288,6 +288,13 @@ export default function MyTeamPage() {
             <div className="mt-5 flex flex-wrap gap-3">
             <button
               type="button"
+              onClick={() => navigate("/replay")}
+              className="inline-flex min-h-11 items-center gap-2 rounded-md bg-ink px-5 py-3 text-sm font-bold text-paper hover:bg-ink-3"
+            >
+              Open match replay <Icon name="play" size={18} />
+            </button>
+            <button
+              type="button"
               aria-expanded={showReplay}
               onClick={() => setShowReplay((current) => !current)}
               className="inline-flex min-h-11 items-center gap-2 rounded-md bg-ink px-5 py-3 text-sm font-bold text-paper hover:bg-ink-3"

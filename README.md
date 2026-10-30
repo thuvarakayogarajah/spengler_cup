@@ -190,7 +190,11 @@ nicht zusätzlich Schüsse mit `ShotResult=Goal`.
 
 Beispiel: `http://127.0.0.1:8000/api/v1/replay/frames?limit=100`.
 Alle Endpunkte sind auch unter `/docs` sichtbar. Die Frontend-Darstellung der
-Eisfläche und Spielerkreise wird separat umgesetzt.
+Eisfläche und Spielerkreise ist unter `/replay` oder über
+**My Team → Open match replay** erreichbar. Sie lädt die Replay-API, erlaubt
+Spielerauswahl und das schrittweise Wechseln zwischen Event-Snapshots.
+Lokale Startbefehle, auch bei bereits belegtem Port 5173, stehen im
+[`frontend/README.md`](frontend/README.md).
 
 ### Spielerkarten
 

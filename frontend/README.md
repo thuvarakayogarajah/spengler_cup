@@ -17,6 +17,42 @@ npm run dev
 Open `http://127.0.0.1:5173/`. Vite forwards `/api/*` requests to
 `http://127.0.0.1:8000`, so the browser does not need direct database access.
 
+If an older Docker frontend already occupies port 5173, start this checkout on
+a separate port:
+
+```bash
+npm run dev -- --host 127.0.0.1 --port 5174 --strictPort
+```
+
+Open `http://127.0.0.1:5174/replay` for the match replay, or choose
+**My Team → Open match replay**. This page displays recorded player positions
+as circles on a 60 × 30 metre rink. Use **Previous**, **Next event**, or the
+snapshot slider to explore events. Clicking a circle or roster entry selects
+the player. Known jersey numbers are shown; unknown numbers remain dots.
+The page loads more snapshots when **Next event** reaches the end of a page.
+
+The backend must run separately on port 8000 using the same local PostgreSQL
+database as the replay import. From the repository root, in another terminal:
+
+```bash
+# First-time setup in your Python environment:
+pip install -e .
+
+# Use the password originally set for your Docker database:
+export DATABASE_URL='postgresql+psycopg://fan_quest:lokales-passwort@127.0.0.1:5432/fan_quest'
+uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+PostgreSQL must already be running (`docker compose up -d db`, with the
+`POSTGRES_*` variables set as described in the root README). The replay page
+uses `/api/v1/replay/match`, `/players`, `/frames`, and `/timeline` under the
+same `/api/v1/replay` prefix. Without imported frames it shows an empty rink;
+failed requests show an error and a retry action. It does not substitute
+invented positions or interpolate missing snapshots.
+
+The Render website uses its deployed code and hosted database. Local source
+changes and Docker data do not automatically appear on Render.
+
 For the connected K1 challenge, the database must contain open `K1` rounds for
 the fan's selected level. Without those rounds, the UI explains that setup is
 missing. Anonymous session tokens are stored in browser local storage; the API
