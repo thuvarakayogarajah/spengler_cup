@@ -90,6 +90,47 @@ bei einer bereits initialisierten Datenbank müssen neue Schemaänderungen als
 Migration angewendet werden. Für eine bestehende Datenbank dieses Update einmal
 ausführen: `psql "$DATABASE_URL" -f backend/migrations/001_api_mvp.sql`.
 
+### Frontend, Backend und Datenbank gemeinsam mit Docker
+
+Im Projektordner einmalig die lokale Konfiguration vorbereiten:
+
+```bash
+cp -n .env.example .env
+```
+
+In `.env` die beim ersten Datenbankstart verwendeten Zugangsdaten eintragen.
+Eine bestehende Datenbank behält ihr ursprüngliches Passwort. Bereits im
+Terminal exportierte `POSTGRES_*`-Variablen haben Vorrang vor `.env`.
+
+Dann alle Dienste starten:
+
+```bash
+docker compose up -d --build
+```
+
+Öffne **http://127.0.0.1:8000/replay** für das Spielfeld oder
+**http://127.0.0.1:8000/** für die Startseite. Die API-Doku liegt unter `/docs`.
+`app` baut über die vorhandene `Dockerfile.web` Frontend und Backend in einem
+Container und verbindet sich mit der Datenbank über den Compose-Dienst `db`.
+Ein separates `npm run dev` oder `uvicorn` ist bei diesem Start nicht nötig.
+Ein bereits lokal laufendes Backend auf Port 8000 vorher beenden.
+
+Die vorhandene Datenbank bleibt im selben `pgdata`-Volume erhalten. Beim
+Start werden keine zusätzlichen Migrationen oder Datenimporte ausgeführt.
+Replay-Daten müssen bereits in dieser Datenbank vorhanden sein.
+
+```bash
+docker compose ps           # Status der Dienste
+docker compose logs app     # Meldungen von Frontend/Backend
+docker compose stop         # Dienste stoppen, Daten bleiben gespeichert
+```
+
+Nach Codeänderungen erneut `docker compose up -d --build` ausführen.
+Diese lokale Variante benötigt kein Render-Deployment und kann vollständig
+auf dem aktuellen Feature-Branch verwendet werden.
+
+### Frontend und Backend separat zur Entwicklung starten
+
 ```bash
 export POSTGRES_DB=fan_quest
 export POSTGRES_USER=fan_quest

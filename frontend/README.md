@@ -4,7 +4,27 @@ React/Vite frontend. The existing onboarding and Fan Quest pages are retained;
 the **Goal or Not?** route now talks to the FastAPI MVP in the repository root.
 Other pages still contain the original local demo content.
 
-## Run locally
+## Run everything with Docker
+
+From the repository root, copy `.env.example` to `.env` if it does not exist
+yet, and set the credentials used to initialize your existing database:
+
+```bash
+cp -n .env.example .env
+docker compose up -d --build
+```
+
+Open **http://127.0.0.1:8000/replay** or **http://127.0.0.1:8000/**.
+This builds the frontend and backend together using `Dockerfile.web` and
+connects them to the existing database volume. No separate Vite or Uvicorn
+process is needed. Stop any separately running backend on port 8000 first.
+After source changes, run the same build/start command again.
+
+The database credentials can also come from exported `POSTGRES_*` variables;
+these take precedence over `.env`. No migrations or match imports run on
+startup, and existing data is retained. Without replay data the rink stays empty.
+
+## Run locally with Vite
 
 Start PostgreSQL and the API from the repository root as described in the root
 README. Then:
