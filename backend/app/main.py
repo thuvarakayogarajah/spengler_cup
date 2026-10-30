@@ -12,9 +12,9 @@ import os
 import secrets
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -213,6 +213,105 @@ def players(
             ORDER BY points DESC, goals DESC, shots_on_goal DESC, full_name
         """), {"team": team}).mappings().all()
     return [dict(row) for row in rows]
+
+
+@app.get("/api/v1/replay/match")
+def replay_match(engine: Engine = Depends(get_engine)) -> dict[str, Any]:
+    with engine.connect() as connection:
+        row = connection.execute(text("""
+            SELECT match_id, match_date, home_team_name, away_team_name
+            FROM replay_match_info WHERE match_id = 1
+        """)).mappings().first()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Noch kein Replay-Match importiert")
+    return dict(row)
+
+
+@app.get("/api/v1/replay/players")
+def replay_players(
+    team: Literal["Home", "Away"] | None = None,
+    engine: Engine = Depends(get_engine),
+) -> list[dict[str, Any]]:
+    with engine.connect() as connection:
+        rows = connection.execute(text("""
+            SELECT player_id, team, full_name, jersey_number, stats_player_id
+            FROM replay_players
+            WHERE CAST(:team AS TEXT) IS NULL OR team = :team
+            ORDER BY team, player_id
+        """), {"team": team}).mappings().all()
+    return [dict(row) for row in rows]
+
+
+class ReplayWindow:
+    """Inclusive time range and exclusive cursor for chronological replay pages."""
+
+    def __init__(
+        self,
+        from_timestamp_ms: int | None = Query(default=None, ge=0, le=2**63 - 1),
+        to_timestamp_ms: int | None = Query(default=None, ge=0, le=2**63 - 1),
+        after_timestamp_ms: int | None = Query(default=None, ge=0, le=2**63 - 1),
+        after_event_index: int | None = Query(default=None, ge=0, le=2**31 - 1),
+        limit: int = Query(default=200, ge=1, le=1000),
+    ) -> None:
+        if (after_timestamp_ms is None) != (after_event_index is None):
+            raise HTTPException(status_code=422, detail="Beide Cursor-Felder sind erforderlich")
+        if (
+            from_timestamp_ms is not None
+            and to_timestamp_ms is not None
+            and from_timestamp_ms > to_timestamp_ms
+        ):
+            raise HTTPException(status_code=422, detail="Ungültiger Replay-Zeitbereich")
+        self.limit = limit
+        self.parameters = {
+            "from_timestamp_ms": from_timestamp_ms,
+            "to_timestamp_ms": to_timestamp_ms,
+            "after_timestamp_ms": after_timestamp_ms,
+            "after_event_index": after_event_index,
+            "fetch_limit": limit + 1,
+        }
+
+
+def _replay_page(
+    source: Literal["replay_frames", "replay_timeline"], window: ReplayWindow, engine: Engine
+) -> dict[str, Any]:
+    # source is an internal table/view name; all client values are bound parameters.
+    with engine.connect() as connection:
+        rows = connection.execute(text(f"""
+            SELECT * FROM {source}
+            WHERE (CAST(:from_timestamp_ms AS BIGINT) IS NULL OR timestamp_ms >= :from_timestamp_ms)
+              AND (CAST(:to_timestamp_ms AS BIGINT) IS NULL OR timestamp_ms <= :to_timestamp_ms)
+              AND (CAST(:after_timestamp_ms AS BIGINT) IS NULL
+                   OR timestamp_ms > :after_timestamp_ms
+                   OR (timestamp_ms = :after_timestamp_ms AND event_index > :after_event_index))
+            ORDER BY timestamp_ms, event_index
+            LIMIT :fetch_limit
+        """), window.parameters).mappings().all()
+    items = [dict(row) for row in rows[:window.limit]]
+    for item in items:
+        if isinstance(item.get("players"), str):
+            item["players"] = json.loads(item["players"])
+    next_cursor = None
+    if len(rows) > window.limit:
+        last = items[-1]
+        next_cursor = {
+            "after_timestamp_ms": last["timestamp_ms"],
+            "after_event_index": last["event_index"],
+        }
+    return {"items": items, "next_cursor": next_cursor}
+
+
+@app.get("/api/v1/replay/frames")
+def replay_frames(
+    window: ReplayWindow = Depends(), engine: Engine = Depends(get_engine)
+) -> dict[str, Any]:
+    return _replay_page("replay_frames", window, engine)
+
+
+@app.get("/api/v1/replay/timeline")
+def replay_timeline(
+    window: ReplayWindow = Depends(), engine: Engine = Depends(get_engine)
+) -> dict[str, Any]:
+    return _replay_page("replay_timeline", window, engine)
 
 
 # Muss zuletzt stehen: der Catch-all würde sonst die API-Routen verdecken.

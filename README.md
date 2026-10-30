@@ -126,6 +126,72 @@ Die K1-Runden müssen vorher aus den bereinigten Szenen erzeugt und in die
 Datenbank geschrieben werden. Das bestehende `build_k1_rounds(engine)` erledigt
 diesen Teil; die API lädt selbst keine Rohdaten.
 
+### Match Replay
+
+Abschnitt 6 von `src/spengler_pipeline/db/schema.sql` enthält die Replay-Tabellen
+und die View `replay_timeline`. Bei einer bestehenden Datenbank mit bereits
+vorhandener `replay_frames` ergänzt `backend/migrations/003_match_replay.sql`
+nur die fehlenden Objekte; vorhandene Tabellen und Daten bleiben erhalten.
+
+Der Replay-Import ist ein eigenständiges lokales Skript:
+
+```bash
+# Nur lokal prüfen, noch nicht importieren:
+python src/spengler_pipeline/export/replay_players.py --csv /lokaler/pfad/events.csv
+
+# Nur beim Erstimport in vollständig leere Zieltabellen:
+python src/spengler_pipeline/export/replay_players.py --csv /lokaler/pfad/events.csv --apply
+
+# Vorhandenen Import prüfen (nur Zeilenzahlen und aggregierter Spielstand):
+python src/spengler_pipeline/export/replay_players.py --verify-db
+```
+
+Es verwendet standardmäßig den Container `fan_quest_db`, Benutzer und Datenbank
+`fan_quest`. Optionen: `--container`, `--db-user`, `--db-name`, `--match-date`,
+`--home-team`, `--away-team`. Die Teamzuordnung vor dem Import lokal verifizieren.
+Vertrauliche CSV-Dateien bleiben lokal. Das Skript führt weder Migrationen noch
+einen Reset aus und verweigert den Import in bereits befüllte Zieltabellen.
+
+Der Import befüllt `events`, `replay_frames`, `replay_players`,
+`replay_event_details` und `replay_match_info` gemeinsam in einer Transaktion.
+`shot_scenes` wird nicht befüllt; entsprechende Timeline-Felder bleiben ohne
+separaten Schussimport `null`. `stats_player_id` bleibt bis zu einer verifizierten
+Zuordnung zu `player_stats` ebenfalls `null`.
+
+`spengler-pipeline --save-to-db` speichert weiterhin nur `player_stats` und ruft
+den Replay-Import nicht auf. Der Replay-Import verwendet die ursprüngliche
+CSV-Zeilenreihenfolge für `event_index`; der bestehende Pipeline-Adapter entfernt
+dagegen Duplikate. Event-IDs dieser beiden Wege dürfen daher nicht ungeprüft
+miteinander verknüpft werden.
+
+Nach dem Start des Backends sind diese lesenden Endpunkte verfügbar:
+
+| Endpunkt | Ergebnis |
+| --- | --- |
+| `GET /api/v1/replay/match` | Datum und Home/Away-Teamnamen; 404 ohne Matchdatensatz |
+| `GET /api/v1/replay/players` | Tracking-Spieler mit optionaler Trikotnummer und Statistik-ID |
+| `GET /api/v1/replay/frames` | Event-Snapshots mit gemessenen Spielerpositionen |
+| `GET /api/v1/replay/timeline` | Events und kumulierter Home/Away-Spielstand |
+
+Spieler lassen sich mit `?team=Home` oder `?team=Away` filtern. Frames und Timeline
+akzeptieren `from_timestamp_ms`, `to_timestamp_ms` (inklusive Unix-Millisekunden)
+und `limit` (Standard 200, maximal 1000). Sie liefern
+`{"items": [...], "next_cursor": {...}}`. Für die nächste Seite beide Werte aus
+`next_cursor` als `after_timestamp_ms` und `after_event_index` mitsenden und einen
+gegebenen Zeitbereich beibehalten. `next_cursor: null` bedeutet Ende. Die
+Sortierung nach Zeitstempel und Event-ID verhindert ausgelassene Events bei
+gleichen Zeitstempeln. Ohne Frames ist `items` leer.
+
+`players` in einem Frame ist ein JSON-Array mit `id`, `team`, `x`, `y`.
+Koordinaten sind Meter relativ zur Eismitte, keine Bildschirmkoordinaten.
+Frames sind Event-Snapshots, keine lückenlose Aufzeichnung. Fehlende Positionen
+bleiben ein leeres Array. Die Timeline zählt nur `Goal`-Events für den Spielstand,
+nicht zusätzlich Schüsse mit `ShotResult=Goal`.
+
+Beispiel: `http://127.0.0.1:8000/api/v1/replay/frames?limit=100`.
+Alle Endpunkte sind auch unter `/docs` sichtbar. Die Frontend-Darstellung der
+Eisfläche und Spielerkreise wird separat umgesetzt.
+
 ### Spielerkarten
 
 Die Seite `/players` (Link auf „My Team“) zeigt pro Spieler eine Karte mit
