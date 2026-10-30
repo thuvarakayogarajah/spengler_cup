@@ -101,6 +101,47 @@ def test_match_and_player_mapping(client: TestClient) -> None:
     assert client.get("/api/v1/replay/players", params={"team": "other"}).status_code == 422
 
 
+def test_team_name_migration_preserves_events_positions_and_scores(client: TestClient) -> None:
+    engine = app.dependency_overrides[get_engine]()
+    migration = (
+        Path(__file__).parents[1] / "backend/migrations/004_replay_team_names.sql"
+    ).read_text()
+    statement = re.search(r"UPDATE public\.replay_match_info.*?;", migration, re.S)
+    assert statement is not None
+    sql = statement.group().replace("public.", "").replace("DATE '2025-12-31'", "'2025-12-31'")
+    with engine.begin() as connection:
+        connection.execute(
+            text("""
+            UPDATE replay_match_info SET match_date = '2025-12-31',
+                home_team_name = 'U.S. Collegiate Selects', away_team_name = 'HC Davos'
+        """)
+        )
+        originals = {
+            name: connection.execute(text(f"SELECT * FROM {name}")).all()
+            for name in ("events", "replay_frames", "replay_players", "replay_timeline")
+        }
+        assert connection.execute(text(sql)).rowcount == 1
+        assert connection.execute(text(sql)).rowcount == 0
+        for name, rows in originals.items():
+            assert connection.execute(text(f"SELECT * FROM {name}")).all() == rows
+    match = client.get("/api/v1/replay/match").json()
+    assert match["home_team_name"] == "HC Davos"
+    assert match["away_team_name"] == "U.S. Collegiate Selects"
+
+
+def test_team_name_migration_leaves_other_match_metadata_alone(client: TestClient) -> None:
+    engine = app.dependency_overrides[get_engine]()
+    migration = (
+        Path(__file__).parents[1] / "backend/migrations/004_replay_team_names.sql"
+    ).read_text()
+    statement = re.search(r"UPDATE public\.replay_match_info.*?;", migration, re.S)
+    assert statement is not None
+    sql = statement.group().replace("public.", "").replace("DATE '2025-12-31'", "'2025-12-31'")
+    with engine.begin() as connection:
+        assert connection.execute(text(sql)).rowcount == 0
+    assert client.get("/api/v1/replay/match").json()["home_team_name"] == "Example Home"
+
+
 @pytest.mark.parametrize("resource", ["frames", "timeline"])
 def test_cursor_handles_equal_timestamps_without_losing_events(
     client: TestClient, resource: str

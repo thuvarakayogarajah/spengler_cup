@@ -380,8 +380,8 @@ def main() -> None:
     parser.add_argument("--db-user", default="fan_quest")
     parser.add_argument("--db-name", default="fan_quest")
     parser.add_argument("--match-date", default="2025-12-31")
-    parser.add_argument("--home-team", default="U.S. Collegiate Selects")
-    parser.add_argument("--away-team", default="HC Davos")
+    parser.add_argument("--home-team", default="HC Davos")
+    parser.add_argument("--away-team", default="U.S. Collegiate Selects")
     args = parser.parse_args()
 
     if args.verify_db:

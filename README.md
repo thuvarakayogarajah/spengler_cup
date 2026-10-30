@@ -190,6 +190,12 @@ python src/spengler_pipeline/export/replay_players.py --verify-db
 Es verwendet standardmäßig den Container `fan_quest_db`, Benutzer und Datenbank
 `fan_quest`. Optionen: `--container`, `--db-user`, `--db-name`, `--match-date`,
 `--home-team`, `--away-team`. Die Teamzuordnung vor dem Import lokal verifizieren.
+Für das aktuelle Match ist die Zuordnung bestätigt: **Home = HC Davos,
+Away = U.S. Collegiate Selects**. Bei einem Import mit den früher vertauschten
+Vorgaben korrigiert `backend/migrations/004_replay_team_names.sql` ausschließlich
+die Teamnamen in `replay_match_info`. Die gespeicherten Home/Away-Kennzeichen
+von Events und Positionen bleiben unverändert. Vorhandene Spielerstatistiken
+und bereits erzeugte K1-Runden werden durch diese Migration nicht verändert.
 Vertrauliche CSV-Dateien bleiben lokal. Das Skript führt weder Migrationen noch
 einen Reset aus und verweigert den Import in bereits befüllte Zieltabellen.
 
