@@ -1,3 +1,4 @@
+# === Python & Tools ===
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -11,20 +12,33 @@ htmlcov/
 venv/
 dist/
 build/
-data/processed/*.json
-!data/processed/.gitkeep
 .env
 .ipynb_checkpoints/
-report.html
+.DS_Store
+
+# === Profiling & Reports ===
+report*.html
 *profiling*.html
 
-# Rohdaten und grosse generierte Dateien nicht ins Git
-data/tier1_data/*
-!data/tier1_data/.gitkeep
+# === Medien ===
 *.mp4
-report*.html
+
+# === Generische Datenformate (global blockiert) ===
 *.csv
 *.parquet
 *.xlsx
+*.xls
 *.sqlite
-.DS_Store
+
+# === Spezifische Daten-Ordner (Absolut sicher blockiert) ===
+# Blockiert den kompletten notebooks & data Ordner inklusive aller Inhalte
+notebooks/
+data/
+
+# Blockiert verarbeitete JSON-Daten (erlaubt nur die .gitkeep)
+data/processed/*.json
+!data/processed/.gitkeep
+
+# Blockiert Rohdaten (erlaubt nur die .gitkeep)
+data/tier1_data/*
+!data/tier1_data/.gitkeep
