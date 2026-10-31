@@ -31,5 +31,4 @@ report*.html
 .DS_Store
 
 # Videos und geschnittene Clips (gross, reproduzierbar)
-Video/*
-!Video/timestamp.txt
+Video/
