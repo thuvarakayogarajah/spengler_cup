@@ -22,9 +22,13 @@ report.html
 data/tier1_data/*
 !data/tier1_data/.gitkeep
 *.mp4
+!assets/clips/*.mp4
 report*.html
 *.csv
 *.parquet
 *.xlsx
 *.sqlite
 .DS_Store
+
+# Videos und geschnittene Clips (gross, reproduzierbar)
+Video/

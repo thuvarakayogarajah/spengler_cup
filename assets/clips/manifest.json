@@ -1,0 +1,149 @@
+[
+ {
+  "scene": "p1_0189_saved",
+  "period": 1,
+  "match_clock_s": 189,
+  "result": "saved",
+  "xg": 0.193
+ },
+ {
+  "scene": "p1_0619_saved",
+  "period": 1,
+  "match_clock_s": 619,
+  "result": "saved",
+  "xg": 0.228
+ },
+ {
+  "scene": "p1_0674_goal",
+  "period": 1,
+  "match_clock_s": 674,
+  "result": "goal",
+  "xg": 0.066
+ },
+ {
+  "scene": "p1_0804_goal",
+  "period": 1,
+  "match_clock_s": 804,
+  "result": "goal",
+  "xg": 0.402
+ },
+ {
+  "scene": "p1_0888_goal",
+  "period": 1,
+  "match_clock_s": 888,
+  "result": "goal",
+  "xg": 0.122
+ },
+ {
+  "scene": "p1_0912_blocked",
+  "period": 1,
+  "match_clock_s": 912,
+  "result": "blocked",
+  "xg": 0.046
+ },
+ {
+  "scene": "p1_0995_blocked",
+  "period": 1,
+  "match_clock_s": 995,
+  "result": "blocked",
+  "xg": 0.075
+ },
+ {
+  "scene": "p2_0133_blocked",
+  "period": 2,
+  "match_clock_s": 133,
+  "result": "blocked",
+  "xg": 0.03
+ },
+ {
+  "scene": "p2_0234_goal",
+  "period": 2,
+  "match_clock_s": 234,
+  "result": "goal",
+  "xg": 0.153
+ },
+ {
+  "scene": "p2_0275_blocked",
+  "period": 2,
+  "match_clock_s": 275,
+  "result": "blocked",
+  "xg": 0.095
+ },
+ {
+  "scene": "p2_0361_saved",
+  "period": 2,
+  "match_clock_s": 361,
+  "result": "saved",
+  "xg": 0.215
+ },
+ {
+  "scene": "p2_0622_saved",
+  "period": 2,
+  "match_clock_s": 622,
+  "result": "saved",
+  "xg": 0.432
+ },
+ {
+  "scene": "p2_0662_goal",
+  "period": 2,
+  "match_clock_s": 662,
+  "result": "goal",
+  "xg": 0.067
+ },
+ {
+  "scene": "p2_0820_goal",
+  "period": 2,
+  "match_clock_s": 820,
+  "result": "goal",
+  "xg": 0.256
+ },
+ {
+  "scene": "p2_0881_saved",
+  "period": 2,
+  "match_clock_s": 881,
+  "result": "saved",
+  "xg": 0.198
+ },
+ {
+  "scene": "p2_1061_saved",
+  "period": 2,
+  "match_clock_s": 1061,
+  "result": "saved",
+  "xg": 0.253
+ },
+ {
+  "scene": "p3_0371_blocked",
+  "period": 3,
+  "match_clock_s": 371,
+  "result": "blocked",
+  "xg": 0.056
+ },
+ {
+  "scene": "p3_0475_saved",
+  "period": 3,
+  "match_clock_s": 475,
+  "result": "saved",
+  "xg": 0.334
+ },
+ {
+  "scene": "p3_0571_saved",
+  "period": 3,
+  "match_clock_s": 571,
+  "result": "saved",
+  "xg": 0.201
+ },
+ {
+  "scene": "p3_0919_goal",
+  "period": 3,
+  "match_clock_s": 919,
+  "result": "goal",
+  "xg": 0.012
+ },
+ {
+  "scene": "p3_1006_goal",
+  "period": 3,
+  "match_clock_s": 1006,
+  "result": "goal",
+  "xg": 0.118
+ }
+]
