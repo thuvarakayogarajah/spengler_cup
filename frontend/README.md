@@ -15,8 +15,31 @@ My Team and the leaderboard do not assign a team to guests. Colours belonging
 to actual match teams, player cards and standings still describe those teams.
 This is demo-profile personalization, not account authentication.
 
+Team themes use dark tinted backgrounds, subtle ambient gradients and translucent
+glass panels. The shared palette in `src/lib/fanProfile.ts` supplies surfaces,
+accents and glow colours; `src/themeGlass.css` applies the treatment only below
+`data-team-theme` roots. `fan-glass` marks content panels, and `fan-glass-nav`
+marks navigation. HCD uses blue/yellow accents aligned with its mascot. Neutral
+Cup pages keep their matte black/yellow/ice look. Rink surfaces and team-specific
+player-card data colours are retained. Reduced-transparency preferences and
+browsers without backdrop blur get opaque panel backgrounds.
+
+Colour roles are consistent across the themes: `accentSoft` supplies readable
+team-colour labels such as **Next challenge** (blue for HCD/MAN/USC, red for SCL,
+green for FHC/ILV). `accent` supplies action buttons, the hero question mark and
+the fan-name highlight: yellow for HCD/SCL/ILV, red for MAN/USC/FHC. Older `volt`
+utilities inside a team-themed page inherit this action accent rather than
+forcing Cup yellow. The neutral Cup palette and welcome page retain their
+yellow/ice colours. The Home **Goal or Not?** hero keeps square corners.
+
 Run the profile-state regression checks with `npm run test:profile` (Node 24,
 also used by the Docker frontend build).
+
+Beginner and Expert are both available from the start in onboarding and on
+the Knowledge Level page. There is no minimum score, 300-point unlock or
+automatic promotion. The saved level can be changed at any time and is kept
+even for a neutral guest without a completed team profile. Points-based
+progression is deferred until the team agrees its rules.
 
 ## Run everything with Docker
 
@@ -93,8 +116,8 @@ explanation does not change replay time or start another timer.
 Texts are registered centrally in `src/lib/infoQuests.ts`. Every topic has a
 required `default` explanation and optional `variants.beginner` and
 `variants.expert` texts. `InfoQuest` reuses `readFanProfile().level` and refreshes
-it when opened. Missing variants always fall back to `default`; guests use
-the existing beginner fallback. The clocks topic includes the previously
+it when opened. Missing variants always fall back to `default`; visitors without
+a saved level default to Beginner. The clocks topic includes the previously
 specified expert explanation. Topics without specialized text remain shared.
 Onboarding and the Knowledge Level page keep their existing behaviour. No new mode selection,
 automatic opening, quiz, points or badge system is introduced. For example:

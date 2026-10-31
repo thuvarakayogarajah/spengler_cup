@@ -2,8 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { CUP_MASCOT, fanThemeStyle, getFanTheme, readFanProfile } from "../../lib/fanProfile";
 
-// Frontend demo: colours are design placeholders and can be adjusted later.
-// The IDs match the team values saved during onboarding.
+// Shared themes follow the team IDs saved during onboarding.
 type IconName =
   | "home"
   | "trophy"
@@ -153,12 +152,12 @@ export default function HomePage() {
   });
 
   return (
-    <main
+    <main data-team-theme={profile.team ?? undefined}
       style={themeStyles}
       className="min-h-svh grain bg-[var(--page)] text-paper lg:grid lg:grid-cols-[245px_minmax(0,1fr)]"
     >
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-svh flex-col overflow-y-auto border-r border-white/10 bg-[var(--sidebar)] px-4 py-7 lg:flex">
+      <aside className="fan-glass-nav sticky top-0 hidden h-svh flex-col overflow-y-auto border-r border-white/10 bg-[var(--sidebar)] px-4 py-7 lg:flex">
         <div className="mb-9 px-3">
           <img
             src="/images/background/mountain_white.png"
@@ -166,13 +165,13 @@ export default function HomePage() {
             className="h-12 w-28 object-contain object-left"
           />
           <p className="display mt-2 text-xl text-paper">
-            Hitsch<span className="text-volt">.</span><br />Fan Quest
+            Hitsch<span className="text-[var(--accent)]">.</span><br />Fan Quest
           </p>
         </div>
         <nav aria-label="Main navigation" className="flex flex-col gap-1">
           {navItems}
         </nav>
-        <div className="mt-auto border border-white/10 bg-[var(--surface)] p-3">
+        <div className="fan-glass mt-auto border border-white/10 bg-[var(--surface)] p-3">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-[var(--accent-soft)]">
               <Icon name="users" size={22} />
@@ -185,7 +184,7 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => navigate(profile.hasProfile ? "/onboarding/confirm" : "/onboarding/nickname")}
-            className="arrow-link mt-3 w-full justify-center rounded-full bg-volt px-3 py-2 text-xs text-ink hover:bg-paper"
+            className="arrow-link mt-3 w-full justify-center rounded-full bg-[var(--accent)] px-3 py-2 text-xs text-ink hover:bg-[var(--accent-hover)]"
           >
             {profile.hasProfile ? "Your profile" : "Set up your profile"} <span className="arrow" aria-hidden="true">→</span>
           </button>
@@ -202,7 +201,7 @@ export default function HomePage() {
                 alt=""
                 className="h-8 w-20 object-contain object-left"
               />
-              <p className="display text-sm text-paper sm:text-base">Hitsch<span className="text-volt">.</span>Fan Quest</p>
+              <p className="display text-sm text-paper sm:text-base">Hitsch<span className="text-[var(--accent)]">.</span>Fan Quest</p>
             </div>
             <div className="hidden lg:block">
               <p className="tag text-[var(--accent-soft)]">● Spengler Cup Davos 2026</p>
@@ -228,7 +227,7 @@ export default function HomePage() {
             >
               <Icon name="user" />
               {!profile.hasProfile && (
-                <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-volt text-[11px] font-black text-ink ring-2 ring-[var(--page)]">
+                <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--accent)] text-[11px] font-black text-ink ring-2 ring-[var(--page)]">
                   !
                 </span>
               )}
@@ -244,7 +243,7 @@ export default function HomePage() {
         {/* Persistent mobile navigation, including space for the home indicator. */}
         <nav
           aria-label="Main navigation"
-          className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 gap-1 border-t border-white/10 bg-[var(--sidebar)] px-2 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] lg:hidden"
+          className="fan-glass-nav fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 gap-1 border-t border-white/10 bg-[var(--sidebar)] px-2 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] lg:hidden"
         >
           {navItems}
         </nav>
@@ -273,7 +272,7 @@ export default function HomePage() {
           </div>
 
           {/* Hero: mascot stays on the right, even at narrow widths */}
-          <section className="grain grid min-h-[260px] grid-cols-[minmax(0,1fr)_minmax(128px,42%)] items-center overflow-hidden border border-white/10 bg-[var(--surface)] sm:min-h-[320px]">
+          <section className="home-challenge-hero fan-glass grain grid min-h-[260px] grid-cols-[minmax(0,1fr)_minmax(128px,42%)] items-center overflow-hidden border border-white/10 bg-[var(--surface)] sm:min-h-[320px]">
             <div className="relative z-10 min-w-0 px-4 py-5 sm:px-7 lg:px-9">
               <p className="tag text-[var(--accent-soft)]">● Next challenge</p>
               <h2 className="display mt-3 text-[clamp(2rem,5.5vw,5rem)]">
@@ -285,7 +284,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => profile.hasProfile ? navigate("/challenges") : openRegistration()}
-                className="arrow-link mt-5 min-h-12 justify-center rounded-full bg-volt px-5 py-3 text-sm text-ink transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper sm:px-7"
+                className="arrow-link mt-5 min-h-12 justify-center rounded-full bg-[var(--accent)] px-5 py-3 text-sm text-ink transition-colors hover:bg-[var(--accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper sm:px-7"
               >
                 {profile.hasProfile ? "Explore challenges" : "Set up & play"} <span className="arrow"><Icon name="arrow" size={18} /></span>
               </button>
@@ -309,7 +308,7 @@ export default function HomePage() {
           {!profile.hasProfile && (
             <section
               aria-labelledby="unlock-heading"
-              className="relative mt-4 overflow-hidden rounded-md border border-white/10 bg-[var(--surface)] px-5 py-6 sm:px-7"
+              className="fan-glass relative mt-4 overflow-hidden rounded-md border border-white/10 bg-[var(--surface)] px-5 py-6 sm:px-7"
             >
               <span
                 aria-hidden="true"

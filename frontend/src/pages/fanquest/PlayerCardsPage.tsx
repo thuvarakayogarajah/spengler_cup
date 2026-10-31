@@ -106,14 +106,14 @@ export default function PlayerCardsPage() {
   });
 
   return (
-    <main style={cssTheme} className="min-h-svh grain bg-[var(--page)] text-paper lg:grid lg:grid-cols-[245px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-svh flex-col overflow-y-auto border-r border-white/10 bg-[var(--sidebar)] px-4 py-7 lg:flex">
+    <main data-team-theme={profile.team ?? undefined} style={cssTheme} className="min-h-svh grain bg-[var(--page)] text-paper lg:grid lg:grid-cols-[245px_minmax(0,1fr)]">
+      <aside className="fan-glass-nav sticky top-0 hidden h-svh flex-col overflow-y-auto border-r border-white/10 bg-[var(--sidebar)] px-4 py-7 lg:flex">
         <div className="mb-9 px-3">
           <img src="/images/background/mountain_white.png" alt="" className="h-12 w-28 object-contain object-left" />
           <p className="display mt-2 text-xl text-paper">Hitsch<span className="text-volt">.</span><br />Fan Quest</p>
         </div>
         <nav aria-label="Main navigation" className="flex flex-col gap-1">{navItems}</nav>
-        <div className="mt-auto border border-white/10 bg-[var(--surface)] p-3">
+        <div className="fan-glass mt-auto border border-white/10 bg-[var(--surface)] p-3">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-[var(--accent-soft)]"><Icon name="users" /></span>
             <div className="min-w-0">
@@ -139,7 +139,7 @@ export default function PlayerCardsPage() {
           </div>
           <img src="/images/background/spengler_cup.png" alt="Spengler Cup Davos" className="h-12 w-12 object-contain sm:h-14 sm:w-14" />
         </header>
-        <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 gap-1 border-t border-white/15 bg-[var(--sidebar)] px-2 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] lg:hidden">{navItems}</nav>
+        <nav aria-label="Main navigation" className="fan-glass-nav fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 gap-1 border-t border-white/15 bg-[var(--sidebar)] px-2 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] lg:hidden">{navItems}</nav>
 
         <div className="stagger mx-auto max-w-[1180px] space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">

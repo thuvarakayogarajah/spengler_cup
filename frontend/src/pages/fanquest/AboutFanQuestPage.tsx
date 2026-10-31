@@ -56,7 +56,7 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
 
 const steps: { icon: IconName; number: string; title: string; text: string }[] = [
   { icon: "users", number: "01", title: "Pick your team", text: "Choose one of the six teams and make Fan Quest your own with team colours and a matching Hitsch." },
-  { icon: "brain", number: "02", title: "Choose your level", text: "Start with beginner-friendly explanations and unlock deeper insights as you progress." },
+  { icon: "brain", number: "02", title: "Choose your level", text: "Choose Beginner or Expert explanations from the start, and switch whenever you like." },
   { icon: "target", number: "03", title: "Play in the breaks", text: "Predict moments and answer quick hockey questions during short breaks and intermissions." },
   { icon: "trophy", number: "04", title: "Support your team", text: "Earn points for your fan profile and compare fan-team performance on the leaderboard." },
 ];
@@ -109,15 +109,15 @@ export default function AboutFanQuestPage() {
   });
 
   return (
-    <main style={cssTheme} className="min-h-svh grain bg-[var(--page)] text-paper lg:grid lg:grid-cols-[245px_minmax(0,1fr)]">
+    <main data-team-theme={profile.team ?? undefined} style={cssTheme} className="min-h-svh grain bg-[var(--page)] text-paper lg:grid lg:grid-cols-[245px_minmax(0,1fr)]">
       {/* Sidebar — consistent with the other overview pages. */}
-      <aside className="sticky top-0 hidden h-svh flex-col overflow-y-auto border-r border-white/10 bg-[var(--sidebar)] px-4 py-7 lg:flex">
+      <aside className="fan-glass-nav sticky top-0 hidden h-svh flex-col overflow-y-auto border-r border-white/10 bg-[var(--sidebar)] px-4 py-7 lg:flex">
         <div className="mb-9 px-3">
           <img src="/images/background/mountain_white.png" alt="" className="h-12 w-28 object-contain object-left" />
           <p className="display mt-2 text-xl text-paper">Hitsch<span className="text-volt">.</span><br />Fan Quest</p>
         </div>
         <nav aria-label="Main navigation" className="flex flex-col gap-1">{navigation}</nav>
-        <div className="mt-auto border border-white/10 bg-[var(--surface)] p-3">
+        <div className="fan-glass mt-auto border border-white/10 bg-[var(--surface)] p-3">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-[var(--accent-soft)]"><Icon name="users" size={22} /></div>
             <div className="min-w-0">
@@ -146,7 +146,7 @@ export default function AboutFanQuestPage() {
           </div>
           <img src="/images/background/spengler_cup.png" alt="Spengler Cup Davos" className="h-12 w-12 object-contain sm:h-14 sm:w-14" />
         </header>
-        <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 gap-1 border-t border-white/15 bg-[var(--sidebar)] px-2 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] lg:hidden">{navigation}</nav>
+        <nav aria-label="Main navigation" className="fan-glass-nav fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 gap-1 border-t border-white/15 bg-[var(--sidebar)] px-2 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] lg:hidden">{navigation}</nav>
 
         <div className="stagger mx-auto max-w-[1180px] space-y-5">
           <div>
@@ -156,7 +156,7 @@ export default function AboutFanQuestPage() {
           </div>
 
           {/* Hero: white-on-dark, Hitsch on the right on all viewport widths. */}
-          <section className="grid min-h-[255px] grid-cols-[minmax(0,1fr)_minmax(100px,33%)] items-center overflow-hidden rounded-md border border-white/15 bg-[var(--surface)] sm:min-h-[305px]">
+          <section className="fan-glass grid min-h-[255px] grid-cols-[minmax(0,1fr)_minmax(100px,33%)] items-center overflow-hidden rounded-md border border-white/15 bg-[var(--surface)] sm:min-h-[305px]">
             <div className="min-w-0 px-4 py-7 sm:px-7 lg:px-9">
               <span className="inline-flex rounded-full border border-white/20 bg-[var(--raised)] px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--accent-soft)]">A fan-first experience</span>
               <h3 className="mt-4 max-w-xl text-2xl font-black leading-tight tracking-tight sm:text-4xl">Feel the action.<br /><span className="text-[var(--accent)]">Understand the game.</span></h3>
@@ -184,7 +184,7 @@ export default function AboutFanQuestPage() {
             </div>
             <div className="grid grid-cols-2 gap-2 sm:gap-3">
               {steps.map((step) => (
-                <article key={step.number} className="flex min-w-0 flex-col rounded-md border border-white/15 bg-[var(--surface)] p-3 [overflow-wrap:anywhere] sm:p-5">
+                <article key={step.number} className="fan-glass flex min-w-0 flex-col rounded-md border border-white/15 bg-[var(--surface)] p-3 [overflow-wrap:anywhere] sm:p-5">
                   <div className="flex items-center justify-between">
                     <span className="flex h-11 w-11 items-center justify-center rounded-md bg-[var(--raised)] text-[var(--accent)]"><Icon name={step.icon} size={23} /></span>
                     <span className="text-xl font-black text-[var(--accent-soft)]">{step.number}</span>
@@ -197,7 +197,7 @@ export default function AboutFanQuestPage() {
           </section>
 
           {/* Timing overview */}
-          <section aria-labelledby="when-to-play" className="rounded-md border border-white/15 bg-[var(--surface)] p-3 sm:p-7">
+          <section aria-labelledby="when-to-play" className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-3 sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="tag text-[var(--accent-soft)]">GAME-DAY EXPERIENCE</p>
@@ -227,7 +227,7 @@ export default function AboutFanQuestPage() {
 
           {/* Knowledge personalization + draft scoring */}
           <div className="grid gap-4 xl:grid-cols-2">
-            <section className="flex flex-col rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
+            <section className="fan-glass flex flex-col rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
               <p className="tag text-[var(--accent-soft)]">PERSONALIZED LEARNING</p>
               <h3 className="mt-2 text-2xl font-extrabold">One moment. Two perspectives.</h3>
               <p className="mt-2 text-sm leading-relaxed text-paper/75">Everyone can explore the same game situation. Hitsch adjusts how it is explained.</p>
@@ -244,7 +244,7 @@ export default function AboutFanQuestPage() {
               <button type="button" onClick={() => navigate("/knowledge-level")} className="mt-auto inline-flex min-h-11 items-center gap-2 self-start pt-5 text-sm font-bold text-[var(--accent)] hover:underline">Compare knowledge levels <Icon name="arrow" size={17} /></button>
             </section>
 
-            <section className="flex flex-col rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
+            <section className="fan-glass flex flex-col rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
               <p className="tag text-[var(--accent-soft)]">FAIR & TRANSPARENT</p>
               <h3 className="mt-2 text-2xl font-extrabold">How points are intended to work</h3>
               <p className="mt-2 text-sm leading-relaxed text-paper/75">Our scoring system is still a proposal. The current playable prototype uses simplified demo points.</p>
@@ -293,7 +293,7 @@ export default function AboutFanQuestPage() {
           </section>
 
           {/* Functional FAQ accordion */}
-          <section aria-labelledby="faq-title" className="rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
+          <section aria-labelledby="faq-title" className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-md bg-[var(--raised)] text-[var(--accent)]"><Icon name="help" size={23}/></div>
               <div>
@@ -326,7 +326,7 @@ export default function AboutFanQuestPage() {
           </section>
 
           {/* CTA */}
-          <section className="flex flex-col gap-4 rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+          <section className="fan-glass flex flex-col gap-4 rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
             <div>
               <p className="tag text-[var(--accent-soft)]">YOUR QUEST STARTS HERE</p>
               <h3 className="mt-2 text-2xl font-extrabold">Ready to see hockey differently?</h3>

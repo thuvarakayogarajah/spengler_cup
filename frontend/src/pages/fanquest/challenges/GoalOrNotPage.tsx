@@ -113,14 +113,14 @@ export default function GoalOrNotPage() {
   ));
 
   return (
-    <main style={cssTheme} className="min-h-svh grain bg-[var(--page)] text-paper lg:grid lg:grid-cols-[245px_minmax(0,1fr)]">
-      <aside className="hidden min-h-svh flex-col border-r border-white/10 bg-[var(--sidebar)] px-4 py-7 lg:flex">
+    <main data-team-theme={profile.team ?? undefined} style={cssTheme} className="min-h-svh grain bg-[var(--page)] text-paper lg:grid lg:grid-cols-[245px_minmax(0,1fr)]">
+      <aside className="fan-glass-nav hidden min-h-svh flex-col border-r border-white/10 bg-[var(--sidebar)] px-4 py-7 lg:flex">
         <div className="mb-9 px-3">
           <img src="/images/background/mountain_white.png" alt="" className="h-12 w-28 object-contain object-left" />
           <p className="display mt-2 text-xl text-paper">Hitsch<span className="text-volt">.</span><br />Fan Quest</p>
         </div>
         <nav aria-label="Main navigation" className="flex flex-col gap-1">{nav}</nav>
-        <div className="mt-auto border border-white/10 bg-[var(--surface)] p-3">
+        <div className="fan-glass mt-auto border border-white/10 bg-[var(--surface)] p-3">
           <p className="truncate text-sm font-bold">{profile.nickname}</p>
           <p className="mt-1 text-xs text-paper/75">{theme.name} · {profile.level === "expert" ? "Expert" : "Beginner"}</p>
           <p className="mt-3 rounded-md bg-white/10 px-3 py-2 text-center text-xs font-semibold">Frontend demo</p>
@@ -146,7 +146,7 @@ export default function GoalOrNotPage() {
             <span aria-hidden="true">←</span> Back to Challenges
           </button>
 
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-white/15 bg-[var(--surface)] px-4 py-3">
+          <div className="fan-glass mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-white/15 bg-[var(--surface)] px-4 py-3">
             <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
               <span className="rounded-md bg-[var(--accent)] px-3 py-1.5 text-ink">2025 FINAL REPLAY</span>
               <span className="rounded-md bg-white/10 px-3 py-1.5">Practice round · 2026 experience preview</span>
@@ -155,7 +155,7 @@ export default function GoalOrNotPage() {
           </div>
 
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(230px,0.42fr)]">
-            <section aria-labelledby="question-heading" className="min-w-0 rounded-md border border-white/15 bg-[var(--surface)] p-4 sm:p-6">
+            <section aria-labelledby="question-heading" className="fan-glass min-w-0 rounded-md border border-white/15 bg-[var(--surface)] p-4 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="tag text-[var(--accent-soft)]">Power-play prediction</p>
                 <span className="text-xs font-semibold text-paper/75">Question 1 of 1 · Demo</span>
@@ -213,7 +213,7 @@ export default function GoalOrNotPage() {
             </section>
 
             <aside className="min-w-0 space-y-4">
-              <section className="overflow-hidden rounded-md border border-white/15 bg-[var(--surface)]">
+              <section className="fan-glass overflow-hidden rounded-md border border-white/15 bg-[var(--surface)]">
                 <div className="grid grid-cols-[minmax(0,1fr)_minmax(86px,35%)] items-end gap-1 px-4 pt-4">
                   <div className="min-w-0 self-center">
                     <p className="tag text-[var(--accent-soft)]">Hitsch says</p>
@@ -224,7 +224,7 @@ export default function GoalOrNotPage() {
                 </div>
               </section>
 
-              <section className="rounded-md border border-white/15 bg-[var(--surface)] p-4">
+              <section className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-4">
                 <h3 className="text-sm font-extrabold">Knowledge view</h3>
                 <p className="mt-1 text-xs text-paper/75">Compare how the same moment is explained.</p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
@@ -247,7 +247,7 @@ export default function GoalOrNotPage() {
                 <p className="mt-2 text-[11px] text-paper/75">View switch is for demonstrating both explanation styles; it does not change your saved level.</p>
               </section>
 
-              <section className="rounded-md border border-white/15 bg-[var(--surface)] p-4">
+              <section className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-4">
                 <h3 className="text-sm font-extrabold">Round status</h3>
                 <div className="mt-3 flex items-center justify-between gap-3 text-sm">
                   <span className="text-paper/75">Response</span><span className="font-bold">{resolved ? "Submitted" : "Not submitted"}</span>

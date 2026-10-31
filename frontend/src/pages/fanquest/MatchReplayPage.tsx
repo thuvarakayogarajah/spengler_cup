@@ -112,7 +112,7 @@ export default function MatchReplayPage() {
   const awayColors = replayTeamColors(awayName, "Away");
   const teamStyles = {
     ...fanThemeStyle(getFanTheme(profile.team)),
-    "--replay-border": profile.team ? getFanTheme(profile.team).surfaceRaised : "#34363b",
+    "--replay-border": "var(--glass-border)",
     "--replay-home-fill": homeColors.fill,
     "--replay-home-trim": homeColors.trim,
     "--replay-away-fill": awayColors.fill,
@@ -188,7 +188,7 @@ export default function MatchReplayPage() {
   }, [data, period]);
 
   return (
-    <main className="replay-page" style={teamStyles}>
+    <main data-team-theme={profile.team ?? undefined} className="replay-page" style={teamStyles}>
       <TopBar />
       <div className="replay-content">
         <nav aria-label="Breadcrumb" className="replay-breadcrumb">
@@ -203,7 +203,7 @@ export default function MatchReplayPage() {
           <span className="replay-badge">Historical replay · Not live</span>
         </header>
 
-        <section className="replay-scoreboard" aria-label="Match score at selected event">
+        <section className="replay-scoreboard fan-glass" aria-label="Match score at selected event">
           <div><span className="tag"><i className="replay-dot home" /> Home</span><h2>{homeName}</h2></div>
           <div className="replay-score">
             <strong>{event?.home_score ?? "—"}<span>:</span>{event?.away_score ?? "—"}</strong>
@@ -220,7 +220,7 @@ export default function MatchReplayPage() {
         )}
 
         <div className="replay-layout">
-          <section className="replay-viewer" aria-label="Match replay player" aria-busy={loading}>
+          <section className="replay-viewer fan-glass" aria-label="Match replay player" aria-busy={loading}>
             <div className="replay-viewer-header">
               <h2 className="tag">On the ice</h2>
               <span>{loading ? `Loading match${loadedCount ? ` · ${loadedCount} events` : "…"}` : frame ? positions.length ? `${positions.length} recorded players` : "Player positions unavailable for this moment" : "No recorded snapshots"}</span>

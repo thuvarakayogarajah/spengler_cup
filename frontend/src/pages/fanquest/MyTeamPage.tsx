@@ -106,15 +106,15 @@ export default function MyTeamPage() {
   });
 
   return (
-    <main style={themeStyle} className="min-h-svh grain bg-[var(--page)] text-paper lg:grid lg:grid-cols-[245px_minmax(0,1fr)]">
+    <main data-team-theme={profile.team ?? undefined} style={themeStyle} className="min-h-svh grain bg-[var(--page)] text-paper lg:grid lg:grid-cols-[245px_minmax(0,1fr)]">
       {/* Sidebar — consistent with existing dashboard pages */}
-      <aside className="sticky top-0 hidden h-svh flex-col overflow-y-auto border-r border-white/10 bg-[var(--sidebar)] px-4 py-7 lg:flex">
+      <aside className="fan-glass-nav sticky top-0 hidden h-svh flex-col overflow-y-auto border-r border-white/10 bg-[var(--sidebar)] px-4 py-7 lg:flex">
         <div className="mb-9 px-3">
           <img src="/images/background/mountain_white.png" alt="" className="h-12 w-28 object-contain object-left" />
           <p className="display mt-2 text-xl text-paper">Hitsch<span className="text-volt">.</span><br />Fan Quest</p>
         </div>
         <nav aria-label="Main navigation" className="flex flex-col gap-1">{navItems}</nav>
-        <div className="mt-auto border border-white/10 bg-[var(--surface)] p-3">
+        <div className="fan-glass mt-auto border border-white/10 bg-[var(--surface)] p-3">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-[var(--accent-soft)]"><Icon name="users" size={22} /></div>
             <div className="min-w-0">
@@ -143,7 +143,7 @@ export default function MyTeamPage() {
           </div>
           <img src="/images/background/spengler_cup.png" alt="Spengler Cup Davos" className="h-12 w-12 object-contain sm:h-14 sm:w-14" />
         </header>
-        <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 gap-1 border-t border-white/15 bg-[var(--sidebar)] px-2 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] lg:hidden">{navItems}</nav>
+        <nav aria-label="Main navigation" className="fan-glass-nav fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 gap-1 border-t border-white/15 bg-[var(--sidebar)] px-2 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] lg:hidden">{navItems}</nav>
 
         <div className="stagger mx-auto max-w-[1180px] space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -156,7 +156,7 @@ export default function MyTeamPage() {
           </div>
 
           {/* Hero — Hitsch stays on the right across screen widths */}
-          <section className="grid min-h-[250px] grid-cols-[minmax(0,1fr)_minmax(95px,33%)] items-center overflow-hidden rounded-md border border-white/15 bg-[var(--surface)] sm:min-h-[300px]">
+          <section className="fan-glass grid min-h-[250px] grid-cols-[minmax(0,1fr)_minmax(95px,33%)] items-center overflow-hidden rounded-md border border-white/15 bg-[var(--surface)] sm:min-h-[300px]">
             <div className="relative z-10 min-w-0 px-4 py-6 sm:px-7 lg:px-9">
               <div className="mb-4 flex items-center gap-3">
                 <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-md p-2 shadow-sm sm:h-20 sm:w-20 ${teamId ? "bg-white" : "bg-ink"}`}>
@@ -209,7 +209,7 @@ export default function MyTeamPage() {
 
           <div className="grid gap-4 xl:grid-cols-[1.25fr_0.75fr]">
             {/* Group standings/roster is a fixed participant list, NOT a ranking */}
-            <section className="rounded-md border border-white/15 bg-[var(--surface)] p-4 sm:p-6">
+            <section className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-4 sm:p-6">
               <div className="mb-4">
                 <p className="tag text-[var(--accent-soft)]">{team.group ? `GROUP ${team.group.toUpperCase()}` : "SPENGLER CUP"}</p>
                 <h3 className="mt-1 text-xl font-extrabold">{teamId ? "Your group" : "Choose your team"}</h3>
@@ -229,7 +229,7 @@ export default function MyTeamPage() {
               </div>
             </section>
 
-            <section className="flex flex-col rounded-md border border-white/15 bg-[var(--surface)] p-4 sm:p-6">
+            <section className="fan-glass flex flex-col rounded-md border border-white/15 bg-[var(--surface)] p-4 sm:p-6">
               <p className="tag text-[var(--accent-soft)]">FAN SUPPORT</p>
               <h3 className="mt-2 text-xl font-extrabold">Make your support count.</h3>
               <p className="mt-3 text-sm leading-relaxed text-paper/75">Fans from all six teams take part in challenges. The Fan Duel compares teams by average points per participating fan.</p>

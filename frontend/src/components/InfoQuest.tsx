@@ -55,7 +55,7 @@ export default function InfoQuest({ topic, label = "Learn more" }: Props) {
     }}>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v6m0-10v.1" /></svg>
     </button>
-    {open && createPortal(<dialog ref={dialog} id={dialogId} className="info-quest-dialog" style={fanThemeStyle(getFanTheme(profile.team))} aria-labelledby={titleId} aria-describedby={contentId} onCancel={(event) => { event.preventDefault(); setOpen(false); }} onClose={() => setOpen(false)} onClick={(event) => {
+    {open && createPortal(<dialog ref={dialog} id={dialogId} data-team-theme={profile.team ?? undefined} className="info-quest-dialog" style={fanThemeStyle(getFanTheme(profile.team))} aria-labelledby={titleId} aria-describedby={contentId} onCancel={(event) => { event.preventDefault(); setOpen(false); }} onClose={() => setOpen(false)} onClick={(event) => {
       if (event.target !== event.currentTarget) return;
       const rect = event.currentTarget.getBoundingClientRect();
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) setOpen(false);

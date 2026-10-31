@@ -18,7 +18,7 @@ type Props = {
 
 function ReplayPlayersPanel({ positions, players, selectedId, onSelect, homeName, awayName, level, renderExpertDetails }: Props) {
   const selected = selectedReplayPlayer(positions, players, selectedId);
-  return <aside className="replay-roster" aria-label="Players in selected snapshot">
+  return <aside className="replay-roster fan-glass" aria-label="Players in selected snapshot">
     <p className="tag replay-eyebrow">The lineup</p>
     <div className="replay-roster-heading"><h2 className="display">Who's on the ice?</h2><InfoQuest topic="rinkMarkers" label="Explain the player circles and list" /></div>
     <p className="replay-roster-intro">Players with recorded positions at this moment. Select a circle or name to highlight the same player in both views.</p>

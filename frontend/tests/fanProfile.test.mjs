@@ -42,6 +42,23 @@ test("blocked browser storage falls back to a neutral visitor", () => {
   assert.equal(profile.hasProfile, false);
 });
 
+test("a guest can keep Expert selected without activating a team theme", () => {
+  const values = { level: "expert" };
+  const source = storage(values);
+  const profile = readFanProfile(source);
+  assert.equal(profile.level, "expert");
+  assert.equal(profile.hasProfile, false);
+  assert.equal(profile.team, null);
+  assert.equal(getFanTheme(profile.team), NEUTRAL_THEME);
+  assert.equal(readFanProfile(source).level, "expert");
+  values.level = "beginner";
+  assert.equal(readFanProfile(source).level, "beginner");
+});
+
+test("a guest with an invalid saved level still defaults to Beginner", () => {
+  assert.equal(readFanProfile(storage({ level: "unknown" })).level, "beginner");
+});
+
 test("an incomplete saved profile resolves to neutral styling and the Cup mascot", () => {
   const profile = readFanProfile(storage({ team: "hcd" }));
   const theme = getFanTheme(profile.team);

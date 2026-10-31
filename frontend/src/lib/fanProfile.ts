@@ -37,7 +37,8 @@ export function readFanProfile(storage?: Pick<Storage, "getItem">): FanProfile {
     const team = source.getItem("hitsch-fan-quest.team");
     const level = source.getItem("hitsch-fan-quest.level");
     if (!nickname || !isTeamId(team) || (level !== "beginner" && level !== "expert")) {
-      return guest;
+      // Knowledge level is freely selectable even before the team profile is complete.
+      return { ...guest, level: level === "expert" ? "expert" : "beginner" };
     }
     // A complete demo profile enables team styling; this is not account authentication.
     return { nickname, team, level, hasProfile: true };
@@ -55,62 +56,69 @@ export type FanTheme = {
   surfaceRaised: string;
   accent: string;
   accentSoft: string;
+  glow?: string;
 };
 
 export const TEAM_THEMES: Record<TeamId, FanTheme> = {
   hcd: {
     name: "HC Davos",
-    page: "#07162D",
-    sidebar: "#081B33",
-    surface: "#102B4B",
-    surfaceRaised: "#18395B",
-    accent: "#E6B93D",
-    accentSoft: "#4CCDDD",
+    page: "#090F1D",
+    sidebar: "#0B1322EB",
+    surface: "#111E32BD",
+    surfaceRaised: "#1B2C43E6",
+    accent: "#F4D032",
+    accentSoft: "#93BBFF",
+    glow: "#205FC4",
   },
   scl: {
     name: "SCL Tigers",
-    page: "#20161B",
-    sidebar: "#2B1820",
-    surface: "#40222C",
-    surfaceRaised: "#552C35",
+    page: "#170E13",
+    sidebar: "#1A1116EB",
+    surface: "#2B1922BD",
+    surfaceRaised: "#3B2630E6",
     accent: "#F5C849",
     accentSoft: "#FF7886",
+    glow: "#B72C49",
   },
   man: {
     name: "Adler Mannheim",
-    page: "#071D38",
-    sidebar: "#0A305A",
-    surface: "#124A78",
-    surfaceRaised: "#1D6090",
-    accent: "#59D3E8",
-    accentSoft: "#F07D86",
+    page: "#09131D",
+    sidebar: "#0D1925EB",
+    surface: "#12283ABD",
+    surfaceRaised: "#193B50E6",
+    accent: "#F07881",
+    accentSoft: "#8DBBFF",
+    glow: "#1878AF",
   },
   usc: {
     name: "U.S. Collegiate Selects",
-    page: "#171528",
-    sidebar: "#241D3A",
-    surface: "#352943",
-    surfaceRaised: "#473556",
+    page: "#100F18",
+    sidebar: "#15131FEB",
+    surface: "#242132BD",
+    surfaceRaised: "#342C43E6",
     accent: "#F16A71",
     accentSoft: "#A8C9FF",
+    glow: "#774454",
   },
   fhc: {
     name: "Frölunda HC",
-    page: "#10271F",
-    sidebar: "#123227",
-    surface: "#204637",
-    surfaceRaised: "#2A5846",
+    page: "#0A1512",
+    sidebar: "#0D1B17EB",
+    surface: "#142E24BD",
+    surfaceRaised: "#214234E6",
     accent: "#F17679",
     accentSoft: "#9ADEB4",
+    glow: "#217550",
   },
   ilv: {
     name: "Ilves Tampere",
-    page: "#14251F",
-    sidebar: "#193427",
-    surface: "#294835",
-    surfaceRaised: "#345841",
+    page: "#10170F",
+    sidebar: "#152015EB",
+    surface: "#243322BD",
+    surfaceRaised: "#33452AE6",
     accent: "#F0C94C",
     accentSoft: "#9FE2A5",
+    glow: "#647C34",
   },
 };
 
@@ -132,5 +140,15 @@ export function fanThemeStyle(theme: FanTheme): CSSProperties {
     "--raised": theme.surfaceRaised,
     "--accent": theme.accent,
     "--accent-soft": theme.accentSoft,
+    "--accent-hover": theme.glow ? `color-mix(in srgb, ${theme.accent} 88%, white)` : "#ecebe6",
+    "--theme-atmosphere": theme.glow
+      ? `radial-gradient(ellipse at 88% 0%, ${theme.glow}38, transparent 62%), radial-gradient(ellipse at 12% 36%, ${theme.accent}0c, transparent 55%)`
+      : "none",
+    "--glass-sheen": "linear-gradient(145deg, #ffffff0a, #ffffff00 55%)",
+    "--glass-shadow": "inset 0 1px 0 #ffffff0b, 0 18px 48px #00000024",
+    "--glass-blur": "blur(14px) saturate(115%)",
+    "--glass-border": theme.glow ? "#ffffff1f" : "#34363b",
+    "--surface-opaque": theme.surface.slice(0, 7),
+    "--sidebar-opaque": theme.sidebar.slice(0, 7),
   } as CSSProperties;
 }

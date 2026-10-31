@@ -166,15 +166,15 @@ export default function ChallengesPage() {
   if (challengeId && !selectedChallenge) return <Navigate to="/challenges" replace />;
 
   return (
-    <main style={cssTheme} className="min-h-svh grain bg-[var(--page)] text-paper lg:grid lg:grid-cols-[245px_minmax(0,1fr)]">
+    <main data-team-theme={profile.team ?? undefined} style={cssTheme} className="min-h-svh grain bg-[var(--page)] text-paper lg:grid lg:grid-cols-[245px_minmax(0,1fr)]">
       {/* Desktop sidebar - same structure as HomePage */}
-      <aside className="sticky top-0 hidden h-svh flex-col overflow-y-auto border-r border-white/10 bg-[var(--sidebar)] px-4 py-7 lg:flex">
+      <aside className="fan-glass-nav sticky top-0 hidden h-svh flex-col overflow-y-auto border-r border-white/10 bg-[var(--sidebar)] px-4 py-7 lg:flex">
         <div className="mb-9 px-3">
           <img src="/images/background/mountain_white.png" alt="" className="h-12 w-28 object-contain object-left" />
           <p className="display mt-2 text-xl text-paper">Hitsch<span className="text-volt">.</span><br />Fan Quest</p>
         </div>
         <nav aria-label="Main navigation" className="flex flex-col gap-1">{navItems}</nav>
-        <div className="mt-auto border border-white/10 bg-[var(--surface)] p-3">
+        <div className="fan-glass mt-auto border border-white/10 bg-[var(--surface)] p-3">
           <p className="truncate text-sm font-bold">{profile.nickname}</p>
           <p className="mt-1 text-xs text-paper/75">{theme.name} · {profile.level === "expert" ? "Expert" : "Beginner"}</p>
           <p className="mt-3 rounded-md bg-white/10 px-3 py-2 text-center text-xs font-semibold text-paper/75">Frontend demo</p>
@@ -231,7 +231,7 @@ export default function ChallengesPage() {
             />
           </div>
         </header>
-        <nav aria-label="Main navigation" className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 gap-1 border-t border-white/15 bg-[var(--sidebar)] px-2 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] lg:hidden">{navItems}</nav>
+        <nav aria-label="Main navigation" className="fan-glass-nav fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 gap-1 border-t border-white/15 bg-[var(--sidebar)] px-2 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] lg:hidden">{navItems}</nav>
         {notificationsOpen && <p className="mb-4 rounded-md border border-white/15 bg-[var(--surface)] p-3 text-sm" role="status">No notifications are connected in this demo yet.</p>}
 
         <div className="stagger mx-auto max-w-[1180px]">
@@ -242,20 +242,20 @@ export default function ChallengesPage() {
               <h2 className="display mt-1 text-2xl sm:text-4xl">Play. Predict. Earn.</h2>
               <p className="mt-2 text-base text-paper/75">Short games for hockey breaks. Bigger rounds for intermissions.</p>
             </div>
-            <div className="flex w-28 flex-col items-center gap-1 rounded-md border border-white/15 bg-[var(--surface)] px-2 py-2 text-center sm:w-auto sm:flex-row sm:gap-2 sm:px-3 sm:text-left">
+            <div className="fan-glass flex w-28 flex-col items-center gap-1 rounded-md border border-white/15 bg-[var(--surface)] px-2 py-2 text-center sm:w-auto sm:flex-row sm:gap-2 sm:px-3 sm:text-left">
               <img src={selectedTeam ? `/images/logos/${selectedTeam}_logo.png` : CUP_LOGO} alt="" className="h-8 w-8 shrink-0 object-contain sm:h-10 sm:w-10" />
               <div className="min-w-0"><p className="text-xs text-paper/75 sm:text-sm">{selectedTeam ? "Playing for" : "Neutral mode"}</p><p className="max-w-[160px] text-sm font-bold leading-snug break-words sm:text-base">{theme.name}</p></div>
             </div>
           </div>
 
           {/* Important separation between planned 2026 experience and replay source */}
-          <div className="mb-5 flex flex-wrap items-center gap-2 rounded-md border border-[var(--accent-soft)]/30 bg-[var(--surface)] px-4 py-3 text-base">
+          <div className="fan-glass mb-5 flex flex-wrap items-center gap-2 rounded-md border border-[var(--accent-soft)]/30 bg-[var(--surface)] px-4 py-3 text-base">
             <Icon name="info" size={19} />
             <p><strong>Replay demo:</strong> Challenge flow for the 2026 Fan Quest, illustrated using 2025 match concepts. Times and unlocks below are simulated.</p>
           </div>
 
           {/* Mascot always to the right, even on narrower layouts */}
-          <section className="grid min-h-[215px] grid-cols-[minmax(0,1fr)_minmax(95px,31%)] items-center overflow-hidden rounded-md border border-white/15 bg-[var(--surface)] sm:min-h-[245px]">
+          <section className="fan-glass grid min-h-[215px] grid-cols-[minmax(0,1fr)_minmax(95px,31%)] items-center overflow-hidden rounded-md border border-white/15 bg-[var(--surface)] sm:min-h-[245px]">
             <div className="relative z-10 min-w-0 py-6 pl-4 pr-1 sm:pl-7 lg:pl-9">
               <p className="tag text-[var(--accent-soft)]">Made for match breaks</p>
               <h3 className="display mt-3 text-[clamp(1.6rem,4.6vw,4rem)]">Pause the game.<br /><span className="text-[var(--accent)]">Start the quest.</span></h3>
@@ -273,7 +273,7 @@ export default function ChallengesPage() {
           </section>
 
           {/* Demo controls: explicit simulation, not a live feed */}
-          <section aria-labelledby="demo-heading" className="mt-5 rounded-md border border-white/15 bg-[var(--surface)] p-4 sm:p-5">
+          <section aria-labelledby="demo-heading" className="fan-glass mt-5 rounded-md border border-white/15 bg-[var(--surface)] p-4 sm:p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2"><Icon name="sliders" size={20} /><h3 id="demo-heading" className="text-lg font-extrabold">Demo match controls</h3></div>
               <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-bold text-paper/75">SIMULATION · NOT LIVE</span>
@@ -383,9 +383,9 @@ export default function ChallengesPage() {
             </section>
           )}
 
-          {notice && <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-white/20 bg-[var(--surface)] p-4 text-base"><span>{notice}</span><button type="button" onClick={() => setNotice("")} className="rounded-md border border-white/30 px-3 py-2 text-sm font-bold hover:bg-white/10">Dismiss</button></div>}
+          {notice && <div role="status" className="fan-glass mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-white/20 bg-[var(--surface)] p-4 text-base"><span>{notice}</span><button type="button" onClick={() => setNotice("")} className="rounded-md border border-white/30 px-3 py-2 text-sm font-bold hover:bg-white/10">Dismiss</button></div>}
 
-          {!selectedChallenge && <section className="mt-7 rounded-md border border-white/10 bg-[var(--surface)] px-5 py-4">
+          {!selectedChallenge && <section className="fan-glass mt-7 rounded-md border border-white/10 bg-[var(--surface)] px-5 py-4">
             <p className="text-base font-extrabold">More game ideas — later</p>
             <div className="mt-3 flex flex-wrap gap-2 text-sm font-semibold text-paper/75">
               {['Tempo Check', 'Rule Blitz', 'Danger Ranking'].map((name) => <span key={name} className="rounded-full border border-white/20 bg-white/5 px-3 py-2">{name} · planned</span>)}
