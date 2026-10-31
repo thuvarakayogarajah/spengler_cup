@@ -7,6 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "test:profile": "node --test tests/fanProfile.test.mjs",
+    "test:replay": "node --test tests/replayPlayback.test.mjs",
+    "test:timeline": "node --test tests/replayTimeline.test.mjs",
+    "test:info": "node --test tests/infoQuest.test.mjs",
     "lint": "oxlint",
     "preview": "vite preview"
   },

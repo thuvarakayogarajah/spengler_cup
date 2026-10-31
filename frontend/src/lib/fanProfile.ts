@@ -18,10 +18,12 @@ export function isTeamId(value: string | null): value is TeamId {
   return TEAM_IDS.some((team) => team === value);
 }
 
+export type KnowledgeLevel = "beginner" | "expert";
+
 type FanProfile = {
   team: TeamId | null;
   nickname: string;
-  level: "beginner" | "expert";
+  level: KnowledgeLevel;
   hasProfile: boolean;
 };
 

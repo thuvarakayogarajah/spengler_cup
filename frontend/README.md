@@ -60,10 +60,120 @@ npm run dev -- --host 127.0.0.1 --port 5174 --strictPort
 
 Open `http://127.0.0.1:5174/replay` for the match replay, or choose
 **My Team → Open match replay**. This page displays recorded player positions
-as circles on a 60 × 30 metre rink. Use **Previous**, **Next event**, or the
-snapshot slider to explore events. Clicking a circle or roster entry selects
-the player. Known jersey numbers are shown; unknown numbers remain dots.
-The page loads more snapshots when **Next event** reaches the end of a page.
+as circles on a 60 × 30 metre rink. **Play/Pause** is directly above the ice;
+the speed selector offers 0.25× through 16×. At 1×, one second of recorded
+time takes one second, including recorded gaps and breaks. Replay time starts
+at 0:00 at the first snapshot; the scoreboard separately shows the recorded
+event clock. The time slider covers the entire recording and can be used
+while playing or paused. All snapshot/timeline pages load before playback.
+The segmented selector above the playback controls offers **Full Game**,
+**1st**, **2nd**, **3rd**, and any recorded extra periods. Switching sections pauses playback and resets the
+slider to that section's first recorded event; it stops at the last recorded
+event. A period view excludes the breaks between periods but preserves its
+recorded stoppages. Match scores stay cumulative across periods. Periods
+without recordings are disabled; recorded extra periods are included when
+available. The timer is labelled **Recording Time** (relative to the selected
+section), and the scoreboard **Game Clock**. Both labels have an info icon
+that opens the shared clock explanation, with an optional expert text selected
+using the existing profile level, directly beside the clocks.
+
+**Who's on the ice?** lists only players in the current position snapshot,
+not the complete roster. Clicking a circle or list entry selects the same
+player in both views. Shared name/jersey formatting uses only valid recorded
+jersey numbers (integers 0–99), never player identifiers. Unknown numbers remain dots.
+
+### Reusable Info Quests
+
+`src/components/InfoQuest.tsx` provides an on-demand explanation using a native
+dialog for Escape, keyboard focus containment and returning focus to the info
+button. Desktop uses a compact panel anchored to the button; mobile uses a
+bottom sheet. Background clicks and the close button dismiss it. Opening an
+explanation does not change replay time or start another timer.
+
+Texts are registered centrally in `src/lib/infoQuests.ts`. Every topic has a
+required `default` explanation and optional `variants.beginner` and
+`variants.expert` texts. `InfoQuest` reuses `readFanProfile().level` and refreshes
+it when opened. Missing variants always fall back to `default`; guests use
+the existing beginner fallback. The clocks topic includes the previously
+specified expert explanation. Topics without specialized text remain shared.
+Onboarding and the Knowledge Level page keep their existing behaviour. No new mode selection,
+automatic opening, quiz, points or badge system is introduced. For example:
+
+```tsx
+<InfoQuest topic="clocks" label="Explain Game Clock and Recording Time" />
+```
+
+The first topics are `clocks` (used by both clock labels) and `rinkMarkers`
+(beside **Who's on the ice?**). Add another topic centrally with a standard explanation,
+then use its typed topic key wherever the explanation is needed.
+
+Run `npm run test:info` for synthetic-only content/profile, jersey-number and
+team-colour checks, optional-text fallbacks and snapshot-based player selection.
+Existing profile, replay and timeline checks remain
+`test:profile`, `test:replay` and `test:timeline`; `npm run build` also runs TypeScript.
+
+### One replay for both levels
+
+`MatchReplayPage` keeps the same rink, event timeline, controls and single
+playback clock for every level. `ReplayPlayersPanel` displays the current
+snapshot using the page's shared player selection and recorded metadata.
+It accepts an optional `renderExpertDetails(selection)` callback for future
+approved statistics. That callback is used only for an expert profile and a
+player present in the current snapshot. The page does not supply it yet,
+so no expert statistics are shown or fetched and no placeholder values exist.
+
+Before expanding Expert, agree which additional explanations and statistics
+are useful, their verified data fields and whether they describe the selected
+event, period or whole match. Then supply the player-details callback and add
+optional topic texts. More demanding challenges can use the existing level
+setting and shared challenge pages once the team has agreed the content.
+No second replay player, additional timer, rewards system or database schema
+is introduced by this preparation.
+
+Replay team labels still come from `/api/v1/replay/match`; colours follow the
+team names independently of Home/Away. Existing migration `004_replay_team_names.sql`
+sets HC Davos as Home and USC as Away following the earlier confirmed mapping.
+This UI update does not reverse that mapping or change the migration; a conflicting
+dataset assignment needs separate confirmation without guessing from screen order.
+
+A black puck marks the available location of a puck-related event. Shot
+arrows connect recorded shot start/end coordinates, with gold highlighting
+for goal shots. Missing coordinates produce no marker or arrow. Players
+hold their recorded positions until the next snapshot; there is no continuous
+puck tracking or invented movement between events.
+
+Run `npm run test:replay` for clock, seeking, coordinate and pagination checks
+using artificial test records only.
+
+### Event timeline
+
+The event timeline below the rink shows up to six highlights around the current
+replay event. **See all events** expands a separate browser with combined period,
+multiple event-type and case-insensitive text filters. Search includes primary
+and secondary players, roster names/numbers, both teams, event types and recorded
+results/descriptions. Reset clears all filters. Results render 25 rows per page.
+The compact view follows the replay section; the expanded filters can search the
+whole match without moving the replay.
+
+Select an event row to seek to its exact recorded moment and pause. Use its
+**▶** button to play from up to three seconds before the event and scroll back
+to the ice. A highlighted selection identifies the chosen event while the rink,
+clock and cumulative score follow the existing playback clock. When viewing a
+single period, selecting an event in another period opens that period; lead-in
+is clamped to the first available snapshot in that section. Events with equal
+timestamps are ordered by event ID and can be individually selected while paused.
+
+The existing `/api/v1/replay/timeline` response already contains the optional
+detail fields needed here; no new endpoint or database change is required.
+Missing names/details stay absent rather than being filled with mockup content.
+
+Run `npm run test:timeline` for synthetic-only filter, ordering, lead-in and
+seek/pause tests, including 0.5×, 1×, 2×, 4× and restoring the score when rewinding.
+To try the UI locally with the Docker backend already running, use `npm run dev`
+from `frontend/` and open `/replay` on the URL Vite prints. Expand **See all
+events**, combine two type chips with a period and player search, reset the
+filters, then compare a row click (pause) with its **▶** button (play). Also try
+seeking backwards and selecting events from a different period.
 
 The backend must run separately on port 8000 using the same local PostgreSQL
 database as the replay import. From the repository root, in another terminal:

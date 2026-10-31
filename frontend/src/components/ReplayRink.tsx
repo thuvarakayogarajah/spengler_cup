@@ -1,18 +1,31 @@
-import { useId } from "react";
+import { memo, useId } from "react";
 import { rinkPosition, type PlayerPosition, type ReplayPlayer } from "../replay/api";
+import type { RinkPoint, ShotTrace } from "../replay/playback";
+import { playerPresentation } from "../replay/players";
 
 type Props = {
   positions: PlayerPosition[];
   players: Map<string, ReplayPlayer>;
   selectedId: string | null;
   onSelect: (id: string) => void;
+  puck?: RinkPoint | null;
+  shot?: ShotTrace | null;
 };
 
-export default function ReplayRink({ positions, players, selectedId, onSelect }: Props) {
+function ReplayRink({ positions, players, selectedId, onSelect, puck, shot }: Props) {
   const clipId = useId();
+  const arrowId = useId();
+  const shotStart = shot ? rinkPosition(shot.start.x, shot.start.y) : null;
+  const shotEnd = shot ? rinkPosition(shot.end.x, shot.end.y) : null;
+  const shotColor = shot?.goal ? "#a66b00" : shot?.team
+    ? `var(--replay-${shot.team.toLowerCase()}-fill, #233d56)` : "#233d56";
+  const puckPoint = puck ? rinkPosition(puck.x, puck.y) : null;
   return (
     <svg viewBox="-2 -2 64 34" className="replay-rink" aria-label="Ice rink with recorded player positions">
-      <defs><clipPath id={clipId}><rect width="60" height="30" rx="8.5" /></clipPath></defs>
+      <defs>
+        <clipPath id={clipId}><rect width="60" height="30" rx="8.5" /></clipPath>
+        <marker id={arrowId} markerUnits="userSpaceOnUse" markerWidth="2" markerHeight="2" refX="1.8" refY="1" orient="auto" viewBox="0 0 2 2"><path d="M0 0 2 1 0 2Z" fill={shotColor} /></marker>
+      </defs>
       <rect x="-0.35" y="-0.35" width="60.7" height="30.7" rx="8.85" fill="#c4d5df" />
       <g clipPath={`url(#${clipId})`}>
         <rect width="60" height="30" fill="#f2f8fb" />
@@ -34,12 +47,21 @@ export default function ReplayRink({ positions, players, selectedId, onSelect }:
         <path d="M4 14H2.7v2H4M56 14h1.3v2H56" fill="none" stroke="#c4526a" strokeWidth="0.2" />
       </g>
       <rect width="60" height="30" rx="8.5" fill="none" stroke="#93aebe" strokeWidth="0.16" />
+      {shot && shotStart && shotEnd && (
+        <g role="img" aria-label={shot.goal ? "Goal shot path" : "Recorded shot path"} className="replay-shot-trace">
+          <title>Recorded shot start to end{shot.goal ? " · Goal" : ""}</title>
+          <line x1={shotStart.x} y1={shotStart.y} x2={shotEnd.x} y2={shotEnd.y} stroke="white" strokeWidth="0.65" strokeLinecap="round" />
+          <line x1={shotStart.x} y1={shotStart.y} x2={shotEnd.x} y2={shotEnd.y} stroke={shotColor} strokeWidth="0.3" strokeLinecap="round" markerEnd={`url(#${arrowId})`} />
+          <circle cx={shotStart.x} cy={shotStart.y} r="0.3" fill="white" stroke={shotColor} strokeWidth="0.15" />
+          {shot.goal && <circle cx={shotEnd.x} cy={shotEnd.y} r="1.25" fill="none" stroke="#c68c0a" strokeWidth="0.25" />}
+        </g>
+      )}
       {positions.map((position) => {
         const point = rinkPosition(position.x, position.y);
-        const player = players.get(position.id);
+        const player = playerPresentation(position.team, players.get(position.id));
         const selected = selectedId === position.id;
         const side = position.team.toLowerCase();
-        const label = `${player?.full_name || `${position.team} player`}${player?.jersey_number != null ? `, number ${player.jersey_number}` : ""}`;
+        const label = player.label;
         return (
           <g
             key={`${position.team}-${position.id}`}
@@ -61,12 +83,22 @@ export default function ReplayRink({ positions, players, selectedId, onSelect }:
             <circle r="1.45" fill="transparent" />
             <circle className="replay-marker-focus" r="1.18" fill="none" stroke="#111f35" strokeWidth="0.15" opacity={selected ? 1 : 0} />
             <circle r="0.86" fill={`var(--replay-${side}-fill, ${position.team === "Home" ? "#1465b8" : "#b63851"})`} stroke={`var(--replay-${side}-trim, #fff)`} strokeWidth="0.16" />
-            {player?.jersey_number != null
-              ? <text textAnchor="middle" dy="0.26" fill="white" fontSize="0.75" fontWeight="800">{player.jersey_number}</text>
+            {player.jerseyNumber != null
+              ? <text textAnchor="middle" dy="0.26" fill="white" fontSize="0.75" fontWeight="800">{player.jerseyNumber}</text>
               : <circle r="0.17" fill="white" />}
           </g>
         );
       })}
+      {puckPoint && (
+        <g role="img" aria-label="Puck at recorded event position" transform={`translate(${puckPoint.x} ${puckPoint.y})`} className="replay-puck">
+          <title>Puck / recorded event position</title>
+          <circle r="0.65" fill="white" fillOpacity="0.9" />
+          <ellipse rx="0.48" ry="0.34" fill="#111214" stroke="white" strokeWidth="0.08" />
+          <ellipse cy="-0.07" rx="0.3" ry="0.13" fill="#3b4652" />
+        </g>
+      )}
     </svg>
   );
 }
+
+export default memo(ReplayRink);
