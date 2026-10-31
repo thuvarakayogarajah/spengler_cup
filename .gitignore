@@ -23,6 +23,7 @@ report.html
 data/tier1_data/*
 !data/tier1_data/.gitkeep
 *.mp4
+!assets/clips/*.mp4
 report*.html
 *.csv
 *.parquet
