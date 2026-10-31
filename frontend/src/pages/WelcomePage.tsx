@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import TopBar from "../components/TopBar";
 import { PRELOADER_DONE_EVENT, isPreloading } from "../components/preloaderEvents";
 import { useNavigate } from "react-router";
+import { CUP_MASCOT } from "../lib/fanProfile";
 
 const features = [
   {
@@ -290,12 +291,12 @@ export default function WelcomePage() {
           </h1>
 
           <img
-            src="/images/mascots/welcome_mascot.png"
+            src={CUP_MASCOT}
             alt="Hitsch, the Spengler Cup hockey mascot"
-            width="1122"
-            height="1402"
+            width="1254"
+            height="1254"
             style={{ "--delay": "300ms" } as CSSProperties}
-            className="rise-slow pointer-events-none relative z-20 mx-auto mt-6 h-[clamp(220px,45svh,420px)] w-auto object-contain drop-shadow-[0_30px_40px_rgba(0,0,0,0.55)] sm:absolute sm:right-6 sm:bottom-0 sm:mt-0 sm:h-[min(78%,640px)] lg:right-14"
+            className="rise-slow pointer-events-none relative z-20 mx-auto mt-6 h-[clamp(220px,45svh,420px)] w-auto object-contain mix-blend-lighten drop-shadow-[0_30px_40px_rgba(0,0,0,0.55)] sm:absolute sm:right-6 sm:bottom-0 sm:mt-0 sm:h-[min(78%,640px)] lg:right-14"
           />
 
           <div

@@ -1,5 +1,6 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
+import { CUP_MASCOT, fanMascot, fanThemeStyle, getFanTheme, readFanProfile } from "../../lib/fanProfile";
 
 /**
  * Hitsch Fan Quest — Knowledge Level overview (frontend demo).
@@ -11,33 +12,13 @@ import { useNavigate } from "react-router";
  * - Both levels see the same game situations and use the same scoring rules.
  */
 
-type TeamId = "hcd" | "scl" | "man" | "usc" | "fhc" | "ilv";
 type Level = "beginner" | "expert";
 type IconName =
   | "home" | "trophy" | "chart" | "users" | "brain" | "info"
   | "arrow" | "lock" | "check" | "sparkles" | "target" | "shield" | "book";
 
-type TeamTheme = {
-  name: string;
-  page: string;
-  sidebar: string;
-  surface: string;
-  surfaceRaised: string;
-  accent: string;
-  accentSoft: string;
-};
-
 const UNLOCK_POINTS = 300;
 const STORAGE_KEY = "hitsch-fan-quest.level";
-
-const THEMES: Record<TeamId, TeamTheme> = {
-  hcd: { name: "HC Davos", page: "#07162D", sidebar: "#081B33", surface: "#102B4B", surfaceRaised: "#18395B", accent: "#E6B93D", accentSoft: "#4CCDDD" },
-  scl: { name: "SCL Tigers", page: "#20161B", sidebar: "#2B1820", surface: "#40222C", surfaceRaised: "#552C35", accent: "#F5C849", accentSoft: "#FF7886" },
-  man: { name: "Adler Mannheim", page: "#071D38", sidebar: "#0A305A", surface: "#124A78", surfaceRaised: "#1D6090", accent: "#59D3E8", accentSoft: "#F07D86" },
-  usc: { name: "U.S. Collegiate Selects", page: "#171528", sidebar: "#241D3A", surface: "#352943", surfaceRaised: "#473556", accent: "#F16A71", accentSoft: "#A8C9FF" },
-  fhc: { name: "Frölunda HC", page: "#10271F", sidebar: "#123227", surface: "#204637", surfaceRaised: "#2A5846", accent: "#F17679", accentSoft: "#9ADEB4" },
-  ilv: { name: "Ilves Tampere", page: "#14251F", sidebar: "#193427", surface: "#294835", surfaceRaised: "#345841", accent: "#F0C94C", accentSoft: "#9FE2A5" },
-};
 
 const MENU: { label: string; path: string; icon: IconName }[] = [
   { label: "Home", path: "/home", icon: "home" },
@@ -91,27 +72,14 @@ type KnowledgeLevelPageProps = {
 
 export default function KnowledgeLevelPage({ points }: KnowledgeLevelPageProps) {
   const navigate = useNavigate();
-  const [profile] = useState(() => ({
-    team: localStorage.getItem("hitsch-fan-quest.team") ?? "hcd",
-    nickname: localStorage.getItem("hitsch-fan-quest.nickname")?.trim() || "Guest fan",
-    initialLevel: localStorage.getItem(STORAGE_KEY) === "expert" ? "expert" as Level : "beginner" as Level,
-  }));
-  const [level, setLevel] = useState<Level>(profile.initialLevel);
-  const [preview, setPreview] = useState<Level>(profile.initialLevel);
+  const [profile] = useState(readFanProfile);
+  const [level, setLevel] = useState<Level>(profile.level);
+  const [preview, setPreview] = useState<Level>(profile.level);
   const [feedback, setFeedback] = useState("");
 
-  const teamId: TeamId = Object.prototype.hasOwnProperty.call(THEMES, profile.team)
-    ? profile.team as TeamId
-    : "hcd";
-  const team = THEMES[teamId];
-  const cssTheme = {
-    "--page": team.page,
-    "--sidebar": team.sidebar,
-    "--surface": team.surface,
-    "--raised": team.surfaceRaised,
-    "--accent": team.accent,
-    "--accent-soft": team.accentSoft,
-  } as CSSProperties;
+  const teamId = profile.team;
+  const team = getFanTheme(teamId);
+  const cssTheme = fanThemeStyle(team);
 
   const pointsConnected = typeof points === "number" && Number.isFinite(points) && points >= 0;
   const earned = pointsConnected ? Math.floor(points) : 0;
@@ -200,13 +168,13 @@ export default function KnowledgeLevelPage({ points }: KnowledgeLevelPageProps) 
             </div>
             <div className="flex h-full min-w-0 items-end justify-center pr-1 pt-5 sm:pr-4">
               <img
-                src={`/images/mascots/${teamId}_mascot1.png`}
-                alt={`Hitsch wearing ${team.name} colours`}
+                src={fanMascot(teamId)}
+                alt={teamId ? `Hitsch wearing ${team.name} colours` : "Hitsch, the neutral Spengler Cup mascot"}
                 onError={(event) => {
                   const picture = event.currentTarget;
-                  if (!picture.src.endsWith("/images/mascots/welcome_mascot.png")) picture.src = "/images/mascots/welcome_mascot.png";
+                  if (!picture.src.endsWith(CUP_MASCOT)) picture.src = CUP_MASCOT;
                 }}
-                className="max-h-[210px] w-full object-contain object-bottom sm:max-h-[265px]"
+                className={`max-h-[210px] w-full object-contain object-bottom sm:max-h-[265px] ${teamId ? "" : "mix-blend-lighten"}`}
               />
             </div>
           </section>

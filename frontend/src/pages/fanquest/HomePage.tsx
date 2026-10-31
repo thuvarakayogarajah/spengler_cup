@@ -1,9 +1,9 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
+import { CUP_MASCOT, fanThemeStyle, getFanTheme, readFanProfile } from "../../lib/fanProfile";
 
 // Frontend demo: colours are design placeholders and can be adjusted later.
 // The IDs match the team values saved during onboarding.
-type TeamId = "hcd" | "scl" | "man" | "usc" | "fhc" | "ilv";
 type IconName =
   | "home"
   | "trophy"
@@ -19,72 +19,7 @@ type IconName =
   | "shield"
   | "check";
 
-type TeamTheme = {
-  name: string;
-  page: string;
-  sidebar: string;
-  surface: string;
-  surfaceRaised: string;
-  accent: string;
-  accentSoft: string;
-};
 
-const TEAM_THEMES: Record<TeamId, TeamTheme> = {
-  hcd: {
-    name: "HC Davos",
-    page: "#07162D",
-    sidebar: "#081B33",
-    surface: "#102B4B",
-    surfaceRaised: "#18395B",
-    accent: "#E6B93D",
-    accentSoft: "#4CCDDD",
-  },
-  scl: {
-    name: "SCL Tigers",
-    page: "#20161B",
-    sidebar: "#2B1820",
-    surface: "#40222C",
-    surfaceRaised: "#552C35",
-    accent: "#F5C849",
-    accentSoft: "#FF7886",
-  },
-  man: {
-    name: "Adler Mannheim",
-    page: "#071D38",
-    sidebar: "#0A305A",
-    surface: "#124A78",
-    surfaceRaised: "#1D6090",
-    accent: "#59D3E8",
-    accentSoft: "#F07D86",
-  },
-  usc: {
-    name: "U.S. Collegiate Selects",
-    page: "#171528",
-    sidebar: "#241D3A",
-    surface: "#352943",
-    surfaceRaised: "#473556",
-    accent: "#F16A71",
-    accentSoft: "#A8C9FF",
-  },
-  fhc: {
-    name: "Frölunda HC",
-    page: "#10271F",
-    sidebar: "#123227",
-    surface: "#204637",
-    surfaceRaised: "#2A5846",
-    accent: "#F17679",
-    accentSoft: "#9ADEB4",
-  },
-  ilv: {
-    name: "Ilves Tampere",
-    page: "#14251F",
-    sidebar: "#193427",
-    surface: "#294835",
-    surfaceRaised: "#345841",
-    accent: "#F0C94C",
-    accentSoft: "#9FE2A5",
-  },
-};
 
 const MENU: { label: string; icon: IconName }[] = [
   { label: "Home", icon: "home" },
@@ -161,29 +96,15 @@ function RinkArt() {
 
 export default function HomePage() {
   const navigate = useNavigate();
-  const [profile] = useState(() => ({
-    team: localStorage.getItem("hitsch-fan-quest.team") ?? "hcd",
-    nickname: localStorage.getItem("hitsch-fan-quest.nickname")?.trim() || "Guest fan",
-    level: localStorage.getItem("hitsch-fan-quest.level") || "beginner",
-    registered: localStorage.getItem("hitsch-fan-quest.registered") === "true",
-  }));
+  const [profile] = useState(readFanProfile);
   const [notice, setNotice] = useState<string | null>(null);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
-  const selectedTeam = Object.prototype.hasOwnProperty.call(TEAM_THEMES, profile.team)
-    ? (profile.team as TeamId)
-    : "hcd";
-  const theme = TEAM_THEMES[selectedTeam];
+  const selectedTeam = profile.team;
+  const theme = getFanTheme(selectedTeam);
 
   // CSS custom properties allow the entire page to change as a single theme.
-  const themeStyles = {
-    "--page": theme.page,
-    "--sidebar": theme.sidebar,
-    "--surface": theme.surface,
-    "--raised": theme.surfaceRaised,
-    "--accent": theme.accent,
-    "--accent-soft": theme.accentSoft,
-  } as CSSProperties;
+  const themeStyles = fanThemeStyle(theme);
 
   const openRegistration = () => navigate("/onboarding/nickname");
 
@@ -258,15 +179,15 @@ export default function HomePage() {
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-bold">{profile.nickname}</p>
-              <p className="tag mt-1 text-muted">Guest mode · {profile.level === "expert" ? "Expert" : "Beginner"}</p>
+              <p className="tag mt-1 text-muted">{profile.hasProfile ? `Fan profile · ${profile.level === "expert" ? "Expert" : "Beginner"}` : "Guest mode"}</p>
             </div>
           </div>
           <button
             type="button"
-            onClick={openRegistration}
+            onClick={() => navigate(profile.hasProfile ? "/onboarding/confirm" : "/onboarding/nickname")}
             className="arrow-link mt-3 w-full justify-center rounded-full bg-volt px-3 py-2 text-xs text-ink hover:bg-paper"
           >
-            Register to play <span className="arrow" aria-hidden="true">→</span>
+            {profile.hasProfile ? "Your profile" : "Set up your profile"} <span className="arrow" aria-hidden="true">→</span>
           </button>
         </div>
       </aside>
@@ -300,13 +221,13 @@ export default function HomePage() {
             </button>
             <button
               type="button"
-              onClick={() => navigate(profile.registered ? "/onboarding/confirm" : "/onboarding/nickname")}
-              aria-label={profile.registered ? `Open profile for ${profile.nickname}` : `Profile for ${profile.nickname}: not registered. Register now`}
-              title={profile.registered ? profile.nickname : `${profile.nickname} · Register to play`}
+              onClick={() => navigate(profile.hasProfile ? "/onboarding/confirm" : "/onboarding/nickname")}
+              aria-label={profile.hasProfile ? `Open profile for ${profile.nickname}` : "Set up your fan profile"}
+              title={profile.hasProfile ? profile.nickname : "Set up your fan profile"}
               className="relative flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[var(--surface)] text-[var(--accent-soft)] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
             >
               <Icon name="user" />
-              {!profile.registered && (
+              {!profile.hasProfile && (
                 <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-volt text-[11px] font-black text-ink ring-2 ring-[var(--page)]">
                   !
                 </span>
@@ -341,11 +262,13 @@ export default function HomePage() {
                 Welcome, <span className="text-[var(--accent)]">{profile.nickname}</span>
               </p>
               <p className="mt-2 text-base text-paper/70">
-                Explore the Fan Quest. Your team: <strong className="text-paper">{theme.name}</strong>
+                {selectedTeam
+                  ? <>Explore the Fan Quest. Your team: <strong className="text-paper">{theme.name}</strong></>
+                  : "Explore the Fan Quest. Set up your profile to show your team colours."}
               </p>
             </div>
             <span className="tag rounded-full border border-white/20 px-3 py-1.5 text-paper/80">
-              Guest mode · Demo preview
+              {profile.hasProfile ? "Fan profile · Demo preview" : "Guest mode · Demo preview"}
             </span>
           </div>
 
@@ -361,29 +284,29 @@ export default function HomePage() {
               </p>
               <button
                 type="button"
-                onClick={openRegistration}
+                onClick={() => profile.hasProfile ? navigate("/challenges") : openRegistration()}
                 className="arrow-link mt-5 min-h-12 justify-center rounded-full bg-volt px-5 py-3 text-sm text-ink transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper sm:px-7"
               >
-                Register &amp; play <span className="arrow"><Icon name="arrow" size={18} /></span>
+                {profile.hasProfile ? "Explore challenges" : "Set up & play"} <span className="arrow"><Icon name="arrow" size={18} /></span>
               </button>
             </div>
             <div className="flex h-full min-w-0 items-end justify-center pt-2 sm:pr-2">
               <img
-                src={`/images/mascots/${selectedTeam}_mascot1.png`}
+                src={selectedTeam ? `/images/mascots/${selectedTeam}_mascot1.png` : CUP_MASCOT}
                 onError={(event) => {
                   const image = event.currentTarget;
-                  if (!image.src.endsWith("/images/mascots/welcome_mascot.png")) {
-                    image.src = "/images/mascots/welcome_mascot.png";
+                  if (!image.src.endsWith(CUP_MASCOT)) {
+                    image.src = CUP_MASCOT;
                   }
                 }}
-                alt={`Hitsch wearing ${theme.name} colours`}
-                className="max-h-[250px] w-full translate-y-4 object-contain object-bottom sm:max-h-[285px] sm:translate-y-6"
+                alt={selectedTeam ? `Hitsch wearing ${theme.name} colours` : "Hitsch, the neutral Spengler Cup mascot"}
+                className={`max-h-[250px] w-full translate-y-4 object-contain object-bottom sm:max-h-[285px] sm:translate-y-6 ${selectedTeam ? "" : "mix-blend-lighten"}`}
               />
             </div>
           </section>
 
           {/* Unlock card for guests (replaces the old guest notice) */}
-          {!profile.registered && (
+          {!profile.hasProfile && (
             <section
               aria-labelledby="unlock-heading"
               className="relative mt-4 overflow-hidden rounded-md border border-white/10 bg-[var(--surface)] px-5 py-6 sm:px-7"
@@ -429,7 +352,7 @@ export default function HomePage() {
                 Your points
               </div>
               <p className="display mt-4 text-4xl sm:text-6xl">0</p>
-              <p className="mt-auto pt-2 text-sm leading-snug text-ink/60">Register to start earning points.</p>
+              <p className="mt-auto pt-2 text-sm leading-snug text-ink/60">{profile.hasProfile ? "Play challenges to start earning points." : "Set up your profile to get started."}</p>
             </article>
 
             <article className="flex min-h-[190px] min-w-0 flex-col border border-paper-2 bg-paper p-2 text-ink sm:p-5">
@@ -439,16 +362,16 @@ export default function HomePage() {
               </div>
               <div className="mt-2 flex min-w-0 flex-col items-center gap-1 text-center md:flex-row md:gap-3 md:text-left">
                 <img
-                  src={`/images/logos/${selectedTeam}_logo.png`}
-                  alt={`${theme.name} logo`}
-                  className="h-10 w-10 shrink-0 object-contain sm:h-16 sm:w-16"
+                  src={selectedTeam ? `/images/logos/${selectedTeam}_logo.png` : "/images/background/spengler_cup.png"}
+                  alt={selectedTeam ? `${theme.name} logo` : "Spengler Cup logo"}
+                  className={`h-10 w-10 shrink-0 object-contain sm:h-16 sm:w-16 ${selectedTeam ? "" : "rounded-md bg-ink p-1"}`}
                 />
                 <div className="min-w-0">
-                  <p className="display text-sm break-words sm:text-base">{theme.name}</p>
-                  <p className="mt-1 text-xs text-ink/60 sm:text-sm">Team rank: —</p>
+                  <p className="display text-sm break-words sm:text-base">{selectedTeam ? theme.name : "No team selected"}</p>
+                  <p className="mt-1 text-xs text-ink/60 sm:text-sm">{selectedTeam ? "Team rank: —" : "Your colours. Your choice."}</p>
                 </div>
               </div>
-              <p className="mt-auto pt-2 text-sm leading-snug text-ink/60">Register to contribute to your team.</p>
+              <p className="mt-auto pt-2 text-sm leading-snug text-ink/60">{selectedTeam ? "Back your team in the challenges." : "Choose a team when setting up your profile."}</p>
             </article>
 
             <article className="flex min-h-[190px] min-w-0 flex-col border border-paper-2 bg-paper p-2 text-ink sm:p-5">

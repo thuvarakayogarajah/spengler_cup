@@ -1,5 +1,6 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
+import { CUP_MASCOT, fanMascot, fanThemeStyle, getFanTheme, readFanProfile } from "../../../lib/fanProfile";
 
 /**
  * Hitsch Fan Quest — Goal or Not? (self-contained frontend demo)
@@ -8,30 +9,9 @@ import { useNavigate } from "react-router";
  * Points are EXAMPLE points, stored only on this device and never submitted.
  */
 
-type TeamId = "hcd" | "scl" | "man" | "usc" | "fhc" | "ilv";
 type Answer = "goal" | "no-goal";
 type Level = "beginner" | "expert";
 type IconName = "home" | "trophy" | "chart" | "users" | "brain" | "info" | "arrow" | "check" | "refresh";
-
-type Theme = {
-  name: string;
-  page: string;
-  sidebar: string;
-  surface: string;
-  surfaceRaised: string;
-  accent: string;
-  accentSoft: string;
-};
-
-// Same keys and colours as the current ChallengesPage.tsx.
-const TEAM_THEMES: Record<TeamId, Theme> = {
-  hcd: { name: "HC Davos", page: "#07162D", sidebar: "#081B33", surface: "#102B4B", surfaceRaised: "#18395B", accent: "#E6B93D", accentSoft: "#4CCDDD" },
-  scl: { name: "SCL Tigers", page: "#20161B", sidebar: "#2B1820", surface: "#40222C", surfaceRaised: "#552C35", accent: "#F5C849", accentSoft: "#FF7886" },
-  man: { name: "Adler Mannheim", page: "#071D38", sidebar: "#0A305A", surface: "#124A78", surfaceRaised: "#1D6090", accent: "#59D3E8", accentSoft: "#F07D86" },
-  usc: { name: "U.S. Collegiate Selects", page: "#171528", sidebar: "#241D3A", surface: "#352943", surfaceRaised: "#473556", accent: "#F16A71", accentSoft: "#A8C9FF" },
-  fhc: { name: "Frölunda HC", page: "#10271F", sidebar: "#123227", surface: "#204637", surfaceRaised: "#2A5846", accent: "#F17679", accentSoft: "#9ADEB4" },
-  ilv: { name: "Ilves Tampere", page: "#14251F", sidebar: "#193427", surface: "#294835", surfaceRaised: "#345841", accent: "#F0C94C", accentSoft: "#9FE2A5" },
-};
 
 const MENU: { label: string; icon: IconName; path: string }[] = [
   { label: "Home", icon: "home", path: "/home" },
@@ -99,24 +79,13 @@ function loadSavedAnswer(): Answer | null {
 
 export default function GoalOrNotPage() {
   const navigate = useNavigate();
-  const [profile] = useState(() => ({
-    team: localStorage.getItem("hitsch-fan-quest.team") ?? "hcd",
-    nickname: localStorage.getItem("hitsch-fan-quest.nickname")?.trim() || "Guest fan",
-    level: localStorage.getItem("hitsch-fan-quest.level") === "expert" ? "expert" as Level : "beginner" as Level,
-  }));
+  const [profile] = useState(readFanProfile);
   const [view, setView] = useState<Level>(profile.level);
   const [answer, setAnswer] = useState<Answer | null>(loadSavedAnswer);
   const [confirmReset, setConfirmReset] = useState(false);
-  const teamId: TeamId = Object.prototype.hasOwnProperty.call(TEAM_THEMES, profile.team) ? profile.team as TeamId : "hcd";
-  const theme = TEAM_THEMES[teamId];
-  const cssTheme = {
-    "--page": theme.page,
-    "--sidebar": theme.sidebar,
-    "--surface": theme.surface,
-    "--raised": theme.surfaceRaised,
-    "--accent": theme.accent,
-    "--accent-soft": theme.accentSoft,
-  } as CSSProperties;
+  const teamId = profile.team;
+  const theme = getFanTheme(teamId);
+  const cssTheme = fanThemeStyle(theme);
   const resolved = answer !== null;
   const correct = answer === CORRECT_ANSWER;
   const demoPoints = answer === null ? 0 : correct ? 10 : 2;
@@ -251,7 +220,7 @@ export default function GoalOrNotPage() {
                     <h3 className="mt-1 text-lg font-extrabold">Think fast!</h3>
                     <p className="mt-2 text-xs text-paper/75">A little hockey knowledge can go a long way.</p>
                   </div>
-                  <img src={`/images/mascots/${teamId}_mascot1.png`} alt={`Hitsch wearing ${theme.name} colours`} onError={(event) => { const img = event.currentTarget; if (!img.src.endsWith("/images/mascots/welcome_mascot.png")) img.src = "/images/mascots/welcome_mascot.png"; }} className="max-h-48 w-full self-end object-contain object-bottom" />
+                  <img src={fanMascot(teamId)} alt={teamId ? `Hitsch wearing ${theme.name} colours` : "Hitsch, the neutral Spengler Cup mascot"} onError={(event) => { const img = event.currentTarget; if (!img.src.endsWith(CUP_MASCOT)) img.src = CUP_MASCOT; }} className="max-h-48 w-full self-end object-contain object-bottom" />
                 </div>
               </section>
 

@@ -1,5 +1,6 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useNavigate } from "react-router";
+import { CUP_LOGO, fanThemeStyle, getFanTheme, readFanProfile } from "../../lib/fanProfile";
 
 /**
  * Hitsch Fan Quest — Leaderboard overview (frontend demo).
@@ -84,24 +85,13 @@ function formatPoints(points: number) {
 
 export default function LeaderboardPage() {
   const navigate = useNavigate();
-  const [profile] = useState(() => ({
-    team: localStorage.getItem("hitsch-fan-quest.team") ?? "hcd",
-    nickname: localStorage.getItem("hitsch-fan-quest.nickname")?.trim() || "Guest fan",
-    level: localStorage.getItem("hitsch-fan-quest.level") || "beginner",
-  }));
-  const ownTeam = TEAMS.find((team) => team.id === profile.team) ?? TEAMS[0];
-  const [fansTeam, setFansTeam] = useState<TeamId>(ownTeam.id);
-  const theme = ownTeam;
-  const cssTheme = {
-    "--page": theme.page,
-    "--sidebar": theme.sidebar,
-    "--surface": theme.surface,
-    "--raised": theme.surfaceRaised,
-    "--accent": theme.accent,
-    "--accent-soft": theme.accentSoft,
-  } as CSSProperties;
+  const [profile] = useState(readFanProfile);
+  const ownTeam = TEAMS.find((team) => team.id === profile.team);
+  const [fansTeam, setFansTeam] = useState<TeamId>(ownTeam?.id ?? STANDINGS[0].team.id);
+  const theme = getFanTheme(profile.team);
+  const cssTheme = fanThemeStyle(theme);
 
-  const ownPlace = STANDINGS.findIndex((entry) => entry.team.id === ownTeam.id) + 1;
+  const ownPlace = STANDINGS.findIndex((entry) => entry.team.id === ownTeam?.id) + 1;
   const maxAverage = STANDINGS[0].average;
   const topFans = useMemo(
     () => SAMPLE_FANS.filter((fan) => fan.team === fansTeam)
@@ -109,7 +99,7 @@ export default function LeaderboardPage() {
       .slice(0, 20),
     [fansTeam]
   );
-  const chosenRankingTeam = TEAMS.find((team) => team.id === fansTeam) ?? ownTeam;
+  const chosenRankingTeam = TEAMS.find((team) => team.id === fansTeam) ?? STANDINGS[0].team;
   const totalDemoFans = SAMPLE_FANS.length;
 
   const navItems = MENU.map(({ label, icon, path }) => {
@@ -189,8 +179,8 @@ export default function LeaderboardPage() {
             <article className="min-w-0 rounded-md border border-white/15 bg-[var(--surface)] p-2 [overflow-wrap:anywhere] sm:rounded-md sm:p-5">
               <p className="text-sm font-semibold text-paper/75">Your fan team</p>
               <div className="mt-3 flex flex-col items-start gap-2 xl:flex-row xl:items-center xl:gap-3">
-                <img src={ownTeam.logo} alt="" className="h-10 w-10 shrink-0 rounded-md sm:h-14 sm:w-14 bg-white p-1 object-contain" />
-                <div className="min-w-0"><p className="text-sm font-extrabold sm:text-base">{ownTeam.name}</p><p className="mt-1 text-sm text-[var(--accent-soft)]">#{ownPlace} in demo standings</p></div>
+                <img src={ownTeam?.logo ?? CUP_LOGO} alt="" className={`h-10 w-10 shrink-0 rounded-md sm:h-14 sm:w-14 p-1 object-contain ${ownTeam ? "bg-white" : "bg-ink"}`} />
+                <div className="min-w-0"><p className="text-sm font-extrabold sm:text-base">{ownTeam?.name ?? "No team selected"}</p><p className="mt-1 text-sm text-[var(--accent-soft)]">{ownTeam ? `#${ownPlace} in demo standings` : "Set up your fan profile to choose a team."}</p></div>
               </div>
             </article>
             <article className="min-w-0 rounded-md border border-white/15 bg-[var(--surface)] p-2 [overflow-wrap:anywhere] sm:rounded-md sm:p-5">
@@ -211,7 +201,7 @@ export default function LeaderboardPage() {
             </div>
             <div className="space-y-3">
               {STANDINGS.map(({ team, fans, average }, rank) => {
-                const yourTeam = ownTeam.id === team.id;
+                const yourTeam = ownTeam?.id === team.id;
                 return (
                   <div key={team.id} className={`rounded-md border p-3 sm:p-4 ${yourTeam ? "border-[var(--accent)] bg-white/10" : "border-white/10 bg-black/10"}`}>
                     <div className="flex items-center gap-3">

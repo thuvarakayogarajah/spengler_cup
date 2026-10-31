@@ -8,6 +8,7 @@ import {
 } from "../../replay/api";
 import "./MatchReplayPage.css";
 import { replayTeamColors } from "../../replay/teamColors";
+import { fanThemeStyle, getFanTheme, readFanProfile } from "../../lib/fanProfile";
 
 type ReplayData = {
   match: ReplayMatch | null;
@@ -18,6 +19,7 @@ type ReplayData = {
 };
 
 export default function MatchReplayPage() {
+  const [profile] = useState(readFanProfile);
   const [data, setData] = useState<ReplayData | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -63,6 +65,8 @@ export default function MatchReplayPage() {
   const homeColors = replayTeamColors(homeName, "Home");
   const awayColors = replayTeamColors(awayName, "Away");
   const teamStyles = {
+    ...fanThemeStyle(getFanTheme(profile.team)),
+    "--replay-border": profile.team ? getFanTheme(profile.team).surfaceRaised : "#34363b",
     "--replay-home-fill": homeColors.fill,
     "--replay-home-trim": homeColors.trim,
     "--replay-away-fill": awayColors.fill,

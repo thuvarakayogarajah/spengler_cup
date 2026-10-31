@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+import { fanThemeStyle, getFanTheme, readFanProfile } from "../../../lib/fanProfile";
 
 type FanProfile = { nickname: string; team: string; level: "beginner" | "expert" };
 type Round = {
@@ -49,11 +50,11 @@ async function request<T>(path: string, token?: string, init?: RequestInit): Pro
 }
 
 function profileFromStorage(): FanProfile {
-  const teamId = localStorage.getItem("hitsch-fan-quest.team") ?? "hcd";
+  const saved = readFanProfile();
   return {
-    nickname: localStorage.getItem("hitsch-fan-quest.nickname")?.trim() || "Guest fan",
-    team: TEAM_NAMES[teamId] ?? teamId,
-    level: localStorage.getItem("hitsch-fan-quest.level") === "expert" ? "expert" : "beginner",
+    nickname: saved.nickname,
+    team: saved.team ? TEAM_NAMES[saved.team] : TEAM_NAMES.neutral,
+    level: saved.level,
   };
 }
 
@@ -64,6 +65,7 @@ function fieldCoordinate(value: number | undefined, min: number, max: number, ex
 
 export default function ConnectedGoalOrNotPage() {
   const navigate = useNavigate();
+  const [personalization] = useState(readFanProfile);
   const [profile] = useState(profileFromStorage);
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) ?? "");
   const [round, setRound] = useState<Round | null>(null);
@@ -154,30 +156,30 @@ export default function ConnectedGoalOrNotPage() {
   const goalieY = fieldCoordinate(goalie?.y, 15, -15, 255);
 
   return (
-    <main className="min-h-svh bg-ink-2 px-4 py-5 text-paper sm:px-7 lg:px-10">
+    <main style={fanThemeStyle(getFanTheme(personalization.team))} className="min-h-svh bg-[var(--page)] px-4 py-5 text-paper sm:px-7 lg:px-10">
       <div className="stagger mx-auto max-w-6xl">
         <header className="mb-6 flex items-center justify-between gap-4">
           <div>
             <button type="button" onClick={() => navigate("/challenges")} className="mb-3 text-sm font-semibold text-paper/75 hover:text-paper">← Challenges</button>
-            <p className="tag text-ice">Backend verbunden · K1</p>
+            <p className="tag text-[var(--accent-soft)]">Backend verbunden · K1</p>
             <h1 className="display mt-1 text-3xl sm:text-4xl">Tor oder nicht?</h1>
           </div>
           {token && <button type="button" onClick={endSession} className="rounded-md border border-white/20 px-3 py-2 text-sm font-bold hover:bg-white/10">Sitzung beenden</button>}
         </header>
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(270px,.8fr)]">
-          <section className="rounded-md border border-white/15 bg-ink-2 p-5 sm:p-7">
+          <section className="rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="rounded-full bg-volt px-3 py-1 text-xs font-black text-ink">{profile.team}</span>
+              <span className="rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-black text-ink">{profile.team}</span>
               <span className="text-sm font-semibold text-paper/75">{profile.nickname} · {profile.level === "expert" ? "Expert" : "Neuling"}</span>
             </div>
 
             {!token ? <div className="py-12 text-center">
               <h2 className="display text-2xl">Bereit für eine Runde?</h2>
               <p className="mx-auto mt-2 max-w-md text-paper/75">Dein Spitzname, Team und Wissensmodus aus dem Einstieg werden für die anonyme Sitzung verwendet.</p>
-              <button type="button" onClick={startSession} disabled={busy} className="mt-6 rounded-full bg-volt px-6 py-3 font-extrabold text-ink disabled:opacity-60">{busy ? "Verbinde …" : "Anonym verbinden und spielen"}</button>
+              <button type="button" onClick={startSession} disabled={busy} className="mt-6 rounded-full bg-[var(--accent)] px-6 py-3 font-extrabold text-ink disabled:opacity-60">{busy ? "Verbinde …" : "Anonym verbinden und spielen"}</button>
             </div> : round ? <>
-              <p className="mt-7 tag text-ice">{round.period ? `${round.period}. Drittel` : "K1 · Schussszene"} · Frage</p>
+              <p className="mt-7 tag text-[var(--accent-soft)]">{round.period ? `${round.period}. Drittel` : "K1 · Schussszene"} · Frage</p>
               <h2 className="display mt-2 text-2xl sm:text-3xl">Wird dieser Schuss ein Tor?</h2>
               <div className="mt-5 overflow-hidden rounded-md border border-white/20 bg-paper p-3 sm:p-5">
                 <svg viewBox="0 0 600 255" role="img" aria-label="Eisfeld mit Schuss und Goalie" className="h-auto w-full">
@@ -196,14 +198,14 @@ export default function ConnectedGoalOrNotPage() {
                 {round.question.angle_deg != null && <span className="rounded-md bg-white/10 px-3 py-2">Winkel: {round.question.angle_deg}°</span>}
               </div>
               {!resolution ? <div className="mt-6 grid grid-cols-2 gap-3">
-                <button type="button" disabled={busy} onClick={() => void submitAnswer(true)} className="min-h-14 rounded-full bg-volt text-lg font-black text-ink disabled:opacity-60">Ja, Tor</button>
+                <button type="button" disabled={busy} onClick={() => void submitAnswer(true)} className="min-h-14 rounded-full bg-[var(--accent)] text-lg font-black text-ink disabled:opacity-60">Ja, Tor</button>
                 <button type="button" disabled={busy} onClick={() => void submitAnswer(false)} className="min-h-14 rounded-md border border-white/25 bg-white/10 text-lg font-black hover:bg-white/15 disabled:opacity-60">Nein</button>
-              </div> : <div className="rise mt-6 rounded-md border border-ice/40 bg-ink-2 p-5" aria-live="polite">
-                <p className="tag text-ice">Auflösung · serverseitig bewertet</p>
+              </div> : <div className="rise mt-6 rounded-md border border-ice/40 bg-[var(--surface)] p-5" aria-live="polite">
+                <p className="tag text-[var(--accent-soft)]">Auflösung · serverseitig bewertet</p>
                 <h3 className="mt-2 text-2xl font-black">{resolution.solution.is_goal ? "Tor!" : "Kein Tor."}</h3>
                 {resolution.solution.shooter && <p className="mt-1 text-paper/75">Schütze: {resolution.solution.shooter}</p>}
                 {resolution.solution.xg != null && <p className="mt-1 text-paper/75">xG: {resolution.solution.xg.toFixed(3)}</p>}
-                <p className="mt-3 text-xl font-extrabold text-volt">{resolution.correct ? "Richtig" : "Knapp daneben"} · +{resolution.points} Punkte</p>
+                <p className="mt-3 text-xl font-extrabold text-[var(--accent)]">{resolution.correct ? "Richtig" : "Knapp daneben"} · +{resolution.points} Punkte</p>
                 <button type="button" disabled={busy} onClick={() => void loadNextRound(token)} className="mt-4 rounded-md bg-white/10 px-4 py-2 font-bold hover:bg-white/15">Nächste Szene</button>
               </div>}
             </> : <div className="py-12 text-center">
@@ -215,11 +217,11 @@ export default function ConnectedGoalOrNotPage() {
             {status && <p role="status" className="mt-4 text-sm text-paper/75">{status}</p>}
           </section>
 
-          <aside className="rounded-md border border-white/15 bg-ink-2 p-5">
-            <p className="tag text-ice">Fan-Duell · Live-Daten</p>
+          <aside className="rounded-md border border-white/15 bg-[var(--surface)] p-5">
+            <p className="tag text-[var(--accent-soft)]">Fan-Duell · Live-Daten</p>
             <h2 className="display mt-1 text-xl">Teamrangliste</h2>
             <p className="mt-2 text-sm text-paper/75">Durchschnittspunkte pro registriertem Fan.</p>
-            {standings.length ? <ol className="mt-4 space-y-2">{standings.map((row, index) => <li key={row.team} className="flex items-center justify-between gap-3 rounded-md bg-white/5 px-3 py-3 text-sm"><span className="font-bold"><span className="mr-2 text-volt">{index + 1}.</span>{row.team}</span><span className="whitespace-nowrap text-paper/75">{Number(row.avg_points).toFixed(1)} P · {row.participants}</span></li>)}</ol> : <p className="mt-4 text-sm text-paper/75">Rangliste wird geladen oder es gibt noch keine Antworten.</p>}
+            {standings.length ? <ol className="mt-4 space-y-2">{standings.map((row, index) => <li key={row.team} className="flex items-center justify-between gap-3 rounded-md bg-white/5 px-3 py-3 text-sm"><span className="font-bold"><span className="mr-2 text-[var(--accent)]">{index + 1}.</span>{row.team}</span><span className="whitespace-nowrap text-paper/75">{Number(row.avg_points).toFixed(1)} P · {row.participants}</span></li>)}</ol> : <p className="mt-4 text-sm text-paper/75">Rangliste wird geladen oder es gibt noch keine Antworten.</p>}
             <div className="mt-5 rounded-md border border-white/10 bg-black/10 p-4 text-sm text-paper/75">
               <p className="font-bold text-paper">Was passiert technisch?</p>
               <ol className="mt-2 list-inside list-decimal space-y-1"><li>Frontend holt eine offene Frage.</li><li>Backend prüft deine Antwort.</li><li>Punkte und Rangliste kommen aus PostgreSQL.</li></ol>

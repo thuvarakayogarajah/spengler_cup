@@ -1,5 +1,6 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
+import { CUP_MASCOT, fanMascot, fanThemeStyle, getFanTheme, readFanProfile } from "../../lib/fanProfile";
 
 /**
  * About Fan Quest — informational page for the Spengler Cup 2026 concept.
@@ -7,32 +8,11 @@ import { useNavigate } from "react-router";
  * No extra libraries are required beyond React, React Router and Tailwind.
  */
 
-type TeamId = "hcd" | "scl" | "man" | "usc" | "fhc" | "ilv";
 type IconName =
   | "home" | "trophy" | "chart" | "users" | "brain" | "info"
   | "arrow" | "check" | "clock" | "target" | "shield" | "play"
   | "book" | "database" | "sparkles" | "pause" | "lock" | "help"
   | "flag" | "chevron" | "star";
-
-type TeamTheme = {
-  name: string;
-  page: string;
-  sidebar: string;
-  surface: string;
-  surfaceRaised: string;
-  accent: string;
-  accentSoft: string;
-};
-
-// Same values as the current KnowledgeLevelPage / MyTeamPage / LeaderboardPage.
-const THEMES: Record<TeamId, TeamTheme> = {
-  hcd: { name: "HC Davos", page: "#07162D", sidebar: "#081B33", surface: "#102B4B", surfaceRaised: "#18395B", accent: "#E6B93D", accentSoft: "#4CCDDD" },
-  scl: { name: "SCL Tigers", page: "#20161B", sidebar: "#2B1820", surface: "#40222C", surfaceRaised: "#552C35", accent: "#F5C849", accentSoft: "#FF7886" },
-  man: { name: "Adler Mannheim", page: "#071D38", sidebar: "#0A305A", surface: "#124A78", surfaceRaised: "#1D6090", accent: "#59D3E8", accentSoft: "#F07D86" },
-  usc: { name: "U.S. Collegiate Selects", page: "#171528", sidebar: "#241D3A", surface: "#352943", surfaceRaised: "#473556", accent: "#F16A71", accentSoft: "#A8C9FF" },
-  fhc: { name: "Frölunda HC", page: "#10271F", sidebar: "#123227", surface: "#204637", surfaceRaised: "#2A5846", accent: "#F17679", accentSoft: "#9ADEB4" },
-  ilv: { name: "Ilves Tampere", page: "#14251F", sidebar: "#193427", surface: "#294835", surfaceRaised: "#345841", accent: "#F0C94C", accentSoft: "#9FE2A5" },
-};
 
 const MENU: { label: string; path: string; icon: IconName }[] = [
   { label: "Home", path: "/home", icon: "home" },
@@ -106,25 +86,12 @@ const frequentlyAsked: { question: string; answer: string }[] = [
 
 export default function AboutFanQuestPage() {
   const navigate = useNavigate();
-  const [profile] = useState(() => ({
-    team: localStorage.getItem("hitsch-fan-quest.team") ?? "hcd",
-    nickname: localStorage.getItem("hitsch-fan-quest.nickname")?.trim() || "Guest fan",
-    level: localStorage.getItem("hitsch-fan-quest.level") === "expert" ? "expert" : "beginner",
-  }));
+  const [profile] = useState(readFanProfile);
   const [expandedFaq, setExpandedFaq] = useState<number | null>(0);
 
-  const teamId: TeamId = Object.prototype.hasOwnProperty.call(THEMES, profile.team)
-    ? (profile.team as TeamId)
-    : "hcd";
-  const theme = THEMES[teamId];
-  const cssTheme = {
-    "--page": theme.page,
-    "--sidebar": theme.sidebar,
-    "--surface": theme.surface,
-    "--raised": theme.surfaceRaised,
-    "--accent": theme.accent,
-    "--accent-soft": theme.accentSoft,
-  } as CSSProperties;
+  const teamId = profile.team;
+  const theme = getFanTheme(teamId);
+  const cssTheme = fanThemeStyle(theme);
 
   const navigation = MENU.map(({ label, path, icon }) => {
     const active = path === "/about";
@@ -198,13 +165,13 @@ export default function AboutFanQuestPage() {
             </div>
             <div className="flex h-full min-w-0 items-end justify-center pr-1 pt-5 sm:pr-4">
               <img
-                src={`/images/mascots/${teamId}_mascot1.png`}
+                src={fanMascot(teamId)}
                 onError={(event) => {
                   const image = event.currentTarget;
-                  if (!image.src.endsWith("/images/mascots/welcome_mascot.png")) image.src = "/images/mascots/welcome_mascot.png";
+                  if (!image.src.endsWith(CUP_MASCOT)) image.src = CUP_MASCOT;
                 }}
-                alt={`Hitsch wearing ${theme.name} colours`}
-                className="max-h-[240px] w-full object-contain object-bottom sm:max-h-[305px]"
+                alt={teamId ? `Hitsch wearing ${theme.name} colours` : "Hitsch, the neutral Spengler Cup mascot"}
+                className={`max-h-[240px] w-full object-contain object-bottom sm:max-h-[305px] ${teamId ? "" : "mix-blend-lighten"}`}
               />
             </div>
           </section>

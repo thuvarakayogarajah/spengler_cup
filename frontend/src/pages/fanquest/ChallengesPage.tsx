@@ -1,11 +1,11 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
+import { CUP_LOGO, CUP_MASCOT, fanMascot, fanThemeStyle, getFanTheme, readFanProfile } from "../../lib/fanProfile";
 
 // Hitsch Fan Quest — Challenges Hub (frontend demo)
 // 2025 match data is intended for replay; the 2026 live version needs real triggers.
 // No real match clock, account verification, or points calculation is implemented here.
 
-type TeamId = "hcd" | "scl" | "man" | "usc" | "fhc" | "ilv";
 type MatchPhase = "playing" | "short_break" | "intermission" | "finished";
 type ChallengeId = "goal" | "period" | "duel";
 type ChallengeStatus = "available" | "upcoming" | "closed" | "completed" | "practice";
@@ -13,27 +13,6 @@ type IconName =
   | "home" | "trophy" | "chart" | "users" | "brain" | "info" | "bell"
   | "clock" | "target" | "lock" | "check" | "arrow" | "bolt" | "eye"
   | "sliders" | "shield" | "sparkles" | "chevron" | "user";
-
-type TeamTheme = {
-  name: string;
-  page: string;
-  sidebar: string;
-  surface: string;
-  surfaceRaised: string;
-  accent: string;
-  accentSoft: string;
-};
-
-// Matches the HomePage theme keys. If Codex centralises them later,
-// both pages can import the same shared theme map.
-const TEAM_THEMES: Record<TeamId, TeamTheme> = {
-  hcd: { name: "HC Davos", page: "#07162D", sidebar: "#081B33", surface: "#102B4B", surfaceRaised: "#18395B", accent: "#E6B93D", accentSoft: "#4CCDDD" },
-  scl: { name: "SCL Tigers", page: "#20161B", sidebar: "#2B1820", surface: "#40222C", surfaceRaised: "#552C35", accent: "#F5C849", accentSoft: "#FF7886" },
-  man: { name: "Adler Mannheim", page: "#071D38", sidebar: "#0A305A", surface: "#124A78", surfaceRaised: "#1D6090", accent: "#59D3E8", accentSoft: "#F07D86" },
-  usc: { name: "U.S. Collegiate Selects", page: "#171528", sidebar: "#241D3A", surface: "#352943", surfaceRaised: "#473556", accent: "#F16A71", accentSoft: "#A8C9FF" },
-  fhc: { name: "Frölunda HC", page: "#10271F", sidebar: "#123227", surface: "#204637", surfaceRaised: "#2A5846", accent: "#F17679", accentSoft: "#9ADEB4" },
-  ilv: { name: "Ilves Tampere", page: "#14251F", sidebar: "#193427", surface: "#294835", surfaceRaised: "#345841", accent: "#F0C94C", accentSoft: "#9FE2A5" },
-};
 
 const MENU: { label: string; icon: IconName; path: string }[] = [
   { label: "Home", icon: "home", path: "/home" },
@@ -139,29 +118,16 @@ function statusLabel(status: ChallengeStatus) {
 export default function ChallengesPage() {
   const navigate = useNavigate();
   const { challengeId } = useParams<{ challengeId: string }>();
-  const [profile] = useState(() => ({
-    team: localStorage.getItem("hitsch-fan-quest.team") ?? "hcd",
-    nickname: localStorage.getItem("hitsch-fan-quest.nickname")?.trim() || "Guest fan",
-    level: localStorage.getItem("hitsch-fan-quest.level") || "beginner",
-    registered: localStorage.getItem("hitsch-fan-quest.registered") === "true",
-  }));
+  const [profile] = useState(readFanProfile);
   const [phase, setPhase] = useState<MatchPhase>("playing");
   const [practiceMode, setPracticeMode] = useState(false);
   const [completed, setCompleted] = useState<ChallengeId[]>([]);
   const [notice, setNotice] = useState("");
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
-  const selectedTeam = Object.prototype.hasOwnProperty.call(TEAM_THEMES, profile.team)
-    ? (profile.team as TeamId) : "hcd";
-  const theme = TEAM_THEMES[selectedTeam];
-  const cssTheme = {
-    "--page": theme.page,
-    "--sidebar": theme.sidebar,
-    "--surface": theme.surface,
-    "--raised": theme.surfaceRaised,
-    "--accent": theme.accent,
-    "--accent-soft": theme.accentSoft,
-  } as CSSProperties;
+  const selectedTeam = profile.team;
+  const theme = getFanTheme(selectedTeam);
+  const cssTheme = fanThemeStyle(theme);
 
   const currentPhase = PHASES.find((item) => item.id === phase)!;
   const selectedChallenge = CHALLENGES.find((item) => item.id === challengeId);
@@ -246,13 +212,13 @@ export default function ChallengesPage() {
             </button>
             <button
               type="button"
-              onClick={() => navigate(profile.registered ? "/onboarding/confirm" : "/onboarding/nickname")}
-              aria-label={profile.registered ? `Open profile for ${profile.nickname}` : `Profile for ${profile.nickname}: not registered. Register now`}
-              title={profile.registered ? profile.nickname : `${profile.nickname} · Register to play`}
+              onClick={() => navigate(profile.hasProfile ? "/onboarding/confirm" : "/onboarding/nickname")}
+              aria-label={profile.hasProfile ? `Open profile for ${profile.nickname}` : `Profile for ${profile.nickname}: not registered. Register now`}
+              title={profile.hasProfile ? profile.nickname : `${profile.nickname} · Register to play`}
               className="relative flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[var(--surface)] text-[var(--accent-soft)] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
             >
               <Icon name="user" />
-              {!profile.registered && (
+              {!profile.hasProfile && (
                 <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-volt text-[11px] font-black text-ink ring-2 ring-[var(--page)]">
                   !
                 </span>
@@ -277,8 +243,8 @@ export default function ChallengesPage() {
               <p className="mt-2 text-base text-paper/75">Short games for hockey breaks. Bigger rounds for intermissions.</p>
             </div>
             <div className="flex w-28 flex-col items-center gap-1 rounded-md border border-white/15 bg-[var(--surface)] px-2 py-2 text-center sm:w-auto sm:flex-row sm:gap-2 sm:px-3 sm:text-left">
-              <img src={`/images/logos/${selectedTeam}_logo.png`} alt="" className="h-8 w-8 shrink-0 object-contain sm:h-10 sm:w-10" />
-              <div className="min-w-0"><p className="text-xs text-paper/75 sm:text-sm">Playing for</p><p className="max-w-[160px] text-sm font-bold leading-snug break-words sm:text-base">{theme.name}</p></div>
+              <img src={selectedTeam ? `/images/logos/${selectedTeam}_logo.png` : CUP_LOGO} alt="" className="h-8 w-8 shrink-0 object-contain sm:h-10 sm:w-10" />
+              <div className="min-w-0"><p className="text-xs text-paper/75 sm:text-sm">{selectedTeam ? "Playing for" : "Neutral mode"}</p><p className="max-w-[160px] text-sm font-bold leading-snug break-words sm:text-base">{theme.name}</p></div>
             </div>
           </div>
 
@@ -296,13 +262,13 @@ export default function ChallengesPage() {
               <p className="mt-3 max-w-lg text-base leading-relaxed text-paper/75">New challenges unlock at the right moment. Practise anytime without affecting your team's score.</p>
             </div>
             <img
-              src={`/images/mascots/${selectedTeam}_mascot1.png`}
+              src={fanMascot(selectedTeam)}
               onError={(event) => {
                 const image = event.currentTarget;
-                if (!image.src.endsWith("/images/mascots/welcome_mascot.png")) image.src = "/images/mascots/welcome_mascot.png";
+                if (!image.src.endsWith(CUP_MASCOT)) image.src = CUP_MASCOT;
               }}
-              alt={`Hitsch in ${theme.name} colours`}
-              className="max-h-[200px] w-full self-end object-contain object-bottom sm:max-h-[255px]"
+              alt={selectedTeam ? `Hitsch in ${theme.name} colours` : "Hitsch, the neutral Spengler Cup mascot"}
+              className={`max-h-[200px] w-full self-end object-contain object-bottom sm:max-h-[255px] ${selectedTeam ? "" : "mix-blend-lighten"}`}
             />
           </section>
 

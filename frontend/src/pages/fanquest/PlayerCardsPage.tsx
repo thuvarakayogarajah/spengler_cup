@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import PlayerCard, { type CardTheme, type PlayerStats } from "../../components/PlayerCard";
 import { DEMO_PLAYERS } from "./demoPlayers";
+import { CUP_LOGO, NEUTRAL_THEME, fanThemeStyle, getFanTheme, readFanProfile } from "../../lib/fanProfile";
 
 /**
  * Hitsch Fan Quest — Player cards.
@@ -54,12 +55,9 @@ const teamByName = (name: string) => TEAMS.find((team) => team.name === name);
 
 export default function PlayerCardsPage() {
   const navigate = useNavigate();
-  const [profile] = useState(() => ({
-    team: localStorage.getItem("hitsch-fan-quest.team") ?? "hcd",
-    nickname: localStorage.getItem("hitsch-fan-quest.nickname")?.trim() || "Guest fan",
-    level: localStorage.getItem("hitsch-fan-quest.level") || "beginner",
-  }));
-  const ownTeam = TEAMS.find((team) => team.id === profile.team) ?? TEAMS[0];
+  const [profile] = useState(readFanProfile);
+  const ownTeam = TEAMS.find((team) => team.id === profile.team);
+  const fallbackCardTheme = { ...NEUTRAL_THEME, short: "CUP", logo: CUP_LOGO };
   const [apiPlayers, setPlayers] = useState<PlayerStats[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -84,20 +82,13 @@ export default function PlayerCardsPage() {
   // Only teams that actually have stats get a tab; the fan's own team first.
   const teamNames = useMemo(() => {
     const names = [...new Set(players.map((player) => player.team_name))];
-    return names.sort((a, b) => Number(b === ownTeam.name) - Number(a === ownTeam.name) || a.localeCompare(b));
-  }, [players, ownTeam.name]);
+    return names.sort((a, b) => Number(b === ownTeam?.name) - Number(a === ownTeam?.name) || a.localeCompare(b));
+  }, [players, ownTeam?.name]);
   const activeTeam = selectedTeam ?? teamNames[0] ?? null;
   const teamPlayers = players.filter((player) => player.team_name === activeTeam);
   const topScorerId = teamPlayers[0]?.points ? teamPlayers[0].player_id : null;
 
-  const cssTheme = {
-    "--page": ownTeam.page,
-    "--sidebar": ownTeam.sidebar,
-    "--surface": ownTeam.surface,
-    "--raised": ownTeam.surfaceRaised,
-    "--accent": ownTeam.accent,
-    "--accent-soft": ownTeam.accentSoft,
-  } as CSSProperties;
+  const cssTheme = fanThemeStyle(getFanTheme(profile.team));
 
   const navItems = MENU.map(({ label, icon, path }) => {
     const active = label === "My Team";
@@ -195,7 +186,7 @@ export default function PlayerCardsPage() {
           {teamPlayers.length > 0 && (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
               {teamPlayers.map((player) => {
-                const team = teamByName(player.team_name) ?? ownTeam;
+                const team = teamByName(player.team_name) ?? fallbackCardTheme;
                 return (
                   <li key={player.player_id} className="min-w-0">
                     <PlayerCard player={player} theme={team} badge={player.player_id === topScorerId ? "Top scorer" : undefined} />

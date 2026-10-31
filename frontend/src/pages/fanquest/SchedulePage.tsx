@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
+import { fanThemeStyle, getFanTheme, readFanProfile } from "../../lib/fanProfile";
 
 type TeamKey =
   | "hcd"
@@ -283,15 +284,11 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 }
 
 export default function SchedulePage() {
-  const [selectedTeam, setSelectedTeam] = useState<string | null>(null);
-
-  useEffect(() => {
-    const value = localStorage.getItem("hitsch-fan-quest.team");
-    setSelectedTeam(value);
-  }, []);
+  const [profile] = useState(readFanProfile);
+  const selectedTeam = profile.team;
 
   return (
-    <main className="min-h-svh bg-paper px-4 py-5 text-ink sm:px-6 lg:px-10">
+    <main style={fanThemeStyle(getFanTheme(selectedTeam))} className="min-h-svh bg-[var(--page)] px-4 py-5 text-ink sm:px-6 lg:px-10">
       <div className="rise mx-auto max-w-[1400px] rounded-[28px] bg-white p-5 shadow-[0_20px_80px_rgba(8,28,54,0.10)] sm:p-8 lg:p-10">
         <Link
           to="/home"

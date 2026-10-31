@@ -4,6 +4,20 @@ React/Vite frontend. The existing onboarding and Fan Quest pages are retained;
 the **Goal or Not?** route now talks to the FastAPI MVP in the repository root.
 Other pages still contain the original local demo content.
 
+All Fan Quest pages share the same seven design variants: six team themes
+and the neutral Spengler Cup look with near-black backgrounds, yellow/ice
+accents and the Cup mascot wherever a mascot is shown. Home, Challenges,
+Leaderboard, My Team, Knowledge Level, About, player cards, schedule and replay
+switch to the chosen team theme only after a non-empty nickname, a valid team
+and a knowledge level have been saved. A partial profile or a saved team
+alone stays neutral. Team selection starts without a preselected team.
+My Team and the leaderboard do not assign a team to guests. Colours belonging
+to actual match teams, player cards and standings still describe those teams.
+This is demo-profile personalization, not account authentication.
+
+Run the profile-state regression checks with `npm run test:profile` (Node 24,
+also used by the Docker frontend build).
+
 ## Run everything with Docker
 
 From the repository root, copy `.env.example` to `.env` if it does not exist

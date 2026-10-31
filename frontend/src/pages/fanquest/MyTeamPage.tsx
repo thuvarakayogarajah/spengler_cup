@@ -1,5 +1,6 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
+import { CUP_LOGO, CUP_MASCOT, NEUTRAL_THEME, fanMascot, fanThemeStyle, getFanTheme, readFanProfile } from "../../lib/fanProfile";
 
 /**
  * Hitsch Fan Quest — My Team overview (frontend-only demo).
@@ -74,33 +75,20 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   );
 }
 
-const logo = (id: TeamId) => `/images/logos/${id}_logo.png`;
-const mascot = (id: TeamId) => `/images/mascots/${id}_mascot1.png`;
+const logo = (id: TeamId | null) => id ? `/images/logos/${id}_logo.png` : CUP_LOGO;
 
 export default function MyTeamPage() {
   const navigate = useNavigate();
-  const [profile] = useState(() => ({
-    team: localStorage.getItem("hitsch-fan-quest.team") ?? "hcd",
-    nickname: localStorage.getItem("hitsch-fan-quest.nickname")?.trim() || "Guest fan",
-    level: localStorage.getItem("hitsch-fan-quest.level") || "beginner",
-  }));
+  const [profile] = useState(readFanProfile);
   const [showReplay, setShowReplay] = useState(false);
 
-  // Invalid/missing team IDs fall back to HC Davos for demo purposes only.
-  const teamId: TeamId = Object.prototype.hasOwnProperty.call(TEAMS, profile.team)
-    ? (profile.team as TeamId)
-    : "hcd";
-  const team = TEAMS[teamId];
+  const teamId = profile.team;
+  const team = teamId ? TEAMS[teamId] : {
+    ...NEUTRAL_THEME, id: null, short: "CUP", country: "", group: null,
+  };
   const groupMembers = TEAM_ORDER.map((id) => TEAMS[id]).filter((member) => member.group === team.group);
   const isReplayParticipant = teamId === "hcd" || teamId === "usc";
-  const themeStyle = {
-    "--page": team.page,
-    "--sidebar": team.sidebar,
-    "--surface": team.surface,
-    "--raised": team.surfaceRaised,
-    "--accent": team.accent,
-    "--accent-soft": team.accentSoft,
-  } as CSSProperties;
+  const themeStyle = fanThemeStyle(getFanTheme(teamId));
 
   const navItems = MENU.map((item) => {
     const active = item.label === "My Team";
@@ -160,8 +148,8 @@ export default function MyTeamPage() {
         <div className="stagger mx-auto max-w-[1180px] space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="tag text-[var(--accent-soft)]">YOUR TEAM · SPENGLER CUP 2026</p>
-              <h2 className="display mt-2 text-3xl sm:text-4xl">Proud to back {team.short}.</h2>
+              <p className="tag text-[var(--accent-soft)]">{teamId ? "YOUR TEAM · SPENGLER CUP 2026" : "SPENGLER CUP · NEUTRAL MODE"}</p>
+              <h2 className="display mt-2 text-3xl sm:text-4xl">{teamId ? `Proud to back ${team.short}.` : "Your colours. Your choice."}</h2>
               <p className="mt-2 text-sm text-paper/75">Follow your team, discover the tournament and explore what lies behind the game.</p>
             </div>
             <span className="rounded-full border border-white/20 bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-paper">2026 tournament preview</span>
@@ -171,31 +159,31 @@ export default function MyTeamPage() {
           <section className="grid min-h-[250px] grid-cols-[minmax(0,1fr)_minmax(95px,33%)] items-center overflow-hidden rounded-md border border-white/15 bg-[var(--surface)] sm:min-h-[300px]">
             <div className="relative z-10 min-w-0 px-4 py-6 sm:px-7 lg:px-9">
               <div className="mb-4 flex items-center gap-3">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-md bg-white p-2 shadow-sm sm:h-20 sm:w-20">
+                <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-md p-2 shadow-sm sm:h-20 sm:w-20 ${teamId ? "bg-white" : "bg-ink"}`}>
                   <img src={logo(teamId)} alt={`${team.name} logo`} className="h-full w-full object-contain" />
                 </div>
                 <div className="min-w-0">
-                  <p className="tag text-[var(--accent-soft)]">Your chosen team</p>
-                  <p className="mt-1 text-xl font-black leading-tight sm:text-3xl">{team.name}</p>
+                  <p className="tag text-[var(--accent-soft)]">{teamId ? "Your chosen team" : "Spengler Cup"}</p>
+                  <p className="mt-1 text-xl font-black leading-tight sm:text-3xl">{teamId ? team.name : "No team selected"}</p>
                 </div>
               </div>
-              <p className="text-sm font-medium text-paper">{team.country} · Group {team.group}</p>
-              <p className="mt-2 max-w-md text-sm leading-relaxed text-paper/75">Your team selection is saved for this demo. Support them by taking part in Fan Quest challenges.</p>
-              <button type="button" onClick={() => navigate("/leaderboard")} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-3 text-sm font-extrabold text-ink hover:brightness-110 sm:px-6">
-                View Fan Duel <Icon name="arrow" size={18} />
+              <p className="text-sm font-medium text-paper">{teamId ? `${team.country} · Group ${team.group}` : "Every fan is welcome."}</p>
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-paper/75">{teamId ? "Your team selection is saved for this demo. Support them by taking part in Fan Quest challenges." : "Choose your nickname, team and knowledge level to make Fan Quest your own."}</p>
+              <button type="button" onClick={() => navigate(teamId ? "/leaderboard" : "/onboarding/nickname")} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-3 text-sm font-extrabold text-ink hover:brightness-110 sm:px-6">
+                {teamId ? "View Fan Duel" : "Set up your profile"} <Icon name="arrow" size={18} />
               </button>
             </div>
             <div className="flex h-full min-w-0 items-end justify-center pr-1 pt-5 sm:pr-4">
               <img
-                src={mascot(teamId)}
+                src={fanMascot(teamId)}
                 onError={(event) => {
                   const picture = event.currentTarget;
-                  if (!picture.src.endsWith("/images/mascots/welcome_mascot.png")) {
-                    picture.src = "/images/mascots/welcome_mascot.png";
+                  if (!picture.src.endsWith(CUP_MASCOT)) {
+                    picture.src = CUP_MASCOT;
                   }
                 }}
-                alt={`Hitsch wearing ${team.name} colours`}
-                className="max-h-[230px] w-full object-contain object-bottom sm:max-h-[290px]"
+                alt={teamId ? `Hitsch wearing ${team.name} colours` : "Hitsch, the neutral Spengler Cup mascot"}
+                className={`max-h-[230px] w-full object-contain object-bottom sm:max-h-[290px] ${teamId ? "" : "mix-blend-lighten"}`}
               />
             </div>
           </section>
@@ -204,8 +192,8 @@ export default function MyTeamPage() {
           <div className="grid grid-cols-3 gap-2 sm:gap-4">
             <article className="flex min-h-[155px] min-w-0 flex-col rounded-md border border-ink/10 bg-paper p-2 text-ink [overflow-wrap:anywhere] sm:rounded-md sm:p-5">
               <div className="flex flex-col items-start gap-1 text-sm font-extrabold sm:flex-row sm:items-center sm:gap-2"><span className="shrink-0 text-volt"><Icon name="shield" /></span>Tournament group</div>
-              <p className="mt-4 text-2xl font-black">{team.group}</p>
-              <p className="mt-auto pt-2 text-sm leading-snug text-ink/60">One of two groups in the 2026 tournament.</p>
+              <p className="mt-4 text-2xl font-black">{team.group ?? "—"}</p>
+              <p className="mt-auto pt-2 text-sm leading-snug text-ink/60">{teamId ? "One of two groups in the 2026 tournament." : "Choose a team to see its tournament group."}</p>
             </article>
             <article className="flex min-h-[155px] min-w-0 flex-col rounded-md border border-ink/10 bg-paper p-2 text-ink [overflow-wrap:anywhere] sm:rounded-md sm:p-5">
               <div className="flex flex-col items-start gap-1 text-sm font-extrabold sm:flex-row sm:items-center sm:gap-2"><span className="shrink-0 text-volt"><Icon name="calendar" /></span>Tournament dates</div>
@@ -223,9 +211,9 @@ export default function MyTeamPage() {
             {/* Group standings/roster is a fixed participant list, NOT a ranking */}
             <section className="rounded-md border border-white/15 bg-[var(--surface)] p-4 sm:p-6">
               <div className="mb-4">
-                <p className="tag text-[var(--accent-soft)]">GROUP {team.group.toUpperCase()}</p>
-                <h3 className="mt-1 text-xl font-extrabold">Your group</h3>
-                <p className="mt-2 text-sm leading-relaxed text-paper/75">These three teams are in the same 2026 group. This is not a standings table.</p>
+                <p className="tag text-[var(--accent-soft)]">{team.group ? `GROUP ${team.group.toUpperCase()}` : "SPENGLER CUP"}</p>
+                <h3 className="mt-1 text-xl font-extrabold">{teamId ? "Your group" : "Choose your team"}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-paper/75">{teamId ? "These three teams are in the same 2026 group. This is not a standings table." : "No team or group is assigned until your fan profile is complete."}</p>
               </div>
               <div className="space-y-3">
                 {groupMembers.map((member) => (
@@ -280,7 +268,7 @@ export default function MyTeamPage() {
                 <img src={logo("usc")} alt="" className="h-12 w-12 object-contain sm:h-16 sm:w-16" />
               </div>
             </div>
-            {!isReplayParticipant && (
+            {teamId && !isReplayParticipant && (
               <p className="mt-3 rounded-md bg-paper p-3 text-xs font-semibold leading-relaxed text-ink/60">
                 {team.name} was not one of the two teams in this replay. Match statistics here must not be attributed to your 2026 team.
               </p>
