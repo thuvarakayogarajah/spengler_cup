@@ -10,6 +10,7 @@ Jede geeignete Schussszene wird zu je einer Runde pro Niveau:
 from __future__ import annotations
 
 import json
+from typing import Any
 
 import pandas as pd
 from sqlalchemy import text
@@ -60,7 +61,7 @@ def select_scenes(scenes: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
     return scenes, log
 
 
-def _num(value, digits: int = 1):
+def _num(value: Any, digits: int = 1) -> float | None:
     """NaN → None (JSON-tauglich), sonst gerundet."""
     return None if pd.isna(value) else round(float(value), digits)
 
