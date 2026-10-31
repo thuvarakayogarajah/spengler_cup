@@ -1,0 +1,58 @@
+
+import { BrowserRouter, Routes, Route } from "react-router";
+import Preloader from "./components/Preloader";
+import WelcomePage from "./pages/WelcomePage";
+import NicknamePage from "./pages/onboarding/NicknamePage";
+import TeamSelectionPage from "./pages/onboarding/TeamSelectionPage";
+import LevelSelectionPage from "./pages/onboarding/LevelSelectionPage";
+import ConfirmProfilePage from "./pages/onboarding/ConfirmProfilePage";
+import RegistrationPage from "./pages/onboarding/RegistrationPage";
+import HomePage from "./pages/fanquest/HomePage";
+import ChallengesPage from "./pages/fanquest/ChallengesPage";
+import ConnectedGoalOrNotPage from "./pages/fanquest/challenges/ConnectedGoalOrNotPage";
+import LeaderboardPage from "./pages/fanquest/LeaderboardPage";
+import MyTeamPage from "./pages/fanquest/MyTeamPage";
+import KnowledgeLevelPage from "./pages/fanquest/KnowledgeLevelPage";
+import AboutFanQuestPage from "./pages/fanquest/AboutFanQuestPage";
+import SchedulePage from "./pages/fanquest/SchedulePage";
+import PlayerCardsPage from "./pages/fanquest/PlayerCardsPage";
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Preloader />
+      <Routes>
+        <Route path="/" element={<WelcomePage />} />
+        <Route
+          path="/onboarding/nickname"
+          element={<NicknamePage />}
+        />
+        <Route
+          path="/onboarding/team"
+          element={<TeamSelectionPage />}
+        />
+        <Route
+          path="/onboarding/level"
+          element={<LevelSelectionPage />}
+        />
+        <Route
+          path="/onboarding/confirm"
+          element={<ConfirmProfilePage />}
+        />
+        <Route path="/register" element={<RegistrationPage />} />
+        <Route path="/home" element={<HomePage />} />
+        <Route path="/leaderboard" element={<LeaderboardPage />} />
+        <Route path="/my-team" element={<MyTeamPage />} />
+        <Route path="/players" element={<PlayerCardsPage />} />
+        <Route path="/knowledge-level" element={<KnowledgeLevelPage />} />
+        <Route path="/about" element={<AboutFanQuestPage />} />
+        <Route path="/schedule" element={<SchedulePage />} />
+        <Route path="/challenges" element={<ChallengesPage />} />
+        <Route path="/challenges/goal-or-not" element={<ConnectedGoalOrNotPage />} />
+        <Route path="/challenges/:challengeId" element={<ChallengesPage />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;

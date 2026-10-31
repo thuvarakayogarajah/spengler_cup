@@ -1,0 +1,312 @@
+@import "tailwindcss";
+
+/*
+  Design system, inspired by itsoffbrand.com (near-black, off-white, one loud
+  yellow, mono labels with symbols) and nhlpa.com (extra-wide heavy display
+  type, full-bleed hero, editorial cards with category labels).
+*/
+@theme {
+  --color-ink: #111214;
+  --color-ink-2: #1b1c1f;
+  --color-ink-3: #26282c;
+  --color-paper: #ecebe6;
+  --color-paper-2: #dcdad3;
+  --color-volt: #facb0e;
+  --color-volt-2: #ffdb4d;
+  --color-blue: #015cff;
+  --color-ice: #78bae6;
+  --color-flare: #f06ba8;
+  --color-muted: #8d8f94;
+
+  --font-sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  /* Motion: strong curves, overriding Tailwind's weak built-ins (ease-out, ease-in-out utilities). */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+:root {
+  font-family: var(--font-sans);
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-volt);
+  color: var(--color-ink);
+}
+
+@layer components {
+  /* Extra-wide, heavy uppercase headline (NHLPA style). */
+  .display {
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    line-height: 0.88;
+  }
+
+  /* Small mono label, e.g. "● Challenge" (Off Brand style). */
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Text link with an arrow that slides on hover. */
+  .arrow-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .arrow-link .arrow {
+    display: inline-block;
+    transition: transform 200ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .arrow-link:hover .arrow {
+      transform: translateX(0.35em);
+    }
+  }
+
+  /* Subtle film grain over dark sections. */
+  .grain {
+    position: relative;
+    isolation: isolate;
+  }
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Endless ticker band. Content must be rendered twice inside .marquee-track. */
+  .marquee {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .marquee-track {
+    display: inline-flex;
+    animation: marquee 28s linear infinite;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .marquee:hover .marquee-track {
+      animation-play-state: paused;
+    }
+  }
+
+  /* Headline line reveal: each line slides up out of its own mask. */
+  .line-mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.06em;
+    margin-bottom: -0.06em;
+  }
+  .line-mask > span {
+    display: block;
+    animation: line-up 800ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+
+  /* Single element entrance. --delay staggers siblings. */
+  .rise {
+    animation: rise 260ms var(--ease-out) both;
+    animation-delay: var(--delay, 0ms);
+  }
+  .rise-slow {
+    animation: rise-far 900ms var(--ease-out) both;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  /* Page / step content: children enter one after another. */
+  .stagger > * {
+    animation: rise 260ms var(--ease-out) both;
+  }
+  .stagger > :nth-child(2) { animation-delay: 40ms; }
+  .stagger > :nth-child(3) { animation-delay: 80ms; }
+  .stagger > :nth-child(4) { animation-delay: 120ms; }
+  .stagger > :nth-child(5) { animation-delay: 160ms; }
+  .stagger > :nth-child(n + 6) { animation-delay: 200ms; }
+
+  /* Bar charts grow from the baseline once, on mount. */
+  .grow-x {
+    transform-origin: left center;
+    animation: grow-x 700ms var(--ease-out) both;
+    animation-delay: var(--delay, 0ms);
+  }
+}
+
+/* Preloader: slides up and away once loading reaches 100%. */
+.preloader {
+  transition: transform 700ms var(--ease-in-out);
+}
+.preloader.is-leaving {
+  transform: translateY(-100%);
+}
+.preloader-bar {
+  transform-origin: left center;
+}
+/* Page entrances wait behind the preloader. */
+html.is-loading body * {
+  animation-play-state: paused !important;
+}
+
+/* Hero background video: cover the hero like object-fit, overscaled so YouTube's chrome sits off-screen. */
+.hero-video {
+  container-type: size;
+}
+.hero-video-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 177.78cqh);
+  height: max(56.25cqw, 100cqh);
+  transform: translate(-50%, -50%) scale(1.2);
+  opacity: 0;
+  transition: opacity 800ms ease;
+}
+.hero-video-frame.is-playing {
+  opacity: 1;
+}
+.hero-video-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Trailer: thumbnail drifts closer and the play button grows on hover (pointer devices only). */
+.trailer-thumb {
+  transition: transform 600ms var(--ease-out);
+}
+.trailer-play {
+  transition: transform 200ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .trailer-thumb {
+    transform: scale(1.03);
+  }
+  .group:hover .trailer-play {
+    transform: scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .trailer-thumb,
+  .group:hover .trailer-play {
+    transform: none;
+  }
+}
+
+/* Player cards lift slightly on hover (pointer devices only). */
+.player-card {
+  transition: transform 250ms var(--ease-out), box-shadow 250ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .player-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-card:hover {
+    transform: none;
+  }
+}
+
+/* Press feedback for every button. Unlayered so it wins over transition-colors utilities. */
+button:not(:disabled),
+a.arrow-link {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    opacity 200ms ease;
+}
+button:not(:disabled):active,
+a.arrow-link:active {
+  transform: scale(0.97);
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes line-up {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes rise-far {
+  from {
+    opacity: 0;
+    transform: translateY(6%) scale(0.96);
+  }
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: keep the fades that explain state, drop movement. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .line-mask > span,
+  .grow-x {
+    animation: none;
+  }
+  .rise,
+  .rise-slow,
+  .stagger > * {
+    animation-name: fade;
+  }
+  button:not(:disabled):active,
+  a.arrow-link:active {
+    transform: none;
+  }
+  .preloader {
+    transition: opacity 300ms ease;
+  }
+  .preloader.is-leaving {
+    transform: none;
+    opacity: 0;
+  }
+}

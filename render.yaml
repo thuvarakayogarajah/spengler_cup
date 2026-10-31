@@ -1,0 +1,20 @@
+# Render-Blueprint: Web-Service (Dockerfile.web) + PostgreSQL.
+# Einrichten: dashboard.render.com → New → Blueprint → dieses Repo wählen.
+services:
+  - type: web
+    name: hitsch-fan-quest
+    runtime: docker
+    dockerfilePath: ./Dockerfile.web
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: fan-quest-db
+          property: connectionString
+
+databases:
+  - name: fan-quest-db
+    plan: free
+    databaseName: fan_quest
+    user: fan_quest

@@ -1,0 +1,93 @@
+Einrichtungs-Checkliste
+
+1) Docker Desktop installieren
+2) Repository in VS Code & Terminal öffnen
+
+
+3) Vite automatisch erstellen
+docker run --rm -it \
+  -v "$PWD:/app" \
+  -w /app \
+  node:24-alpine \
+  npm create vite@latest frontend-temp -- --template react-ts --no-interactive
+
+# Vite-Dateien ins Hauptverzeichnis übernehmen
+cp -Rn frontend-temp/. .
+
+# temporären Ordner entfernen
+rm -rf frontend-temp
+
+4) React- und Vite-Abhängigkeiten über Docker installieren
+docker run --rm \
+  -v "$PWD:/app" \
+  -w /app \
+  node:24-alpine \
+  npm install
+
+5)  Tailwind CSS und React Router
+docker run --rm \
+  -v "$PWD:/app" \
+  -w /app \
+  node:24-alpine \
+  npm install tailwindcss @tailwindcss/vite react-router
+
+
+6) Docker konfigurieren
+- Dockerfile
+- compose.yaml
+- .dockerignore
+
+# Docker starten im Terminal
+docker compose up --build
+
+# Frontend im Browser testen
+http://localhost:5173/
+
+docker compose exec frontend npm install --package-lock-only
+
+7) Tailwind CSS in Vite aktivieren
+vite.config.ts --> import tailwindcss from "@tailwindcss/vite"
+src/index.css --> @import "tailwindcss";
+
+
+8) Tailwind CSS in index.css aktivieren
+src/index.css --> @import "tailwindcss";
+
+
+9) React Router einrichten, damit wir mehrere Seiten haben können
+src/App.tsx --> import { BrowserRouter, Routes, Route } from "react-router";
+
+
+10) WelcomePage erstellen
+src/pages/WelcomePage.tsx
+src/App.tsx anpassen --> import WelcomePage from "./pages/WelcomePage";
+
+
+11) OnBoarding Pages erstellen
+11.1) NicknamePage.tsx
+11.2) TeamSelectionPage.tsx
+11.3) LevelSelectionPage.tsx
+11.4) RegistrationPage.tsx
+11.5) ConfirmProfilePage.tsx
+
+12) FanQuest Pages erstellen
+12.1) HomePage.tsx
+    - SchedulePage.tsx
+12.2) ChallengesPage.tsx
+12.3) LeaderboardPage.tsx
+12.4) MyTeamPage.tsx
+
+12.5) KnowledgeLevelPage.tsx
+
+12.6) AboutFanQuestPage.tsx
+
+13) Challenges erstellen
+13.1) GoalOrNotPage.tsx
+
+
+--------------------
+To Do
+--------------------
+Challenges
+
+ViewSchedule

@@ -14,8 +14,7 @@ build/
 data/processed/*.json
 !data/processed/.gitkeep
 .env
-notebooks/data/*
-!notebooks/data/.gitkeep
+.ipynb_checkpoints/
 report.html
 *profiling*.html
 
@@ -28,6 +27,7 @@ report*.html
 *.csv
 *.parquet
 *.xlsx
+*.sqlite
 .DS_Store
 
 # Videos und geschnittene Clips (gross, reproduzierbar)

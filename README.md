@@ -11,8 +11,14 @@ config/column_mapping.yaml     Einzige Stelle mit Wissen über Wisehockey-Spalte
                                Teamnamen und Eisflächen-Geometrie
 data/tier1_data/               Wisehockey-Export (nicht im Git, lokal hineinkopieren)
 data/processed/                Pipeline-Output (JSON), git-ignoriert
+data/fan_quest.sqlite          Lokale Datenbank (git-ignoriert)
+docs/                          Projektdokumente (vision/, Data Dictionary)
+notebooks/                     Explorative Analysen (EDA), lesen aus data/tier1_data/
+backend/app/                   Backend für Fan-Duell und Rangliste
+frontend/                      React/Vite-Frontend aus demo_sprengler_cup, jetzt mit K1-API-Anbindung
 
 src/spengler_pipeline/
+  cleaning/                    Datenbereinigung (z.B. shots.py)
   domain/models.py             Typisierte, validierte Entitäten (pydantic)
   adapters/
     base.py                    Protocol: EventSource, PlayerSource
@@ -73,6 +79,73 @@ Oder mit Docker (Daten werden hineingemountet, nicht ins Image kopiert):
 ```bash
 docker build -t spengler-pipeline .
 docker run --rm -v "$(pwd)/data:/app/data" spengler-pipeline
+```
+
+## Backend (MVP)
+
+Das FastAPI-Backend stellt Fan-Sitzungen, K1-Runden, Antwortauswertung und
+Teamranglisten bereit. Es nutzt dieselbe PostgreSQL-Datenbank wie die Pipeline.
+Die SQL-Datei wird beim allerersten Start eines frischen Postgres-Volumes geladen;
+bei einer bereits initialisierten Datenbank müssen neue Schemaänderungen als
+Migration angewendet werden. Für eine bestehende Datenbank dieses Update einmal
+ausführen: `psql "$DATABASE_URL" -f backend/migrations/001_api_mvp.sql`.
+
+```bash
+export POSTGRES_DB=fan_quest
+export POSTGRES_USER=fan_quest
+export POSTGRES_PASSWORD='lokales-passwort'
+docker compose up -d db
+export DATABASE_URL='postgresql+psycopg://fan_quest:lokales-passwort@localhost:5432/fan_quest'
+pip install -e .
+uvicorn backend.app.main:app --reload
+```
+
+Die API-Doku ist anschliessend unter `http://127.0.0.1:8000/docs` erreichbar.
+Das Frontend startest du in einem zweiten Terminal:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Öffne `http://127.0.0.1:5173/`. Der Vite-Proxy leitet `/api` an das Backend auf
+Port 8000 weiter. Im Fan-Quest unter Challenges → Goal or Not wird beim ersten
+Spielstart die anonyme Fansitzung angelegt. Antwort, Auflösung und Teamwertung
+kommen danach aus der API und PostgreSQL. Für echte Runden müssen vorher
+Szenendaten und K1-Runden in derselben Datenbank vorhanden sein.
+Der Ablauf: `POST /api/v1/fans` erzeugt eine Sitzung und gibt einmalig ein Token
+zurück. Dieses Token bei Folgeaufrufen als `X-Fan-Token` senden. Danach
+`GET /api/v1/rounds/next?game_code=K1` laden, mit
+`POST /api/v1/rounds/{round_id}/answers` und Body `{"answer":{"is_goal":true}}`
+antworten und die zurückgegebene Auflösung anzeigen. Für K1 gibt es 10 Punkte
+für richtig und 2 fürs Mitmachen. `GET /api/v1/leaderboard/teams` liefert die
+Teamwertung, `/api/v1/leaderboard/teams/{team}/top` die Top 20 des Teams.
+
+Die K1-Runden müssen vorher aus den bereinigten Szenen erzeugt und in die
+Datenbank geschrieben werden. Das bestehende `build_k1_rounds(engine)` erledigt
+diesen Teil; die API lädt selbst keine Rohdaten.
+
+### Spielerkarten
+
+Die Seite `/players` (Link auf „My Team“) zeigt pro Spieler eine Karte mit
+Toren, Assists, Punkten, Schüssen und xG. Die Werte kommen aus
+`GET /api/v1/players` (optional `?team=HC%20Davos`), die API liest dafür die
+Tabelle `player_stats`. Befüllen mit:
+
+```bash
+psql "$DATABASE_URL" -f backend/migrations/002_player_stats.sql   # bestehende DB, einmalig
+spengler-pipeline --save-to-db
+```
+
+Karten gibt es nur für Spieler mit mindestens einem Schuss oder Assist.
+
+Beispiel Fan anlegen:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/fans \
+  -H 'Content-Type: application/json' \\
+  -d '{"nickname":"Hockeyfan","team":"HC Davos","level":"beginner"}'
 ```
 
 ## Entwicklung

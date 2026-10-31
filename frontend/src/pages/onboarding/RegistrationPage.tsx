@@ -1,0 +1,401 @@
+import OnboardingCard from "../../components/OnboardingCard";
+import OnboardingProgress from "../../components/OnboardingProgress";
+import TopBar from "../../components/TopBar";
+import { useState, type FormEvent } from "react";
+import { useNavigate } from "react-router";
+
+function MailIcon() {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 7 9-7" />
+    </svg>
+  );
+}
+
+function LockIcon() {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="5" y="10" width="14" height="11" rx="2" />
+      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+    </svg>
+  );
+}
+
+function EyeIcon({ visible }: { visible: boolean }) {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+      {!visible && <path d="M3 3 21 21" />}
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m5 12 4 4L19 6" />
+    </svg>
+  );
+}
+
+export default function RegistrationPage() {
+  const navigate = useNavigate();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+
+  const [error, setError] = useState("");
+  const [legalNotice, setLegalNotice] = useState("");
+  const [demoComplete, setDemoComplete] = useState(
+    () => localStorage.getItem("hitsch-fan-quest.registration-choice") === "demo-completed"
+  );
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+
+    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!validEmail.test(email.trim())) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    if (password.length < 8) {
+      setError("Password must contain at least 8 characters.");
+      return;
+    }
+
+    if (!acceptedTerms) {
+      setError("Please acknowledge the terms to continue.");
+      return;
+    }
+
+    // Frontend demo only:
+    // Do not save or send credentials.
+    setEmail("");
+    setPassword("");
+    localStorage.setItem("hitsch-fan-quest.registration-choice", "demo-completed");
+    setDemoComplete(true);
+  }
+
+  function handleSkip() {
+    localStorage.setItem("hitsch-fan-quest.registration-choice", "skipped");
+    navigate("/onboarding/confirm");
+  }
+
+  return (
+    <main className="grain min-h-svh bg-ink text-paper">
+
+      <div className="flex min-h-svh flex-col">
+
+        {/* Shared top bar */}
+        <TopBar />
+
+        {/* Centered registration card */}
+        <OnboardingCard>
+
+            <OnboardingProgress activeStep={4} />
+
+            {/* Heading */}
+            <div className="registration-heading mb-3 text-center">
+              <h1 className="display text-3xl sm:text-4xl">
+                Create your account
+              </h1>
+
+              <p className="mx-auto mt-1 max-w-sm text-sm leading-snug text-ink/60">
+                Register now or skip this step and sign up later.
+              </p>
+            </div>
+
+            {demoComplete ? (
+
+              /* Frontend-only completion state */
+              <div className="flex flex-col items-center gap-5 text-center">
+
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-paper text-blue">
+                  <CheckIcon />
+                </div>
+
+                <h2 className="display text-2xl">
+                  Demo registration complete
+                </h2>
+
+                <p className="text-sm leading-snug text-ink/60">
+                  This was a frontend demonstration.
+                  No real account was created and no
+                  credentials were stored or sent.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => navigate("/onboarding/confirm")}
+                  className="flex min-h-11 w-full items-center justify-center gap-3 rounded-md bg-volt px-6 py-2.5 text-base font-extrabold text-ink transition-colors hover:bg-volt-2"
+                >
+                  Continue to profile confirmation
+                  <span aria-hidden="true" className="text-xl">
+                    →
+                  </span>
+                </button>
+              </div>
+
+            ) : (
+
+              <form onSubmit={handleSubmit} noValidate>
+
+                {/* Email field */}
+                <div className="mb-3">
+
+                  <label
+                    htmlFor="registration-email"
+                    className="mb-2 block text-sm font-bold"
+                  >
+                    Email address
+                  </label>
+
+                  <div className="flex min-h-11 items-center gap-3 rounded-md border-2 border-ink/10 bg-white px-4 transition-colors focus-within:border-ice">
+
+                    <span className="shrink-0 text-ink/60">
+                      <MailIcon />
+                    </span>
+
+                    <input
+                      id="registration-email"
+                      type="email"
+                      value={email}
+                      onChange={(event) => {
+                        setEmail(event.target.value);
+                        setError("");
+                      }}
+                      placeholder="Email address"
+                      autoComplete="email"
+                      required
+                      className="min-w-0 flex-1 bg-transparent py-2.5 text-base text-ink outline-none placeholder:text-paper/75"
+                    />
+                  </div>
+                </div>
+
+                {/* Password field */}
+                <div className="mb-3">
+
+                  <label
+                    htmlFor="registration-password"
+                    className="mb-2 block text-sm font-bold"
+                  >
+                    Password
+                  </label>
+
+                  <div className="flex min-h-11 items-center gap-3 rounded-md border-2 border-ink/10 bg-white px-4 transition-colors focus-within:border-ice">
+
+                    <span className="shrink-0 text-ink/60">
+                      <LockIcon />
+                    </span>
+
+                    <input
+                      id="registration-password"
+                      type={showPassword ? "text" : "password"}
+                      value={password}
+                      onChange={(event) => {
+                        setPassword(event.target.value);
+                        setError("");
+                      }}
+                      placeholder="Password"
+                      minLength={8}
+                      autoComplete="new-password"
+                      required
+                      className="min-w-0 flex-1 bg-transparent py-2.5 text-base text-ink outline-none placeholder:text-paper/75"
+                    />
+
+                    {/* Password visibility toggle */}
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-label={
+                        showPassword
+                          ? "Hide password"
+                          : "Show password"
+                      }
+                      className="shrink-0 rounded-md p-1 text-ink/60 hover:text-blue"
+                    >
+                      <EyeIcon visible={showPassword} />
+                    </button>
+                  </div>
+
+                  <p className="mt-2 text-xs text-ink/60">
+                    Demo only: use a made-up password,
+                    never your real password.
+                  </p>
+                </div>
+
+                {/* Terms checkbox */}
+                <div className="mb-3 flex items-start gap-3">
+
+                  <input
+                    id="registration-terms"
+                    type="checkbox"
+                    checked={acceptedTerms}
+                    onChange={(event) => {
+                      setAcceptedTerms(event.target.checked);
+                      setError("");
+                    }}
+                    className="mt-1 h-5 w-5 shrink-0 accent-blue"
+                  />
+
+                  <label
+                    htmlFor="registration-terms"
+                    className="text-sm leading-snug text-ink/60"
+                  >
+                    I acknowledge the{" "}
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLegalNotice(
+                          "Terms of Use are not yet available in this frontend demo."
+                        )
+                      }
+                      className="font-semibold text-blue underline underline-offset-2 hover:text-blue"
+                    >
+                      Terms of Use
+                    </button>
+
+                    {" "}and{" "}
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLegalNotice(
+                          "Privacy Policy is not yet available in this frontend demo."
+                        )
+                      }
+                      className="font-semibold text-blue underline underline-offset-2 hover:text-blue"
+                    >
+                      Privacy Policy
+                    </button>
+
+                    {" "}placeholders for this demo.
+                  </label>
+                </div>
+
+                {/* Legal placeholder notice */}
+                {legalNotice && (
+                  <p
+                    role="status"
+                    className="mb-3 rounded-md bg-paper p-3 text-sm text-ink/60"
+                  >
+                    {legalNotice}
+                  </p>
+                )}
+
+                {/* Validation error */}
+                {error && (
+                  <p
+                    role="alert"
+                    className="mb-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-700"
+                  >
+                    {error}
+                  </p>
+                )}
+
+                {/* Main CTA */}
+                <button
+                  type="submit"
+                  className="flex min-h-11 w-full items-center justify-center gap-3 rounded-md bg-volt px-6 py-2.5 text-base font-extrabold text-ink transition-colors duration-200 hover:bg-volt-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-volt"
+                >
+                  Create account & play
+                  <span aria-hidden="true" className="text-xl">
+                    →
+                  </span>
+                </button>
+
+                {/* Information box */}
+                <div className="onboarding-info mt-3 flex items-start gap-4 rounded-md bg-paper p-3">
+
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-paper text-blue">
+                    <CheckIcon />
+                  </div>
+
+                  <div>
+                    <p className="text-sm font-bold text-ink/60">
+                      Why create an account?
+                    </p>
+
+                    <p className="mt-1 text-sm leading-snug text-ink/60">
+                      In the full version, an account will
+                      let you play challenges, collect
+                      points and contribute to your team.
+                    </p>
+                  </div>
+
+                </div>
+              </form>
+            )}
+
+            <div className="onboarding-navigation flex items-center justify-between gap-4">
+              <button
+                type="button"
+                onClick={() => navigate("/onboarding/level")}
+                className="flex min-h-11 items-center gap-2 rounded-md px-3 font-semibold hover:bg-paper"
+              >
+                <span aria-hidden="true">←</span>
+                Back
+              </button>
+              {!demoComplete && (
+                <button
+                  type="button"
+                  onClick={handleSkip}
+                  className="min-h-11 rounded-md px-3 font-semibold text-blue hover:bg-paper"
+                >
+                  Skip for now <span aria-hidden="true">→</span>
+                </button>
+              )}
+            </div>
+        </OnboardingCard>
+      </div>
+    </main>
+  );
+}

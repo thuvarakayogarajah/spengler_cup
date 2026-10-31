@@ -14,6 +14,15 @@ from spengler_pipeline.exceptions import ConfigError
 logger = logging.getLogger(__name__)
 
 
+PROJECT_ROOT = Path(__file__).parent.parent.parent
+DATA_DIR = PROJECT_ROOT / "data"
+RAW_DIR = DATA_DIR / "raw"
+PROCESSED_DIR = DATA_DIR / "processed"
+DB_PATH = DATA_DIR / "spengler.db"
+
+
+
+
 class PlayerColumns(BaseModel):
     """Eine Spalten-Gruppe im CSV, aus der Spieler gelesen werden."""
 
