@@ -3,16 +3,9 @@ import OnboardingCard from "../../components/OnboardingCard";
 import TopBar from "../../components/TopBar";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { readFanProfile, type KnowledgeLevel } from "../../lib/fanProfile";
 
 const STORAGE_KEY = "hitsch-fan-quest.level";
-const EXPERT_UNLOCK_POINTS = 300;
-
-type KnowledgeLevel = "beginner" | "expert";
-
-type LevelSelectionPageProps = {
-  points?: number;
-};
-
 
 const beginnerFeatures = [
   "Easy explanations",
@@ -84,50 +77,14 @@ function CheckIcon() {
   );
 }
 
-function LockIcon() {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="5" y="10" width="14" height="11" rx="2" />
-      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-    </svg>
-  );
-}
-
-export default function LevelSelectionPage({
-  points = 0,
-}: LevelSelectionPageProps) {
+export default function LevelSelectionPage() {
   const navigate = useNavigate();
 
-  const expertUnlocked = points >= EXPERT_UNLOCK_POINTS;
-
   const [selectedLevel, setSelectedLevel] =
-    useState<KnowledgeLevel>(() => {
-      const savedLevel = localStorage.getItem(STORAGE_KEY);
-
-      if (savedLevel === "expert" && expertUnlocked) {
-        return "expert";
-      }
-
-      return "beginner";
-    });
+    useState<KnowledgeLevel>(() => readFanProfile().level);
 
   function saveLevel() {
-    const level =
-      selectedLevel === "expert" && expertUnlocked
-        ? "expert"
-        : "beginner";
-
-    localStorage.setItem(STORAGE_KEY, level);
+    localStorage.setItem(STORAGE_KEY, selectedLevel);
     return true;
   }
 
@@ -155,9 +112,8 @@ export default function LevelSelectionPage({
               </h1>
 
               <p className="mx-auto mt-1 max-w-lg text-sm leading-snug text-ink/60">
-                Begin your quest with simple explanations
-                and questions. Unlock more advanced insights
-                as you collect points.
+                Choose Beginner or Expert from the start.
+                You can change your knowledge level later.
               </p>
             </div>
 
@@ -218,30 +174,15 @@ export default function LevelSelectionPage({
               {/* Expert */}
               <button
                 type="button"
-                disabled={!expertUnlocked}
                 aria-pressed={selectedLevel === "expert"}
-                onClick={() => {
-                  if (expertUnlocked) {
-                    setSelectedLevel("expert");
-                  }
-                }}
-                className={`relative flex flex-col rounded-md border-2 p-3 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-volt ${ !expertUnlocked ? "cursor-not-allowed border-ink/10 bg-paper" : selectedLevel === "expert" ? "border-volt bg-paper" : "border-ink/10 bg-white hover:border-ice" }`}
+                onClick={() => setSelectedLevel("expert")}
+                className={`relative flex flex-col rounded-md border-2 p-3 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-volt ${ selectedLevel === "expert" ? "border-volt bg-paper" : "border-ink/10 bg-white hover:border-ice" }`}
               >
 
-                <span className={`absolute right-2 top-2 ${ expertUnlocked ? "text-blue" : "text-paper/75" }`}>
-                  {expertUnlocked && selectedLevel === "expert"
-                    ? <CheckIcon />
-                    : !expertUnlocked
-                      ? <LockIcon />
-                      : null}
-                </span>
+                {selectedLevel === "expert" && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-volt text-ink"><CheckIcon /></span>}
 
                 <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <span className={
-                    expertUnlocked
-                      ? "text-blue"
-                      : "text-paper/75"
-                  }>
+                  <span className="text-blue">
                     <ChartIcon />
                   </span>
 
@@ -251,9 +192,7 @@ export default function LevelSelectionPage({
                     </h3>
 
                     <p className="text-xs text-ink/60">
-                      {expertUnlocked
-                        ? "Advanced mode unlocked"
-                        : "Unlocks at 300 points"}
+                      Available from the start
                     </p>
                   </div>
                 </div>
@@ -264,22 +203,16 @@ export default function LevelSelectionPage({
                       key={feature}
                       className="flex items-start gap-1.5"
                     >
-                      <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${ expertUnlocked ? "bg-paper text-blue" : "bg-paper-2 text-paper/75" }`}>
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-paper text-blue">
                         <CheckIcon />
                       </span>
 
-                      <span className={`text-xs font-medium leading-snug sm:text-sm ${ expertUnlocked ? "text-ink/60" : "text-paper/75" }`}>
+                      <span className="text-xs font-medium leading-snug sm:text-sm text-ink/60">
                         {feature}
                       </span>
                     </li>
                   ))}
                 </ul>
-
-                {!expertUnlocked && (
-                  <p className="mt-auto pt-3 text-xs font-semibold text-paper/75">
-                    {Math.min(points, 300)} / 300 points earned
-                  </p>
-                )}
 
               </button>
             </div>

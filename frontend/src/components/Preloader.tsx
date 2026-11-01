@@ -1,27 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { PRELOADER_DONE_EVENT } from "./preloaderEvents";
+import { CUP_MASCOT, readFanProfile, TEAM_IDS } from "../lib/fanProfile";
 
 // Shown on every full load of these pages (not on in-app navigation), like itsoffbrand.com.
 const PRELOAD_PATHS = ["/", "/home"];
-const TEAMS = ["hcd", "fhc", "man", "scl", "ilv", "usc"];
 
 // Assets the first screen needs. Progress is real: each finished (or failed) asset counts.
 function assetsFor(path: string) {
   const assets = [
     "/images/background/spengler_cup.png",
     "/images/background/mountain_white.png",
-    ...TEAMS.map((id) => `/images/logos/${id}_logo.png`),
   ];
-  if (path === "/") return [...assets, "/images/mascots/welcome_mascot.png"];
-  let team = "hcd";
-  try {
-    const saved = localStorage.getItem("hitsch-fan-quest.team") ?? "";
-    if (TEAMS.includes(saved)) team = saved;
-  } catch {
-    // Storage blocked: fall back to the default team's mascot.
-  }
-  return [...assets, `/images/mascots/${team}_mascot1.png`];
+  if (path === "/") return [...assets, ...TEAM_IDS.map((id) => `/images/logos/${id}_logo.png`), CUP_MASCOT];
+  const { team } = readFanProfile();
+  return team
+    ? [...assets, `/images/logos/${team}_logo.png`, `/images/mascots/${team}_mascot1.png`]
+    : [...assets, CUP_MASCOT];
 }
 
 const MIN_MS = 900; // long enough for the count to be readable

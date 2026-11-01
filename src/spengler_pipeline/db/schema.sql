@@ -162,3 +162,114 @@ CREATE TABLE player_stats (
     xg_total         REAL NOT NULL CHECK (xg_total >= 0)
 );
 CREATE INDEX player_stats_team_idx ON player_stats (team_name);
+
+
+-- ---------------------------------------------------------------
+-- 6) Match Replay: Metadaten, Spieler und Event-Snapshots
+-- ---------------------------------------------------------------
+-- Ergänzung zu den Abschnitten 1–5. Die bestehenden Tabellen
+-- events, shot_scenes und player_stats bleiben UNVERÄNDERT.
+-- Dieses CREATE-Schema ist für neue Datenbanken gedacht.
+-- Bei bereits laufender DB nur die fehlenden Objekte migrieren.
+
+-- Namen der Mannschaften für das eine aktuelle Replay-Match.
+-- Der Datensatz wird erst nach Prüfung der Home/Away-Zuordnung befüllt.
+CREATE TABLE replay_match_info (
+    match_id         SMALLINT PRIMARY KEY CHECK (match_id = 1),
+    match_date       DATE,
+    home_team_name   TEXT NOT NULL,
+    away_team_name   TEXT NOT NULL
+);
+
+-- Wisehockey-Tracking-IDs und – falls verifiziert – Trikotnummern.
+-- stats_player_id nur setzen, wenn die Zuordnung zu player_stats
+-- sicher festgestellt wurde. Fehlende Trikotnummern bleiben NULL.
+CREATE TABLE replay_players (
+    player_id        TEXT PRIMARY KEY,
+    team             TEXT NOT NULL CHECK (team IN ('Home', 'Away')),
+    full_name        TEXT,
+    jersey_number    SMALLINT CHECK (jersey_number BETWEEN 0 AND 99),
+    stats_player_id  TEXT UNIQUE REFERENCES player_stats(player_id)
+);
+CREATE INDEX replay_players_team_idx ON replay_players (team);
+
+-- Ein Snapshot pro Event; Original-Zeitstempel in Unix-Millisekunden.
+-- players enthält ein JSON-Array mit Wisehockey-PlayerId, Team und
+-- gemessener x/y-Position (Meter). Optional auch Geschwindigkeit
+-- und Richtung. Keine interpolierten Positionen speichern.
+-- Für Events ohne Positionsdaten gilt players = [].
+CREATE TABLE replay_frames (
+    event_index      INTEGER PRIMARY KEY REFERENCES events(event_index) ON DELETE CASCADE,
+    timestamp_ms     BIGINT NOT NULL,
+    players          JSONB NOT NULL DEFAULT '[]'::jsonb
+                     CHECK (jsonb_typeof(players) = 'array'),
+    event_start_x    REAL,
+    event_start_y    REAL,
+    event_end_x      REAL,
+    event_end_y      REAL
+);
+CREATE INDEX replay_frames_timestamp_idx
+    ON replay_frames (timestamp_ms, event_index);
+
+-- Zusätzliche Event-Felder für die Replay-Timeline.
+-- Diese gehören absichtlich NICHT in die bestehende events-Tabelle,
+-- um vorhandene APIs und Mini-Games unverändert zu lassen.
+CREATE TABLE replay_event_details (
+    event_index         INTEGER PRIMARY KEY REFERENCES events(event_index) ON DELETE CASCADE,
+    primary_player_id   TEXT,
+    secondary_player_id TEXT,
+    secondary_player    TEXT,
+    secondary_team      TEXT CHECK (secondary_team IN ('Home', 'Away')),
+    pass_result         TEXT,
+    pass_speed_kmh      REAL CHECK (pass_speed_kmh IS NULL OR pass_speed_kmh >= 0),
+    puck_control_state  TEXT,
+    team_strength_type  TEXT,
+    event_position      TEXT,
+    faceoff_spot        TEXT
+);
+
+-- Timeline für den Replay-Player, mit zeitabhängigem Spielstand.
+-- Ein Tor wird ausschliesslich bei EventType = 'Goal' gezählt;
+-- ShotResult = 'Goal' darf nicht zusätzlich mitzählen.
+-- Zeitliche Sortierung nach Timestamp + event_index.
+CREATE VIEW replay_timeline AS
+SELECT
+    e.event_index,
+    r.timestamp_ms,
+    e.period,
+    e.game_clock_s,
+    e.event_type,
+    e.primary_team,
+    e.primary_player,
+    d.primary_player_id,
+    d.secondary_player,
+    d.secondary_player_id,
+    d.secondary_team,
+    e.team_strength,
+    d.team_strength_type,
+    e.shot_result,
+    d.pass_result,
+    d.pass_speed_kmh,
+    e.penalty_reason,
+    e.stoppage_reason,
+    d.puck_control_state,
+    d.event_position,
+    d.faceoff_spot,
+    r.event_start_x,
+    r.event_start_y,
+    r.event_end_x,
+    r.event_end_y,
+    s.xg AS shot_xg,
+    s.shot_speed_kmh,
+    SUM(CASE WHEN e.event_type = 'Goal' AND e.primary_team = 'Home'
+             THEN 1 ELSE 0 END)
+        OVER (ORDER BY r.timestamp_ms, e.event_index
+              ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS home_score,
+    SUM(CASE WHEN e.event_type = 'Goal' AND e.primary_team = 'Away'
+             THEN 1 ELSE 0 END)
+        OVER (ORDER BY r.timestamp_ms, e.event_index
+              ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS away_score
+FROM events e
+JOIN replay_frames r USING (event_index)
+LEFT JOIN replay_event_details d USING (event_index)
+LEFT JOIN shot_scenes s USING (event_index);

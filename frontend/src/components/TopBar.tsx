@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import BackToStart from "./BackToStart";
 
 export default function TopBar() {
   return (
@@ -14,6 +15,7 @@ export default function TopBar() {
         </span>
       </Link>
       <div className="flex items-center gap-4">
+        <BackToStart />
         <span className="tag hidden text-muted sm:inline">● Spengler Cup Davos 2026</span>
         <img
           src="/images/background/spengler_cup.png"

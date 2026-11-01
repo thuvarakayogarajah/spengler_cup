@@ -1,3 +1,8 @@
+# Additional local data exclusions retained from player-tracking
+*.xls
+notebooks/
+data/
+
 __pycache__/
 *.py[cod]
 *.egg-info/

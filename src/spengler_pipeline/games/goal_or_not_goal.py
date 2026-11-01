@@ -18,8 +18,8 @@ from sqlalchemy.engine import Engine
 
 GAME_CODE = "K1"
 
-# Home/Away → echte Teamnamen (Away = HC Davos laut Goalie-Erkennung)
-TEAM_NAMES = {"Away": "HC Davos", "Home": "U.S. Collegiate Selects"}
+# Home/Away-Zuordnung für das aktuelle Match, vom Projektteam bestätigt.
+TEAM_NAMES = {"Home": "HC Davos", "Away": "U.S. Collegiate Selects"}
 
 # Regeln aus dem Konzept
 INCLUDE_BLOCKED = False      # geblockte Schüsse sind eine eher langweilige Auflösung

@@ -1,0 +1,62 @@
+/* Team-only presentation. Neutral Cup pages keep their existing matte black look. */
+main[data-team-theme] {
+  /* Existing Cup-yellow utilities follow the selected team's action accent. */
+  --color-volt: var(--accent);
+  --color-volt-2: var(--accent-hover);
+  background-image: var(--theme-atmosphere);
+  background-repeat: no-repeat;
+  background-size: 100% 1100px;
+}
+
+/* Explicit panel markers keep glass effects off buttons, the rink and data cards. */
+main[data-team-theme] .fan-glass {
+  background-image: var(--glass-sheen);
+  border-radius: 12px;
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+main[data-team-theme] .fan-glass-nav {
+  background-image: linear-gradient(180deg, #ffffff04, #ffffff00 45%);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+.info-quest-dialog[data-team-theme] {
+  background-color: var(--raised);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* The opaque fallback also keeps text readable on browsers without backdrop blur. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  main[data-team-theme] .fan-glass,
+  .info-quest-dialog[data-team-theme] { background-color: var(--surface-opaque); }
+  main[data-team-theme] .fan-glass-nav { background-color: var(--sidebar-opaque); }
+}
+
+@media (max-width: 600px) {
+  main[data-team-theme] { background-size: 100% 800px; }
+  main[data-team-theme] .fan-glass,
+  main[data-team-theme] .fan-glass-nav,
+  .info-quest-dialog[data-team-theme] {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  main[data-team-theme] .fan-glass,
+  .info-quest-dialog[data-team-theme] {
+    background-color: var(--surface-opaque);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  main[data-team-theme] .fan-glass-nav {
+    background-color: var(--sidebar-opaque);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
