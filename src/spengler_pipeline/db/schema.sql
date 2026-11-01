@@ -109,6 +109,16 @@ CREATE TABLE answers (
     PRIMARY KEY (fan_id, round_id)            -- genau eine Antwort pro Fan und Runde
 );
 
+CREATE TABLE fan_sessions (
+    session_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    fan_id     INTEGER NOT NULL REFERENCES fans(fan_id) ON DELETE CASCADE,
+    token_hash CHAR(64) UNIQUE NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX fan_sessions_fan_id_idx
+    ON fan_sessions (fan_id);
 -- ---------------------------------------------------------------
 -- 4) Auswertungen
 -- ---------------------------------------------------------------
@@ -273,3 +283,25 @@ FROM events e
 JOIN replay_frames r USING (event_index)
 LEFT JOIN replay_event_details d USING (event_index)
 LEFT JOIN shot_scenes s USING (event_index);
+
+
+----------------------------------------------------------------
+-- LOGIN / AUTHENTICATION
+----------------------------------------------------------------
+
+CREATE TABLE fans (
+    fan_id             INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nickname           TEXT NOT NULL,
+    team               TEXT NOT NULL,
+    level              TEXT NOT NULL DEFAULT 'beginner'
+                           CHECK (level IN ('beginner', 'expert')),
+    email_normalized   TEXT,
+    password_hash      TEXT,
+    session_token_hash CHAR(64) UNIQUE NOT NULL,
+    created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CHECK ((email_normalized IS NULL) = (password_hash IS NULL))
+);
+
+CREATE UNIQUE INDEX fans_email_normalized_unique
+    ON fans (email_normalized)
+    WHERE email_normalized IS NOT NULL;
