@@ -24,13 +24,88 @@ Cup pages keep their matte black/yellow/ice look. Rink surfaces and team-specifi
 player-card data colours are retained. Reduced-transparency preferences and
 browsers without backdrop blur get opaque panel backgrounds.
 
-Colour roles are consistent across the themes: `accentSoft` supplies readable
-team-colour labels such as **Next challenge** (blue for HCD/MAN/USC, red for SCL,
-green for FHC/ILV). `accent` supplies action buttons, the hero question mark and
-the fan-name highlight: yellow for HCD/SCL/ILV, red for MAN/USC/FHC. Older `volt`
-utilities inside a team-themed page inherit this action accent rather than
-forcing Cup yellow. The neutral Cup palette and welcome page retain their
-yellow/ice colours. The Home **Goal or Not?** hero keeps square corners.
+`accentSoft` supplies readable labels such as **Next challenge**; `accent`
+supplies action buttons, the hero question mark and the fan-name highlight.
+The current six palettes are:
+
+| Team | Page background | Action accent | Secondary accent |
+| --- | --- | --- | --- |
+| HC Davos | `#071B37` | `#FFD633` | `#53B7FF` |
+| SCL Tigers | `#260D18` | `#FF445C` | `#FFD044` |
+| Adler Mannheim | `#071A2A` | `#33D4FF` | `#7EB8FF` |
+| U.S. Collegiate Selects | `#101938` | `#FF566D` | `#A3C9FF` |
+| Frölunda HC | `#06241B` | `#FF515A` | `#38DFB0` |
+| Ilves Tampere | `#11230F` | `#FFE03C` | `#8BE86F` |
+
+Older `volt` utilities inside a team-themed page inherit the action accent
+rather than forcing Cup yellow. The neutral Cup palette and welcome page
+retain their yellow/ice colours.
+
+### Shared alpine design for the six main pages
+
+Home, Challenges, Leaderboard, My Team, Knowledge Level and About share
+`src/fanQuestPremium.css`: content widths, header placement, active sidebar
+navigation, dark glass cards, button treatments and keyboard focus styles.
+`FanQuestLayout.tsx` owns the shell on all six pages and My Fan Pass.
+`FanQuestHeader.tsx` supplies the common branding and profile controls;
+`FanQuestSidebar.tsx` supplies one shared browser-profile card, and
+`FanQuestNavigation.tsx` uses the same six routes and SVG icons for the sidebar
+and mobile bottom navigation. Per-page copies of these layouts have been removed.
+`AlpineBackdrop.tsx` supplies layered, theme-coloured SVG mountains and light ribbons.
+No new raster backgrounds, image services or dependencies are used in the app.
+The existing `/home` route keeps `HomePage.css` for its hero and dashboard layout.
+The large rounded challenge hero uses the existing team mascot without cropping;
+the three existing points/team/break cards use dark glass surfaces. Existing
+profile checks and saved-team behaviour are retained.
+The entire **Your Points** card links to My Fan Pass (or existing profile setup
+for guests), while **Your Team** links to the leaderboard. Their destination
+labels distinguish personal points/profile from team standings. Personal points
+and rank within the selected team are unavailable until a session-bound API
+provides them; the home card shows a dash and an explicit unavailable-rank note,
+without reusing public sample rankings or assuming zero points.
+There is no additional team selector. On phones the hero stacks its text and
+mascot and the status cards become a single column. Motion and transparency
+preferences are respected, and opaque surfaces support browsers without blur.
+
+The shared shell has a compact 50–56 px header and page titles of 30–42 px.
+The home hero uses a 48–64 px, two-line title and a 310 px minimum height on
+short desktop viewports; dashboard cards start at 176 px. These are minimums,
+not fixed heights: long names, larger fonts and small windows can scroll naturally.
+The unchanged guest sign-up panel follows the three dashboard cards.
+`--dashboard-title-size`, `--dashboard-radius`, `--dashboard-edge`,
+`--dashboard-glass`, `--dashboard-reflection` and `--dashboard-shadow` centralize
+the presentation within `.fanquest-page`, deriving colours from the existing
+team palette. No `TEAM_THEMES` values are changed by these layout rules.
+The alpine ridges sit behind the upper page area; the hero and status cards
+use translucent surfaces, inner reflections and restrained edge lighting.
+
+Responsive polish keeps the same routes and navigation items. The desktop
+sidebar is 200 px wide and appears at 1200 px; below that width, the same six-item
+bottom navigation is used with safe-area-aware content padding. Short desktop
+sidebars scroll independently so the profile button remains reachable. Inactive
+navigation labels have increased contrast, while the repeated branding is smaller.
+The Home dashboard keeps all three status cards in one row from 640 px, using
+more compact card padding in split-screen, and one column below 640 px. The hero stacks below
+640 px and scales its mascot without cropping. All content can scroll naturally.
+
+The SVG landscape uses two restrained silhouettes with fewer peaks, softer edges
+and a single subtle snow contour. Peaks and stronger edge/fill contrast are
+concentrated in the open upper centre-right area, fading behind text on the left.
+It starts behind the topbar
+and welcome area, fading toward the text and lower page. Glass surfaces use
+58% of the opaque team surface (38% in the home hero), softer shadows and
+layered reflections. The hero gets a secondary-accent edge reflection and the
+primary CTA retains its team-action-colour glow. Colours still derive entirely
+from the current theme. Reduced-transparency and no-blur fallbacks stay opaque.
+
+Shared page styles are scoped to `.fanquest-page`; replay, mini-games and
+onboarding do not opt into this layout. All six pages retain their existing
+content, filters, calculations and navigation handlers. My Team emphasizes the
+existing team logo, while the leaderboard adds visual podium highlights without
+changing scores or sorting. `KnowledgeModeRing.tsx` displays the existing selected
+Beginner/Expert mode with a mountain motif; it introduces no progress percentage,
+extra levels or unlock rules. The extra `--glow` CSS variable exposes the existing
+`glow` property for SVG use without changing the theme type or IDs.
 
 Run the profile-state regression checks with `npm run test:profile` (Node 24,
 also used by the Docker frontend build).
@@ -40,6 +115,42 @@ the Knowledge Level page. There is no minimum score, 300-point unlock or
 automatic promotion. The saved level can be changed at any time and is kept
 even for a neutral guest without a completed team profile. Points-based
 progression is deferred until the team agrees its rules.
+
+### My Fan Pass and existing profile/session boundaries
+
+Both existing profile entries (topbar and sidebar) use
+`fanProfileDestination()` from `src/lib/fanProfileNavigation.ts`:
+
+- Incomplete browser profile: existing `/onboarding/nickname` flow.
+- Complete browser profile: existing `/onboarding/confirm?view=pass` route.
+- **Profile settings**: plain `/onboarding/confirm`, preserving the complete
+  existing onboarding form, editing actions and registration flow.
+
+`FanPassPage.tsx` displays only the existing browser-local nickname, team,
+team logo/mascot and Beginner/Expert setting. Direct pass access without a
+complete profile redirects to onboarding. This is a demo UI prerequisite,
+**not authentication or server-side session validation**. Registration is still
+a frontend demo. No extra auth, account storage or profile route was introduced.
+The existing K1 API-token session and its **Sitzung beenden** action remain in
+Goal or Not; **Open game session controls** links there without creating a session.
+Ending that game session retains the existing browser-profile behaviour.
+
+The API source was inspected without calling it or opening a database:
+
+| Available interface | Use/limitation for a personal Fan Pass |
+| --- | --- |
+| `POST /api/v1/fans` | Creates a fan and returns identity/token in K1; not a read-only current-user endpoint. The pass does not create a new fan. |
+| `GET /api/v1/rounds/next`, `POST /api/v1/rounds/{id}/answers` | Existing token-protected game actions; not profile/session-validation or history APIs. The pass does not call them. |
+| Public team leaderboards | Not used to infer identity, personal totals or history by nickname. Nicknames are not a safe account identifier. |
+
+Missing account requirements: an existing-session-bound current-fan identity
+read, personal total points, answered-challenge count and recent answers with
+dates/points. There is also no server-backed learning journey or global account
+logout endpoint. These need a separately agreed backend/auth integration.
+Until then, statistics show **unavailable** (never fabricated zeroes), recent
+challenges use an honest empty state, and the mountain ring shows only the saved
+knowledge mode. No public ranking data or other fans' information is copied into
+the pass, and no personal API requests are made by this view.
 
 ## Run everything with Docker
 
