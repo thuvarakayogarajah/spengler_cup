@@ -1,4 +1,8 @@
-# === Python & Tools ===
+# Additional local data exclusions retained from player-tracking
+*.xls
+notebooks/
+data/
+
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -12,33 +16,24 @@ htmlcov/
 venv/
 dist/
 build/
+data/processed/*.json
+!data/processed/.gitkeep
 .env
 .ipynb_checkpoints/
-.DS_Store
-
-# === Profiling & Reports ===
-report*.html
+report.html
 *profiling*.html
 
-# === Medien ===
+# Rohdaten und grosse generierte Dateien nicht ins Git
+data/tier1_data/*
+!data/tier1_data/.gitkeep
 *.mp4
-
-# === Generische Datenformate (global blockiert) ===
+!assets/clips/*.mp4
+report*.html
 *.csv
 *.parquet
 *.xlsx
-*.xls
 *.sqlite
+.DS_Store
 
-# === Spezifische Daten-Ordner (Absolut sicher blockiert) ===
-# Blockiert den kompletten notebooks & data Ordner inklusive aller Inhalte
-notebooks/
-data/
-
-# Blockiert verarbeitete JSON-Daten (erlaubt nur die .gitkeep)
-data/processed/*.json
-!data/processed/.gitkeep
-
-# Blockiert Rohdaten (erlaubt nur die .gitkeep)
-data/tier1_data/*
-!data/tier1_data/.gitkeep
+# Videos und geschnittene Clips (gross, reproduzierbar)
+Video/
