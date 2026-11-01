@@ -104,7 +104,7 @@
 .replay-transport { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 16px 22px; border-top: 1px solid var(--replay-border, #34363b); }
 .replay-play-buttons { display: flex; align-items: center; gap: 8px; }
 .replay-play, .replay-restart { min-height: 44px; padding: 10px 18px; border: 1px solid var(--replay-border, #34363b); border-radius: 5px; font-size: 13px; font-weight: 800; }
-.replay-play { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 105px; background: var(--accent, #facb0e); color: #152137; }
+.replay-play { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 105px; background: var(--accent, #facb0e); color: var(--color-ink, #111214); }
 .replay-play > span { font-size: 15px; line-height: 1; }
 .replay-restart { background: var(--raised, #26282c); color: var(--color-paper); font-size: 20px; padding: 6px 12px; }
 .replay-play:hover:not(:disabled), .replay-restart:hover:not(:disabled) { filter: brightness(1.12); }

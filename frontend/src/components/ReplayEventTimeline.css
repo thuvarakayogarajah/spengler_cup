@@ -37,7 +37,7 @@
 .event-timeline-segments button { flex: 1 1 85px; border: 0; background: transparent; min-height: 40px; border-radius: 5px; padding: 7px 10px; font-size: 12px !important; }
 .event-timeline-segments button[aria-pressed="true"] { background: var(--raised, #26282c); color: var(--accent-soft, #78bae6); }
 .event-timeline-chips button { min-height: 40px; border: 1px solid var(--replay-border, #34363b); border-radius: 24px; background: transparent; padding: 7px 14px; font-size: 12px !important; }
-.event-timeline-chips button[aria-pressed="true"] { background: var(--accent, #facb0e); color: #111f35; border-color: var(--accent, #facb0e); }
+.event-timeline-chips button[aria-pressed="true"] { background: var(--accent, #facb0e); color: var(--color-ink, #111214); border-color: var(--accent, #facb0e); }
 .event-timeline-search { display: grid; gap: 8px; }
 .event-timeline-search input { min-width: 0; width: 100%; min-height: 46px; border: 1px solid var(--replay-border, #34363b); border-radius: 24px; background: var(--page, #111214); color: var(--color-paper); padding: 10px 16px; font: inherit; }
 .event-timeline-results { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin: 18px 0; color: #acbbcd; font-size: 12px; }
