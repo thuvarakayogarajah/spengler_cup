@@ -1,6 +1,9 @@
+import FanQuestLayout from "../../components/FanQuestLayout";
 import { useState, type ReactNode } from "react";
-import { useNavigate } from "react-router";
-import { CUP_MASCOT, fanThemeStyle, getFanTheme, readFanProfile } from "../../lib/fanProfile";
+import { Link, useNavigate } from "react-router";
+import { CUP_MASCOT, getFanTheme, readFanProfile } from "../../lib/fanProfile";
+import { fanProfileDestination } from "../../lib/fanProfileNavigation";
+import "./HomePage.css";
 
 // Shared themes follow the team IDs saved during onboarding.
 type IconName =
@@ -17,17 +20,6 @@ type IconName =
   | "arrow"
   | "shield"
   | "check";
-
-
-
-const MENU: { label: string; icon: IconName }[] = [
-  { label: "Home", icon: "home" },
-  { label: "Challenges", icon: "trophy" },
-  { label: "Leaderboard", icon: "chart" },
-  { label: "My Team", icon: "users" },
-  { label: "Knowledge Level", icon: "brain" },
-  { label: "About Fan Quest", icon: "info" },
-];
 
 // Built-in SVG icons: no additional icon package required.
 function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
@@ -97,199 +89,63 @@ export default function HomePage() {
   const navigate = useNavigate();
   const [profile] = useState(readFanProfile);
   const [notice, setNotice] = useState<string | null>(null);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   const selectedTeam = profile.team;
   const theme = getFanTheme(selectedTeam);
 
-  // CSS custom properties allow the entire page to change as a single theme.
-  const themeStyles = fanThemeStyle(theme);
-
   const openRegistration = () => navigate("/onboarding/nickname");
 
-  function handleMenuClick(label: string) {
-    if (label === "About Fan Quest") {
-      navigate("/about");
-      return;
-    }
-    if (label === "Knowledge Level") {
-      navigate("/knowledge-level");
-      return;
-    }
-    if (label === "My Team") {
-      navigate("/my-team");
-      return;
-    }
-    if (label === "Leaderboard") {
-      navigate("/leaderboard");
-      return;
-    }
-    if (label === "Challenges") {
-      navigate("/challenges");
-      return;
-    }
-    if (label === "Home") {
-      setNotice(null);
-      return;
-    }
-    setNotice(`${label} will be available in the next demo page.`);
-  }
-
-  const navItems = MENU.map(({ label, icon }) => {
-    const active = label === "Home";
-    return (
-      <button
-        key={label}
-        type="button"
-        onClick={() => handleMenuClick(label)}
-        aria-current={active ? "page" : undefined}
-        className={`flex min-h-12 min-w-0 items-center justify-center border-l-2 p-2 font-mono text-xs uppercase tracking-[0.08em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper lg:justify-start lg:gap-3 lg:px-4 lg:py-3 lg:text-left ${ active ? "border-[var(--accent)] bg-[var(--surface)] text-paper" : "border-transparent text-muted hover:bg-[var(--surface)] hover:text-paper" }`}
-      >
-        <Icon name={icon} size={20} />
-        <span className="sr-only lg:not-sr-only">{label}</span>
-      </button>
-    );
-  });
-
   return (
-    <main data-team-theme={profile.team ?? undefined}
-      style={themeStyles}
-      className="min-h-svh grain bg-[var(--page)] text-paper lg:grid lg:grid-cols-[245px_minmax(0,1fr)]"
-    >
-      {/* Desktop sidebar */}
-      <aside className="fan-glass-nav sticky top-0 hidden h-svh flex-col overflow-y-auto border-r border-white/10 bg-[var(--sidebar)] px-4 py-7 lg:flex">
-        <div className="mb-9 px-3">
-          <img
-            src="/images/background/mountain_white.png"
-            alt=""
-            className="h-12 w-28 object-contain object-left"
-          />
-          <p className="display mt-2 text-xl text-paper">
-            Hitsch<span className="text-[var(--accent)]">.</span><br />Fan Quest
-          </p>
-        </div>
-        <nav aria-label="Main navigation" className="flex flex-col gap-1">
-          {navItems}
-        </nav>
-        <div className="fan-glass mt-auto border border-white/10 bg-[var(--surface)] p-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-[var(--accent-soft)]">
-              <Icon name="users" size={22} />
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-bold">{profile.nickname}</p>
-              <p className="tag mt-1 text-muted">{profile.hasProfile ? `Fan profile · ${profile.level === "expert" ? "Expert" : "Beginner"}` : "Guest mode"}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate(profile.hasProfile ? "/onboarding/confirm" : "/onboarding/nickname")}
-            className="arrow-link mt-3 w-full justify-center rounded-full bg-[var(--accent)] px-3 py-2 text-xs text-ink hover:bg-[var(--accent-hover)]"
-          >
-            {profile.hasProfile ? "Your profile" : "Set up your profile"} <span className="arrow" aria-hidden="true">→</span>
-          </button>
-        </div>
-      </aside>
-
-      {/* Main content */}
-      <div className="min-w-0 px-4 pb-[calc(6rem_+_env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:px-9 lg:pb-10 lg:pt-7 xl:px-12">
-        <header className="mb-5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="lg:hidden">
-              <img
-                src="/images/background/mountain_white.png"
-                alt=""
-                className="h-8 w-20 object-contain object-left"
-              />
-              <p className="display text-sm text-paper sm:text-base">Hitsch<span className="text-[var(--accent)]">.</span>Fan Quest</p>
-            </div>
-            <div className="hidden lg:block">
-              <p className="tag text-[var(--accent-soft)]">● Spengler Cup Davos 2026</p>
-              <h1 className="display mt-2 text-3xl">Home</h1>
-            </div>
-          </div>
-          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => setNotificationsOpen((previous) => !previous)}
-              aria-label="Notifications"
-              aria-expanded={notificationsOpen}
-              className="flex h-11 w-11 items-center justify-center rounded-full text-paper hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-paper"
-            >
-              <Icon name="bell" />
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate(profile.hasProfile ? "/onboarding/confirm" : "/onboarding/nickname")}
-              aria-label={profile.hasProfile ? `Open profile for ${profile.nickname}` : "Set up your fan profile"}
-              title={profile.hasProfile ? profile.nickname : "Set up your fan profile"}
-              className="relative flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[var(--surface)] text-[var(--accent-soft)] hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
-            >
-              <Icon name="user" />
-              {!profile.hasProfile && (
-                <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--accent)] text-[11px] font-black text-ink ring-2 ring-[var(--page)]">
-                  !
-                </span>
-              )}
-            </button>
-            <img
-              src="/images/background/spengler_cup.png"
-              alt="Spengler Cup Davos"
-              className="h-10 w-10 object-contain sm:h-14 sm:w-14"
-            />
-          </div>
-        </header>
-
-        {/* Persistent mobile navigation, including space for the home indicator. */}
-        <nav
-          aria-label="Main navigation"
-          className="fan-glass-nav fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 gap-1 border-t border-white/10 bg-[var(--sidebar)] px-2 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] lg:hidden"
-        >
-          {navItems}
-        </nav>
-
-        {notificationsOpen && (
-          <p role="status" className="mb-4 border border-white/10 bg-[var(--surface)] px-4 py-3 font-mono text-xs">
-            No notifications in this demo yet.
-          </p>
-        )}
-
-        <div className="stagger mx-auto max-w-[1180px]">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+    <FanQuestLayout profile={profile} pageId="home">
+        <div className="fanquest-body home-dashboard stagger mx-auto max-w-[1180px]">
+          <div className="home-welcome flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="display text-[clamp(1.6rem,4vw,2.6rem)]">
+              <h1 className="home-welcome-title display">
                 Welcome, <span className="text-[var(--accent)]">{profile.nickname}</span>
-              </p>
-              <p className="mt-2 text-base text-paper/70">
+              </h1>
+              <p className="home-welcome-copy">
                 {selectedTeam
                   ? <>Explore the Fan Quest. Your team: <strong className="text-paper">{theme.name}</strong></>
                   : "Explore the Fan Quest. Set up your profile to show your team colours."}
               </p>
             </div>
-            <span className="tag rounded-full border border-white/20 px-3 py-1.5 text-paper/80">
+            <span className="home-profile-badge tag">
               {profile.hasProfile ? "Fan profile · Demo preview" : "Guest mode · Demo preview"}
             </span>
           </div>
 
-          {/* Hero: mascot stays on the right, even at narrow widths */}
-          <section className="home-challenge-hero fan-glass grain grid min-h-[260px] grid-cols-[minmax(0,1fr)_minmax(128px,42%)] items-center overflow-hidden border border-white/10 bg-[var(--surface)] sm:min-h-[320px]">
-            <div className="relative z-10 min-w-0 px-4 py-5 sm:px-7 lg:px-9">
-              <p className="tag text-[var(--accent-soft)]">● Next challenge</p>
-              <h2 className="display mt-3 text-[clamp(2rem,5.5vw,5rem)]">
+          {/* Hero: mascot sits beside the copy on desktop and below it on phones. */}
+          <section className="home-challenge-hero fan-glass" aria-labelledby="home-challenge-heading">
+            <div className="home-hero-copy">
+              <p className="home-challenge-label tag"><span aria-hidden="true" /> Next challenge</p>
+              <h2 id="home-challenge-heading" className="display">
                 Goal<br />or not<span className="text-[var(--accent)]">?</span>
               </h2>
-              <p className="mt-4 max-w-md text-base leading-relaxed text-paper/75">
+              <p className="home-challenge-description">
                 A game situation awaits. Can you predict what happens next?
               </p>
-              <button
-                type="button"
-                onClick={() => profile.hasProfile ? navigate("/challenges") : openRegistration()}
-                className="arrow-link mt-5 min-h-12 justify-center rounded-full bg-[var(--accent)] px-5 py-3 text-sm text-ink transition-colors hover:bg-[var(--accent-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper sm:px-7"
-              >
-                {profile.hasProfile ? "Explore challenges" : "Set up & play"} <span className="arrow"><Icon name="arrow" size={18} /></span>
-              </button>
+              <div className="home-hero-actions">
+                <button
+                  type="button"
+                  onClick={() => profile.hasProfile ? navigate("/challenges") : openRegistration()}
+                  className="home-challenge-cta arrow-link"
+                >
+                  {profile.hasProfile ? "Explore challenges" : "Set up & play"} <span className="arrow"><Icon name="arrow" size={18} /></span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate("/replay")}
+                  className="home-replay-cta rounded-full"
+                >
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2.5 13 8l-8 5.5z" /></svg>
+                  <span>
+                    <span className="home-replay-title">Watch match replay</span>
+                    <span className="home-replay-caption">2025 · Historical Replay</span>
+                  </span>
+                </button>
+              </div>
             </div>
-            <div className="flex h-full min-w-0 items-end justify-center pt-2 sm:pr-2">
+            <div className="home-hero-art">
               <img
                 src={selectedTeam ? `/images/mascots/${selectedTeam}_mascot1.png` : CUP_MASCOT}
                 onError={(event) => {
@@ -299,10 +155,65 @@ export default function HomePage() {
                   }
                 }}
                 alt={selectedTeam ? `Hitsch wearing ${theme.name} colours` : "Hitsch, the neutral Spengler Cup mascot"}
-                className={`max-h-[250px] w-full translate-y-4 object-contain object-bottom sm:max-h-[285px] sm:translate-y-6 ${selectedTeam ? "" : "mix-blend-lighten"}`}
+                className={`home-mascot ${selectedTeam ? "" : "mix-blend-lighten"}`}
               />
             </div>
           </section>
+
+          {/* Summary cards */}
+          <div className="home-summary-grid">
+            <Link to={fanProfileDestination(profile)} aria-label={profile.hasProfile ? "Your points: open My Fan Pass" : "Your points: set up your profile"} className="home-dashboard-card home-dashboard-link home-points-card fan-glass">
+              <div className="home-stat-label tag">
+                <Icon name="star" size={23} />
+                Your points
+              </div>
+              <p className="home-points-value display" aria-label="Personal points unavailable">—</p>
+              <p className="home-personal-rank">{profile.hasProfile ? "Rank in your team: not available yet." : "Set up your profile to get started."}</p>
+              <p className="home-stat-note home-dashboard-destination">
+                <span>{profile.hasProfile ? "View points & profile" : "Set up your profile"}</span>
+                <Icon name="arrow" size={16} />
+              </p>
+            </Link>
+
+            <Link to="/leaderboard" aria-label="Your team: open leaderboard" className="home-dashboard-card home-dashboard-link home-team-card fan-glass">
+              <div className="home-stat-label tag">
+                <Icon name="users" size={23} />
+                Your team
+              </div>
+              <div className="home-team-summary">
+                <img
+                  src={selectedTeam ? `/images/logos/${selectedTeam}_logo.png` : "/images/background/spengler_cup.png"}
+                  alt={selectedTeam ? `${theme.name} logo` : "Spengler Cup logo"}
+                  className="home-team-logo"
+                />
+                <div className="min-w-0">
+                  <p className="home-team-name">{selectedTeam ? theme.name : "No team selected"}</p>
+                  <p className="home-team-rank">Team standings</p>
+                </div>
+              </div>
+              <p className="home-stat-note home-dashboard-destination">
+                <span>Open leaderboard</span>
+                <Icon name="arrow" size={16} />
+              </p>
+            </Link>
+
+            <article className="home-dashboard-card home-break-card fan-glass">
+              <div className="home-stat-label tag">
+                <Icon name="clock" size={23} />
+                Next break
+              </div>
+              <p className="home-break-status display">Not scheduled</p>
+              <p className="home-stat-note">A break challenge will appear here during a match.</p>
+              <button
+                type="button"
+                onClick={() => navigate("/schedule")}
+                className="home-stat-note home-dashboard-destination home-schedule-link"
+              >
+                <span>View schedule</span>
+                <Icon name="arrow" size={16} />
+              </button>
+            </article>
+          </div>
 
           {/* Unlock card for guests (replaces the old guest notice) */}
           {!profile.hasProfile && (
@@ -343,54 +254,6 @@ export default function HomePage() {
             </section>
           )}
 
-          {/* Summary cards */}
-          <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-4">
-            <article className="flex min-h-[190px] min-w-0 flex-col border border-paper-2 bg-paper p-2 text-ink sm:p-5">
-              <div className="tag flex items-center gap-1 text-ink/60 sm:gap-2">
-                <span className="shrink-0 text-ink"><Icon name="star" size={16} /></span>
-                Your points
-              </div>
-              <p className="display mt-4 text-4xl sm:text-6xl">0</p>
-              <p className="mt-auto pt-2 text-sm leading-snug text-ink/60">{profile.hasProfile ? "Play challenges to start earning points." : "Set up your profile to get started."}</p>
-            </article>
-
-            <article className="flex min-h-[190px] min-w-0 flex-col border border-paper-2 bg-paper p-2 text-ink sm:p-5">
-              <div className="tag flex items-center gap-1 text-ink/60 sm:gap-2">
-                <span className="shrink-0 text-ink"><Icon name="users" size={16} /></span>
-                Your team
-              </div>
-              <div className="mt-2 flex min-w-0 flex-col items-center gap-1 text-center md:flex-row md:gap-3 md:text-left">
-                <img
-                  src={selectedTeam ? `/images/logos/${selectedTeam}_logo.png` : "/images/background/spengler_cup.png"}
-                  alt={selectedTeam ? `${theme.name} logo` : "Spengler Cup logo"}
-                  className={`h-10 w-10 shrink-0 object-contain sm:h-16 sm:w-16 ${selectedTeam ? "" : "rounded-md bg-ink p-1"}`}
-                />
-                <div className="min-w-0">
-                  <p className="display text-sm break-words sm:text-base">{selectedTeam ? theme.name : "No team selected"}</p>
-                  <p className="mt-1 text-xs text-ink/60 sm:text-sm">{selectedTeam ? "Team rank: —" : "Your colours. Your choice."}</p>
-                </div>
-              </div>
-              <p className="mt-auto pt-2 text-sm leading-snug text-ink/60">{selectedTeam ? "Back your team in the challenges." : "Choose a team when setting up your profile."}</p>
-            </article>
-
-            <article className="flex min-h-[190px] min-w-0 flex-col border border-paper-2 bg-paper p-2 text-ink sm:p-5">
-              <div className="tag flex items-center gap-1 text-ink/60 sm:gap-2">
-                <span className="shrink-0 text-ink"><Icon name="clock" size={16} /></span>
-                Next break
-              </div>
-              <p className="display mt-4 text-sm sm:text-lg">Not scheduled</p>
-              <p className="mt-1 mb-2 text-sm leading-snug text-ink/60">A break challenge will appear here during a match.</p>
-              <button
-                type="button"
-                onClick={() => navigate("/schedule")}
-                className="arrow-link mt-auto min-h-11 w-full justify-center gap-1 rounded-full bg-ink px-1 py-2 text-xs text-paper hover:bg-ink-3 sm:gap-2 sm:px-4"
-              >
-                <span>View schedule</span>
-                <span className="arrow shrink-0"><Icon name="arrow" size={14} /></span>
-              </button>
-            </article>
-          </div>
-
           {notice && (
             <div role="status" className="mt-5 flex items-center justify-between gap-4 border border-white/10 bg-[var(--raised)] px-4 py-3 text-base">
               <p>{notice}</p>
@@ -404,7 +267,6 @@ export default function HomePage() {
             </div>
           )}
         </div>
-      </div>
-    </main>
+    </FanQuestLayout>
   );
 }

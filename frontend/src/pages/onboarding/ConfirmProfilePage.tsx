@@ -2,7 +2,8 @@ import OnboardingProgress from "../../components/OnboardingProgress";
 import OnboardingCard from "../../components/OnboardingCard";
 import TopBar from "../../components/TopBar";
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
+import FanPassPage from "../fanquest/FanPassPage";
 
 
 const teams = [
@@ -113,6 +114,11 @@ function InfoIcon() {
 }
 
 export default function ConfirmProfilePage() {
+  const [searchParams] = useSearchParams();
+  return searchParams.get("view") === "pass" ? <FanPassPage /> : <ConfirmProfileForm />;
+}
+
+function ConfirmProfileForm() {
   const navigate = useNavigate();
   const [notice, setNotice] = useState("");
 

@@ -20,7 +20,7 @@ export function isTeamId(value: string | null): value is TeamId {
 
 export type KnowledgeLevel = "beginner" | "expert";
 
-type FanProfile = {
+export type FanProfile = {
   team: TeamId | null;
   nickname: string;
   level: KnowledgeLevel;
@@ -59,68 +59,75 @@ export type FanTheme = {
   glow?: string;
 };
 
+
 export const TEAM_THEMES: Record<TeamId, FanTheme> = {
   hcd: {
     name: "HC Davos",
-    page: "#090F1D",
-    sidebar: "#0B1322EB",
-    surface: "#111E32BD",
-    surfaceRaised: "#1B2C43E6",
-    accent: "#F4D032",
-    accentSoft: "#93BBFF",
-    glow: "#205FC4",
+    page: "#071B37",
+    sidebar: "#0A2442EB",
+    surface: "#12365FBD",
+    surfaceRaised: "#204875E6",
+    accent: "#FFD633",
+    accentSoft: "#53B7FF",
+    glow: "#258BFF",
   },
+
   scl: {
     name: "SCL Tigers",
-    page: "#170E13",
-    sidebar: "#1A1116EB",
-    surface: "#2B1922BD",
-    surfaceRaised: "#3B2630E6",
-    accent: "#F5C849",
-    accentSoft: "#FF7886",
-    glow: "#B72C49",
+    page: "#260D18",
+    sidebar: "#32111FEB",
+    surface: "#451B2CBD",
+    surfaceRaised: "#592237E6",
+    accent: "#FF445C",
+    accentSoft: "#FFD044",
+    glow: "#E9284E",
   },
+
   man: {
     name: "Adler Mannheim",
-    page: "#09131D",
-    sidebar: "#0D1925EB",
-    surface: "#12283ABD",
-    surfaceRaised: "#193B50E6",
-    accent: "#F07881",
-    accentSoft: "#8DBBFF",
-    glow: "#1878AF",
+    page: "#071A2A",
+    sidebar: "#0B2538EB",
+    surface: "#10364CBD",
+    surfaceRaised: "#17415DE6",
+    accent: "#33D4FF",
+    accentSoft: "#7EB8FF",
+    glow: "#009FD5",
   },
+
   usc: {
     name: "U.S. Collegiate Selects",
-    page: "#100F18",
-    sidebar: "#15131FEB",
-    surface: "#242132BD",
-    surfaceRaised: "#342C43E6",
-    accent: "#F16A71",
-    accentSoft: "#A8C9FF",
-    glow: "#774454",
+    page: "#101938",
+    sidebar: "#16234BEB",
+    surface: "#222F60BD",
+    surfaceRaised: "#303C74E6",
+    accent: "#FF566D",
+    accentSoft: "#A3C9FF",
+    glow: "#496EFF",
   },
+
   fhc: {
     name: "Frölunda HC",
-    page: "#0A1512",
-    sidebar: "#0D1B17EB",
-    surface: "#142E24BD",
-    surfaceRaised: "#214234E6",
-    accent: "#F17679",
-    accentSoft: "#9ADEB4",
-    glow: "#217550",
+    page: "#06241B",
+    sidebar: "#0B3125EB",
+    surface: "#123F30BD",
+    surfaceRaised: "#18513CE6",
+    accent: "#FF515A",
+    accentSoft: "#38DFB0",
+    glow: "#00B889",
   },
+
   ilv: {
     name: "Ilves Tampere",
-    page: "#10170F",
-    sidebar: "#152015EB",
-    surface: "#243322BD",
-    surfaceRaised: "#33452AE6",
-    accent: "#F0C94C",
-    accentSoft: "#9FE2A5",
-    glow: "#647C34",
+    page: "#11230F",
+    sidebar: "#1A3018EB",
+    surface: "#284425BD",
+    surfaceRaised: "#34542BE6",
+    accent: "#FFE03C",
+    accentSoft: "#8BE86F",
+    glow: "#59C83F",
   },
 };
+
 
 export const CUP_LOGO = "/images/background/spengler_cup.png";
 
@@ -140,6 +147,7 @@ export function fanThemeStyle(theme: FanTheme): CSSProperties {
     "--raised": theme.surfaceRaised,
     "--accent": theme.accent,
     "--accent-soft": theme.accentSoft,
+    "--glow": theme.glow ?? theme.accentSoft,
     "--accent-hover": theme.glow ? `color-mix(in srgb, ${theme.accent} 88%, white)` : "#ecebe6",
     "--theme-atmosphere": theme.glow
       ? `radial-gradient(ellipse at 88% 0%, ${theme.glow}38, transparent 62%), radial-gradient(ellipse at 12% 36%, ${theme.accent}0c, transparent 55%)`

@@ -1,6 +1,9 @@
+import FanQuestLayout from "../../components/FanQuestLayout";
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
-import { CUP_MASCOT, fanMascot, fanThemeStyle, getFanTheme, readFanProfile } from "../../lib/fanProfile";
+import { getFanTheme, readFanProfile } from "../../lib/fanProfile";
+
+const ABOUT_CUP_MASCOT = "/images/mascots/cup_mascot4.png";
 
 /**
  * About Fan Quest — informational page for the Spengler Cup 2026 concept.
@@ -13,15 +16,6 @@ type IconName =
   | "arrow" | "check" | "clock" | "target" | "shield" | "play"
   | "book" | "database" | "sparkles" | "pause" | "lock" | "help"
   | "flag" | "chevron" | "star";
-
-const MENU: { label: string; path: string; icon: IconName }[] = [
-  { label: "Home", path: "/home", icon: "home" },
-  { label: "Challenges", path: "/challenges", icon: "trophy" },
-  { label: "Leaderboard", path: "/leaderboard", icon: "chart" },
-  { label: "My Team", path: "/my-team", icon: "users" },
-  { label: "Knowledge Level", path: "/knowledge-level", icon: "brain" },
-  { label: "About Fan Quest", path: "/about", icon: "info" },
-];
 
 function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   const artwork: Record<IconName, ReactNode> = {
@@ -91,67 +85,13 @@ export default function AboutFanQuestPage() {
 
   const teamId = profile.team;
   const theme = getFanTheme(teamId);
-  const cssTheme = fanThemeStyle(theme);
-
-  const navigation = MENU.map(({ label, path, icon }) => {
-    const active = path === "/about";
-    return (
-      <button
-        type="button"
-        key={path}
-        onClick={() => navigate(path)}
-        aria-current={active ? "page" : undefined}
-        className={`flex min-h-12 min-w-0 items-center justify-center border-l-2 p-2 font-mono text-xs uppercase tracking-[0.08em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper lg:justify-start lg:gap-3 lg:px-4 lg:py-3 lg:text-left ${active ? "border-[var(--accent)] bg-[var(--surface)] text-paper" : "border-transparent text-paper/60 hover:bg-[var(--surface)] hover:text-paper"}`}
-      >
-        <Icon name={icon} size={20} /><span className="sr-only lg:not-sr-only">{label}</span>
-      </button>
-    );
-  });
 
   return (
-    <main data-team-theme={profile.team ?? undefined} style={cssTheme} className="min-h-svh grain bg-[var(--page)] text-paper lg:grid lg:grid-cols-[245px_minmax(0,1fr)]">
-      {/* Sidebar — consistent with the other overview pages. */}
-      <aside className="fan-glass-nav sticky top-0 hidden h-svh flex-col overflow-y-auto border-r border-white/10 bg-[var(--sidebar)] px-4 py-7 lg:flex">
-        <div className="mb-9 px-3">
-          <img src="/images/background/mountain_white.png" alt="" className="h-12 w-28 object-contain object-left" />
-          <p className="display mt-2 text-xl text-paper">Hitsch<span className="text-volt">.</span><br />Fan Quest</p>
-        </div>
-        <nav aria-label="Main navigation" className="flex flex-col gap-1">{navigation}</nav>
-        <div className="fan-glass mt-auto border border-white/10 bg-[var(--surface)] p-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-[var(--accent-soft)]"><Icon name="users" size={22} /></div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-bold">{profile.nickname}</p>
-              <p className="mt-1 text-xs text-paper/75">Guest mode · {profile.level === "expert" ? "Expert" : "Beginner"}</p>
-            </div>
-          </div>
-          <button type="button" onClick={() => navigate("/onboarding/nickname")} className="arrow-link mt-3 w-full justify-center rounded-full bg-volt px-3 py-2 text-xs text-ink hover:bg-volt-2">
-            Register to play →
-          </button>
-        </div>
-      </aside>
-
-      {/* Main content */}
-      <div className="min-w-0 px-4 pb-[calc(6rem_+_env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:px-9 lg:pb-10 lg:pt-7 xl:px-12">
-        <header className="mb-5 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="lg:hidden">
-              <img src="/images/background/mountain_white.png" alt="" className="h-8 w-20 object-contain object-left" />
-              <p className="text-base font-extrabold text-volt">Hitsch Fan Quest</p>
-            </div>
-            <div className="hidden lg:block">
-              <p className="tag text-[var(--accent-soft)]">Spengler Cup Davos 2026</p>
-              <h1 className="display mt-1 text-2xl">About Fan Quest</h1>
-            </div>
-          </div>
-          <img src="/images/background/spengler_cup.png" alt="Spengler Cup Davos" className="h-12 w-12 object-contain sm:h-14 sm:w-14" />
-        </header>
-        <nav aria-label="Main navigation" className="fan-glass-nav fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 gap-1 border-t border-white/15 bg-[var(--sidebar)] px-2 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] lg:hidden">{navigation}</nav>
-
-        <div className="stagger mx-auto max-w-[1180px] space-y-5">
+    <FanQuestLayout profile={profile} pageId="about" pageTitle="About Fan Quest">
+        <div className="fanquest-body stagger mx-auto max-w-[1180px] space-y-5">
           <div>
             <p className="tag text-[var(--accent-soft)]">THE STORY BEHIND THE QUEST</p>
-            <h2 className="display mt-2 text-3xl sm:text-4xl">Hockey is more than a score.</h2>
+            <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-4xl">Hockey is more than a score.</h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/75 sm:text-base">Learn the game, understand the big moments and cheer for your team — with Hitsch by your side.</p>
           </div>
 
@@ -163,15 +103,15 @@ export default function AboutFanQuestPage() {
               <p className="mt-3 max-w-lg text-sm leading-relaxed text-paper/75 sm:text-base">Whether it is your first hockey game or your hundredth, Fan Quest turns game events and statistics into simple, fun challenges.</p>
               <button type="button" onClick={() => navigate("/challenges")} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-3 text-sm font-extrabold text-ink transition-colors hover:brightness-110 sm:px-6">Explore challenges <Icon name="arrow" size={18} /></button>
             </div>
-            <div className="flex h-full min-w-0 items-end justify-center pr-1 pt-5 sm:pr-4">
+            <div className="fanquest-mascot-stage">
               <img
-                src={fanMascot(teamId)}
+                src={teamId ? `/images/mascots/${teamId}_mascot4.png` : ABOUT_CUP_MASCOT}
                 onError={(event) => {
                   const image = event.currentTarget;
-                  if (!image.src.endsWith(CUP_MASCOT)) image.src = CUP_MASCOT;
+                  if (!image.src.endsWith(ABOUT_CUP_MASCOT)) image.src = ABOUT_CUP_MASCOT;
                 }}
                 alt={teamId ? `Hitsch wearing ${theme.name} colours` : "Hitsch, the neutral Spengler Cup mascot"}
-                className={`max-h-[240px] w-full object-contain object-bottom sm:max-h-[305px] ${teamId ? "" : "mix-blend-lighten"}`}
+                className={teamId ? "" : "mix-blend-lighten"}
               />
             </div>
           </section>
@@ -268,27 +208,27 @@ export default function AboutFanQuestPage() {
           </div>
 
           {/* What is real, what is planned? */}
-          <section aria-labelledby="data-and-transparency" className="rounded-md border border-ink/10 bg-paper p-5 text-ink sm:p-7">
+          <section aria-labelledby="data-and-transparency" className="fan-glass rounded-md border border-white/10 bg-[var(--surface)] p-5 text-paper sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="tag text-blue">THE DATA BEHIND THE EXPERIENCE</p>
+                <p className="tag text-[var(--accent-soft)]">THE DATA BEHIND THE EXPERIENCE</p>
                 <h3 id="data-and-transparency" className="mt-2 text-2xl font-black">Built on real hockey. Designed for 2026.</h3>
               </div>
-              <span className="rounded-full bg-paper px-3 py-1.5 text-xs font-bold text-blue">Hackathon prototype</span>
+              <span className="rounded-full bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--accent-soft)]">Hackathon prototype</span>
             </div>
             <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3">
-              <div className="min-w-0 rounded-md border border-ink/10 bg-white p-3 [overflow-wrap:anywhere] sm:p-4">
-                <div className="flex flex-col items-start gap-2 text-blue sm:flex-row sm:items-center"><Icon name="database" /><span className="text-sm font-extrabold">2025 · Historical match data</span></div>
-                <p className="mt-2 text-sm leading-relaxed text-ink/60">Our demonstration is based on historical Spengler Cup 2025 match events and statistics. Scenarios are replayed rather than shown live.</p>
+              <div className="min-w-0 rounded-md border border-white/10 bg-[var(--raised)] p-3 [overflow-wrap:anywhere] sm:p-4">
+                <div className="flex flex-col items-start gap-2 text-[var(--accent-soft)] sm:flex-row sm:items-center"><Icon name="database" /><span className="text-sm font-extrabold">2025 · Historical match data</span></div>
+                <p className="mt-2 text-sm leading-relaxed text-paper/70">Our demonstration is based on historical Spengler Cup 2025 match events and statistics. Scenarios are replayed rather than shown live.</p>
               </div>
-              <div className="min-w-0 rounded-md border border-ink/10 bg-white p-3 [overflow-wrap:anywhere] sm:p-4">
-                <div className="flex flex-col items-start gap-2 text-blue sm:flex-row sm:items-center"><Icon name="flag" /><span className="text-sm font-extrabold">2026 · Intended fan experience</span></div>
-                <p className="mt-2 text-sm leading-relaxed text-ink/60">The goal is to support fans during the Spengler Cup 2026 with timely challenges, explanations and team-based engagement.</p>
+              <div className="min-w-0 rounded-md border border-white/10 bg-[var(--raised)] p-3 [overflow-wrap:anywhere] sm:p-4">
+                <div className="flex flex-col items-start gap-2 text-[var(--accent-soft)] sm:flex-row sm:items-center"><Icon name="flag" /><span className="text-sm font-extrabold">2026 · Intended fan experience</span></div>
+                <p className="mt-2 text-sm leading-relaxed text-paper/70">The goal is to support fans during the Spengler Cup 2026 with timely challenges, explanations and team-based engagement.</p>
               </div>
             </div>
-            <div className="mt-4 flex items-start gap-3 rounded-md bg-paper p-4">
-              <span className="shrink-0 text-blue"><Icon name="shield" size={22}/></span>
-              <p className="text-sm leading-relaxed text-ink/60">Some features shown elsewhere in this prototype — including rankings, demo scores, registration and match-phase controls — are simulations. Real-time connections, verified scoring, account handling and rights clearance are future integration tasks.</p>
+            <div className="mt-4 flex items-start gap-3 rounded-md bg-[var(--surface)] p-4">
+              <span className="shrink-0 text-[var(--accent-soft)]"><Icon name="shield" size={22}/></span>
+              <p className="text-sm leading-relaxed text-paper/70">Some features shown elsewhere in this prototype — including rankings, demo scores, registration and match-phase controls — are simulations. Real-time connections, verified scoring, account handling and rights clearance are future integration tasks.</p>
             </div>
           </section>
 
@@ -336,7 +276,6 @@ export default function AboutFanQuestPage() {
           </section>
           <p className="pb-4 text-center text-xs leading-relaxed text-paper/75">Hitsch Fan Quest · Student hackathon prototype · 2025 historical data / 2026 concept</p>
         </div>
-      </div>
-    </main>
+    </FanQuestLayout>
   );
 }

@@ -1,6 +1,10 @@
+import FanQuestLayout from "../../components/FanQuestLayout";
+import KnowledgeModeRing from "../../components/KnowledgeModeRing";
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
-import { CUP_MASCOT, fanMascot, fanThemeStyle, getFanTheme, readFanProfile, type KnowledgeLevel as Level } from "../../lib/fanProfile";
+import { getFanTheme, readFanProfile, type KnowledgeLevel as Level } from "../../lib/fanProfile";
+
+const LEVEL_CUP_MASCOT = "/images/mascots/cup_mascot2.png";
 
 /**
  * Hitsch Fan Quest — Knowledge Level overview (frontend demo).
@@ -16,15 +20,6 @@ type IconName =
   | "arrow" | "check" | "sparkles" | "target" | "shield" | "book";
 
 const STORAGE_KEY = "hitsch-fan-quest.level";
-
-const MENU: { label: string; path: string; icon: IconName }[] = [
-  { label: "Home", path: "/home", icon: "home" },
-  { label: "Challenges", path: "/challenges", icon: "trophy" },
-  { label: "Leaderboard", path: "/leaderboard", icon: "chart" },
-  { label: "My Team", path: "/my-team", icon: "users" },
-  { label: "Knowledge Level", path: "/knowledge-level", icon: "brain" },
-  { label: "About Fan Quest", path: "/about", icon: "info" },
-];
 
 function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, ReactNode> = {
@@ -70,7 +65,6 @@ export default function KnowledgeLevelPage() {
 
   const teamId = profile.team;
   const team = getFanTheme(teamId);
-  const cssTheme = fanThemeStyle(team);
 
   function selectLevel(next: Level) {
     localStorage.setItem(STORAGE_KEY, next);
@@ -79,105 +73,55 @@ export default function KnowledgeLevelPage() {
     setFeedback(`${next === "beginner" ? "Beginner" : "Expert"} mode selected for this browser demo.`);
   }
 
-  const navigation = MENU.map((item) => {
-    const active = item.path === "/knowledge-level";
-    return (
-      <button
-        key={item.path}
-        type="button"
-        onClick={() => navigate(item.path)}
-        aria-current={active ? "page" : undefined}
-        className={`flex min-h-12 min-w-0 items-center justify-center border-l-2 p-2 font-mono text-xs uppercase tracking-[0.08em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper lg:justify-start lg:gap-3 lg:px-4 lg:py-3 lg:text-left ${active ? "border-[var(--accent)] bg-[var(--surface)] text-paper" : "border-transparent text-paper/60 hover:bg-[var(--surface)] hover:text-paper"}`}
-      >
-        <Icon name={item.icon} size={20} /><span className="sr-only lg:not-sr-only">{item.label}</span>
-      </button>
-    );
-  });
-
   return (
-    <main data-team-theme={profile.team ?? undefined} style={cssTheme} className="min-h-svh grain bg-[var(--page)] text-paper lg:grid lg:grid-cols-[245px_minmax(0,1fr)]">
-      {/* Desktop sidebar: matches other dashboard pages */}
-      <aside className="fan-glass-nav sticky top-0 hidden h-svh flex-col overflow-y-auto border-r border-white/10 bg-[var(--sidebar)] px-4 py-7 lg:flex">
-        <div className="mb-9 px-3">
-          <img src="/images/background/mountain_white.png" alt="" className="h-12 w-28 object-contain object-left" />
-          <p className="display mt-2 text-xl text-paper">Hitsch<span className="text-volt">.</span><br />Fan Quest</p>
-        </div>
-        <nav aria-label="Main navigation" className="flex flex-col gap-1">{navigation}</nav>
-        <div className="fan-glass mt-auto border border-white/10 bg-[var(--surface)] p-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-[var(--accent-soft)]"><Icon name="users" size={22}/></div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-bold">{profile.nickname}</p>
-              <p className="mt-1 text-xs text-paper/75">Guest mode · {level === "expert" ? "Expert" : "Beginner"}</p>
-            </div>
-          </div>
-          <button type="button" onClick={() => navigate("/onboarding/nickname")} className="arrow-link mt-3 w-full justify-center rounded-full bg-volt px-3 py-2 text-xs text-ink hover:bg-volt-2">Register to play →</button>
-        </div>
-      </aside>
-
-      <div className="min-w-0 px-4 pb-[calc(6rem_+_env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:px-9 lg:pb-10 lg:pt-7 xl:px-12">
-        <header className="mb-5 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="lg:hidden">
-              <img src="/images/background/mountain_white.png" alt="" className="h-8 w-20 object-contain object-left" />
-              <p className="text-base font-extrabold text-volt">Hitsch Fan Quest</p>
-            </div>
-            <div className="hidden lg:block">
-              <p className="tag text-[var(--accent-soft)]">Spengler Cup Davos 2026</p>
-              <h1 className="display mt-1 text-2xl">Knowledge Level</h1>
-            </div>
-          </div>
-          <img src="/images/background/spengler_cup.png" alt="Spengler Cup Davos" className="h-12 w-12 object-contain sm:h-14 sm:w-14" />
-        </header>
-        <nav aria-label="Main navigation" className="fan-glass-nav fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 gap-1 border-t border-white/15 bg-[var(--sidebar)] px-2 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] lg:hidden">{navigation}</nav>
-
-        <div className="stagger mx-auto max-w-[1180px] space-y-5">
+    <FanQuestLayout profile={{...profile, level}} pageId="knowledge-level" pageTitle="Knowledge Level">
+        <div className="fanquest-body stagger mx-auto max-w-[1180px] space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="tag text-[var(--accent-soft)]">LEARN MORE · PLAY SMARTER</p>
-              <h2 className="display mt-2 text-3xl sm:text-4xl">Your game. Your level.</h2>
+              <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-4xl">Your game. Your level.</h2>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/75">Understand every moment at your own pace. Choose how much detail Hitsch shows you.</p>
             </div>
             <span className="rounded-full border border-white/20 bg-[var(--surface)] px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-[var(--accent)]">{level} mode</span>
           </div>
 
           {/* Hero: text and Hitsch remain side by side on narrow viewports */}
-          <section className="fan-glass grid min-h-[210px] grid-cols-[minmax(0,1fr)_minmax(90px,30%)] items-center overflow-hidden rounded-md border border-white/15 bg-[var(--surface)] sm:min-h-[260px] sm:grid-cols-[minmax(0,1fr)_minmax(180px,32%)]">
+          <section className="fan-glass grid min-h-[210px] grid-cols-[minmax(0,1fr)_minmax(100px,36%)] items-center overflow-hidden rounded-md border border-white/15 bg-[var(--surface)] sm:min-h-[260px] sm:grid-cols-[minmax(0,1fr)_minmax(180px,38%)]">
             <div className="min-w-0 px-4 py-6 sm:px-7 lg:px-9">
               <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-extrabold text-[var(--accent-soft)]"><Icon name="brain" size={15}/> CURRENT MODE</span>
-              <h3 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">{level === "expert" ? "Expert" : "Beginner"}</h3>
+              <KnowledgeModeRing level={level} />
               <p className="mt-3 max-w-lg text-sm leading-relaxed text-paper/75">{level === "expert" ? "Explore detailed game analysis, advanced metrics and tactical context." : "Learn the essentials with clear explanations, key moments and friendly guidance."}</p>
               <p className="mt-4 text-sm font-semibold text-[var(--accent)]">Same game. Same challenge. Same points.</p>
             </div>
-            <div className="flex h-full min-w-0 items-end justify-center pr-1 pt-5 sm:pr-4">
+            <div className="fanquest-mascot-stage">
               <img
-                src={fanMascot(teamId)}
+                src={teamId ? `/images/mascots/${teamId}_mascot2.png` : LEVEL_CUP_MASCOT}
                 alt={teamId ? `Hitsch wearing ${team.name} colours` : "Hitsch, the neutral Spengler Cup mascot"}
                 onError={(event) => {
                   const picture = event.currentTarget;
-                  if (!picture.src.endsWith(CUP_MASCOT)) picture.src = CUP_MASCOT;
+                  if (!picture.src.endsWith(LEVEL_CUP_MASCOT)) picture.src = LEVEL_CUP_MASCOT;
                 }}
-                className={`max-h-[210px] w-full object-contain object-bottom sm:max-h-[265px] ${teamId ? "" : "mix-blend-lighten"}`}
+                className={teamId ? "" : "mix-blend-lighten"}
               />
             </div>
           </section>
 
           {/* Both levels are available without progression requirements. */}
-          <section className="rounded-md border border-ink/10 bg-paper p-5 text-ink sm:p-7">
+          <section className="fan-glass rounded-md border border-white/10 bg-[var(--surface)] p-5 text-paper sm:p-7">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="tag text-ink/60">YOUR CHOICE</p>
+                <p className="tag text-paper/70">YOUR CHOICE</p>
                 <h3 className="mt-2 text-xl font-black sm:text-2xl">Both modes are available</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink/60">Choose Beginner or Expert from the start and switch whenever you like. No minimum score is required.</p>
+                <p className="mt-2 text-sm leading-relaxed text-paper/70">Choose Beginner or Expert from the start and switch whenever you like. No minimum score is required.</p>
               </div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-paper px-3 py-2 text-xs font-bold text-ink/60">
+              <span className="inline-flex items-center gap-2 rounded-full bg-[var(--surface)] px-3 py-2 text-xs font-bold text-paper/70">
                 <Icon name="check" size={16} />Available
               </span>
             </div>
           </section>
 
           {/* Two modes: same situation and points, different explanation depth */}
-          <section className="grid grid-cols-2 gap-2 sm:gap-4" aria-label="Compare knowledge levels">
+          <section className="fanquest-mode-comparison grid grid-cols-2 gap-2 sm:gap-4" aria-label="Compare knowledge levels">
             <article className={`fan-glass flex min-w-0 flex-col rounded-md border p-3 [overflow-wrap:anywhere] sm:rounded-md sm:p-6 ${level === "beginner" ? "border-[var(--accent)] bg-[var(--surface)]" : "border-white/15 bg-[var(--surface)]"}`}>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex h-10 w-10 shrink-0 items-center sm:h-12 sm:w-12 justify-center rounded-md bg-white/10 text-[var(--accent-soft)]"><Icon name="book" size={27}/></div>
@@ -245,7 +189,6 @@ export default function KnowledgeLevelPage() {
             <button type="button" onClick={() => navigate("/challenges")} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-6 py-3 text-sm font-extrabold text-ink hover:brightness-110">Explore challenges <Icon name="arrow" size={18}/></button>
           </section>
         </div>
-      </div>
-    </main>
+    </FanQuestLayout>
   );
 }
