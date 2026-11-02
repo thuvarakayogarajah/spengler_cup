@@ -17,4 +17,5 @@ COPY backend/ ./backend/
 COPY --from=frontend /frontend/dist ./backend/app/static
 
 # Render setzt PORT; lokal Standard 8000.
-CMD ["sh", "-c", "uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# Der Render-Proxy liefert die echte Client-IP in X-Forwarded-For (für die Login-Sperre pro IP).
+CMD ["sh", "-c", "uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-8000} --forwarded-allow-ips='*'"]

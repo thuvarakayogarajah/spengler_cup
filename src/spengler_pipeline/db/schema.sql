@@ -96,8 +96,16 @@ CREATE TABLE fans (
     team             TEXT NOT NULL,
     level            TEXT NOT NULL DEFAULT 'beginner' CHECK (level IN ('beginner', 'expert')),
     session_token_hash CHAR(64) UNIQUE NOT NULL,
-    created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+    email_normalized TEXT,                    -- NULL = Gast ohne Account
+    password_hash    TEXT,                    -- Argon2, nie das Klartext-Passwort
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT fans_login_complete
+        CHECK ((email_normalized IS NULL) = (password_hash IS NULL))
 );
+
+CREATE UNIQUE INDEX fans_email_normalized_uq
+    ON fans (email_normalized)
+    WHERE email_normalized IS NOT NULL;
 
 CREATE TABLE answers (
     fan_id           INTEGER NOT NULL REFERENCES fans(fan_id) ON DELETE CASCADE,
@@ -119,6 +127,7 @@ CREATE TABLE fan_sessions (
 
 CREATE INDEX fan_sessions_fan_id_idx
     ON fan_sessions (fan_id);
+
 -- ---------------------------------------------------------------
 -- 4) Auswertungen
 -- ---------------------------------------------------------------
@@ -283,25 +292,3 @@ FROM events e
 JOIN replay_frames r USING (event_index)
 LEFT JOIN replay_event_details d USING (event_index)
 LEFT JOIN shot_scenes s USING (event_index);
-
-
-----------------------------------------------------------------
--- LOGIN / AUTHENTICATION
-----------------------------------------------------------------
-
-CREATE TABLE fans (
-    fan_id             INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    nickname           TEXT NOT NULL,
-    team               TEXT NOT NULL,
-    level              TEXT NOT NULL DEFAULT 'beginner'
-                           CHECK (level IN ('beginner', 'expert')),
-    email_normalized   TEXT,
-    password_hash      TEXT,
-    session_token_hash CHAR(64) UNIQUE NOT NULL,
-    created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
-    CHECK ((email_normalized IS NULL) = (password_hash IS NULL))
-);
-
-CREATE UNIQUE INDEX fans_email_normalized_unique
-    ON fans (email_normalized)
-    WHERE email_normalized IS NOT NULL;

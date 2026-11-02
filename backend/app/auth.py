@@ -1,81 +1,237 @@
 import hashlib
 import os
 import secrets
-from datetime import datetime, timedelta
+import threading
+import time
+from collections import deque
+from datetime import datetime, timedelta, timezone
+from typing import Any
 
-
-from fastapi import APIRouter, Depends, HTTPException, Response
-from pydantic import BaseModel, SecretStr
+from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Request, Response, status
 from pwdlib import PasswordHash
+from pydantic import BaseModel, Field, SecretStr
 from sqlalchemy import text
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Connection, Engine
+from sqlalchemy.exc import IntegrityError
 
 from .database import get_engine
 
-password_hash = PasswordHash.recommended()
 router = APIRouter(prefix="/auth", tags=["auth"])
+password_hash = PasswordHash.recommended()
 
-class LoginRequest(BaseModel):
-    email: str
+SESSION_COOKIE = "session_token"
+SESSION_TTL = timedelta(days=7)
+MIN_PASSWORD_LENGTH = 10
+# Wird geprüft, wenn die E-Mail unbekannt ist, damit die Antwortzeit nichts verrät.
+DUMMY_HASH = password_hash.hash("dummy-password-for-timing")
+
+LOGIN_WINDOW_SECONDS = 15 * 60
+MAX_FAILURES_PER_EMAIL = 5
+MAX_FAILURES_PER_IP = 20
+
+
+class FailedLogins:
+    """Fehlversuche pro Schlüssel in einem gleitenden Zeitfenster.
+
+    Liegt im Speicher: gilt pro Prozess und ist nach einem Neustart leer.
+    """
+
+    def __init__(self, window_seconds: int) -> None:
+        self._window = window_seconds
+        self._attempts: dict[str, deque[float]] = {}
+        self._lock = threading.Lock()
+
+    def _prune(self, key: str, now: float) -> deque[float] | None:
+        attempts = self._attempts.get(key)
+        while attempts and attempts[0] <= now - self._window:
+            attempts.popleft()
+        if attempts is not None and not attempts:
+            del self._attempts[key]
+            return None
+        return attempts
+
+    def count(self, key: str) -> int:
+        with self._lock:
+            attempts = self._prune(key, time.monotonic())
+            return len(attempts) if attempts else 0
+
+    def add(self, key: str) -> None:
+        now = time.monotonic()
+        with self._lock:
+            if len(self._attempts) > 10_000:  # Speicher begrenzen: alte Schlüssel wegräumen
+                for stale in list(self._attempts):
+                    self._prune(stale, now)
+            self._attempts.setdefault(key, deque()).append(now)
+
+    def clear(self, key: str) -> None:
+        with self._lock:
+            self._attempts.pop(key, None)
+
+
+failed_logins = FailedLogins(LOGIN_WINDOW_SECONDS)
+
+
+def _hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def _start_session(connection: Connection, response: Response, fan_id: int) -> None:
+    token = secrets.token_urlsafe(32)
+    connection.execute(
+        text("""
+            INSERT INTO fan_sessions (fan_id, token_hash, expires_at)
+            VALUES (:fan_id, :token_hash, :expires_at)
+        """),
+        {
+            "fan_id": fan_id,
+            "token_hash": _hash_token(token),
+            "expires_at": datetime.now(timezone.utc) + SESSION_TTL,
+        },
+    )
+    response.set_cookie(
+        key=SESSION_COOKIE,
+        value=token,
+        httponly=True,
+        secure=os.getenv("COOKIE_SECURE", "true").lower() == "true",
+        samesite="lax",
+        path="/",
+        max_age=int(SESSION_TTL.total_seconds()),  # gleich lang wie in der DB
+    )
+
+
+def current_fan(
+    session_token: str | None = Cookie(default=None),
+    x_fan_token: str | None = Header(default=None),
+    engine: Engine = Depends(get_engine),
+) -> dict[str, Any]:
+    """Eingeloggte Fans per Cookie, Gäste weiterhin per X-Fan-Token."""
+    with engine.connect() as connection:
+        if session_token:
+            fan = connection.execute(
+                text("""
+                    SELECT f.fan_id, f.nickname, f.team, f.level
+                    FROM fan_sessions s JOIN fans f USING (fan_id)
+                    WHERE s.token_hash = :hash AND s.expires_at > now()
+                """),
+                {"hash": _hash_token(session_token)},
+            ).mappings().first()
+            if fan:
+                return dict(fan)
+        if x_fan_token:
+            fan = connection.execute(
+                text("""
+                    SELECT fan_id, nickname, team, level
+                    FROM fans
+                    WHERE session_token_hash = :hash AND password_hash IS NULL
+                """),
+                {"hash": _hash_token(x_fan_token)},
+            ).mappings().first()
+            if fan:
+                return dict(fan)
+    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Nicht angemeldet")
+
+
+class Credentials(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
     password: SecretStr
+
+
+@router.post("/register")
+def register(
+    payload: Credentials,
+    response: Response,
+    fan: dict[str, Any] = Depends(current_fan),
+    engine: Engine = Depends(get_engine),
+) -> dict[str, bool]:
+    """Stuft den aktuellen Gast-Fan zu einem Account hoch; Punkte bleiben erhalten."""
+    email = payload.email.strip().lower()
+    password = payload.password.get_secret_value()
+    if "@" not in email:
+        raise HTTPException(status_code=422, detail="Ungültige E-Mail")
+    if len(password) < MIN_PASSWORD_LENGTH:
+        raise HTTPException(status_code=422, detail=f"Passwort braucht mindestens {MIN_PASSWORD_LENGTH} Zeichen")
+
+    try:
+        with engine.begin() as connection:
+            # Das Gast-Token wird durch einen unbekannten Hash ersetzt und ist danach wertlos.
+            updated = connection.execute(
+                text("""
+                    UPDATE fans
+                    SET email_normalized = :email, password_hash = :hash,
+                        session_token_hash = :retired_token_hash
+                    WHERE fan_id = :fan_id AND password_hash IS NULL
+                """),
+                {
+                    "email": email,
+                    "hash": password_hash.hash(password),
+                    "retired_token_hash": _hash_token(secrets.token_urlsafe(32)),
+                    "fan_id": fan["fan_id"],
+                },
+            ).rowcount
+            if updated == 0:
+                raise HTTPException(status_code=409, detail="Dieser Fan hat bereits einen Account")
+            _start_session(connection, response, fan["fan_id"])
+    except IntegrityError as exc:
+        raise HTTPException(status_code=409, detail="E-Mail ist bereits registriert") from exc
+    return {"ok": True}
 
 
 @router.post("/login")
 def login(
-    payload: LoginRequest,
+    payload: Credentials,
+    request: Request,
     response: Response,
-    engine: Engine = Depends(get_engine),)
-    -> dict[str, bool]:
-    """Login a fan and return a session token."""
+    engine: Engine = Depends(get_engine),
+) -> dict[str, bool]:
     email = payload.email.strip().lower()
     password = payload.password.get_secret_value()
 
-    with engine.connect() as connection: 
+    # Vor der DB-Abfrage prüfen, damit gesperrte Versuche auch keine Rechenzeit kosten.
+    email_key = f"email:{email}"
+    ip_key = f"ip:{request.client.host if request.client else 'unknown'}"
+    if (
+        failed_logins.count(email_key) >= MAX_FAILURES_PER_EMAIL
+        or failed_logins.count(ip_key) >= MAX_FAILURES_PER_IP
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Zu viele Fehlversuche. Bitte später erneut versuchen.",
+            headers={"Retry-After": str(LOGIN_WINDOW_SECONDS)},
+        )
+
+    with engine.begin() as connection:
         fan = connection.execute(
-            text(""""
-            SELECT fan_id, password_hash
-            FROM fans
-            WHERE email = :email
-            """),
+            text("SELECT fan_id, password_hash FROM fans WHERE email_normalized = :email"),
             {"email": email},
         ).mappings().first()
 
-# Dieselbe Antwort für unbekannte Email und falsches Passwort.
+        # Dieselbe Antwort und ähnliche Dauer für unbekannte E-Mail und falsches Passwort.
+        stored_hash = fan["password_hash"] if fan else DUMMY_HASH
+        if not password_hash.verify(password, stored_hash) or fan is None:
+            failed_logins.add(email_key)
+            failed_logins.add(ip_key)
+            raise HTTPException(status_code=401, detail="E-Mail oder Passwort falsch")
 
-    if fan is None or not password_hash.verify(password, fan["password_hash"]):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid email or password",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-
-    # generate random token 
-
-    token = secrets.token_urlsafe(32)
-    token_digest = hashlib.sha256(token.encode()).hexdigest()
-    expires_at = datetime.utcnow() + timedelta(days=7)
-
-    with engine.begin() as connection:
-        connection.execute(
-            text("""
-            INSERT INTO fan_sessions (fan_id, token_hash, expires_at)
-            VALUES (:fan_id, :token_hash, :expires_at)
-            """),
-            {
-                "fan_id": fan["fan_id"],
-                "token_hash": token_digest,
-                "expires_at": expires_at,
-            },
-        )
-
-    response.set_cookie(
-        key="session_token",
-        value=token,
-        httponly=True,
-        secure= os.getenv("COOKIE_SECURE", "true").lower() == "true",
-        samesite="lax",
-        path="/",
-        max_age=12 * 60 * 60, 
-    )
-
+        failed_logins.clear(email_key)
+        _start_session(connection, response, fan["fan_id"])
     return {"ok": True}
+
+
+@router.post("/logout", status_code=204)
+def logout(
+    response: Response,
+    session_token: str | None = Cookie(default=None),
+    engine: Engine = Depends(get_engine),
+) -> None:
+    if session_token:
+        with engine.begin() as connection:
+            connection.execute(
+                text("DELETE FROM fan_sessions WHERE token_hash = :hash"),
+                {"hash": _hash_token(session_token)},
+            )
+    response.delete_cookie(SESSION_COOKIE, path="/")
+
+
+@router.get("/me")
+def me(fan: dict[str, Any] = Depends(current_fan)) -> dict[str, Any]:
+    return fan
