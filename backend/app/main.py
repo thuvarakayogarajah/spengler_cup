@@ -10,33 +10,58 @@ import hashlib
 import json
 import os
 import secrets
-from functools import lru_cache
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any, Literal
+from urllib.parse import urlsplit
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
 
+from .auth import current_fan
+from .auth import router as auth_router
+from .database import get_engine
+
 app = FastAPI(title="Hitsch Fan Quest API", version="0.1.0")
+app.include_router(auth_router, prefix="/api/v1")  # → /api/v1/auth/login usw.
 
 # Im Deployment-Image liegt hier der Vite-Build (siehe Dockerfile.web).
 STATIC_DIR = Path(__file__).parent / "static"
 
+UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+# Zusätzliche erlaubte Herkünfte, kommagetrennt, z.B. "https://fanquest.example.ch".
+EXTRA_ALLOWED_ORIGINS = {
+    origin.strip() for origin in os.getenv("ALLOWED_ORIGINS", "").split(",") if origin.strip()
+}
 
-@lru_cache(maxsize=1)
-def get_engine() -> Engine:
-    database_url = os.getenv("DATABASE_URL")
-    if not database_url:
-        raise HTTPException(status_code=503, detail="DATABASE_URL ist nicht konfiguriert")
-    # Hoster (z.B. Render) liefern "postgresql://…"; SQLAlchemy braucht den psycopg-Treiber.
-    if database_url.startswith(("postgres://", "postgresql://")):
-        database_url = "postgresql+psycopg://" + database_url.split("://", 1)[1]
-    return create_engine(database_url, pool_pre_ping=True)
+
+def _is_trusted_origin(origin: str, request: Request) -> bool:
+    if origin in EXTRA_ALLOWED_ORIGINS:
+        return True
+    # Gleiche Seite: Origin-Host entspricht dem Host, an den der Browser den Request schickt.
+    return urlsplit(origin).netloc == request.headers.get("host")
+
+
+@app.middleware("http")
+async def reject_cross_site_writes(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    """CSRF-Schutz: Browser senden bei schreibenden Requests immer einen Origin-Header.
+
+    Fehlt er, kommt der Request nicht von einer fremden Webseite (z.B. curl oder Tests).
+    """
+    if request.method in UNSAFE_METHODS and request.url.path.startswith("/api/"):
+        origin = request.headers.get("origin")
+        if origin is not None and not _is_trusted_origin(origin, request):
+            return JSONResponse(
+                status_code=403, content={"detail": "Fremde Herkunft nicht erlaubt"}
+            )
+    return await call_next(request)
 
 
 class FanCreate(BaseModel):
@@ -47,22 +72,6 @@ class FanCreate(BaseModel):
 
 class AnswerCreate(BaseModel):
     answer: dict[str, Any]
-
-
-def require_fan(
-    x_fan_token: str | None = Header(default=None), engine: Engine = Depends(get_engine)
-) -> dict[str, Any]:
-    if not x_fan_token:
-        raise HTTPException(status_code=401, detail="X-Fan-Token fehlt")
-    token_hash = hashlib.sha256(x_fan_token.encode()).hexdigest()
-    with engine.connect() as connection:
-        fan = connection.execute(
-            text("SELECT fan_id, nickname, team, level FROM fans WHERE session_token_hash = :hash"),
-            {"hash": token_hash},
-        ).mappings().first()
-    if fan is None:
-        raise HTTPException(status_code=401, detail="Fan-Sitzung ungültig")
-    return dict(fan)
 
 
 @app.get("/health")
@@ -89,7 +98,7 @@ def create_fan(payload: FanCreate, engine: Engine = Depends(get_engine)) -> dict
 @app.get("/api/v1/rounds/next")
 def next_round(
     game_code: str = "K1",
-    fan: dict[str, Any] = Depends(require_fan),
+    fan: dict[str, Any] = Depends(current_fan),
     engine: Engine = Depends(get_engine),
 ) -> dict[str, Any]:
     with engine.connect() as connection:
@@ -120,7 +129,7 @@ def next_round(
 def submit_answer(
     round_id: int,
     payload: AnswerCreate,
-    fan: dict[str, Any] = Depends(require_fan),
+    fan: dict[str, Any] = Depends(current_fan),
     engine: Engine = Depends(get_engine),
 ) -> dict[str, Any]:
     try:

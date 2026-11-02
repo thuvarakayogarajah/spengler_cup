@@ -96,8 +96,16 @@ CREATE TABLE fans (
     team             TEXT NOT NULL,
     level            TEXT NOT NULL DEFAULT 'beginner' CHECK (level IN ('beginner', 'expert')),
     session_token_hash CHAR(64) UNIQUE NOT NULL,
-    created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+    email_normalized TEXT,                    -- NULL = Gast ohne Account
+    password_hash    TEXT,                    -- Argon2, nie das Klartext-Passwort
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CONSTRAINT fans_login_complete
+        CHECK ((email_normalized IS NULL) = (password_hash IS NULL))
 );
+
+CREATE UNIQUE INDEX fans_email_normalized_uq
+    ON fans (email_normalized)
+    WHERE email_normalized IS NOT NULL;
 
 CREATE TABLE answers (
     fan_id           INTEGER NOT NULL REFERENCES fans(fan_id) ON DELETE CASCADE,
@@ -108,6 +116,17 @@ CREATE TABLE answers (
     answered_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (fan_id, round_id)            -- genau eine Antwort pro Fan und Runde
 );
+
+CREATE TABLE fan_sessions (
+    session_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    fan_id     INTEGER NOT NULL REFERENCES fans(fan_id) ON DELETE CASCADE,
+    token_hash CHAR(64) UNIQUE NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX fan_sessions_fan_id_idx
+    ON fan_sessions (fan_id);
 
 -- ---------------------------------------------------------------
 -- 4) Auswertungen
