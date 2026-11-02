@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import secrets
 from collections.abc import Awaitable, Callable
 from pathlib import Path
@@ -32,6 +33,9 @@ app.include_router(auth_router, prefix="/api/v1")  # → /api/v1/auth/login usw.
 
 # Im Deployment-Image liegt hier der Vite-Build (siehe Dockerfile.web).
 STATIC_DIR = Path(__file__).parent / "static"
+# K1-Videoclips; die Dateinamen enthalten das Ergebnis und werden nie direkt ausgeliefert.
+CLIPS_DIR = Path(os.getenv("CLIPS_DIR", Path(__file__).resolve().parents[2] / "assets" / "clips"))
+CLIP_SCENE_PATTERN = re.compile(r"p\d_\d{4}_[a-z]+")
 
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 # Zusätzliche erlaubte Herkünfte, kommagetrennt, z.B. "https://fanquest.example.ch".
@@ -180,6 +184,56 @@ def submit_answer(
         "solution": solution,
         "message": "Richtig!" if correct else "Leider falsch.",
     }
+
+
+def _clip_response(
+    round_id: int, kind: Literal["frage", "aufloesung"], fan: dict[str, Any], engine: Engine
+) -> FileResponse:
+    with engine.connect() as connection:
+        row = connection.execute(
+            text("""
+                SELECT r.level, r.solution,
+                       EXISTS (SELECT 1 FROM answers a
+                               WHERE a.round_id = r.round_id AND a.fan_id = :fan_id) AS answered
+                FROM rounds r WHERE r.round_id = :round_id
+            """),
+            {"round_id": round_id, "fan_id": fan["fan_id"]},
+        ).mappings().first()
+    if row is None or row["level"] != fan["level"]:
+        raise HTTPException(status_code=404, detail="Runde nicht gefunden")
+    solution = row["solution"]
+    if isinstance(solution, str):
+        solution = json.loads(solution)
+    scene = solution.get("clip_scene")
+    if not isinstance(scene, str) or not CLIP_SCENE_PATTERN.fullmatch(scene):
+        raise HTTPException(status_code=404, detail="Kein Clip für diese Runde")
+    if kind == "aufloesung" and not row["answered"]:
+        raise HTTPException(status_code=403, detail="Auflösung erst nach der Antwort")
+    path = CLIPS_DIR / f"{scene}_{kind}.mp4"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Kein Clip für diese Runde")
+    # Ohne filename: kein Content-Disposition-Header, der den Dateinamen verraten würde.
+    return FileResponse(path, media_type="video/mp4", headers={"Cache-Control": "private"})
+
+
+@app.get("/api/v1/rounds/{round_id}/clip", response_class=FileResponse)
+def round_clip(
+    round_id: int,
+    fan: dict[str, Any] = Depends(current_fan),
+    engine: Engine = Depends(get_engine),
+) -> FileResponse:
+    """Frage-Clip: endet vor dem Ergebnis und hat keinen Ton."""
+    return _clip_response(round_id, "frage", fan, engine)
+
+
+@app.get("/api/v1/rounds/{round_id}/reveal", response_class=FileResponse)
+def round_reveal(
+    round_id: int,
+    fan: dict[str, Any] = Depends(current_fan),
+    engine: Engine = Depends(get_engine),
+) -> FileResponse:
+    """Auflösungs-Clip: erst, nachdem der Fan diese Runde beantwortet hat."""
+    return _clip_response(round_id, "aufloesung", fan, engine)
 
 
 @app.get("/api/v1/leaderboard/teams")

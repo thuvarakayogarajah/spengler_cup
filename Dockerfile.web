@@ -14,6 +14,8 @@ COPY src/ ./src/
 COPY config/ ./config/
 RUN pip install --no-cache-dir .
 COPY backend/ ./backend/
+# K1-Videoclips; werden nur über /api/v1/rounds/{id}/clip|reveal ausgeliefert.
+COPY assets/clips/ ./assets/clips/
 COPY --from=frontend /frontend/dist ./backend/app/static
 
 # Render setzt PORT; lokal Standard 8000.
