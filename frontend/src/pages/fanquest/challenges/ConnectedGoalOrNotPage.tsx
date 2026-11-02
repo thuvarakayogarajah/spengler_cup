@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { fanThemeStyle, getFanTheme, readFanProfile } from "../../../lib/fanProfile";
 
@@ -9,6 +9,7 @@ type Round = {
   level: string;
   period: number | null;
   question: {
+    has_clip?: boolean;
     period?: number;
     shooting_team?: string;
     shot?: { x?: number; y?: number };
@@ -63,6 +64,86 @@ function fieldCoordinate(value: number | undefined, min: number, max: number, ex
   return Math.max(20, Math.min(extent - 20, ((value - min) / (max - min)) * extent));
 }
 
+function prefersReducedMotion(): boolean {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+}
+
+// <video src> kann keinen X-Fan-Token-Header senden, darum wird der Clip als Blob geladen.
+async function fetchClip(path: string, token: string, signal: AbortSignal): Promise<string> {
+  const response = await fetch(path, { headers: { "X-Fan-Token": token }, signal });
+  if (!response.ok) throw new Error(`Clip konnte nicht geladen werden (${response.status})`);
+  return URL.createObjectURL(await response.blob());
+}
+
+/** Spielt einen Runden-Clip ab; mit key={path} rendern, damit jeder Clip neu startet. */
+function RoundClip({ path, token, label, withSound, onEnded }: {
+  path: string;
+  token: string;
+  label: string;
+  withSound: boolean;
+  onEnded?: () => void;
+}) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [src, setSrc] = useState("");
+  const [failed, setFailed] = useState(false);
+  const [ended, setEnded] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let objectUrl = "";
+    fetchClip(path, token, controller.signal)
+      .then((url) => { objectUrl = url; setSrc(url); })
+      .catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    return () => {
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [path, token, attempt]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!src || !video || prefersReducedMotion()) return;
+    // Browser blockieren Autoplay mit Ton teils; dann stumm abspielen statt gar nicht.
+    video.play().catch(() => {
+      video.muted = true;
+      void video.play().catch(() => undefined);
+    });
+  }, [src]);
+
+  function handleEnded() {
+    setEnded(true);
+    onEnded?.();
+  }
+
+  function replay() {
+    const video = videoRef.current;
+    if (!video) return;
+    setEnded(false);
+    video.currentTime = 0;
+    void video.play().catch(() => undefined);
+  }
+
+  if (failed) {
+    return <div role="alert" className="mt-5 rounded-md border border-white/20 bg-red-950/40 p-4 text-sm text-red-100">
+      <p>Der Clip konnte nicht geladen werden.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" onClick={() => { setFailed(false); setAttempt((value) => value + 1); }} className="rounded-md bg-white/10 px-3 py-2 font-bold hover:bg-white/15">Erneut versuchen</button>
+        {onEnded && <button type="button" onClick={onEnded} className="rounded-md border border-white/25 px-3 py-2 font-bold hover:bg-white/10">Ohne Video antworten</button>}
+      </div>
+    </div>;
+  }
+
+  return <div className="mt-5">
+    <div className="aspect-video overflow-hidden rounded-md border border-white/20 bg-black">
+      {src
+        ? <video ref={videoRef} src={src} controls playsInline muted={!withSound} onEnded={handleEnded} aria-label={label} className="h-full w-full object-contain" />
+        : <p className="grid h-full place-items-center text-sm text-paper/75">Clip wird geladen …</p>}
+    </div>
+    {ended && <button type="button" onClick={replay} className="mt-3 rounded-md bg-white/10 px-4 py-2 text-sm font-bold hover:bg-white/15">Nochmal ansehen</button>}
+  </div>;
+}
+
 export default function ConnectedGoalOrNotPage() {
   const navigate = useNavigate();
   const [personalization] = useState(readFanProfile);
@@ -70,6 +151,7 @@ export default function ConnectedGoalOrNotPage() {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) ?? "");
   const [round, setRound] = useState<Round | null>(null);
   const [resolution, setResolution] = useState<Resolution | null>(null);
+  const [watched, setWatched] = useState(false);
   const [standings, setStandings] = useState<TeamStanding[]>([]);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -87,6 +169,7 @@ export default function ConnectedGoalOrNotPage() {
     setBusy(true);
     setError("");
     setResolution(null);
+    setWatched(false);
     try {
       setRound(await request<Round>("/api/v1/rounds/next?game_code=K1", activeToken));
       setStatus("Deine Antwort wird einmalig gespeichert. Die Lösung bleibt bis zur Antwort verborgen.");
@@ -181,7 +264,10 @@ export default function ConnectedGoalOrNotPage() {
             </div> : round ? <>
               <p className="mt-7 tag text-[var(--accent-soft)]">{round.period ? `${round.period}. Drittel` : "K1 · Schussszene"} · Frage</p>
               <h2 className="display mt-2 text-2xl sm:text-3xl">Wird dieser Schuss ein Tor?</h2>
-              <div className="mt-5 overflow-hidden rounded-md border border-white/20 bg-paper p-3 sm:p-5">
+              {round.question.has_clip ? (resolution
+                ? <RoundClip key={`reveal-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/reveal`} token={token} label="Auflösung der Szene" withSound />
+                : <RoundClip key={`clip-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/clip`} token={token} label="Spielszene bis kurz vor dem Schuss" withSound={false} onEnded={() => setWatched(true)} />
+              ) : <div className="mt-5 overflow-hidden rounded-md border border-white/20 bg-paper p-3 sm:p-5">
                 <svg viewBox="0 0 600 255" role="img" aria-label="Eisfeld mit Schuss und Goalie" className="h-auto w-full">
                   <rect x="13" y="13" width="574" height="229" rx="52" fill="#F6FCFE" stroke="#739FB7" strokeWidth="4" />
                   <path d="M300 15v225M153 20v215M447 20v215" stroke="#9ABBC8" strokeWidth="4" />
@@ -191,13 +277,14 @@ export default function ConnectedGoalOrNotPage() {
                   <circle cx={shotX} cy={shotY} r="11" fill="#DA515C" stroke="white" strokeWidth="4" />
                   <text x="300" y="231" textAnchor="middle" fontSize="11" fill="#476278">Schuss · Goalie</text>
                 </svg>
-              </div>
+              </div>}
               <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-paper/75">
                 {round.question.shooting_team && <span className="rounded-md bg-white/10 px-3 py-2">Schussteam: {round.question.shooting_team}</span>}
                 {round.question.distance_m != null && <span className="rounded-md bg-white/10 px-3 py-2">Distanz: {round.question.distance_m} m</span>}
                 {round.question.angle_deg != null && <span className="rounded-md bg-white/10 px-3 py-2">Winkel: {round.question.angle_deg}°</span>}
               </div>
-              {!resolution ? <div className="mt-6 grid grid-cols-2 gap-3">
+              {!resolution && round.question.has_clip && !watched ? <p className="mt-6 text-sm text-paper/75">Schau dir die Szene bis zum Ende an – danach entscheidest du.</p>
+              : !resolution ? <div className="mt-6 grid grid-cols-2 gap-3">
                 <button type="button" disabled={busy} onClick={() => void submitAnswer(true)} className="min-h-14 rounded-full bg-[var(--accent)] text-lg font-black text-ink disabled:opacity-60">Ja, Tor</button>
                 <button type="button" disabled={busy} onClick={() => void submitAnswer(false)} className="min-h-14 rounded-md border border-white/25 bg-white/10 text-lg font-black hover:bg-white/15 disabled:opacity-60">Nein</button>
               </div> : <div className="rise mt-6 rounded-md border border-ice/40 bg-[var(--surface)] p-5" aria-live="polite">
