@@ -90,6 +90,25 @@ bei einer bereits initialisierten Datenbank müssen neue Schemaänderungen als
 Migration angewendet werden. Für eine bestehende Datenbank dieses Update einmal
 ausführen: `psql "$DATABASE_URL" -f backend/migrations/001_api_mvp.sql`.
 
+Für Login und K1-Clips braucht eine bestehende Datenbank die Migrationen
+`001_api_mvp.sql` und `005_fan_login.sql`. Ohne lokales `psql` geht es über den
+Container (Zugangsdaten aus `.env`):
+
+```bash
+docker exec -i fan_quest_db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < backend/migrations/001_api_mvp.sql
+docker exec -i fan_quest_db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < backend/migrations/005_fan_login.sql
+```
+
+`POSTGRES_PASSWORD` gilt nur beim ersten Anlegen des Volumes. Bei einer
+bestehenden Datenbank deshalb `DATABASE_URL` aus `.env` bilden:
+`set -a; source .env; set +a` und danach
+`export DATABASE_URL="postgresql+psycopg://$POSTGRES_USER:$POSTGRES_PASSWORD@localhost:5432/$POSTGRES_DB"`.
+
+K1-Runden mit Videoclips aus `assets/clips/` erzeugt `build_k1_rounds(engine)`.
+Achtung: Es ersetzt alle K1-Runden und löscht dabei die Antworten darauf.
+
 ### Frontend, Backend und Datenbank gemeinsam mit Docker
 
 Im Projektordner einmalig die lokale Konfiguration vorbereiten:
