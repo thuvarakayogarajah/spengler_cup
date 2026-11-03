@@ -252,13 +252,22 @@ def team_leaderboard(engine: Engine = Depends(get_engine)) -> list[dict[str, Any
 
 @app.get("/api/v1/leaderboard/teams/{team}/top")
 def team_top_fans(team: str, engine: Engine = Depends(get_engine)) -> list[dict[str, Any]]:
+    return _top_fans(engine, team)
+
+
+@app.get("/api/v1/leaderboard/fans/top")
+def overall_top_fans(engine: Engine = Depends(get_engine)) -> list[dict[str, Any]]:
+    return _top_fans(engine)
+
+
+def _top_fans(engine: Engine, team: str | None = None) -> list[dict[str, Any]]:
     with engine.connect() as connection:
         rows = connection.execute(text("""
             SELECT f.nickname, f.team, COALESCE(SUM(a.points), 0) AS points
             FROM fans f LEFT JOIN answers a USING (fan_id)
-            WHERE f.team = :team
+            WHERE CAST(:team AS TEXT) IS NULL OR f.team = :team
             GROUP BY f.fan_id, f.nickname, f.team
-            ORDER BY points DESC, f.nickname LIMIT 20
+            ORDER BY points DESC, f.nickname, f.fan_id LIMIT 10
         """), {"team": team}).mappings().all()
     return [dict(row) for row in rows]
 

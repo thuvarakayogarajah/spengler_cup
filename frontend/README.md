@@ -196,9 +196,8 @@ Open `http://127.0.0.1:5174/replay` for the match replay, or choose
 **My Team → Open match replay**. This page displays recorded player positions
 as circles on a 60 × 30 metre rink. **Play/Pause** is directly above the ice;
 the speed selector offers 0.25× through 16×. At 1×, one second of recorded
-time takes one second, including recorded gaps and breaks. Replay time starts
-at 0:00 at the first snapshot; the scoreboard separately shows the recorded
-event clock. The time slider covers the entire recording and can be used
+time takes one second, including recorded gaps and breaks. The scoreboard shows the recorded Game Clock. A progress slider covers the
+entire recording without displaying a separate recording-time clock and can be used
 while playing or paused. All snapshot/timeline pages load before playback.
 The segmented selector above the playback controls offers **Full Game**,
 **1st**, **2nd**, **3rd**, and any recorded extra periods. Switching sections pauses playback and resets the
@@ -206,10 +205,9 @@ slider to that section's first recorded event; it stops at the last recorded
 event. A period view excludes the breaks between periods but preserves its
 recorded stoppages. Match scores stay cumulative across periods. Periods
 without recordings are disabled; recorded extra periods are included when
-available. The timer is labelled **Recording Time** (relative to the selected
-section), and the scoreboard **Game Clock**. Both labels have an info icon
-that opens the shared clock explanation, with an optional expert text selected
-using the existing profile level, directly beside the clocks.
+available. The scoreboard **Game Clock** has an info icon that explains playing
+time and recorded stoppages, with an optional expert text selected using the
+existing profile level.
 
 **Who's on the ice?** lists only players in the current position snapshot,
 not the complete roster. Clicking a circle or list entry selects the same
@@ -234,10 +232,10 @@ Onboarding and the Knowledge Level page keep their existing behaviour. No new mo
 automatic opening, quiz, points or badge system is introduced. For example:
 
 ```tsx
-<InfoQuest topic="clocks" label="Explain Game Clock and Recording Time" />
+<InfoQuest topic="clocks" label="Explain Game Clock" />
 ```
 
-The first topics are `clocks` (used by both clock labels) and `rinkMarkers`
+The first topics are `clocks` (beside the Game Clock) and `rinkMarkers`
 (beside **Who's on the ice?**). Add another topic centrally with a standard explanation,
 then use its typed topic key wherever the explanation is needed.
 

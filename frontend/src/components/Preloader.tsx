@@ -9,7 +9,7 @@ const PRELOAD_PATHS = ["/", "/home"];
 // Assets the first screen needs. Progress is real: each finished (or failed) asset counts.
 function assetsFor(path: string) {
   const assets = [
-    "/images/background/spengler_cup.png",
+    "/images/background/spengler_cup_white.png",
     "/images/background/mountain_white.png",
   ];
   if (path === "/") return [...assets, ...TEAM_IDS.map((id) => `/images/logos/${id}_logo.png`), CUP_MASCOT];

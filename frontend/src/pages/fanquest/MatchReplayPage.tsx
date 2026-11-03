@@ -11,7 +11,7 @@ import {
   type ReplayEvent, type ReplayFrame, type ReplayMatch, type ReplayPlayer,
 } from "../../replay/api";
 import {
-  changeClock, clockPosition, frameIndexAt, puckPosition, replayTime, shotTrace,
+  changeClock, clockPosition, frameIndexAt, puckPosition, shotTrace,
   type PlaybackClock,
 } from "../../replay/playback";
 import { replayTeamColors } from "../../replay/teamColors";
@@ -83,7 +83,6 @@ export default function MatchReplayPage() {
     events.get(item.event_index)?.period === period,
   ), [data?.frames, events, period]);
   const scopeLabel = period == null ? "Full Game" : `Period ${period}`;
-  const recordingLabel = period == null ? "Recording time" : `Period ${period} recording time`;
   const startTimestamp = frames[0]?.timestamp_ms ?? 0;
   const durationMs = Math.max(0, (frames.at(-1)?.timestamp_ms ?? startTimestamp) - startTimestamp);
   const timestamp = startTimestamp + elapsedMs;
@@ -207,7 +206,7 @@ export default function MatchReplayPage() {
           <div><span className="tag"><i className="replay-dot home" /> Home</span><h2>{homeName}</h2></div>
           <div className="replay-score">
             <strong>{event?.home_score ?? "—"}<span>:</span>{event?.away_score ?? "—"}</strong>
-            <span className="tag replay-game-clock"><span>{event ? `Period ${event.period} · Game Clock ${eventClock(event.game_clock_s)}` : "Game Clock · —"}</span><InfoQuest topic="clocks" label="Explain Game Clock and Recording Time" /></span>
+            <span className="tag replay-game-clock"><span>{event ? `Period ${event.period} · Game Clock ${eventClock(event.game_clock_s)}` : "Game Clock · —"}</span><InfoQuest topic="clocks" label="Explain Game Clock" /></span>
           </div>
           <div className="replay-away-team"><span className="tag">Away <i className="replay-dot away" /></span><h2>{awayName}</h2></div>
         </section>
@@ -236,10 +235,6 @@ export default function MatchReplayPage() {
                 </button>
                 <button type="button" className="replay-restart" aria-label="Restart replay" title="Start over" disabled={loading || !frame} onClick={() => updateClock({ positionMs: 0 })}>↺</button>
               </div>
-              <div className="replay-time">
-                <span className="replay-clock-label"><span className="replay-time-label">Recording Time</span><InfoQuest topic="clocks" label="Explain Recording Time and Game Clock" /></span>
-                <div className="replay-time-values" role="timer" aria-label={recordingLabel}><strong>{replayTime(elapsedMs)}</strong><span>/ {replayTime(durationMs)}</span></div>
-              </div>
               <label className="replay-speed"><span>Speed</span>
                 <select aria-label="Playback speed" value={rate} disabled={loading || durationMs <= 0} onChange={(e) => {
                   const value = Number(e.target.value);
@@ -265,9 +260,8 @@ export default function MatchReplayPage() {
             </div>
             <div className="replay-controls">
               <label className="replay-scrubber">
-                <span className="tag">{scopeLabel} · Recording time</span>
-                <input type="range" aria-label="Replay time" aria-describedby="replay-section-note" aria-valuetext={`${scopeLabel}: ${replayTime(elapsedMs)} of ${replayTime(durationMs)} recording time`} min="0" max={durationMs / 1000} step="0.001" value={elapsedMs / 1000} disabled={loading || durationMs <= 0} onChange={(e) => updateClock({ positionMs: Number(e.target.value) * 1000 })} />
-                <span>{replayTime(elapsedMs)} / {replayTime(durationMs)}</span>
+                <span className="tag">{scopeLabel} · Replay progress</span>
+                <input type="range" aria-label="Replay progress" aria-describedby="replay-section-note" aria-valuetext={`${scopeLabel}: ${durationMs > 0 ? Math.round(elapsedMs / durationMs * 100) : 0}%`} min="0" max={durationMs / 1000} step="0.001" value={elapsedMs / 1000} disabled={loading || durationMs <= 0} onChange={(e) => updateClock({ positionMs: Number(e.target.value) * 1000 })} />
               </label>
               <div className="replay-event-label" aria-live="polite">
                 <span className="tag">{frame ? `Event ${index + 1} / ${frames.length}` : "Event snapshot"}</span>

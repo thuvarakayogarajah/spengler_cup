@@ -61,17 +61,17 @@ function formatPoints(points: number) {
 export default function LeaderboardPage() {
   const [profile] = useState(readFanProfile);
   const ownTeam = TEAMS.find((team) => team.id === profile.team);
-  const [fansTeam, setFansTeam] = useState<TeamId>(ownTeam?.id ?? STANDINGS[0].team.id);
+  const [fansTeam, setFansTeam] = useState<TeamId | "all">("all");
 
   const ownPlace = STANDINGS.findIndex((entry) => entry.team.id === ownTeam?.id) + 1;
   const maxAverage = STANDINGS[0].average;
   const topFans = useMemo(
-    () => SAMPLE_FANS.filter((fan) => fan.team === fansTeam)
+    () => SAMPLE_FANS.filter((fan) => fansTeam === "all" || fan.team === fansTeam)
       .sort((a, b) => b.points - a.points || a.nickname.localeCompare(b.nickname))
-      .slice(0, 20),
+      .slice(0, 10),
     [fansTeam]
   );
-  const chosenRankingTeam = TEAMS.find((team) => team.id === fansTeam) ?? STANDINGS[0].team;
+  const chosenRankingTeam = TEAMS.find((team) => team.id === fansTeam);
   const totalDemoFans = SAMPLE_FANS.length;
 
   return (
@@ -155,16 +155,24 @@ export default function LeaderboardPage() {
             </p>
           </section>
 
-          {/* Top 20 demo members on a selectable team */}
+          {/* Top 10 demo fans across all teams or within a selected team */}
           <section className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-4 text-paper sm:p-6" aria-labelledby="top-fans-heading">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 id="top-fans-heading" className="text-xl font-extrabold">Top 20 fans</h3>
-                <p className="mt-1 text-sm text-paper/75">Select a team to explore its example fan ranking.</p>
+                <h3 id="top-fans-heading" className="text-xl font-extrabold">Top 10 fans</h3>
+                <p className="mt-1 text-sm text-paper/75">Explore the best fans across all teams or select a team for its example ranking.</p>
               </div>
               <span className="rounded-md border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold text-paper/75">SAMPLE FAN ACCOUNTS</span>
             </div>
-            <div className="mt-5 grid grid-cols-6 gap-1 sm:gap-2" role="group" aria-label="Select team for Top 20 fans">
+            <div className="mt-5 grid grid-cols-3 gap-1 sm:grid-cols-7 sm:gap-2" role="group" aria-label="Select all teams or a team for Top 10 fans">
+              <button
+                type="button"
+                onClick={() => setFansTeam("all")}
+                aria-pressed={fansTeam === "all"}
+                className={`flex min-h-11 min-w-0 items-center justify-center rounded-md border px-2 py-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:text-sm ${fansTeam === "all" ? "border-[var(--accent)] bg-[var(--accent)] text-ink" : "border-white/15 bg-white/5 text-paper/75 hover:border-white/30 hover:bg-white/10"}`}
+              >
+                All teams
+              </button>
               {TEAMS.map((team) => (
                 <button
                   key={team.id}
@@ -181,8 +189,8 @@ export default function LeaderboardPage() {
               ))}
             </div>
             <div className="mt-5 flex items-center gap-3 rounded-md border border-white/10 bg-[var(--raised)] p-3">
-              <img src={chosenRankingTeam.logo} alt="" className="h-12 w-12 rounded-md bg-white p-1 object-contain" />
-              <div><p className="font-bold">{chosenRankingTeam.name}</p><p className="text-xs text-paper/75">Top 20 · demo points</p></div>
+              <img src={chosenRankingTeam?.logo ?? "/images/background/spengler_cup_black.png"} alt="" className="h-12 w-12 rounded-md bg-white p-1 object-contain" />
+              <div><p className="font-bold">{chosenRankingTeam?.name ?? "Overall ranking · All teams"}</p><p className="text-xs text-paper/75">Top 10 · demo points</p></div>
             </div>
             <div className="mt-3 overflow-hidden rounded-md border border-white/15">
               <table className="w-full table-fixed border-collapse text-left text-sm">
@@ -190,13 +198,22 @@ export default function LeaderboardPage() {
                   <tr><th scope="col" className="w-14 px-3 py-3 sm:w-20 sm:px-5">Rank</th><th scope="col" className="px-2 py-3 sm:px-5">Fan nickname</th><th scope="col" className="w-24 px-3 py-3 text-right sm:w-32 sm:px-5">Points</th></tr>
                 </thead>
                 <tbody>
-                  {topFans.map((fan, idx) => (
-                    <tr key={fan.id} data-podium={idx < 3 ? idx + 1 : undefined} className="border-t border-white/10 transition-colors hover:bg-white/5">
-                      <td className={`px-3 py-3 font-extrabold sm:px-5 ${idx < 3 ? "text-volt" : "text-paper/75"}`}>#{idx + 1}</td>
-                      <td className="truncate px-2 py-3 font-semibold text-paper sm:px-5">{fan.nickname}</td>
-                      <td className="px-3 py-3 text-right font-extrabold tabular-nums text-paper sm:px-5">{fan.points}</td>
-                    </tr>
-                  ))}
+                  {topFans.map((fan, idx) => {
+                    const team = TEAMS.find((entry) => entry.id === fan.team)!;
+                    return (
+                      <tr key={fan.id} data-podium={idx < 3 ? idx + 1 : undefined} className="border-t border-white/10 transition-colors hover:bg-white/5">
+                        <td className={`px-3 py-3 font-extrabold sm:px-5 ${idx < 3 ? "text-volt" : "text-paper/75"}`}>#{idx + 1}</td>
+                        <td className="px-2 py-3 text-paper sm:px-5">
+                          <p className="truncate font-semibold" title={fan.nickname}>{fan.nickname}</p>
+                          <div className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-paper/75">
+                            <img src={team.logo} alt="" className="h-5 w-5 shrink-0 rounded bg-white p-0.5 object-contain" />
+                            <span className="truncate" title={team.name}>{team.name}</span>
+                          </div>
+                        </td>
+                        <td className="px-3 py-3 text-right font-extrabold tabular-nums text-paper sm:px-5">{fan.points}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

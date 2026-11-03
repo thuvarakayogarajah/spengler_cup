@@ -21,7 +21,7 @@ export default function TopBar({ aside, showBack = true }: { aside?: ReactNode; 
         {showBack && <BackToStart />}
         {aside ?? <span className="tag hidden text-muted sm:inline">● Spengler Cup Davos 2026</span>}
         <img
-          src="/images/background/spengler_cup.png"
+          src="/images/background/spengler_cup_white.png"
           alt="Spengler Cup Davos"
           width="400"
           height="400"

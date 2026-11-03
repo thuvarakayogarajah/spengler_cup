@@ -182,7 +182,7 @@ export default function HomePage() {
               </div>
               <div className="home-team-summary">
                 <img
-                  src={selectedTeam ? `/images/logos/${selectedTeam}_logo.png` : "/images/background/spengler_cup.png"}
+                  src={selectedTeam ? `/images/logos/${selectedTeam}_logo.png` : "/images/background/spengler_cup_white.png"}
                   alt={selectedTeam ? `${theme.name} logo` : "Spengler Cup logo"}
                   className="home-team-logo"
                 />

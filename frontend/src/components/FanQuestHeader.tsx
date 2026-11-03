@@ -30,7 +30,7 @@ export default function FanQuestHeader({ profile, pageTitle }: Props) {
         <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M5 21v-2a7 7 0 0 1 14 0v2" /></svg>
         {!profile.hasProfile && <span className="fanquest-profile-alert" aria-hidden="true">!</span>}
       </button>
-      <img src="/images/background/spengler_cup.png" alt="Spengler Cup Davos" className="fanquest-cup-logo" />
+      <img src="/images/background/spengler_cup_white.png" alt="Spengler Cup Davos" className="fanquest-cup-logo" />
     </div>
     {expanded && <p role="status" className="fanquest-header-notice">No notifications in this demo yet.</p>}
   </header>;
