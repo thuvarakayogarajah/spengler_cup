@@ -1,3 +1,4 @@
+import { FillText } from "../../components/Motion";
 import FanQuestLayout from "../../components/FanQuestLayout";
 import KnowledgeModeRing from "../../components/KnowledgeModeRing";
 import { useState, type ReactNode } from "react";
@@ -79,7 +80,7 @@ export default function KnowledgeLevelPage() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="tag text-[var(--accent-soft)]">LEARN MORE · PLAY SMARTER</p>
-              <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-4xl">Your game. Your level.</h2>
+              <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-4xl"><span>Your</span>{" "}<FillText outline>game.</FillText>{" "}<span className="headline-accent">Your level.</span></h2>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/75">Understand every moment at your own pace. Choose how much detail Hitsch shows you.</p>
             </div>
             <span className="rounded-full border border-white/20 bg-[var(--surface)] px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-[var(--accent)]">{level} mode</span>

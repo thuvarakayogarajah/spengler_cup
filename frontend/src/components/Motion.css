@@ -38,34 +38,6 @@
   transform: translateX(calc(var(--drift, 0) * 10vw));
 }
 
-/* Outlined word: a volt fill sweeps through it once, after its line has risen */
-.motion-ink-fill {
-  clip-path: inset(0 100% 0 0);
-}
-.motion-lines[data-in] .motion-ink-fill {
-  animation: motion-ink 1800ms cubic-bezier(0.65, 0, 0.35, 1) 1100ms both;
-}
-@keyframes motion-ink {
-  0% {
-    clip-path: inset(0 100% 0 0);
-  }
-  50% {
-    clip-path: inset(0 0 0 0);
-  }
-  100% {
-    clip-path: inset(0 0 0 100%);
-  }
-}
-
-/* Type filling from left to right */
-.motion-fill-top {
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 1600ms cubic-bezier(0.65, 0, 0.35, 1);
-}
-.motion-fill[data-in] .motion-fill-top {
-  clip-path: inset(0 0 0 0);
-}
-
 /* Arrow box: the arrow leaves to the right while its twin enters from the left */
 .motion-arrow > span {
   position: absolute;
@@ -142,7 +114,6 @@
 @media (prefers-reduced-motion: reduce) {
   .motion-reveal,
   .motion-line > span,
-  .motion-fill-top,
   .motion-arrow > span,
   .motion-zoom > * {
     transition: none;
@@ -152,12 +123,8 @@
     opacity: 1;
     transform: none;
   }
-  .motion-fill-top {
-    clip-path: none;
-  }
   .motion-cross,
-  .motion-tick,
-  .motion-ink-fill {
+  .motion-tick {
     animation: none;
   }
   .motion-drift > .motion-line {

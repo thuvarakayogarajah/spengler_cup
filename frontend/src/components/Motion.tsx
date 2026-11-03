@@ -156,16 +156,11 @@ export function ScrollWords({ text, className = "" }: { text: string; className?
   );
 }
 
-/** Oversized type that fills from left to right over a faint copy of itself once in view. */
-export function FillText({ children, className = "", fill = "text-paper" }: { children: ReactNode; className?: string; fill?: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, "0px 0px -20% 0px");
-  return (
-    <span ref={ref} data-in={inView || undefined} className={`motion-fill relative block ${className}`}>
-      <span className="block text-paper/12">{children}</span>
-      <span aria-hidden="true" className={`motion-fill-top absolute inset-0 block ${fill}`}>{children}</span>
-    </span>
-  );
+/** Static hero lettering: outlined words stay empty, filled words keep their colour. */
+export function FillText({ children, className = "", fill = "text-paper", outline = false }: { children: ReactNode; className?: string; fill?: string; outline?: boolean }) {
+  return outline
+    ? <span className={`fq-outline-fill ${className}`}><span className="motion-fill-outline">{children}</span></span>
+    : <span className={`block ${fill} ${className}`}>{children}</span>;
 }
 
 /** "+" where two rules meet; turns slowly, alternating direction. */

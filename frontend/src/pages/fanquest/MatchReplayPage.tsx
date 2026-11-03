@@ -191,7 +191,7 @@ export default function MatchReplayPage() {
         <header className="replay-heading">
           <div>
             <p className="tag replay-eyebrow">REPLAYS & LIVESTREAM</p>
-            <h2 className="display fanquest-page-title">Back on the ice<span>.</span></h2>
+            <h2 className="display fanquest-page-title"><span>Back</span>{" "}<span className="headline-outline">on</span>{" "}<span className="headline-accent">the ice.</span></h2>
             <p>2025 final · HC Davos vs. U.S. Collegiate Selects</p>
           </div>
           <span className="replay-badge">Historical replay · Not live</span>

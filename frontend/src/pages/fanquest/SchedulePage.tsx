@@ -1,3 +1,4 @@
+import FanQuestHeader from "../../components/FanQuestHeader";
 import { useState } from "react";
 import { Link } from "react-router";
 import { fanThemeStyle, getFanTheme, readFanProfile } from "../../lib/fanProfile";
@@ -289,6 +290,7 @@ export default function SchedulePage() {
 
   return (
     <main data-team-theme={profile.team ?? undefined} style={fanThemeStyle(getFanTheme(selectedTeam))} className="min-h-svh bg-[var(--page)] px-4 py-5 text-ink sm:px-6 lg:px-10">
+      <div className="mx-auto max-w-[1400px]"><FanQuestHeader profile={profile} /></div>
       <div className="rise mx-auto max-w-[1400px] rounded-[28px] bg-white p-5 shadow-[0_20px_80px_rgba(8,28,54,0.10)] sm:p-8 lg:p-10">
         <Link
           to="/home"
