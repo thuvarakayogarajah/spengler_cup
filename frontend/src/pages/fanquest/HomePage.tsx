@@ -134,7 +134,7 @@ export default function HomePage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => navigate("/replay")}
+                  onClick={() => navigate("/match-center")}
                   className="home-replay-cta rounded-full"
                 >
                   <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2.5 13 8l-8 5.5z" /></svg>

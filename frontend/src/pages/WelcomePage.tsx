@@ -30,7 +30,7 @@ const features = [
     accent: "game",
     description: "Discover the stories and stats behind the score.",
     tag: "Stats",
-    href: "/replay",
+    href: "/match-center",
     visual: "stats",
   },
   {
@@ -475,6 +475,7 @@ export default function WelcomePage() {
     { label: "Home", to: "/home" },
     { label: "Challenges", to: "/challenges" },
     { label: "Leaderboard", to: "/leaderboard" },
+    { label: "Match Center", to: "/match-center" },
     { label: "Schedule", to: "/schedule" },
     { label: "About", to: "/about" },
   ];

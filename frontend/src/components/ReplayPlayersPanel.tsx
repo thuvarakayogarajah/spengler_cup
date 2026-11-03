@@ -1,8 +1,7 @@
-import { memo, type ReactNode } from "react";
+import { memo } from "react";
 import InfoQuest from "./InfoQuest";
-import type { KnowledgeLevel } from "../lib/fanProfile";
 import type { PlayerPosition, ReplayPlayer } from "../replay/api";
-import { playerPresentation, selectedReplayPlayer, type ReplayPlayerSelection } from "../replay/players";
+import { playerPresentation } from "../replay/players";
 
 type Props = {
   positions: PlayerPosition[];
@@ -11,17 +10,13 @@ type Props = {
   onSelect: (id: string) => void;
   homeName: string;
   awayName: string;
-  level: KnowledgeLevel;
-  // Reserved for real, agreed statistics. The replay does not supply this yet.
-  renderExpertDetails?: (selection: ReplayPlayerSelection) => ReactNode;
 };
 
-function ReplayPlayersPanel({ positions, players, selectedId, onSelect, homeName, awayName, level, renderExpertDetails }: Props) {
-  const selected = selectedReplayPlayer(positions, players, selectedId);
+function ReplayPlayersPanel({ positions, players, selectedId, onSelect, homeName, awayName }: Props) {
   return <aside className="replay-roster fan-glass" aria-label="Players in selected snapshot">
-    <p className="tag replay-eyebrow">The lineup</p>
-    <div className="replay-roster-heading"><h2 className="display">Who's on the ice?</h2><InfoQuest topic="rinkMarkers" label="Explain the player circles and list" /></div>
-    <p className="replay-roster-intro">Players with recorded positions at this moment. Select a circle or name to highlight the same player in both views.</p>
+    <div className="replay-roster-heading"><h2 className="display">On-ice players</h2><InfoQuest topic="rinkMarkers" label="Explain the player circles and list" /></div>
+    <p className="replay-roster-intro">Select a name or circle to highlight a player.</p>
+    <div className="replay-team-columns">
     {(["Home", "Away"] as const).map((team) => (
       <section key={team} className="replay-team-list">
         <h3><i className={`replay-dot ${team.toLowerCase()}`} />{team === "Home" ? homeName : awayName}</h3>
@@ -32,11 +27,6 @@ function ReplayPlayersPanel({ positions, players, selectedId, onSelect, homeName
         {!positions.some((position) => position.team === team) && <p className="replay-no-players">No positions in this snapshot.</p>}
       </section>
     ))}
-    <div className="replay-selection" aria-live="polite">
-      <span className="tag">Selected player</span>
-      <strong>{selected?.presentation.name ?? "Your view, your pick."}</strong>
-      <p>{selected ? `${selected.position.team === "Home" ? homeName : awayName}${selected.presentation.jerseyNumber != null ? ` · #${selected.presentation.jerseyNumber}` : " · Jersey number unavailable"}` : "Choose a player to highlight their position."}</p>
-      {level === "expert" && selected && renderExpertDetails?.(selected)}
     </div>
   </aside>;
 }
