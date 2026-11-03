@@ -1,6 +1,9 @@
+import { FillText } from "../../components/Motion";
+import type { ChallengeNotification } from "../../components/FanQuestHeader";
 import FanQuestLayout from "../../components/FanQuestLayout";
+import "./ChallengesPage.css";
 import { useState, type ReactNode } from "react";
-import { Navigate, useNavigate, useParams } from "react-router";
+import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { CUP_LOGO, getFanTheme, readFanProfile } from "../../lib/fanProfile";
 
 const CHALLENGE_CUP_MASCOT = "/images/mascots/cup_mascot3.png";
@@ -60,7 +63,7 @@ const CHALLENGES: {
   {
     id: "duel",
     title: "Fan Duel",
-    kicker: "TEAM CHALLENGE",
+    kicker: "INTERMISSION QUIZ",
     summary: "Make predictions and represent your chosen team.",
     icon: "trophy",
     unlock: "intermission",
@@ -113,7 +116,9 @@ export default function ChallengesPage() {
   const navigate = useNavigate();
   const { challengeId } = useParams<{ challengeId: string }>();
   const [profile] = useState(readFanProfile);
-  const [phase, setPhase] = useState<MatchPhase>("playing");
+  const location = useLocation();
+  const [phase, setPhase] = useState<MatchPhase>(() => PHASES.find((item) => item.id === location.state?.demoPhase)?.id ?? "playing");
+  const [notification, setNotification] = useState<ChallengeNotification | null>(null);
   const [practiceMode, setPracticeMode] = useState(false);
   const [completed, setCompleted] = useState<ChallengeId[]>([]);
   const [notice, setNotice] = useState("");
@@ -123,6 +128,21 @@ export default function ChallengesPage() {
 
   const currentPhase = PHASES.find((item) => item.id === phase)!;
   const selectedChallenge = CHALLENGES.find((item) => item.id === challengeId);
+
+  function selectPhase(next: MatchPhase) {
+    setPhase(next);
+    const available = CHALLENGES.filter((item) => item.unlock === next && !completed.includes(item.id));
+    if (!available.length) { setNotification(null); return; }
+    setNotification((previous) => ({
+      sequence: (previous?.sequence ?? 0) + 1,
+      title: next === "short_break" ? "Short break · Quick challenge open" : "Intermission · Quizzes open",
+      items: available.map((item) => ({
+        id: item.id, title: item.title, description: item.kicker,
+        to: item.id === "goal" ? "/challenges/goal-or-not" : `/challenges/${item.id}`,
+        phase: next,
+      })),
+    }));
+  }
 
   function getStatus(id: ChallengeId, unlock: MatchPhase): ChallengeStatus {
     if (completed.includes(id)) return "completed";
@@ -135,13 +155,13 @@ export default function ChallengesPage() {
   if (challengeId && !selectedChallenge) return <Navigate to="/challenges" replace />;
 
   return (
-    <FanQuestLayout profile={profile} pageId="challenges" pageTitle="Challenges">
+    <FanQuestLayout profile={profile} pageId="challenges" pageTitle="Challenges" notification={notification}>
         <div className="fanquest-body stagger mx-auto max-w-[1180px]">
           {!selectedChallenge && (<>
           <div className="mb-5 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 sm:items-center">
             <div className="min-w-0">
               <p className="tag text-[var(--accent-soft)] sm:text-sm">Your next challenge awaits</p>
-              <h2 className="fanquest-page-title display mt-1 text-2xl sm:text-4xl">Play. Predict. Earn.</h2>
+              <h2 className="fanquest-page-title display mt-1 text-2xl sm:text-4xl"><span>Play.</span>{" "}<FillText outline>Predict.</FillText>{" "}<span className="headline-accent">Earn.</span></h2>
               <p className="mt-2 text-base text-paper/75">Short games for hockey breaks. Bigger rounds for intermissions.</p>
             </div>
             <div className="fan-glass flex w-28 flex-col items-center gap-1 rounded-md border border-white/15 bg-[var(--surface)] px-2 py-2 text-center sm:w-auto sm:flex-row sm:gap-2 sm:px-3 sm:text-left">
@@ -186,7 +206,7 @@ export default function ChallengesPage() {
                   type="button"
                   key={item.id}
                   aria-pressed={phase === item.id}
-                  onClick={() => { setPhase(item.id); }}
+                  onClick={() => selectPhase(item.id)}
                   className={`min-h-11 min-w-0 rounded-md border px-1 py-2 text-xs leading-tight font-bold break-words transition-colors sm:px-3 sm:text-base ${phase === item.id ? "border-[var(--accent)] bg-[var(--accent)] text-ink" : "border-white/20 bg-white/5 text-paper/75 hover:bg-white/15"}`}
                 >{item.label}</button>
               ))}
@@ -219,7 +239,7 @@ export default function ChallengesPage() {
                     className={`fan-glass fanquest-challenge-card group flex min-h-[245px] min-w-0 flex-col rounded-md border p-2 text-left [overflow-wrap:anywhere] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper sm:rounded-md sm:p-5 border-white/15 bg-[var(--surface)] hover:border-white/40`}
                   >
                     <div className="flex flex-col items-start justify-between gap-2 lg:flex-row">
-                      <span className="flex h-12 w-12 items-center justify-center rounded-md bg-white/10 text-[var(--accent-soft)]"><Icon name={challenge.icon} size={28} /></span>
+                      <span className="challenge-neon-icon flex h-12 w-12 items-center justify-center rounded-md bg-white/10 text-[var(--accent-soft)]"><Icon name={challenge.icon} size={28} /></span>
                       <span className={`flex max-w-full items-center gap-1 rounded-md border px-1 py-1 text-xs font-bold sm:rounded-full sm:px-2.5 ${positive ? "border-[var(--accent)]/45 bg-white/10 text-[var(--accent)]" : "border-white/20 text-paper/75"}`}>
                         <span className="shrink-0"><Icon name={status === "completed" ? "check" : positive ? "bolt" : "lock"} size={13} /></span><span>{statusLabel(status)}</span>
                       </span>

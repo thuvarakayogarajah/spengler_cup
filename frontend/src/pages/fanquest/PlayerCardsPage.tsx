@@ -1,3 +1,4 @@
+import FanQuestHeader from "../../components/FanQuestHeader";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import PlayerCard, { type CardTheme, type PlayerStats } from "../../components/PlayerCard";
@@ -126,19 +127,7 @@ export default function PlayerCardsPage() {
       </aside>
 
       <div className="min-w-0 px-4 pb-[calc(6rem_+_env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:px-9 lg:pb-10 lg:pt-7 xl:px-12">
-        <header className="mb-5 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="lg:hidden">
-              <img src="/images/background/mountain_white.png" alt="" className="h-8 w-20 object-contain object-left" />
-              <p className="text-base font-extrabold text-volt">Hitsch Fan Quest</p>
-            </div>
-            <div className="hidden lg:block">
-              <p className="tag text-[var(--accent-soft)]">Spengler Cup Davos 2026</p>
-              <h1 className="display mt-1 text-2xl">Player Cards</h1>
-            </div>
-          </div>
-          <img src="/images/background/spengler_cup_white.png" alt="Spengler Cup Davos" className="h-12 w-12 object-contain sm:h-14 sm:w-14" />
-        </header>
+        <FanQuestHeader profile={profile} pageTitle="Player Cards" />
         <nav aria-label="Main navigation" className="fan-glass-nav fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 gap-1 border-t border-white/15 bg-[var(--sidebar)] px-2 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] lg:hidden">{navItems}</nav>
 
         <div className="stagger mx-auto max-w-[1180px] space-y-5">

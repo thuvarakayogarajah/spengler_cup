@@ -1,3 +1,4 @@
+import { FillText } from "../../components/Motion";
 import FanQuestLayout from "../../components/FanQuestLayout";
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
@@ -91,7 +92,7 @@ export default function AboutFanQuestPage() {
         <div className="fanquest-body stagger mx-auto max-w-[1180px] space-y-5">
           <div>
             <p className="tag text-[var(--accent-soft)]">THE STORY BEHIND THE QUEST</p>
-            <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-4xl">Hockey is more than a score.</h2>
+            <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-4xl"><span>Hockey</span>{" "}<FillText outline>is more</FillText>{" "}<span className="headline-accent">than a score.</span></h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/75 sm:text-base">Learn the game, understand the big moments and cheer for your team — with Hitsch by your side.</p>
           </div>
 

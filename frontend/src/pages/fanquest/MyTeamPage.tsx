@@ -1,3 +1,4 @@
+import { FillText } from "../../components/Motion";
 import FanQuestLayout from "../../components/FanQuestLayout";
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
@@ -80,7 +81,7 @@ export default function MyTeamPage() {
   const team = teamId ? TEAMS[teamId] : {
     ...NEUTRAL_THEME, id: null, short: "CUP", country: "", group: null,
   };
-  const groupMembers = TEAM_ORDER.map((id) => TEAMS[id]).filter((member) => member.group === team.group);
+  const groupMembers = TEAM_ORDER.map((id) => TEAMS[id]).filter((member) => member.group === team.group).sort((a, b) => Number(b.id === teamId) - Number(a.id === teamId));
 
   return (
     <FanQuestLayout profile={profile} pageId="my-team" pageTitle="My Team">
@@ -88,7 +89,7 @@ export default function MyTeamPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="tag text-[var(--accent-soft)]">{teamId ? "YOUR TEAM · SPENGLER CUP 2026" : "SPENGLER CUP · NEUTRAL MODE"}</p>
-              <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-4xl">{teamId ? `Proud to back ${team.short}.` : "Your colours. Your choice."}</h2>
+              <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-4xl">{teamId ? <><span>Proud</span>{" "}<FillText outline>to back</FillText>{" "}<span className="headline-accent">{team.short}.</span></> : <><span>Your</span>{" "}<FillText outline>colours.</FillText>{" "}<span className="headline-accent">Your choice.</span></>}</h2>
               <p className="mt-2 text-sm text-paper/75">Follow your team, discover the tournament and explore what lies behind the game.</p>
             </div>
             <span className="rounded-full border border-white/20 bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-paper">2026 tournament preview</span>
@@ -110,6 +111,9 @@ export default function MyTeamPage() {
               <p className="mt-2 max-w-md text-sm leading-relaxed text-paper/75">{teamId ? "Your team selection is saved for this demo. Support them by taking part in Fan Quest challenges." : "Choose your nickname, team and knowledge level to make Fan Quest your own."}</p>
               <button type="button" onClick={() => navigate(teamId ? "/leaderboard" : "/onboarding/nickname")} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-3 text-sm font-extrabold text-ink hover:brightness-110 sm:px-6">
                 {teamId ? "View Fan Duel" : "Set up your profile"} <Icon name="arrow" size={18} />
+              </button>
+              <button type="button" onClick={() => navigate("/players")} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-md border border-white/20 bg-[var(--raised)] px-4 py-3 text-sm font-bold text-paper hover:brightness-110 sm:ml-3">
+                View player cards <Icon name="users" size={18} />
               </button>
             </div>
             <div className="fanquest-mascot-stage">
@@ -169,28 +173,21 @@ export default function MyTeamPage() {
             </section>
 
             <section className="fan-glass flex flex-col rounded-md border border-white/15 bg-[var(--surface)] p-4 sm:p-6">
-              <p className="tag text-[var(--accent-soft)]">FAN SUPPORT</p>
-              <h3 className="mt-2 text-xl font-extrabold">Make your support count.</h3>
-              <p className="mt-3 text-sm leading-relaxed text-paper/75">Fans from all six teams take part in challenges. The Fan Duel compares teams by average points per participating fan.</p>
-              <div className="mt-6 rounded-md border border-white/10 bg-[var(--raised)] p-4">
-                <p className="tag text-[var(--accent-soft)]">Your contribution</p>
-                <p className="mt-2 text-xl font-black">Not available yet</p>
-                <p className="mt-1 text-xs leading-relaxed text-paper/75">Individual scores and team standings are demo-only until a shared backend is connected.</p>
+              <p className="tag text-[var(--accent-soft)]">MATCH CENTER</p>
+              <h3 className="mt-2 text-xl font-extrabold">See the game behind the score.</h3>
+              <p className="mt-3 text-sm leading-relaxed text-paper/75">Follow recorded match action and explore the moments behind the result.</p>
+              <div className="mt-4 space-y-3 rounded-md border border-white/10 bg-[var(--raised)] p-4">
+                <div><p className="text-sm font-bold">Complete match replay</p><p className="mt-1 text-xs leading-relaxed text-paper/75">HC Davos vs. U.S. Collegiate Selects · 2025 historical replay, not a live 2026 match.</p></div>
+                <div><p className="text-sm font-bold">Livestream · Not available yet</p><p className="mt-1 text-xs leading-relaxed text-paper/75">The future home of official broadcasts. No stream is available in this prototype.</p></div>
               </div>
-              <button type="button" onClick={() => navigate("/challenges")} className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 pt-5 text-sm font-bold text-[var(--accent)] hover:underline">
-                Explore challenges <Icon name="arrow" size={18} />
+              <button type="button" onClick={() => navigate("/match-center")} className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-5 py-3 text-sm font-bold text-ink hover:brightness-110">
+                Open Match Center <Icon name="play" size={18} />
+              </button>
+              <button type="button" onClick={() => navigate("/challenges")} className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-white/20 bg-[var(--raised)] px-4 py-3 text-sm font-bold text-paper hover:brightness-110">
+                Play during the breaks <Icon name="arrow" size={18} />
               </button>
             </section>
           </div>
-
-          <section className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-6">
-            <p className="tag text-[var(--accent-soft)]">MATCH CENTER</p>
-            <h3 className="mt-2 text-xl font-extrabold">See the game behind the score.</h3>
-            <p className="mt-2 text-sm leading-relaxed text-paper/75">Explore the complete match replay and the future home of official livestreams in Match Center.</p>
-            <button type="button" onClick={() => navigate("/match-center")} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-md bg-[var(--accent)] px-5 py-3 text-sm font-bold text-ink hover:brightness-110">
-              Open Match Center <Icon name="play" size={18} />
-            </button>
-          </section>
         </div>
     </FanQuestLayout>
   );

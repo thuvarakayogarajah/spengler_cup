@@ -67,7 +67,17 @@ There is no additional team selector. On phones the hero stacks its text and
 mascot and the status cards become a single column. Motion and transparency
 preferences are respected, and opaque surfaces support browsers without blur.
 
-The shared shell has a compact 50–56 px header and page titles of 30–42 px.
+The shared header has two rows. `EventBrandHeader` renders the same mountain,
+wordmark, opening-game countdown and white Cup logo on the landing page and all
+app pages. `FanQuestHeader` adds event dates, the Match Schedule link, Back to
+Start, notifications and the existing profile destination in a second row.
+`TopBar` reuses these components for onboarding pages. The live countdown is
+shared in `EventCountdown` and uses the scheduled Davos opening time in CET.
+The brand row stays on one line. Container queries use the actual header width
+(including in split-screen): all four units, including animated seconds, remain
+visible at every width. “Puck drop in” appears from 768 px. Narrower headers use
+compact brand sizes and tighter gaps to keep the full countdown on one line.
+Page titles remain 30–42 px.
 The home hero uses a 48–64 px, two-line title and a 310 px minimum height on
 short desktop viewports; dashboard cards start at 176 px. These are minimums,
 not fixed heights: long names, larger fonts and small windows can scroll naturally.
@@ -348,3 +358,45 @@ For the connected K1 challenge, the database must contain open `K1` rounds for
 the fan's selected level. Without those rounds, the UI explains that setup is
 missing. Anonymous session tokens are stored in browser local storage; the API
 stores only their hashes.
+
+
+### Shared dashboard animations
+
+`components/FanQuestMotion.css` applies the existing `rise`/`fade` motion to
+cards, statistics and visible leaderboard panels, with consistent button
+hover/press transitions and visible keyboard focus. Effects use theme tokens;
+replay controls retain their existing interaction styles. No animation dependency
+was added. Transforms and opacity avoid reflow; hero text reuses the landing
+page's `FillText` component with a static inline outline variant. Outlined words
+stay empty on every page; the fill overlay and its animation have been removed.
+
+The existing Home slogan ticker pauses on hover and keyboard focus, without a
+visible pause button. With reduced motion it becomes a static, horizontally
+scrollable ribbon. Reduced-motion users also receive static outlined text,
+static progress arcs and no dashboard entrance/hover movement.
+
+`KnowledgeModeRing` accepts optional real `{ completed, total }` learning totals.
+`lib/knowledgeProgress.ts` validates these totals before deriving a percentage.
+Only valid supplied totals produce an animated progress arc and accessible
+progress value. The current Knowledge Level page provides no learning totals:
+Beginner/Expert remain freely selectable modes, with no invented percentages or
+progress earned by switching modes. A mode change only fades its label.
+
+Validation: `npm run build` includes the TypeScript project check. Existing tests
+are `test:profile`, `test:info`, `test:replay` and `test:timeline`; optional progress
+validation runs with `node --test tests/knowledgeProgress.test.mjs` in `frontend/`.
+
+
+### Simulated break notifications
+
+On Challenges, selecting **Short break** opens the notification panel with
+**Goal or Not?**. **Intermission** lists **Period Quiz** and **Fan Duel**, both
+labelled Intermission Quiz. The badge counts the currently offered, uncompleted
+challenges. Selecting another phase clears the notification when no games open.
+The bell reopens the panel; its close button or Escape dismisses it.
+
+The themed panel is portalled to the document body so it stays visible when the
+phase controls are scrolled into view on mobile. Links to intermission previews
+carry the explicitly simulated phase in router state. These are local demo UI
+notifications, not browser push notifications or live match triggers; no backend,
+permissions request, scoring or authentication change is involved.
