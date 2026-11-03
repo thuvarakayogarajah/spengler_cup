@@ -1,5 +1,20 @@
-const ACCENT = { background: "var(--accent, #facb0e)" };
-const GLOW = { background: "var(--glow, #015cff)" };
+const ACCENT = "var(--accent, #facb0e)";
+const GLOW = "var(--glow, #015cff)";
+
+/**
+ * Soft colour glow. The box keeps the glow's core size; a radial gradient that reaches 16rem past it
+ * stands in for a 140px blur filter, which is far too costly to repaint while scrolling.
+ */
+function Glow({ className, colour }: { className: string; colour: string }) {
+  return (
+    <div className={`absolute ${className}`}>
+      <div
+        className="absolute -inset-64"
+        style={{ background: `radial-gradient(closest-side, ${colour}, ${colour} 30%, color-mix(in srgb, ${colour} 45%, transparent) 55%, transparent)` }}
+      />
+    </div>
+  );
+}
 
 function RinkLines({ className }: { className: string }) {
   return (
@@ -20,21 +35,21 @@ function RinkLines({ className }: { className: string }) {
  */
 export default function RinkBackdrop() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden [contain:strict]">
       {/* Slight cool shift towards the bottom of the page. */}
       <div className="absolute inset-0 bg-linear-to-b from-transparent from-40% to-[#07090e]/90" />
 
       {/* Glows spread down the page. */}
-      <div className="absolute top-[22%] -left-60 h-[40rem] w-[40rem] rounded-full opacity-[0.05] blur-[140px]" style={ACCENT} />
-      <div className="absolute top-[30%] -right-40 h-[36rem] w-[36rem] rounded-full opacity-[0.08] blur-[140px]" style={GLOW} />
-      <div className="absolute top-[58%] left-[40%] h-80 w-[34rem] -rotate-12 rounded-full bg-[#ff4d1a]/[0.04] blur-[120px]" />
-      <div className="absolute top-[68%] -right-20 h-[40rem] w-[48rem] rounded-full opacity-[0.1] blur-[150px]" style={GLOW} />
-      <div className="absolute -bottom-40 -left-20 h-[32rem] w-[44rem] rounded-full opacity-[0.05] blur-[140px]" style={ACCENT} />
+      <Glow className="top-[22%] -left-60 h-[40rem] w-[40rem] opacity-[0.05]" colour={ACCENT} />
+      <Glow className="top-[30%] -right-40 h-[36rem] w-[36rem] opacity-[0.08]" colour={GLOW} />
+      <Glow className="top-[58%] left-[40%] h-80 w-[34rem] -rotate-12 opacity-[0.04]" colour="#ff4d1a" />
+      <Glow className="top-[68%] -right-20 h-[40rem] w-[48rem] opacity-[0.1]" colour={GLOW} />
+      <Glow className="-bottom-40 -left-20 h-[32rem] w-[44rem] opacity-[0.05]" colour={ACCENT} />
 
       <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.035)_1px,transparent_1px)] [mask-image:linear-gradient(to_bottom,transparent_15%,black_40%,black_85%,transparent)] bg-[size:24px_24px]" />
 
       {/* Rink markings: blue line, dashed centre line, face-off circles and a goal crease. */}
-      <div className="absolute top-[18%] bottom-0 left-[38%] w-2.5 opacity-[0.08] [mask-image:linear-gradient(to_bottom,transparent,black_15%,black_85%,transparent)]" style={GLOW} />
+      <div className="absolute top-[18%] bottom-0 left-[38%] w-2.5 opacity-[0.08] [mask-image:linear-gradient(to_bottom,transparent,black_15%,black_85%,transparent)]" style={{ background: GLOW }} />
       <div className="absolute top-[18%] bottom-0 left-[63%] w-1 bg-[repeating-linear-gradient(to_bottom,rgba(255,77,26,0.08)_0_22px,transparent_22px_36px)] [mask-image:linear-gradient(to_bottom,transparent,black_15%,black_85%,transparent)]" />
       <RinkLines className="top-[24%] -right-40 w-[38rem]" />
       <RinkLines className="top-[52%] -left-48 w-[30rem]" />

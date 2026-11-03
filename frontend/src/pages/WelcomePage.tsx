@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import TopBar from "../components/TopBar";
 import { PRELOADER_DONE_EVENT, isPreloading } from "../components/preloaderEvents";
 import { Link } from "react-router";
@@ -44,76 +44,85 @@ const features = [
 ] as const;
 
 // Fills the picture box of a feature card: Kinetic-style light streaks, one composition per card.
-// Each streak: top %, thickness, colour, blur, opacity; the set is tilted by the card's angle.
-type Streak = [top: string, height: string, colour: string, blur: string, opacity: number];
+// Each streak: top %, thickness, colour, softness, opacity and optionally left/width; the set is
+// tilted by the card's angle. Soft streaks are drawn as radial-gradient ellipses instead of
+// filter: blur, which is far too costly to rasterise this often while scrolling.
+type Streak = [top: string, height: string, colour: string, blur: number, opacity: number, left?: string, width?: string];
 const STREAKS: Record<(typeof features)[number]["visual"], { angle: number; streaks: Streak[] }> = {
   // A puck's flight: thin white and ice lines, a volt trail.
   quiz: {
     angle: -4,
     streaks: [
-      ["22%", "0.5rem", "var(--color-ice)", "12px", 0.7],
-      ["38%", "3.5rem", "var(--color-volt)", "28px", 0.55],
-      ["44%", "0.25rem", "#ffffff", "1px", 0.95],
-      ["50%", "0.15rem", "#ffffff", "0px", 0.6],
-      ["64%", "2.5rem", "var(--color-blue)", "30px", 0.7],
-      ["78%", "0.3rem", "var(--color-ice)", "2px", 0.6],
+      ["22%", "0.5rem", "var(--color-ice)", 12, 0.7],
+      ["38%", "3.5rem", "var(--color-volt)", 28, 0.55],
+      ["44%", "0.25rem", "#ffffff", 1, 0.95],
+      ["50%", "0.15rem", "#ffffff", 0, 0.6],
+      ["64%", "2.5rem", "var(--color-blue)", 30, 0.7],
+      ["78%", "0.3rem", "var(--color-ice)", 2, 0.6],
     ],
   },
   // Team colours in motion: blue and red bands crossing steeply.
   team: {
     angle: -14,
     streaks: [
-      ["14%", "3rem", "#e3263a", "30px", 0.6],
-      ["32%", "0.35rem", "#ffffff", "2px", 0.8],
-      ["42%", "4.5rem", "var(--color-blue)", "34px", 0.85],
-      ["56%", "0.3rem", "var(--color-ice)", "1px", 0.9],
-      ["70%", "2.5rem", "#e3263a", "26px", 0.45],
-      ["84%", "0.25rem", "#ffffff", "1px", 0.5],
+      ["14%", "3rem", "#e3263a", 30, 0.6],
+      ["32%", "0.35rem", "#ffffff", 2, 0.8],
+      ["42%", "4.5rem", "var(--color-blue)", 34, 0.85],
+      ["56%", "0.3rem", "var(--color-ice)", 1, 0.9],
+      ["70%", "2.5rem", "#e3263a", 26, 0.45],
+      ["84%", "0.25rem", "#ffffff", 1, 0.5],
     ],
   },
-  stats: { angle: -8, streaks: [] },
+  // Warm and cool bands stacked like a scoreboard.
+  stats: {
+    angle: -8,
+    streaks: [
+      ["12%", "2.5rem", "#ff4d1a", 40, 0.8],
+      ["26%", "2rem", "#ff8a1a", 24, 1],
+      ["33%", "4rem", "var(--color-volt)", 40, 1],
+      ["37%", "0.5rem", "#ffffff", 3, 1, "5%", "95%"],
+      ["45%", "0.25rem", "#fff4c2", 1, 1, "20%", "70%"],
+      ["52%", "5rem", "var(--color-blue)", 40, 1],
+      ["60%", "0.375rem", "var(--color-ice)", 2, 1, "0%", "110%"],
+      ["72%", "2rem", "#ff4d1a", 40, 0.6],
+    ],
+  },
   // Gold for points: volt and orange rising the other way.
   points: {
     angle: 7,
     streaks: [
-      ["18%", "2.5rem", "#ff8a1a", "28px", 0.6],
-      ["34%", "4rem", "var(--color-volt)", "30px", 0.8],
-      ["40%", "0.3rem", "#fff4c2", "1px", 0.95],
-      ["52%", "0.2rem", "#ffffff", "0px", 0.7],
-      ["62%", "3rem", "#ff4d1a", "32px", 0.5],
-      ["76%", "0.35rem", "var(--color-volt)", "2px", 0.7],
+      ["18%", "2.5rem", "#ff8a1a", 28, 0.6],
+      ["34%", "4rem", "var(--color-volt)", 30, 0.8],
+      ["40%", "0.3rem", "#fff4c2", 1, 0.95],
+      ["52%", "0.2rem", "#ffffff", 0, 0.7],
+      ["62%", "3rem", "#ff4d1a", 32, 0.5],
+      ["76%", "0.35rem", "var(--color-volt)", 2, 0.7],
     ],
   },
 };
 
+function streakStyle([top, height, colour, blur, opacity, left = "-25%", width = "150%"]: Streak): CSSProperties {
+  // Thin lines stay crisp; a few pixels of softness are not worth a filter.
+  if (blur <= 3) return { top, height, left, width, opacity, background: `linear-gradient(90deg, transparent, ${colour}, transparent)` };
+  // Grow the box by the softness on both sides and let an ellipse fade out towards its edges.
+  const spread = blur * 1.5;
+  return {
+    top: `calc(${top} - ${spread}px)`,
+    height: `calc(${height} + ${spread * 2}px)`,
+    left,
+    width,
+    opacity,
+    background: `radial-gradient(closest-side, ${colour}, color-mix(in srgb, ${colour} 45%, transparent) 55%, transparent)`,
+  };
+}
+
 function CardVisual({ visual }: { visual: (typeof features)[number]["visual"] }) {
-  const motion = "transition-transform duration-700 ease-out";
-  if (visual === "stats") {
-    return (
-      <span className="absolute inset-0 overflow-hidden">
-        <span className={`absolute inset-0 -rotate-[8deg] group-hover:translate-x-[6%] ${motion}`}>
-          <span className="absolute top-[12%] -left-1/4 h-10 w-[150%] bg-linear-to-r from-transparent via-[#ff4d1a] to-transparent opacity-80 blur-2xl" />
-          <span className="absolute top-[26%] -left-1/4 h-8 w-[150%] bg-linear-to-r from-transparent via-[#ff8a1a] to-transparent blur-xl" />
-          <span className="absolute top-[33%] -left-1/4 h-16 w-[150%] bg-linear-to-r from-transparent via-volt to-transparent blur-2xl" />
-          <span className="absolute top-[37%] left-[5%] h-2 w-[95%] bg-linear-to-r from-transparent via-white to-transparent blur-[3px]" />
-          <span className="absolute top-[45%] left-[20%] h-1 w-[70%] bg-linear-to-r from-transparent via-[#fff4c2] to-transparent blur-[1px]" />
-          <span className="absolute top-[52%] -left-1/4 h-20 w-[150%] bg-linear-to-r from-transparent via-blue to-transparent blur-2xl" />
-          <span className="absolute top-[60%] left-[0%] h-1.5 w-[110%] bg-linear-to-r from-transparent via-ice to-transparent blur-[2px]" />
-          <span className="absolute top-[72%] -left-1/4 h-8 w-[150%] bg-linear-to-r from-transparent via-[#ff4d1a] to-transparent opacity-60 blur-2xl" />
-        </span>
-      </span>
-    );
-  }
   const { angle, streaks } = STREAKS[visual];
   return (
     <span className="absolute inset-0 overflow-hidden">
-      <span className={`absolute inset-0 group-hover:translate-x-[6%] ${motion}`} style={{ rotate: `${angle}deg` }}>
-        {streaks.map(([top, height, colour, blur, opacity], index) => (
-          <span
-            key={index}
-            className="absolute -left-1/4 w-[150%]"
-            style={{ top, height, opacity, filter: `blur(${blur})`, background: `linear-gradient(90deg, transparent, ${colour}, transparent)` }}
-          />
+      <span className="absolute inset-0 transition-transform duration-700 ease-out group-hover:translate-x-[6%]" style={{ rotate: `${angle}deg` }}>
+        {streaks.map((streak, index) => (
+          <span key={index} className="absolute" style={streakStyle(streak)} />
         ))}
       </span>
     </span>
@@ -249,6 +258,18 @@ function HeroVideo() {
       mount.remove();
     };
   }, [reduceMotion]);
+
+  // Stop decoding the film while the hero is scrolled away; resume unless the visitor paused it.
+  useEffect(() => {
+    const node = drift.current;
+    if (!playing || paused || !node) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) player.current?.playVideo();
+      else player.current?.pauseVideo();
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [playing, paused]);
 
   function togglePause() {
     if (paused) player.current?.playVideo();

@@ -49,7 +49,8 @@ export function useParallax<T extends HTMLElement>(ref: RefObject<T | null>, fac
     const update = () => {
       frame = 0;
       const node = ref.current;
-      if (node) node.style.transform = `translate3d(0, ${window.scrollY * factor}px, 0) scale(${1 + Math.min(window.scrollY, 900) / 9000})`;
+      // Past the first screen and a half the element is long out of view; leave it where it is.
+      if (node && window.scrollY < window.innerHeight * 1.5) node.style.transform = `translate3d(0, ${window.scrollY * factor}px, 0) scale(${1 + Math.min(window.scrollY, 900) / 9000})`;
     };
     const onScroll = () => {
       frame ||= requestAnimationFrame(update);
