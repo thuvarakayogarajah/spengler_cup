@@ -308,7 +308,7 @@ export default function SchedulePage() {
           </div>
 
           <img
-            src="/images/background/spengler_cup.png"
+            src="/images/background/spengler_cup_white.png"
             alt="Spengler Cup Davos"
             className="h-20 w-20 object-contain sm:h-24 sm:w-24 lg:h-28 lg:w-28"
           />

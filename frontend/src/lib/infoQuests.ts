@@ -11,23 +11,23 @@ export type InfoQuestTopic = {
 export const INFO_QUESTS = {
   clocks: {
     default: {
-      title: "Why are there two clocks?",
+      title: "How does the Game Clock work?",
       paragraphs: [
         "The Game Clock shows how much hockey has been played in the current period. It stops during interruptions.",
-        "Recording Time shows how much real time has passed, including stoppages.",
-        "That's why a 20-minute hockey period can take much longer in real life.",
+        "Each period has its own Game Clock, shown alongside the period number in the scoreboard.",
+        "The replay includes recorded stoppages, so the Game Clock does not advance throughout playback.",
       ],
-      note: "Recording Time starts at the first recorded event in your selected section. Full Game also includes breaks between periods.",
+      note: "Full Game includes recorded breaks between periods. Selecting a period limits playback to that period.",
     },
     variants: {
       expert: {
-        title: "Game Clock vs. Recording Time",
+        title: "Game Clock and recorded events",
         paragraphs: [
           "The Game Clock is based on MatchClock, which records elapsed playing time within each period.",
-          "Recording Time is calculated from the original Unix timestamps and includes stoppages within the selected period.",
+          "Playback follows the original event timestamps and includes recorded stoppages within the selected period.",
           "Because the tracking data consists of event-based position snapshots, the Game Clock must be reconstructed from the recorded event data rather than assumed to advance continuously during every animation frame.",
         ],
-        note: "Recording Time starts at the first recorded event in your selected section. Full Game also includes breaks between periods.",
+        note: "Full Game includes recorded breaks between periods. Selecting a period limits playback to that period.",
       },
     },
   },

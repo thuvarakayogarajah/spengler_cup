@@ -137,7 +137,7 @@ export default function GoalOrNotPage() {
             <p className="tag text-[var(--accent-soft)]">Spengler Cup Davos 2026</p>
             <h1 className="display mt-1 text-2xl">Goal or Not?</h1>
           </div>
-          <img src="/images/background/spengler_cup.png" alt="Spengler Cup Davos" className="h-12 w-12 object-contain sm:h-14 sm:w-14" />
+          <img src="/images/background/spengler_cup_white.png" alt="Spengler Cup Davos" className="h-12 w-12 object-contain sm:h-14 sm:w-14" />
         </header>
         <nav aria-label="Main navigation" className="mb-5 flex gap-1 overflow-x-auto pb-2 lg:hidden">{nav}</nav>
 
