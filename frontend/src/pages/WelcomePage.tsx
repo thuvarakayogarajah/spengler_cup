@@ -3,7 +3,7 @@ import TopBar from "../components/TopBar";
 import { PRELOADER_DONE_EVENT, isPreloading } from "../components/preloaderEvents";
 import { Link } from "react-router";
 import { Cross, CountUp, FillText, RevealLines, Reveal, ScrambleText, ScrollWords, SquareAction } from "../components/Motion";
-import { useParallax, useSmoothScroll } from "../lib/motion";
+import { useParallax, useScrollDrift, useSmoothScroll } from "../lib/motion";
 import RinkBackdrop from "../components/RinkBackdrop";
 
 // Feature cards between hairline rules, after the editorial sport reference. Each card's picture
@@ -455,6 +455,8 @@ function FeatureCard({ feature, index }: { feature: (typeof features)[number]; i
 
 export default function WelcomePage() {
   useSmoothScroll();
+  const title = useRef<HTMLHeadingElement>(null);
+  useScrollDrift(title);
   const [heroReady, setHeroReady] = useState(() => !isPreloading());
   useEffect(() => {
     const ready = () => setHeroReady(true);
@@ -491,12 +493,16 @@ export default function WelcomePage() {
           </div>
 
           <div className="relative z-10 mt-auto flex flex-col gap-10 pt-16 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
-            <h1 className="display w-full text-[clamp(2.6rem,11vw,10.5rem)]">
+            <h1 ref={title} className="display w-full text-[clamp(2.6rem,11vw,10.5rem)]">
               <RevealLines
                 ready={heroReady}
+                className="motion-drift"
                 lines={[
                   "Play the game",
-                  <span key="beyond" className="text-transparent [-webkit-text-stroke:1.5px_var(--color-paper)]">beyond</span>,
+                  <span key="beyond" className="motion-ink relative inline-block">
+                    <span className="text-transparent [-webkit-text-stroke:1.5px_var(--color-paper)]">beyond</span>
+                    <span aria-hidden="true" className="motion-ink-fill absolute inset-0 text-volt">beyond</span>
+                  </span>,
                   <span key="score">the score<span className="text-volt">.</span></span>,
                 ]}
               />
