@@ -62,3 +62,26 @@ export function useParallax<T extends HTMLElement>(ref: RefObject<T | null>, fac
     };
   }, [ref, factor]);
 }
+
+/** Sets --drift on the element: 0 at the top of the page, 1 once the first screen is scrolled away. */
+export function useScrollDrift<T extends HTMLElement>(ref: RefObject<T | null>) {
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const node = ref.current;
+      if (node && window.scrollY < window.innerHeight * 1.5) {
+        node.style.setProperty("--drift", String(Math.min(1, window.scrollY / window.innerHeight)));
+      }
+    };
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [ref]);
+}
