@@ -1,5 +1,5 @@
 
-import { BrowserRouter, Routes, Route } from "react-router";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 import Preloader from "./components/Preloader";
 import WelcomePage from "./pages/WelcomePage";
 import NicknamePage from "./pages/onboarding/NicknamePage";
@@ -45,7 +45,8 @@ function App() {
         <Route path="/leaderboard" element={<LeaderboardPage />} />
         <Route path="/my-team" element={<MyTeamPage />} />
         <Route path="/players" element={<PlayerCardsPage />} />
-        <Route path="/replay" element={<MatchReplayPage />} />
+        <Route path="/match-center" element={<MatchReplayPage />} />
+        <Route path="/replay" element={<Navigate to="/match-center" replace />} />
         <Route path="/knowledge-level" element={<KnowledgeLevelPage />} />
         <Route path="/about" element={<AboutFanQuestPage />} />
         <Route path="/schedule" element={<SchedulePage />} />

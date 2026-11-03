@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
-import TopBar from "../../components/TopBar";
+import FanQuestLayout from "../../components/FanQuestLayout";
 import ReplayRink from "../../components/ReplayRink";
 import ReplayEventTimeline from "../../components/ReplayEventTimeline";
 import InfoQuest from "../../components/InfoQuest";
@@ -15,7 +15,7 @@ import {
   type PlaybackClock,
 } from "../../replay/playback";
 import { replayTeamColors } from "../../replay/teamColors";
-import { fanThemeStyle, getFanTheme, readFanProfile } from "../../lib/fanProfile";
+import { readFanProfile } from "../../lib/fanProfile";
 import "./MatchReplayPage.css";
 
 type ReplayData = {
@@ -110,7 +110,6 @@ export default function MatchReplayPage() {
   const homeColors = replayTeamColors(homeName, "Home");
   const awayColors = replayTeamColors(awayName, "Away");
   const teamStyles = {
-    ...fanThemeStyle(getFanTheme(profile.team)),
     "--replay-border": "var(--glass-border)",
     "--replay-home-fill": homeColors.fill,
     "--replay-home-trim": homeColors.trim,
@@ -187,17 +186,13 @@ export default function MatchReplayPage() {
   }, [data, period]);
 
   return (
-    <main data-team-theme={profile.team ?? undefined} className="replay-page" style={teamStyles}>
-      <TopBar />
-      <div className="replay-content">
-        <nav aria-label="Breadcrumb" className="replay-breadcrumb">
-          <Link to="/my-team">← My Team</Link><span>/</span><span>Match replay</span>
-        </nav>
+    <FanQuestLayout profile={profile} pageId="match-center" pageTitle="Match Center">
+      <div className="fanquest-body replay-content" style={teamStyles}>
         <header className="replay-heading">
           <div>
-            <p className="tag replay-eyebrow">A different view of the game</p>
-            <h1 className="display">Back on the ice<span>.</span></h1>
-            <p>Press play. Follow the players, puck events and shots at the pace of the recorded match.</p>
+            <p className="tag replay-eyebrow">REPLAYS & LIVESTREAM</p>
+            <h2 className="display fanquest-page-title">Back on the ice<span>.</span></h2>
+            <p>2025 final · HC Davos vs. U.S. Collegiate Selects</p>
           </div>
           <span className="replay-badge">Historical replay · Not live</span>
         </header>
@@ -222,47 +217,47 @@ export default function MatchReplayPage() {
           <section className="replay-viewer fan-glass" aria-label="Match replay player" aria-busy={loading}>
             <div className="replay-viewer-header">
               <h2 className="tag">On the ice</h2>
-              <span>{loading ? `Loading match${loadedCount ? ` · ${loadedCount} events` : "…"}` : frame ? positions.length ? `${positions.length} recorded players` : "Player positions unavailable for this moment" : "No recorded snapshots"}</span>
-            </div>
-            <div className="replay-transport">
+              <span className="replay-snapshot-status">{loading ? `Loading match${loadedCount ? ` · ${loadedCount} events` : "…"}` : frame ? positions.length ? `${positions.length} recorded players` : "Player positions unavailable for this moment" : "No recorded snapshots"}</span>
               <div className="replay-period-picker" role="group" aria-label="Replay section">
                 <button type="button" aria-pressed={period == null} disabled={loading || !data?.frames.length} onClick={() => selectPeriod(null)}>Full Game</button>
                 {periodOptions.map((value) => <button type="button" key={value} aria-label={`Period ${value}`} aria-pressed={period === value} disabled={loading || !availablePeriods.has(value)} title={!availablePeriods.has(value) ? "No recording available for this period" : `Watch period ${value}`} onClick={() => selectPeriod(value)}>{value === 1 ? "1st" : value === 2 ? "2nd" : value === 3 ? "3rd" : `Period ${value}`}</button>)}
               </div>
-              <div className="replay-play-buttons">
-                <button type="button" className="replay-play" aria-label={playing ? "Pause replay" : "Play replay"} disabled={loading || durationMs <= 0} onClick={togglePlayback}>
-                  <span aria-hidden="true">{playing ? "Ⅱ" : "▶"}</span> {playing ? "Pause" : "Play"}
-                </button>
-                <button type="button" className="replay-restart" aria-label="Restart replay" title="Start over" disabled={loading || !frame} onClick={() => updateClock({ positionMs: 0 })}>↺</button>
-              </div>
-              <label className="replay-speed"><span>Speed</span>
-                <select aria-label="Playback speed" value={rate} disabled={loading || durationMs <= 0} onChange={(e) => {
-                  const value = Number(e.target.value);
-                  if (RATES.includes(value)) updateClock({ rate: value });
-                }}>{RATES.map((value) => <option key={value} value={value}>{value}×{value === 1 ? " · Real time" : ""}</option>)}</select>
-              </label>
-              <p className="replay-section-note" id="replay-section-note">{period == null ? "Full Game · Includes recorded stoppages and breaks between periods." : `Period ${period} · Includes recorded stoppages within this period. Pauses at its last recorded event.`}</p>
             </div>
-            {selectedEvent && <div className="replay-event-focus" role="status">
-              <span>Selected event: {eventTitle(selectedEvent.event_type)} · Period {selectedEvent.period} · Game clock {eventClock(selectedEvent.game_clock_s)}</span>
-              <button type="button" onClick={() => setSelectedEventId(null)}>Clear highlight</button>
-            </div>}
             <div className={`replay-ice-wrap${frame?.event_index === selectedEventId ? " is-event-selected" : ""}`} ref={rink} tabIndex={-1} role="group" aria-label="Replay ice view">
               <ReplayRink positions={positions} players={players} selectedId={selectedId} onSelect={setSelectedId} puck={puck} shot={visibleTrace} />
               {goalVisible && <span className="replay-goal-badge">Goal</span>}
               {loading && <p className="replay-overlay" role="status">Loading the recorded match…</p>}
               {!loading && !error && !frame && <div className="replay-overlay" role="status"><strong>No replay snapshots yet.</strong><span>The rink is ready. Check back when this match is available.</span></div>}
             </div>
+            <div className="replay-transport">
+              <div className="replay-play-buttons">
+                <button type="button" className="replay-play" aria-label={playing ? "Pause replay" : "Play replay"} disabled={loading || durationMs <= 0} onClick={togglePlayback}>
+                  <span aria-hidden="true">{playing ? "Ⅱ" : "▶"}</span> {playing ? "Pause" : "Play"}
+                </button>
+                <button type="button" className="replay-restart" aria-label="Restart replay" title="Start over" disabled={loading || !frame} onClick={() => updateClock({ positionMs: 0 })}>↺</button>
+              </div>
+              <label className="replay-scrubber">
+                <span className="tag">{scopeLabel} · Replay progress</span>
+                <input type="range" aria-label="Replay progress" aria-describedby="replay-section-note" aria-valuetext={`${scopeLabel}: ${durationMs > 0 ? Math.round(elapsedMs / durationMs * 100) : 0}%`} min="0" max={durationMs / 1000} step="0.001" value={elapsedMs / 1000} disabled={loading || durationMs <= 0} onChange={(e) => updateClock({ positionMs: Number(e.target.value) * 1000 })} />
+              </label>
+              <label className="replay-speed"><span>Speed</span>
+                <select aria-label="Playback speed" value={rate} disabled={loading || durationMs <= 0} onChange={(e) => {
+                  const value = Number(e.target.value);
+                  if (RATES.includes(value)) updateClock({ rate: value });
+                }}>{RATES.map((value) => <option key={value} value={value}>{value}×{value === 1 ? " · Real time" : ""}</option>)}</select>
+              </label>
+              <p className="replay-section-note sr-only" id="replay-section-note">{period == null ? "Full Game · Includes recorded stoppages and breaks between periods." : `Period ${period} · Includes recorded stoppages within this period. Pauses at its last recorded event.`}</p>
+            </div>
+            {selectedEvent && <div className="replay-event-focus" role="status">
+              <span>Selected event: {eventTitle(selectedEvent.event_type)} · Period {selectedEvent.period} · Game clock {eventClock(selectedEvent.game_clock_s)}</span>
+              <button type="button" onClick={() => setSelectedEventId(null)}>Clear highlight</button>
+            </div>}
             <div className="replay-legend" aria-label="Rink legend">
               <span><i className="replay-puck-key" /> Puck / event position</span>
               <span><i className="replay-shot-key" /> Shot path</span>
               <span><i className="replay-goal-key" /> Goal</span>
             </div>
             <div className="replay-controls">
-              <label className="replay-scrubber">
-                <span className="tag">{scopeLabel} · Replay progress</span>
-                <input type="range" aria-label="Replay progress" aria-describedby="replay-section-note" aria-valuetext={`${scopeLabel}: ${durationMs > 0 ? Math.round(elapsedMs / durationMs * 100) : 0}%`} min="0" max={durationMs / 1000} step="0.001" value={elapsedMs / 1000} disabled={loading || durationMs <= 0} onChange={(e) => updateClock({ positionMs: Number(e.target.value) * 1000 })} />
-              </label>
               <div className="replay-event-label" aria-live="polite">
                 <span className="tag">{frame ? `Event ${index + 1} / ${frames.length}` : "Event snapshot"}</span>
                 <strong>{event?.event_type.replace(/([a-z])([A-Z])/g, "$1 $2") ?? "—"}</strong>
@@ -272,16 +267,41 @@ export default function MatchReplayPage() {
               </div>
               <p className="replay-timing-note">{elapsedMs >= durationMs && durationMs > 0 ? `${scopeLabel} complete. Press Play to start again.` : `${rate}× playback${rate === 1 ? " · Real time" : ""}. ${period == null ? "Recorded stoppages and breaks are included." : "Stoppages within this period are included; breaks between periods are excluded."}`}</p>
             </div>
-            <ReplayEventTimeline entries={entries} currentId={frame?.event_index ?? null} selectedId={selectedEventId} period={period} loading={loading} error={error} onSeek={seekEvent} />
           </section>
 
-          <ReplayPlayersPanel positions={positions} players={players} selectedId={selectedId} onSelect={setSelectedId} homeName={homeName} awayName={awayName} level={profile.level} />
+          <div className="replay-sidebar">
+            <ReplayPlayersPanel positions={positions} players={players} selectedId={selectedId} onSelect={setSelectedId} homeName={homeName} awayName={awayName} />
+            <section className="match-center-live fan-glass" aria-labelledby="livestream-heading">
+              <div className="match-center-live-icon" aria-hidden="true">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m8 2 4 3 4-3M8 22h8" /></svg>
+              </div>
+              <div>
+                <p className="tag replay-eyebrow">LOOKING AHEAD</p>
+                <h3 id="livestream-heading">Livestream</h3>
+                <p>No stream is available in this prototype. Future official broadcasts will appear here.</p>
+              </div>
+              <span className="replay-badge">Not available yet</span>
+            </section>
+
+          </div>
+          <div className="replay-timeline-panel fan-glass">
+            <ReplayEventTimeline entries={entries} currentId={frame?.event_index ?? null} selectedId={selectedEventId} period={period} loading={loading} error={error} onSeek={seekEvent} />
+          </div>
+        </div>
+        <div className="match-center-extras fan-glass">
+          <details>
+            <summary>Discover a key moment · 1st period</summary>
+            <p><strong>11:12:</strong> Aiden Fink receives a slashing penalty.</p>
+            <p><strong>11:15:</strong> Rasmus Asplund scores for HC Davos.</p>
+            <p>From the 2025 final example in the project documents.</p>
+          </details>
+          <Link to="/players">View player cards →</Link>
         </div>
         <footer className="replay-footnote">
           <p><strong>Recorded moments, real positions.</strong> Players stay at their last recorded snapshot until the next event. The puck marks a recorded event location; arrows connect recorded shot endpoints. There is no continuous puck tracking or added movement between snapshots.</p>
           {data?.match?.match_date && <span>Match date · {data.match.match_date}</span>}
         </footer>
       </div>
-    </main>
+    </FanQuestLayout>
   );
 }
