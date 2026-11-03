@@ -1,7 +1,10 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import BackToStart from "./BackToStart";
 
-export default function TopBar() {
+/** `aside` replaces the event tag next to the cup logo (the welcome page puts its countdown there);
+ * the welcome page is the start itself, so it hides the back link. */
+export default function TopBar({ aside, showBack = true }: { aside?: ReactNode; showBack?: boolean }) {
   return (
     <header className="flex shrink-0 items-center justify-between gap-4 border-b border-white/10 px-4 py-3 sm:px-10 lg:px-14">
       <Link to="/" className="flex items-center gap-3">
@@ -15,8 +18,8 @@ export default function TopBar() {
         </span>
       </Link>
       <div className="flex items-center gap-4">
-        <BackToStart />
-        <span className="tag hidden text-muted sm:inline">● Spengler Cup Davos 2026</span>
+        {showBack && <BackToStart />}
+        {aside ?? <span className="tag hidden text-muted sm:inline">● Spengler Cup Davos 2026</span>}
         <img
           src="/images/background/spengler_cup.png"
           alt="Spengler Cup Davos"
