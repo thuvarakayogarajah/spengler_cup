@@ -6,7 +6,6 @@ import { readFanProfile } from "../../../lib/fanProfile";
 import { TOKEN_KEY, errorText, fetchFan, guestToken, logout, profileFromStorage, request, startGuest, type Fan, type TeamStanding } from "../../../lib/fanApi";
 import RoundClip from "./RoundClip";
 import { ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
-import { useChallengeIntro } from "./useChallengeIntro";
 
 type Round = {
   round_id: number;
@@ -67,7 +66,8 @@ export default function ConnectedGoalOrNotPage() {
   const [watched, setWatched] = useState(false);
   // What the fan answered, as shown in the reveal line ("goal", "no goal", "blocked" …).
   const [choice, setChoice] = useState<string | null>(null);
-  const [introOpen, setIntroOpen] = useChallengeIntro("goal");
+  // Hitsch explains the game every time it is opened; the info button brings it back.
+  const [introOpen, setIntroOpen] = useState(true);
   const [standings, setStandings] = useState<TeamStanding[]>([]);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");

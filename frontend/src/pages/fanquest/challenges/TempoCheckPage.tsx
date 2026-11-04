@@ -7,7 +7,6 @@ import { readFanProfile } from "../../../lib/fanProfile";
 import RoundClip from "./RoundClip";
 import PuckTrack from "./PuckTrack";
 import { ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
-import { useChallengeIntro } from "./useChallengeIntro";
 import { formatKmh } from "./tempoFormat";
 
 type Scale = { min: number; max: number; step: number };
@@ -21,7 +20,6 @@ type Round = {
     shooting_team?: string;
     scale: Scale;
     hint?: string;
-    reference?: { speed_kmh: number; label: string };
   };
 };
 type Resolution = {
@@ -65,7 +63,8 @@ export default function TempoCheckPage() {
   const [guess, setGuess] = useState(120);
   const [resolution, setResolution] = useState<Resolution | null>(null);
   const [watched, setWatched] = useState(false);
-  const [introOpen, setIntroOpen] = useChallengeIntro("tempo");
+  // Hitsch explains the game every time it is opened; the info button brings it back.
+  const [introOpen, setIntroOpen] = useState(true);
   const [standings, setStandings] = useState<TeamStanding[]>([]);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -162,7 +161,6 @@ export default function TempoCheckPage() {
   }
 
   const scale = round?.question.scale;
-  const reference = round?.question.reference;
   const fastest = resolution?.solution.fastest_shot;
   const fastestShare = fastest && resolution
     ? Math.min(100, Math.round((resolution.solution.shot_speed_kmh / fastest.speed_kmh) * 100))
@@ -200,7 +198,7 @@ export default function TempoCheckPage() {
               ]}
               note={level === "expert"
                 ? "Expert mode: you guess to 0.1 km/h, and afterwards you'll see how the shot compares with the fastest one of the game."
-                : "Beginner mode: you move in 10 km/h steps, and a red flag on the ice shows a car at 80 km/h for comparison."}
+                : "Beginner mode: you move in 10 km/h steps. For comparison, a car on a country road drives at 80 km/h."}
               onStart={() => setIntroOpen(false)}
             />
             : fan === undefined ? <p className="py-10 text-paper/75">Loading …</p>
@@ -230,10 +228,7 @@ export default function TempoCheckPage() {
                   disabled={busy}
                   locked={locked}
                   actual={resolution?.solution.shot_speed_kmh}
-                  markers={[
-                    ...(reference ? [{ value: reference.speed_kmh, label: `Car ${reference.speed_kmh}` }] : []),
-                    ...(fastest ? [{ value: fastest.speed_kmh, label: `Fastest ${fastest.speed_kmh}` }] : []),
-                  ]}
+                  markers={fastest ? [{ value: fastest.speed_kmh, label: `Fastest ${fastest.speed_kmh}` }] : []}
                 />
               </div>
               {!resolution && round.question.hint && <p className="mt-4 text-center text-sm text-paper/75">{round.question.hint}</p>}
