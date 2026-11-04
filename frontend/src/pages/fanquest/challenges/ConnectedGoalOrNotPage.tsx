@@ -6,7 +6,6 @@ import { readFanProfile } from "../../../lib/fanProfile";
 import { TOKEN_KEY, errorText, fetchFan, guestToken, logout, profileFromStorage, request, startGuest, type Fan, type TeamStanding } from "../../../lib/fanApi";
 import RoundClip from "./RoundClip";
 import { ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
-import { useChallengeIntro } from "./useChallengeIntro";
 
 type Round = {
   round_id: number;
@@ -67,7 +66,8 @@ export default function ConnectedGoalOrNotPage() {
   const [watched, setWatched] = useState(false);
   // What the fan answered, as shown in the reveal line ("goal", "no goal", "blocked" …).
   const [choice, setChoice] = useState<string | null>(null);
-  const [introOpen, setIntroOpen] = useChallengeIntro("goal");
+  // Hitsch explains the game every time it is opened; the info button brings it back.
+  const [introOpen, setIntroOpen] = useState(true);
   const [standings, setStandings] = useState<TeamStanding[]>([]);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -76,8 +76,9 @@ export default function ConnectedGoalOrNotPage() {
   const guest = fan ? !fan.registered : false;
   const hint = !fan ? "" : fan.registered
     ? "Your answer is saved once. The solution stays hidden until you answer."
-    : "Preview: you can watch the scenes. Create an account to answer and see the reveal.";
+    : "Preview: you can watch the scenes. Sign up or log in to answer and see the reveal.";
   const signUp = () => navigate(`/register?next=${encodeURIComponent("/challenges/goal-or-not")}`);
+  const logIn = () => navigate(`/register?mode=login&next=${encodeURIComponent("/challenges/goal-or-not")}`);
 
   const loadStandings = useCallback(async () => {
     try {
@@ -146,7 +147,7 @@ export default function ConnectedGoalOrNotPage() {
       await loadStandings();
     } catch (cause) {
       setError(errorText(cause, "Your answer could not be saved.", {
-        403: "Create an account to make your call.",
+        403: "Sign up or log in to make your call.",
         409: "You have already answered this scene.",
         422: "That answer does not fit your knowledge level. Reload the page and try again.",
       }));
@@ -218,9 +219,10 @@ export default function ConnectedGoalOrNotPage() {
                 <h3 className="display text-2xl sm:text-3xl">Ready for a round?</h3>
                 <HowToPlayButton game="Goal or Not" onClick={() => setIntroOpen(true)} />
               </div>
-              <p className="mt-3 max-w-md text-paper/75">Create an account to make your calls and score for {team} in the Fan Duel. Or just watch the scenes first.</p>
+              <p className="mt-3 max-w-md text-paper/75">Sign up or log in to make your calls and score for {team} in the Fan Duel. Or just watch the scenes first.</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
+                <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
                 <button type="button" onClick={() => void watchAsGuest()} disabled={busy} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10 disabled:opacity-60">{busy ? "Connecting …" : "Just watch"}</button>
               </div>
             </div> : round ? <>
@@ -246,9 +248,10 @@ export default function ConnectedGoalOrNotPage() {
 
               {!resolution && guest && !locked ? <div className="mt-6 rounded-md border border-white/15 bg-white/5 p-5">
                 <p className="font-bold">{expert ? "Goal, saved, blocked or missed?" : "Goal or no goal?"}</p>
-                <p className="mt-1 text-sm text-paper/75">Create an account to make your call, score for {team} and see how the scene ends.</p>
+                <p className="mt-1 text-sm text-paper/75">Sign up or log in to make your call, score for {team} and see how the scene ends.</p>
                 <div className="mt-4 flex flex-wrap gap-3">
                   <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
+                  <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
                   <button type="button" disabled={busy} onClick={() => setSkip((value) => value + 1)} className="min-h-12 rounded-md bg-white/10 px-5 font-bold hover:bg-white/15 disabled:opacity-60">Next scene</button>
                 </div>
               </div>

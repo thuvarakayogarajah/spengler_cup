@@ -52,8 +52,7 @@ def test_levels_differ_in_scale_hint_and_comparison() -> None:
     assert beginner["scale"] == {"min": 60, "max": 180, "step": 10}
     assert expert["scale"]["step"] == 0.1
     assert "80 km/h" in beginner["hint"]
-    assert beginner["reference"]["speed_kmh"] == 80
-    assert "hint" not in expert and "reference" not in expert
+    assert "hint" not in expert
     assert "fastest_shot" not in build_solution(row, "beginner", fastest)
     assert build_solution(row, "expert", fastest)["fastest_shot"] == fastest
 

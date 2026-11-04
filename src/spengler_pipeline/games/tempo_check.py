@@ -32,11 +32,7 @@ GAME_CODE = "K2"
 SCALE_MIN_KMH = 60
 SCALE_MAX_KMH = 180
 STEP_KMH = {"beginner": 10, "expert": 0.1}
-BEGINNER_REFERENCE = {"speed_kmh": 80, "label": "car on a country road"}
-BEGINNER_HINT = (
-    f"For comparison: a {BEGINNER_REFERENCE['label']} "
-    f"drives at {BEGINNER_REFERENCE['speed_kmh']} km/h."
-)
+BEGINNER_HINT = "For comparison: a car on a country road drives at 80 km/h."
 
 
 def select_scenes(scenes: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
@@ -69,7 +65,6 @@ def build_question(row: pd.Series, level: str) -> dict:
     }
     if level == "beginner":
         question["hint"] = BEGINNER_HINT
-        question["reference"] = BEGINNER_REFERENCE
     return question
 
 
