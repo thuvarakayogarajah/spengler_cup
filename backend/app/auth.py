@@ -143,9 +143,17 @@ class Credentials(BaseModel):
     password: SecretStr
 
 
+class Registration(Credentials):
+    """The onboarding profile replaces the guest's, which may still be the default "Guest fan"."""
+
+    nickname: str | None = Field(default=None, min_length=1, max_length=40)
+    team: str | None = Field(default=None, min_length=1, max_length=80)
+    level: str | None = Field(default=None, pattern="^(beginner|expert)$")
+
+
 @router.post("/register")
 def register(
-    payload: Credentials,
+    payload: Registration,
     response: Response,
     fan: dict[str, Any] = Depends(current_fan),
     engine: Engine = Depends(get_engine),
@@ -165,7 +173,10 @@ def register(
                 text("""
                     UPDATE fans
                     SET email_normalized = :email, password_hash = :hash,
-                        session_token_hash = :retired_token_hash
+                        session_token_hash = :retired_token_hash,
+                        nickname = COALESCE(:nickname, nickname),
+                        team = COALESCE(:team, team),
+                        level = COALESCE(:level, level)
                     WHERE fan_id = :fan_id AND password_hash IS NULL
                 """),
                 {
@@ -173,6 +184,9 @@ def register(
                     "hash": password_hash.hash(password),
                     "retired_token_hash": _hash_token(secrets.token_urlsafe(32)),
                     "fan_id": fan["fan_id"],
+                    "nickname": payload.nickname.strip() if payload.nickname else None,
+                    "team": payload.team,
+                    "level": payload.level,
                 },
             ).rowcount
             if updated == 0:
