@@ -116,7 +116,7 @@ def current_fan(
                 {"hash": _hash_token(session_token)},
             ).mappings().first()
             if fan:
-                return dict(fan)
+                return {**dict(fan), "registered": True}
         if x_fan_token:
             fan = connection.execute(
                 text("""
@@ -127,8 +127,15 @@ def current_fan(
                 {"hash": _hash_token(x_fan_token)},
             ).mappings().first()
             if fan:
-                return dict(fan)
+                return {**dict(fan), "registered": False}
     raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not signed in")
+
+
+def registered_fan(fan: dict[str, Any] = Depends(current_fan)) -> dict[str, Any]:
+    """Fans with an account only. Guests may watch scenes but not answer or see results."""
+    if not fan.get("registered"):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Create an account to answer")
+    return fan
 
 
 class Credentials(BaseModel):

@@ -2,7 +2,7 @@ import FanQuestLayout from "../../../components/FanQuestLayout";
 import { FillText } from "../../../components/Motion";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { TOKEN_KEY, errorText, profileFromStorage, request, type TeamStanding } from "../../../lib/fanApi";
+import { TOKEN_KEY, errorText, fetchFan, guestToken, logout, profileFromStorage, request, startGuest, type Fan, type TeamStanding } from "../../../lib/fanApi";
 import { readFanProfile } from "../../../lib/fanProfile";
 import RoundClip from "./RoundClip";
 import PuckTrack from "./PuckTrack";
@@ -77,7 +77,9 @@ export default function TempoCheckPage() {
   const navigate = useNavigate();
   const [personalization] = useState(readFanProfile);
   const [profile] = useState(profileFromStorage);
-  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) ?? "");
+  // undefined while checking, null when the backend knows neither a session nor a guest token.
+  const [fan, setFan] = useState<Fan | null | undefined>(undefined);
+  const [skip, setSkip] = useState(0);
   const [round, setRound] = useState<Round | null>(null);
   const [guess, setGuess] = useState(120);
   const [resolution, setResolution] = useState<Resolution | null>(null);
@@ -87,6 +89,12 @@ export default function TempoCheckPage() {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const token = guestToken();
+  const guest = fan ? !fan.registered : false;
+  const hint = !fan ? "" : fan.registered
+    ? "Your guess is saved once. The real speed stays hidden until then."
+    : "Preview: you can watch the shots and try the puck. Create an account to lock in guesses.";
+  const signUp = () => navigate(`/register?next=${encodeURIComponent("/challenges/tempo-check")}`);
 
   const loadStandings = useCallback(async () => {
     try {
@@ -96,21 +104,20 @@ export default function TempoCheckPage() {
     }
   }, []);
 
-  const loadNextRound = useCallback(async (activeToken: string) => {
+  const loadRound = useCallback(async (offset: number) => {
     setBusy(true);
     setError("");
     setResolution(null);
     setWatched(false);
+    setStatus("");
     try {
-      const next = await request<Round>("/api/v1/rounds/next?game_code=K2", activeToken);
+      const next = await request<Round>(`/api/v1/rounds/next?game_code=K2&skip=${offset}`);
       setRound(next);
       setGuess(scaleStart(next.question.scale));
-      setStatus("Your guess is saved once. The real speed stays hidden until then.");
     } catch (cause) {
       setRound(null);
       setError(errorText(cause, "The round could not be loaded.", {
-        401: "Your session has expired. End the session and connect again.",
-        404: "There are no open Tempo Check rounds yet. Scenes need to be imported and K2 rounds generated first.",
+        404: "No new shots right now. Check back soon.",
       }));
     } finally {
       setBusy(false);
@@ -119,42 +126,47 @@ export default function TempoCheckPage() {
 
   useEffect(() => {
     void loadStandings();
-    if (token) void loadNextRound(token);
-  }, [loadNextRound, loadStandings, token]);
+    void fetchFan().then((current) => {
+      // A guest token the backend no longer knows is of no use.
+      if (!current) localStorage.removeItem(TOKEN_KEY);
+      setFan(current);
+    });
+  }, [loadStandings]);
 
-  async function startSession() {
+  useEffect(() => {
+    if (!fan) return;
+    void loadRound(fan.registered ? 0 : skip);
+  }, [fan, skip, loadRound]);
+
+  async function watchAsGuest() {
     setBusy(true);
     setError("");
     try {
-      const fan = await request<{ token: string }>("/api/v1/fans", undefined, {
-        method: "POST",
-        body: JSON.stringify(profile),
-      });
-      localStorage.setItem(TOKEN_KEY, fan.token);
-      setToken(fan.token);
-      await loadStandings();
+      await startGuest();
+      setFan(await fetchFan());
     } catch (cause) {
-      setError(errorText(cause, "The backend is not reachable."));
+      setError(errorText(cause, "Could not connect. Please try again."));
+    } finally {
       setBusy(false);
     }
   }
 
   async function submitGuess() {
-    if (!token || !round) return;
+    if (!fan?.registered || !round) return;
     setBusy(true);
     setError("");
     try {
-      const result = await request<Resolution>(`/api/v1/rounds/${round.round_id}/answers`, token, {
+      const result = await request<Resolution>(`/api/v1/rounds/${round.round_id}/answers`, {
         method: "POST",
         body: JSON.stringify({ answer: { speed_kmh: guess } }),
       });
       setResolution(result);
-      setStatus("The API checked your guess and saved your points in PostgreSQL.");
+      setStatus("Guess saved. Your points count for your team.");
       await loadStandings();
     } catch (cause) {
       setError(errorText(cause, "Your guess could not be saved.", {
-        403: "This round does not match your knowledge level.",
-        409: "You have already answered this round.",
+        403: "Create an account to lock in your guess.",
+        409: "You have already answered this shot.",
         422: `Your guess must be between ${round.question.scale.min} and ${round.question.scale.max} km/h.`,
       }));
     } finally {
@@ -162,16 +174,15 @@ export default function TempoCheckPage() {
     }
   }
 
-  async function closeIntro() {
+  function closeIntro() {
     markIntroSeen();
     setIntroOpen(false);
-    if (!token) await startSession();
   }
 
-  function endSession() {
-    localStorage.removeItem(TOKEN_KEY);
-    setToken(""); setRound(null); setResolution(null); setError("");
-    setStatus("Local session token removed.");
+  async function endSession() {
+    await logout();
+    setFan(null); setRound(null); setResolution(null); setError(""); setSkip(0);
+    setStatus(guest ? "Preview ended." : "Signed out.");
   }
 
   const scale = round?.question.scale;
@@ -183,6 +194,8 @@ export default function TempoCheckPage() {
 
   // Neutral fans play for HC Davos (see fanApi), so they also get the HC Davos logo and mascot.
   const teamId = personalization.team ?? "hcd";
+  const team = fan?.team ?? profile.team;
+  const level = fan?.level ?? profile.level;
   const locked = Boolean(round?.question.has_clip && !watched && !resolution);
 
   return (
@@ -196,26 +209,30 @@ export default function TempoCheckPage() {
           </div>
           <div className="fan-glass flex items-center gap-2 rounded-md border border-white/15 bg-[var(--surface)] px-3 py-2">
             <img src={`/images/logos/${teamId}_logo.png`} alt="" className="h-9 w-9 shrink-0 object-contain" />
-            <div className="min-w-0"><p className="text-xs text-paper/75">Playing for</p><p className="text-sm font-bold">{profile.team}</p></div>
+            <div className="min-w-0"><p className="text-xs text-paper/75">Playing for</p><p className="text-sm font-bold">{team}</p></div>
           </div>
         </div>
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(290px,.8fr)]">
           <section className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
-            {introOpen ? <TempoIntro teamId={teamId} team={profile.team} level={profile.level} busy={busy} onStart={() => void closeIntro()} />
-            : !token ? <div className="py-10">
+            {introOpen ? <TempoIntro teamId={teamId} team={team} level={level} busy={false} onStart={closeIntro} />
+            : fan === undefined ? <p className="py-10 text-paper/75">Loading …</p>
+            : fan === null ? <div className="py-10">
               <div className="flex items-start justify-between gap-4">
                 <h3 className="display text-2xl sm:text-3xl">Ready for a round?</h3>
                 <HowToPlayButton onClick={() => setIntroOpen(true)} />
               </div>
-              <p className="mt-3 max-w-md text-paper/75">You play as {profile.nickname} ({profile.level === "expert" ? "Expert" : "Beginner"}). Your guesses count for {profile.team} in the Fan Duel.</p>
-              <button type="button" onClick={startSession} disabled={busy} className="mt-6 min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">{busy ? "Connecting …" : "Start playing"}</button>
+              <p className="mt-3 max-w-md text-paper/75">Create an account to lock in guesses and score for {team} in the Fan Duel. Or just watch the shots first.</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
+                <button type="button" onClick={() => void watchAsGuest()} disabled={busy} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10 disabled:opacity-60">{busy ? "Connecting …" : "Just watch"}</button>
+              </div>
             </div> : round && scale ? <>
               <div className="flex items-start justify-between gap-4">
                 <h3 className="display text-2xl sm:text-3xl">How fast was the shot?</h3>
                 <HowToPlayButton onClick={() => setIntroOpen(true)} />
               </div>
-              <p className="mt-2 text-sm text-paper/70">{[round.period ? `Period ${round.period}` : null, round.question.shooting_team ? `${round.question.shooting_team} shooting` : null, profile.level === "expert" ? "Expert · 0.1 km/h steps" : "Beginner · 10 km/h steps"].filter(Boolean).join(" · ")}</p>
+              <p className="mt-2 text-sm text-paper/70">{[round.period ? `Period ${round.period}` : null, round.question.shooting_team ? `${round.question.shooting_team} shooting` : null, level === "expert" ? "Expert · 0.1 km/h steps" : "Beginner · 10 km/h steps"].filter(Boolean).join(" · ")}</p>
               {round.question.has_clip && <RoundClip key={`clip-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/clip`} token={token} label="Game scene with the shot, without its speed" withSound={false} onEnded={() => setWatched(true)} />}
 
               <div className="mt-8">
@@ -234,22 +251,30 @@ export default function TempoCheckPage() {
               </div>
               {!resolution && round.question.hint && <p className="mt-4 text-center text-sm text-paper/75">{round.question.hint}</p>}
 
-              {!resolution
+              {!resolution && guest && !locked ? <div className="mt-5 rounded-md border border-white/15 bg-white/5 p-5">
+                <p className="font-bold">Want to lock in {formatKmh(guess, scale.step)} km/h?</p>
+                <p className="mt-1 text-sm text-paper/75">Create an account to lock in your guess, score for {team} and see the real speed.</p>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
+                  <button type="button" disabled={busy} onClick={() => setSkip((value) => value + 1)} className="min-h-12 rounded-md bg-white/10 px-5 font-bold hover:bg-white/15 disabled:opacity-60">Next shot</button>
+                </div>
+              </div>
+              : !resolution
                 ? <button type="button" disabled={busy || locked} onClick={() => void submitGuess()} className="mt-5 min-h-12 w-full rounded-md bg-[var(--accent)] text-base font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-50">{busy ? "Sending …" : locked ? "Watch the shot first" : `Lock in ${formatKmh(guess, scale.step)} km/h`}</button>
                 : <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
                   <p className="w-full font-mono text-sm text-[var(--accent)] lg:hidden">{RATINGS[resolution.points] ?? "Guessed"} · {resolution.points ? `+${resolution.points} points` : "no points"}</p>
                   <p className="text-base text-paper/80">You guessed <strong className="text-paper">{formatKmh(guess, scale.step)} km/h</strong>{resolution.deviation_kmh === 0 ? ", exactly right." : <>, <strong className="text-paper">{resolution.deviation_kmh} km/h</strong> off.</>}{resolution.solution.shooter ? ` Shot by ${resolution.solution.shooter}.` : ""}</p>
-                  <button type="button" disabled={busy} onClick={() => void loadNextRound(token)} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">Next shot</button>
+                  <button type="button" disabled={busy} onClick={() => void loadRound(0)} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">Next shot</button>
                 </div>}
             </> : <div className="py-10">
               <h3 className="display text-2xl">No shot to play yet</h3>
-              <p className="mt-3 max-w-md text-paper/75">{error || "The database has no open K2 rounds yet."}</p>
-              <button type="button" onClick={() => void loadNextRound(token)} disabled={busy} className="mt-5 min-h-12 rounded-md border border-white/25 px-5 font-bold hover:bg-white/10">Try again</button>
+              <p className="mt-3 max-w-md text-paper/75">{error || "You have played every shot for now."}</p>
+              <button type="button" onClick={() => void loadRound(guest ? skip : 0)} disabled={busy} className="mt-5 min-h-12 rounded-md border border-white/25 px-5 font-bold hover:bg-white/10">Try again</button>
             </div>}
             {error && round && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
-            {token && !introOpen && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm text-paper/60">
-              <p role="status">{status}</p>
-              <button type="button" onClick={endSession} className="font-semibold text-paper/75 underline-offset-4 hover:text-paper hover:underline">End session</button>
+            {fan && !introOpen && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm text-paper/60">
+              <p role="status">{status || hint}</p>
+              <button type="button" onClick={() => void endSession()} className="font-semibold text-paper/75 underline-offset-4 hover:text-paper hover:underline">{guest ? "End preview" : "Sign out"}</button>
             </div>}
           </section>
 
@@ -258,7 +283,7 @@ export default function TempoCheckPage() {
               {resolution ? <div className="flex items-end justify-between gap-3">
                 <div>
                   <h3 id="tc-scoring" className="display text-3xl">{RATINGS[resolution.points] ?? "Guessed"}</h3>
-                  <p className="mt-1 font-mono text-sm text-[var(--accent-soft)]">{resolution.points ? `+${resolution.points} points for ${profile.team}` : "No points this time"}</p>
+                  <p className="mt-1 font-mono text-sm text-[var(--accent-soft)]">{resolution.points ? `+${resolution.points} points for ${team}` : "No points this time"}</p>
                 </div>
                 <img
                   src={`/images/mascots/${teamId}_mascot${REACTION_POSE[resolution.points] ?? 3}.png`}
@@ -290,7 +315,7 @@ export default function TempoCheckPage() {
             </section>
           </div>
         </div>
-        {error && !round && !token && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
+        {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
       </div>
     </FanQuestLayout>
   );

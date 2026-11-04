@@ -16,6 +16,7 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.pool import StaticPool
 
 from backend.app import main
+from backend.app.auth import current_fan
 from backend.app.main import app, get_engine
 
 TOKEN = "guest-token"
@@ -81,8 +82,16 @@ def test_question_clip_supports_range_requests(setup) -> None:
     assert response.content == QUESTION_BYTES[:4]
 
 
+def as_registered_fan() -> None:
+    # The cookie session lookup needs PostgreSQL; stand in the fan it would return.
+    app.dependency_overrides[current_fan] = lambda: {
+        "fan_id": 1, "nickname": "Fan", "team": "HC Davos", "level": "beginner", "registered": True,
+    }
+
+
 def test_reveal_requires_an_answer(setup) -> None:
     client, engine = setup
+    as_registered_fan()
     assert client.get("/api/v1/rounds/1/reveal").status_code == 403
     with engine.begin() as connection:
         connection.execute(text("INSERT INTO answers VALUES (1, 1)"))
@@ -96,6 +105,19 @@ def test_k2_question_clip_shows_the_whole_shot(setup) -> None:
     response = client.get("/api/v1/rounds/5/clip")
     assert response.status_code == 200
     assert response.content == REVEAL_BYTES
+
+
+def test_guest_never_gets_the_reveal(setup) -> None:
+    client, engine = setup
+    with engine.begin() as connection:
+        connection.execute(text("INSERT INTO answers VALUES (1, 1)"))
+    assert client.get("/api/v1/rounds/1/reveal").status_code == 403
+
+
+def test_guest_cannot_answer(setup) -> None:
+    client, _ = setup
+    response = client.post("/api/v1/rounds/1/answers", json={"answer": {"is_goal": True}})
+    assert response.status_code == 403
 
 
 def test_clip_requires_a_fan(setup) -> None:

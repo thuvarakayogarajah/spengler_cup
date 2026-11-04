@@ -6,7 +6,8 @@ function prefersReducedMotion(): boolean {
 
 // <video src> cannot send the X-Fan-Token header, so the clip is loaded as a blob.
 async function fetchClip(path: string, token: string, signal: AbortSignal): Promise<string> {
-  const response = await fetch(path, { headers: { "X-Fan-Token": token }, signal });
+  // Fans with an account are recognised by their session cookie instead.
+  const response = await fetch(path, { headers: token ? { "X-Fan-Token": token } : {}, signal });
   if (!response.ok) throw new Error(`Clip could not be loaded (${response.status})`);
   return URL.createObjectURL(await response.blob());
 }

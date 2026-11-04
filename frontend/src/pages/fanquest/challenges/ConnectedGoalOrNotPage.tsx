@@ -1,8 +1,8 @@
 import FanQuestHeader from "../../../components/FanQuestHeader";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { TOKEN_KEY, errorText, profileFromStorage, request, type TeamStanding } from "../../../lib/fanApi";
 import { fanThemeStyle, getFanTheme, readFanProfile } from "../../../lib/fanProfile";
+import { TOKEN_KEY, errorText, fetchFan, guestToken, logout, profileFromStorage, request, startGuest, type Fan, type TeamStanding } from "../../../lib/fanApi";
 import RoundClip from "./RoundClip";
 
 type Round = {
@@ -25,7 +25,6 @@ type Resolution = {
   points: number;
   solution: { is_goal: boolean; xg?: number; shooter?: string; shot_result?: string };
 };
-
 function fieldCoordinate(value: number | undefined, min: number, max: number, extent: number): number {
   if (value == null || !Number.isFinite(value)) return extent / 2;
   return Math.max(20, Math.min(extent - 20, ((value - min) / (max - min)) * extent));
@@ -35,7 +34,9 @@ export default function ConnectedGoalOrNotPage() {
   const navigate = useNavigate();
   const [personalization] = useState(readFanProfile);
   const [profile] = useState(profileFromStorage);
-  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) ?? "");
+  // undefined while checking, null when the backend knows neither a session nor a guest token.
+  const [fan, setFan] = useState<Fan | null | undefined>(undefined);
+  const [skip, setSkip] = useState(0);
   const [round, setRound] = useState<Round | null>(null);
   const [resolution, setResolution] = useState<Resolution | null>(null);
   const [watched, setWatched] = useState(false);
@@ -43,6 +44,12 @@ export default function ConnectedGoalOrNotPage() {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const token = guestToken();
+  const guest = fan ? !fan.registered : false;
+  const hint = !fan ? "" : fan.registered
+    ? "Your answer is saved once. The solution stays hidden until you answer."
+    : "Preview: you can watch the scenes. Create an account to answer and see the reveal.";
+  const signUp = () => navigate(`/register?next=${encodeURIComponent("/challenges/goal-or-not")}`);
 
   const loadStandings = useCallback(async () => {
     try {
@@ -52,20 +59,17 @@ export default function ConnectedGoalOrNotPage() {
     }
   }, []);
 
-  const loadNextRound = useCallback(async (activeToken: string) => {
+  const loadRound = useCallback(async (offset: number) => {
     setBusy(true);
     setError("");
     setResolution(null);
     setWatched(false);
+    setStatus("");
     try {
-      setRound(await request<Round>("/api/v1/rounds/next?game_code=K1", activeToken));
-      setStatus("Your answer is saved once. The result stays hidden until you answer.");
+      setRound(await request<Round>(`/api/v1/rounds/next?game_code=K1&skip=${offset}`));
     } catch (cause) {
       setRound(null);
-      setError(errorText(cause, "The round could not be loaded.", {
-        401: "Your session has expired. End the session and connect again.",
-        404: "There are no open Goal or Not rounds yet. Scenes need to be imported and K1 rounds generated first.",
-      }));
+      setError(errorText(cause, "The round could not be loaded.", { 404: "No new scenes right now. Check back soon." }));
     } finally {
       setBusy(false);
     }
@@ -73,52 +77,54 @@ export default function ConnectedGoalOrNotPage() {
 
   useEffect(() => {
     void loadStandings();
-    if (token) void loadNextRound(token);
-  }, [loadNextRound, loadStandings, token]);
+    void fetchFan().then((current) => {
+      // A guest token the backend no longer knows is of no use.
+      if (!current) localStorage.removeItem(TOKEN_KEY);
+      setFan(current);
+    });
+  }, [loadStandings]);
 
-  async function startSession() {
+  useEffect(() => {
+    if (!fan) return;
+    void loadRound(fan.registered ? 0 : skip);
+  }, [fan, skip, loadRound]);
+
+  async function watchAsGuest() {
     setBusy(true);
     setError("");
     try {
-      const fan = await request<{ token: string }>("/api/v1/fans", undefined, {
-        method: "POST",
-        body: JSON.stringify(profile),
-      });
-      localStorage.setItem(TOKEN_KEY, fan.token);
-      setToken(fan.token);
-      await loadStandings();
+      await startGuest();
+      setFan(await fetchFan());
     } catch (cause) {
-      setError(errorText(cause, "The backend is not reachable."));
-      setBusy(false);
-    }
-  }
-
-  async function submitAnswer(isGoal: boolean) {
-    if (!token || !round) return;
-    setBusy(true);
-    setError("");
-    try {
-      const result = await request<Resolution>(`/api/v1/rounds/${round.round_id}/answers`, token, {
-        method: "POST",
-        body: JSON.stringify({ answer: { is_goal: isGoal } }),
-      });
-      setResolution(result);
-      setStatus("The API checked your answer and saved your points in PostgreSQL.");
-      await loadStandings();
-    } catch (cause) {
-      setError(errorText(cause, "Your answer could not be saved.", {
-        403: "This round does not match your knowledge level.",
-        409: "You have already answered this round.",
-      }));
+      setError(cause instanceof Error ? cause.message : "Could not connect. Please try again.");
     } finally {
       setBusy(false);
     }
   }
 
-  function endSession() {
-    localStorage.removeItem(TOKEN_KEY);
-    setToken(""); setRound(null); setResolution(null); setError("");
-    setStatus("Local session token removed.");
+  async function submitAnswer(isGoal: boolean) {
+    if (!fan?.registered || !round) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await request<Resolution>(`/api/v1/rounds/${round.round_id}/answers`, {
+        method: "POST",
+        body: JSON.stringify({ answer: { is_goal: isGoal } }),
+      });
+      setResolution(result);
+      setStatus("Answer saved. Your points count for your team.");
+      await loadStandings();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Your answer could not be saved.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function endSession() {
+    await logout();
+    setFan(null); setRound(null); setResolution(null); setError(""); setSkip(0);
+    setStatus(guest ? "Preview ended." : "Signed out.");
   }
 
   const shot = round?.question.shot;
@@ -135,31 +141,35 @@ export default function ConnectedGoalOrNotPage() {
         <header className="mb-6 flex items-center justify-between gap-4">
           <div>
             <button type="button" onClick={() => navigate("/challenges")} className="mb-3 text-sm font-semibold text-paper/75 hover:text-paper">← Challenges</button>
-            <p className="tag text-[var(--accent-soft)]">Backend connected · K1</p>
-            <h1 className="display mt-1 text-3xl sm:text-4xl">Goal or Not?</h1>
+            <p className="tag text-[var(--accent-soft)]">Challenge · K1</p>
+            <h1 className="display mt-1 text-3xl sm:text-4xl">Goal or not?</h1>
           </div>
-          {token && <button type="button" onClick={endSession} className="rounded-md border border-white/20 px-3 py-2 text-sm font-bold hover:bg-white/10">End session</button>}
+          {fan && <button type="button" onClick={() => void endSession()} className="rounded-md border border-white/20 px-3 py-2 text-sm font-bold hover:bg-white/10">{guest ? "End preview" : "Sign out"}</button>}
         </header>
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(270px,.8fr)]">
           <section className="rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-black text-ink">{profile.team}</span>
-              <span className="text-sm font-semibold text-paper/75">{profile.nickname} · {profile.level === "expert" ? "Expert" : "Beginner"}</span>
+              <span className="rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-black text-ink">{fan?.team ?? profile.team}</span>
+              <span className="text-sm font-semibold text-paper/75">{fan?.nickname ?? profile.nickname} · {(fan?.level ?? profile.level) === "expert" ? "Expert" : "Rookie"}{guest ? " · Preview" : ""}</span>
             </div>
 
-            {!token ? <div className="py-12 text-center">
+            {fan === undefined ? <p className="py-12 text-center text-paper/75">Loading …</p>
+            : fan === null ? <div className="py-12 text-center">
               <h2 className="display text-2xl">Ready for a round?</h2>
-              <p className="mx-auto mt-2 max-w-md text-paper/75">Your nickname, team and knowledge level from onboarding are used for the anonymous session.</p>
-              <button type="button" onClick={startSession} disabled={busy} className="mt-6 rounded-full bg-[var(--accent)] px-6 py-3 font-extrabold text-ink disabled:opacity-60">{busy ? "Connecting …" : "Connect anonymously and play"}</button>
+              <p className="mx-auto mt-2 max-w-md text-paper/75">Create an account to answer, collect points for your team and see every reveal. Or just watch the scenes first.</p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <button type="button" onClick={signUp} className="rounded-full bg-[var(--accent)] px-6 py-3 font-extrabold text-ink">Sign up to play</button>
+                <button type="button" onClick={() => void watchAsGuest()} disabled={busy} className="rounded-full border border-white/25 px-6 py-3 font-bold hover:bg-white/10 disabled:opacity-60">{busy ? "Connecting …" : "Just watch"}</button>
+              </div>
             </div> : round ? <>
               <p className="mt-7 tag text-[var(--accent-soft)]">{round.period ? `Period ${round.period}` : "K1 · Shot scene"} · Question</p>
               <h2 className="display mt-2 text-2xl sm:text-3xl">Will this shot be a goal?</h2>
               {round.question.has_clip ? (resolution
-                ? <RoundClip key={`reveal-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/reveal`} token={token} label="Result of the scene" withSound />
+                ? <RoundClip key={`reveal-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/reveal`} token={token} label="Reveal of the scene" withSound />
                 : <RoundClip key={`clip-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/clip`} token={token} label="Game scene up to just before the shot" withSound={false} onEnded={() => setWatched(true)} />
               ) : <div className="mt-5 overflow-hidden rounded-md border border-white/20 bg-paper p-3 sm:p-5">
-                <svg viewBox="0 0 600 255" role="img" aria-label="Ice rink with shot and goalie" className="h-auto w-full">
+                <svg viewBox="0 0 600 255" role="img" aria-label="Rink with shot and goalie" className="h-auto w-full">
                   <rect x="13" y="13" width="574" height="229" rx="52" fill="#F6FCFE" stroke="#739FB7" strokeWidth="4" />
                   <path d="M300 15v225M153 20v215M447 20v215" stroke="#9ABBC8" strokeWidth="4" />
                   <circle cx="300" cy="128" r="40" fill="none" stroke="#D55561" strokeWidth="3" />
@@ -174,39 +184,43 @@ export default function ConnectedGoalOrNotPage() {
                 {round.question.distance_m != null && <span className="rounded-md bg-white/10 px-3 py-2">Distance: {round.question.distance_m} m</span>}
                 {round.question.angle_deg != null && <span className="rounded-md bg-white/10 px-3 py-2">Angle: {round.question.angle_deg}°</span>}
               </div>
-              {!resolution && round.question.has_clip && !watched ? <p className="mt-6 text-sm text-paper/75">Watch the scene to the end, then decide.</p>
+              {!resolution && round.question.has_clip && !watched ? <p className="mt-6 text-sm text-paper/75">Watch the scene to the end, then make your call.</p>
+              : guest ? <div className="mt-6 rounded-md border border-white/15 bg-white/5 p-5">
+                <p className="font-bold">Want to make your call?</p>
+                <p className="mt-1 text-sm text-paper/75">Create an account to answer, collect points for your team and see how the scene ends.</p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button type="button" onClick={signUp} className="rounded-full bg-[var(--accent)] px-5 py-2 font-extrabold text-ink">Sign up to play</button>
+                  <button type="button" disabled={busy} onClick={() => setSkip((value) => value + 1)} className="rounded-md bg-white/10 px-4 py-2 font-bold hover:bg-white/15 disabled:opacity-60">Next scene</button>
+                </div>
+              </div>
               : !resolution ? <div className="mt-6 grid grid-cols-2 gap-3">
                 <button type="button" disabled={busy} onClick={() => void submitAnswer(true)} className="min-h-14 rounded-full bg-[var(--accent)] text-lg font-black text-ink disabled:opacity-60">Yes, goal</button>
                 <button type="button" disabled={busy} onClick={() => void submitAnswer(false)} className="min-h-14 rounded-md border border-white/25 bg-white/10 text-lg font-black hover:bg-white/15 disabled:opacity-60">No</button>
               </div> : <div className="rise mt-6 rounded-md border border-ice/40 bg-[var(--surface)] p-5" aria-live="polite">
-                <p className="tag text-[var(--accent-soft)]">Result · checked by the server</p>
+                <p className="tag text-[var(--accent-soft)]">Reveal</p>
                 <h3 className="mt-2 text-2xl font-black">{resolution.solution.is_goal ? "Goal!" : "No goal."}</h3>
                 {resolution.solution.shooter && <p className="mt-1 text-paper/75">Shooter: {resolution.solution.shooter}</p>}
                 {resolution.solution.xg != null && <p className="mt-1 text-paper/75">xG: {resolution.solution.xg.toFixed(3)}</p>}
-                <p className="mt-3 text-xl font-extrabold text-[var(--accent)]">{resolution.correct ? "Correct" : "Not quite"} · +{resolution.points} points</p>
-                <button type="button" disabled={busy} onClick={() => void loadNextRound(token)} className="mt-4 rounded-md bg-white/10 px-4 py-2 font-bold hover:bg-white/15">Next scene</button>
+                <p className="mt-3 text-xl font-extrabold text-[var(--accent)]">{resolution.correct ? "Correct" : "Close, but no"} · +{resolution.points} points</p>
+                <button type="button" disabled={busy} onClick={() => void loadRound(0)} className="mt-4 rounded-md bg-white/10 px-4 py-2 font-bold hover:bg-white/15">Next scene</button>
               </div>}
             </> : <div className="py-12 text-center">
               <h2 className="display text-xl">No playable scene yet</h2>
-              <p className="mt-2 text-paper/75">{error || "The database has no open K1 rounds yet."}</p>
-              <button type="button" onClick={() => void loadNextRound(token)} disabled={busy} className="mt-5 rounded-md border border-white/25 px-4 py-2 font-bold hover:bg-white/10">Try again</button>
+              <p className="mt-2 text-paper/75">{error || "You have played every scene for now."}</p>
+              <button type="button" onClick={() => void loadRound(guest ? skip : 0)} disabled={busy} className="mt-5 rounded-md border border-white/25 px-4 py-2 font-bold hover:bg-white/10">Try again</button>
             </div>}
             {error && round && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
-            {status && <p role="status" className="mt-4 text-sm text-paper/75">{status}</p>}
+            {(status || hint) && <p role="status" className="mt-4 text-sm text-paper/75">{status || hint}</p>}
           </section>
 
           <aside className="rounded-md border border-white/15 bg-[var(--surface)] p-5">
-            <p className="tag text-[var(--accent-soft)]">Fan Duel · Live data</p>
+            <p className="tag text-[var(--accent-soft)]">Fan duel · Live data</p>
             <h2 className="display mt-1 text-xl">Team standings</h2>
             <p className="mt-2 text-sm text-paper/75">Average points per registered fan.</p>
-            {standings.length ? <ol className="mt-4 space-y-2">{standings.map((row, index) => <li key={row.team} className="flex items-center justify-between gap-3 rounded-md bg-white/5 px-3 py-3 text-sm"><span className="font-bold"><span className="mr-2 text-[var(--accent)]">{index + 1}.</span>{row.team}</span><span className="whitespace-nowrap text-paper/75">{Number(row.avg_points).toFixed(1)} pts · {row.participants} fans</span></li>)}</ol> : <p className="mt-4 text-sm text-paper/75">Loading standings, or no answers yet.</p>}
-            <div className="mt-5 rounded-md border border-white/10 bg-black/10 p-4 text-sm text-paper/75">
-              <p className="font-bold text-paper">What happens technically?</p>
-              <ol className="mt-2 list-inside list-decimal space-y-1"><li>The frontend fetches an open question.</li><li>The backend checks your answer.</li><li>Points and standings come from PostgreSQL.</li></ol>
-            </div>
+            {standings.length ? <ol className="mt-4 space-y-2">{standings.map((row, index) => <li key={row.team} className="flex items-center justify-between gap-3 rounded-md bg-white/5 px-3 py-3 text-sm"><span className="font-bold"><span className="mr-2 text-[var(--accent)]">{index + 1}.</span>{row.team}</span><span className="whitespace-nowrap text-paper/75">{Number(row.avg_points).toFixed(1)} P · {row.participants}</span></li>)}</ol> : <p className="mt-4 text-sm text-paper/75">Loading standings, or there are no answers yet.</p>}
           </aside>
         </div>
-        {error && !round && !token && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
+        {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
       </div>
     </main>
   );

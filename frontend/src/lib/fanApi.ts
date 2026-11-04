@@ -1,19 +1,29 @@
-import { readFanProfile } from "./fanProfile";
+import { getFanTheme, readFanProfile } from "./fanProfile";
 
-// Shared API access for the challenges that talk to the backend (K1, K2).
-
-export type FanProfile = { nickname: string; team: string; level: "beginner" | "expert" };
-export type TeamStanding = { team: string; participants: number; avg_points: number };
+// Fan API shared by the challenges and registration. Guests are identified by an X-Fan-Token kept
+// in localStorage; fans with an account by the httpOnly session cookie the backend sets on login.
 
 export const TOKEN_KEY = "hitsch-fan-quest.api-token";
-const TEAM_NAMES: Record<string, string> = {
-  hcd: "HC Davos", usc: "U.S. Collegiate Selects", scl: "SCL Tigers",
-  man: "Adler Mannheim", fhc: "Frölunda HC", ilv: "Ilves Tampere",
-};
+// Read by the onboarding steps to mark registration as done.
+const REGISTERED_KEY = "hitsch-fan-quest.registered";
 // Neutral fans play for HC Davos by default.
-const DEFAULT_TEAM = TEAM_NAMES.hcd;
+const DEFAULT_TEAM = "HC Davos";
 
-export async function request<T>(path: string, token?: string, init?: RequestInit): Promise<T> {
+export type Fan = { fan_id: number; nickname: string; team: string; level: "beginner" | "expert"; registered: boolean };
+export type TeamStanding = { team: string; participants: number; avg_points: number };
+
+export function guestToken(): string {
+  return localStorage.getItem(TOKEN_KEY) ?? "";
+}
+
+/** The onboarding profile as the backend expects it. */
+export function profileFromStorage(): Pick<Fan, "nickname" | "team" | "level"> {
+  const saved = readFanProfile();
+  return { nickname: saved.nickname, team: saved.team ? getFanTheme(saved.team).name : DEFAULT_TEAM, level: saved.level };
+}
+
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = guestToken();
   const response = await fetch(path, {
     ...init,
     headers: {
@@ -37,11 +47,42 @@ export function errorText(cause: unknown, fallback: string, byStatus: Record<num
   return (status != null && byStatus[status]) || fallback;
 }
 
-export function profileFromStorage(): FanProfile {
-  const saved = readFanProfile();
-  return {
-    nickname: saved.nickname,
-    team: saved.team ? TEAM_NAMES[saved.team] : DEFAULT_TEAM,
-    level: saved.level,
-  };
+/** The signed-in fan or guest, or null when neither is known to the backend. */
+export async function fetchFan(): Promise<Fan | null> {
+  try {
+    return await request<Fan>("/api/v1/auth/me");
+  } catch {
+    return null;
+  }
+}
+
+/** Creates an anonymous guest from the onboarding profile and keeps its token. */
+export async function startGuest(): Promise<void> {
+  const fan = await request<{ token: string }>("/api/v1/fans", {
+    method: "POST",
+    body: JSON.stringify(profileFromStorage()),
+  });
+  localStorage.setItem(TOKEN_KEY, fan.token);
+}
+
+/** Turns the current guest (created first if needed) into an account; its points carry over. */
+export async function register(email: string, password: string): Promise<void> {
+  const fan = await fetchFan();
+  if (fan?.registered) throw new Error("You are already signed in.");
+  if (!fan) await startGuest();
+  await request("/api/v1/auth/register", { method: "POST", body: JSON.stringify({ email, password }) });
+  // The guest token is retired by the backend; the session cookie takes over.
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.setItem(REGISTERED_KEY, "true");
+}
+
+export async function login(email: string, password: string): Promise<void> {
+  await request("/api/v1/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.setItem(REGISTERED_KEY, "true");
+}
+
+export async function logout(): Promise<void> {
+  localStorage.removeItem(TOKEN_KEY);
+  await request("/api/v1/auth/logout", { method: "POST" }).catch(() => undefined);
 }
