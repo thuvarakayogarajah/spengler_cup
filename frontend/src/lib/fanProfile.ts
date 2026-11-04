@@ -129,7 +129,7 @@ export const TEAM_THEMES: Record<TeamId, FanTheme> = {
 };
 
 
-export const CUP_LOGO = "/images/background/spengler_cup.png";
+export const CUP_LOGO = "/images/background/spengler_cup_white.png";
 
 export function fanMascot(team: TeamId | null) {
   return team ? `/images/mascots/${team}_mascot1.png` : CUP_MASCOT;

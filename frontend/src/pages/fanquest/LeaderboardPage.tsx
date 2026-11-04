@@ -1,6 +1,8 @@
+import { FillText } from "../../components/Motion";
 import FanQuestLayout from "../../components/FanQuestLayout";
-import { useMemo, useState, type CSSProperties } from "react";
-import { CUP_LOGO, readFanProfile } from "../../lib/fanProfile";
+import { useMemo, useState, type KeyboardEvent } from "react";
+import { CUP_LOGO, TEAM_IDS, TEAM_THEMES, readFanProfile, type TeamId } from "../../lib/fanProfile";
+import "./LeaderboardPage.css";
 
 /**
  * Hitsch Fan Quest — Leaderboard overview (frontend demo).
@@ -9,31 +11,12 @@ import { CUP_LOGO, readFanProfile } from "../../lib/fanProfile";
  * Replace SAMPLE_FANS / calculated rankings with verified server results later.
  */
 
-type TeamId = "hcd" | "scl" | "man" | "usc" | "fhc" | "ilv";
-type Team = {
-  id: TeamId;
-  name: string;
-  short: string;
-  page: string;
-  sidebar: string;
-  surface: string;
-  surfaceRaised: string;
-  accent: string;
-  accentSoft: string;
-  logo: string;
-};
 type Fan = { id: string; nickname: string; points: number; team: TeamId };
 
-// Same colours and image paths used by the existing Hitsch pages.
-// The Mannheim / USC palettes use the more distinctive updated variants.
-const TEAMS: Team[] = [
-  { id: "hcd", name: "HC Davos", short: "HCD", page: "#07162D", sidebar: "#081B33", surface: "#102B4B", surfaceRaised: "#18395B", accent: "#E6B93D", accentSoft: "#4CCDDD", logo: "/images/logos/hcd_logo.png" },
-  { id: "scl", name: "SCL Tigers", short: "SCL", page: "#20161B", sidebar: "#2B1820", surface: "#40222C", surfaceRaised: "#552C35", accent: "#F5C849", accentSoft: "#FF7886", logo: "/images/logos/scl_logo.png" },
-  { id: "man", name: "Adler Mannheim", short: "MAN", page: "#071D38", sidebar: "#0A305A", surface: "#124A78", surfaceRaised: "#1D6090", accent: "#59D3E8", accentSoft: "#F07D86", logo: "/images/logos/man_logo.png" },
-  { id: "usc", name: "U.S. Collegiate Selects", short: "USC", page: "#171528", sidebar: "#241D3A", surface: "#352943", surfaceRaised: "#473556", accent: "#F16A71", accentSoft: "#A8C9FF", logo: "/images/logos/usc_logo.png" },
-  { id: "fhc", name: "Frölunda HC", short: "FHC", page: "#10271F", sidebar: "#123227", surface: "#204637", surfaceRaised: "#2A5846", accent: "#F17679", accentSoft: "#9ADEB4", logo: "/images/logos/fhc_logo.png" },
-  { id: "ilv", name: "Ilves Tampere", short: "ILV", page: "#14251F", sidebar: "#193427", surface: "#294835", surfaceRaised: "#345841", accent: "#F0C94C", accentSoft: "#9FE2A5", logo: "/images/logos/ilv_logo.png" },
-];
+// Keep the existing order: the demo data is deterministically based on this index.
+const TEAMS = TEAM_IDS.map((id) => ({
+  ...TEAM_THEMES[id], id, short: id.toUpperCase(), logo: `/images/logos/${id}_logo.png`,
+}));
 
 // Deterministic sample activity, so every reload gives the same visual demo.
 // No fictitious number is presented as an actual player statistic.
@@ -61,149 +44,143 @@ function formatPoints(points: number) {
 export default function LeaderboardPage() {
   const [profile] = useState(readFanProfile);
   const ownTeam = TEAMS.find((team) => team.id === profile.team);
-  const [fansTeam, setFansTeam] = useState<TeamId>(ownTeam?.id ?? STANDINGS[0].team.id);
+  const [activeTab, setActiveTab] = useState<"teams" | "fans">("teams");
+  const [fansTeam, setFansTeam] = useState<TeamId | "all">("all");
 
   const ownPlace = STANDINGS.findIndex((entry) => entry.team.id === ownTeam?.id) + 1;
-  const maxAverage = STANDINGS[0].average;
   const topFans = useMemo(
-    () => SAMPLE_FANS.filter((fan) => fan.team === fansTeam)
+    () => SAMPLE_FANS.filter((fan) => fansTeam === "all" || fan.team === fansTeam)
       .sort((a, b) => b.points - a.points || a.nickname.localeCompare(b.nickname))
-      .slice(0, 20),
+      .slice(0, 10),
     [fansTeam]
   );
-  const chosenRankingTeam = TEAMS.find((team) => team.id === fansTeam) ?? STANDINGS[0].team;
+  const chosenRankingTeam = TEAMS.find((team) => team.id === fansTeam);
   const totalDemoFans = SAMPLE_FANS.length;
+
+  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    const tabs = ["teams", "fans"] as const;
+    const current = tabs.indexOf(activeTab);
+    const next = event.key === "Home" ? 0 : event.key === "End" ? 1
+      : event.key === "ArrowRight" ? (current + 1) % 2
+      : event.key === "ArrowLeft" ? (current + 1) % 2 : null;
+    if (next == null) return;
+    event.preventDefault();
+    setActiveTab(tabs[next]);
+    event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+  }
 
   return (
     <FanQuestLayout profile={profile} pageId="leaderboard" pageTitle="Leaderboard">
-        <div className="fanquest-body stagger mx-auto max-w-[1180px] space-y-5">
-          {/* Explain provenance prominently and throughout the views */}
-          <div className="leaderboard-intro">
-            <div className="leaderboard-intro-copy">
-              <p className="tag text-[var(--accent-soft)]">FAN DUEL · TEAM RANKINGS</p>
-              <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-4xl">Every fan counts.</h2>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-paper/75">Compete for your team. Every correct answer makes a difference.</p>
-              <span className="mt-3 inline-block max-w-full rounded-md border border-amber-300/40 bg-amber-100 px-3 py-2 text-xs font-extrabold tracking-wide text-ink/60">SIMULATED RANKINGS · DEMO DATA</span>
-            </div>
-            <img
-              src={`/images/mascots/${profile.team ?? "cup"}_mascot6.png`}
-              alt={ownTeam ? `Hitsch wearing ${ownTeam.name} colours` : "Hitsch, the neutral Spengler Cup mascot"}
-              className={`leaderboard-mascot ${profile.team ? "" : "mix-blend-lighten"}`}
-              onError={(event) => {
-                const image = event.currentTarget;
-                const fallback = "/images/mascots/cup_mascot6.png";
-                if (!image.src.endsWith(fallback)) image.src = fallback;
-              }}
-            />
+      <div className="fanquest-body lb-page">
+        <header className="lb-intro">
+          <div>
+            <p className="tag text-[var(--accent-soft)]">FAN DUEL · TEAM & FAN RANKINGS</p>
+            <h2 className="fanquest-page-title display"><span>Every</span>{" "}<FillText outline>fan</FillText>{" "}<span className="headline-accent">counts.</span></h2>
+            <p className="lb-intro-description">Compete for your team. Every correct answer makes a difference.</p>
+            <span className="lb-demo-badge">SIMULATED RANKINGS · DEMO DATA</span>
           </div>
+          <img
+            src={`/images/mascots/${profile.team ?? "cup"}_mascot6.png`}
+            alt={ownTeam ? `Hitsch wearing ${ownTeam.name} colours` : "Hitsch, the neutral Spengler Cup mascot"}
+            className={`lb-mascot ${profile.team ? "" : "mix-blend-lighten"}`}
+            onError={(event) => {
+              const image = event.currentTarget;
+              const fallback = "/images/mascots/cup_mascot6.png";
+              if (!image.src.endsWith(fallback)) image.src = fallback;
+            }}
+          />
+        </header>
 
-          {/* At-a-glance */}
-          <div className="fanquest-stat-grid grid grid-cols-3 gap-2 sm:gap-3">
-            <article className="fan-glass min-w-0 rounded-md border border-white/15 bg-[var(--surface)] p-2 [overflow-wrap:anywhere] sm:rounded-md sm:p-5">
-              <p className="text-sm font-semibold text-paper/75">Leading fan team</p>
-              <div className="mt-3 flex flex-col items-start gap-2 xl:flex-row xl:items-center xl:gap-3">
-                <img src={STANDINGS[0].team.logo} alt="" className="h-10 w-10 shrink-0 rounded-md sm:h-14 sm:w-14 bg-white p-1 object-contain" />
-                <div className="min-w-0"><p className="text-sm font-extrabold sm:text-base">{STANDINGS[0].team.name}</p><p className="mt-1 text-sm text-[var(--accent-soft)]">{formatPoints(STANDINGS[0].average)} avg pts</p></div>
-              </div>
-            </article>
-            <article className="fan-glass min-w-0 rounded-md border border-white/15 bg-[var(--surface)] p-2 [overflow-wrap:anywhere] sm:rounded-md sm:p-5">
-              <p className="text-sm font-semibold text-paper/75">Your fan team</p>
-              <div className="mt-3 flex flex-col items-start gap-2 xl:flex-row xl:items-center xl:gap-3">
-                <img src={ownTeam?.logo ?? CUP_LOGO} alt="" className={`h-10 w-10 shrink-0 rounded-md sm:h-14 sm:w-14 p-1 object-contain ${ownTeam ? "bg-white" : "bg-ink"}`} />
-                <div className="min-w-0"><p className="text-sm font-extrabold sm:text-base">{ownTeam?.name ?? "No team selected"}</p><p className="mt-1 text-sm text-[var(--accent-soft)]">{ownTeam ? `#${ownPlace} in demo standings` : "Set up your fan profile to choose a team."}</p></div>
-              </div>
-            </article>
-            <article className="fan-glass min-w-0 rounded-md border border-white/15 bg-[var(--surface)] p-2 [overflow-wrap:anywhere] sm:rounded-md sm:p-5">
-              <p className="text-sm font-semibold text-paper/75">Your player ranking</p>
-              <p className="mt-4 text-lg leading-tight font-black sm:text-2xl">Not ranked</p>
-              <p className="mt-1 text-sm text-paper/75">Guest profiles do not appear in the sample standings.</p>
-            </article>
-          </div>
-
-          {/* Fair and transparently calculated team standings */}
-          <section className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-4 sm:p-6" aria-labelledby="team-rank-heading">
-            <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h3 id="team-rank-heading" className="text-xl font-extrabold">Fan Duel standings</h3>
-                <p className="mt-1 text-sm leading-relaxed text-paper/75">Teams are ranked by <strong>average points per active fan</strong>, not by total fans.</p>
-              </div>
-              <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-paper">{totalDemoFans} simulated fans</span>
+        <div className="lb-stats">
+          <article className="lb-stat fan-glass">
+            <h3>Leading Fan Team</h3>
+            <div className="lb-stat-content">
+              <img src={STANDINGS[0].team.logo} alt="" className="lb-logo" />
+              <div><p className="lb-stat-value">{STANDINGS[0].team.name}</p><p className="lb-stat-detail">{formatPoints(STANDINGS[0].average)} avg pts</p></div>
             </div>
-            <div className="space-y-3">
-              {STANDINGS.map(({ team, fans, average }, rank) => {
-                const yourTeam = ownTeam?.id === team.id;
-                return (
-                  <div key={team.id} data-podium={rank < 3 ? rank + 1 : undefined} className={`rounded-md border p-3 sm:p-4 ${yourTeam ? "border-[var(--accent)] bg-white/10" : "border-white/10 bg-black/10"}`}>
-                    <div className="flex items-center gap-3">
-                      <span className="w-7 shrink-0 text-center text-lg font-black text-paper">{rank + 1}</span>
-                      <img src={team.logo} alt="" className="h-11 w-11 shrink-0 rounded-md bg-white p-1 object-contain sm:h-13 sm:w-13" />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-bold sm:text-base">{team.name} {yourTeam && <span className="ml-1 text-xs font-semibold text-[var(--accent)]">· YOUR TEAM</span>}</p>
-                        <p className="mt-1 text-xs text-paper/75">{fans.length} simulated active fans</p>
-                      </div>
-                      <p className="shrink-0 text-right text-base font-black sm:text-lg">{formatPoints(average)}<span className="ml-1 text-xs font-medium text-paper/75">pts avg</span></p>
-                    </div>
-                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10" role="img" aria-label={`${team.name}: ${formatPoints(average)} average points`}>
-                      <div className="grow-x h-full rounded-full" style={{ width: `${(average / maxAverage) * 100}%`, backgroundColor: team.accent, "--delay": `${200 + rank * 60}ms` } as CSSProperties} />
-                    </div>
-                  </div>
-                );
-              })}
+          </article>
+          <article className="lb-stat fan-glass">
+            <h3>Your Fan Team</h3>
+            <div className="lb-stat-content">
+              <img src={ownTeam?.logo ?? CUP_LOGO} alt="" className={`lb-logo ${ownTeam ? "" : "lb-neutral-logo"}`} />
+              <div><p className="lb-stat-value">{ownTeam?.name ?? "No team selected"}</p><p className="lb-stat-detail">{ownTeam ? `#${ownPlace} in demo standings` : "Set up your fan profile to choose a team."}</p></div>
             </div>
-            <p className="mt-5 rounded-md border border-white/10 bg-[var(--raised)] px-4 py-3 text-xs leading-relaxed text-paper/75">
-              <strong>How scoring works:</strong> add each participating fan's points, then divide by the number of active fans on that team. All example scores shown here are generated for UI testing; real rankings will require a backend.
-            </p>
-          </section>
-
-          {/* Top 20 demo members on a selectable team */}
-          <section className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-4 text-paper sm:p-6" aria-labelledby="top-fans-heading">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h3 id="top-fans-heading" className="text-xl font-extrabold">Top 20 fans</h3>
-                <p className="mt-1 text-sm text-paper/75">Select a team to explore its example fan ranking.</p>
-              </div>
-              <span className="rounded-md border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold text-paper/75">SAMPLE FAN ACCOUNTS</span>
-            </div>
-            <div className="mt-5 grid grid-cols-6 gap-1 sm:gap-2" role="group" aria-label="Select team for Top 20 fans">
-              {TEAMS.map((team) => (
-                <button
-                  key={team.id}
-                  type="button"
-                  onClick={() => setFansTeam(team.id)}
-                  aria-pressed={fansTeam === team.id}
-                  aria-label={team.name}
-                  title={team.name}
-                  className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-md border px-0.5 py-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] sm:flex-row sm:gap-2 sm:rounded-md sm:px-2 sm:text-sm ${fansTeam === team.id ? "border-[var(--accent)] bg-[var(--accent)] text-ink" : "border-white/15 bg-white/5 text-paper/75 hover:border-white/30 hover:bg-white/10"}`}
-                >
-                  <img src={team.logo} alt="" className="h-6 w-6 rounded bg-white p-0.5 object-contain" />
-                  {team.short}
-                </button>
-              ))}
-            </div>
-            <div className="mt-5 flex items-center gap-3 rounded-md border border-white/10 bg-[var(--raised)] p-3">
-              <img src={chosenRankingTeam.logo} alt="" className="h-12 w-12 rounded-md bg-white p-1 object-contain" />
-              <div><p className="font-bold">{chosenRankingTeam.name}</p><p className="text-xs text-paper/75">Top 20 · demo points</p></div>
-            </div>
-            <div className="mt-3 overflow-hidden rounded-md border border-white/15">
-              <table className="w-full table-fixed border-collapse text-left text-sm">
-                <thead className="bg-black/15 text-xs uppercase tracking-wide text-paper/75">
-                  <tr><th scope="col" className="w-14 px-3 py-3 sm:w-20 sm:px-5">Rank</th><th scope="col" className="px-2 py-3 sm:px-5">Fan nickname</th><th scope="col" className="w-24 px-3 py-3 text-right sm:w-32 sm:px-5">Points</th></tr>
-                </thead>
-                <tbody>
-                  {topFans.map((fan, idx) => (
-                    <tr key={fan.id} data-podium={idx < 3 ? idx + 1 : undefined} className="border-t border-white/10 transition-colors hover:bg-white/5">
-                      <td className={`px-3 py-3 font-extrabold sm:px-5 ${idx < 3 ? "text-volt" : "text-paper/75"}`}>#{idx + 1}</td>
-                      <td className="truncate px-2 py-3 font-semibold text-paper sm:px-5">{fan.nickname}</td>
-                      <td className="px-3 py-3 text-right font-extrabold tabular-nums text-paper sm:px-5">{fan.points}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <p className="text-xs leading-relaxed text-paper/75">Data note: This page demonstrates a planned feature for the Spengler Cup 2026. The original match dataset is from 2025, but none of the sample fan scores or rankings displayed here come from that dataset.</p>
+          </article>
+          <article className="lb-stat fan-glass">
+            <h3>Your Player Ranking</h3>
+            <p className="lb-stat-value lb-unranked">Not ranked</p>
+            <p className="lb-stat-detail">Guest profiles do not appear in the sample standings.</p>
+          </article>
         </div>
+
+        <div className="lb-rankings fan-glass">
+          <div className="lb-tablist" role="tablist" aria-label="Leaderboard rankings">
+            {(["teams", "fans"] as const).map((tab) => <button
+              key={tab} type="button" role="tab" id={`lb-tab-${tab}`} aria-controls={`lb-panel-${tab}`}
+              aria-selected={activeTab === tab} tabIndex={activeTab === tab ? 0 : -1}
+              onClick={() => setActiveTab(tab)} onKeyDown={handleTabKeyDown}
+            >{tab === "teams" ? "Team Rankings" : "Fan Rankings"}</button>)}
+          </div>
+
+          <section className="lb-panel" id="lb-panel-teams" role="tabpanel" aria-labelledby="lb-tab-teams" hidden={activeTab !== "teams"} tabIndex={0}>
+            <div className="lb-panel-heading">
+              <div><h3>Fan Duel standings</h3><p>Ranked by <strong>average points per active fan.</strong></p></div>
+              <span className="lb-sample-label">{totalDemoFans} simulated fans</span>
+            </div>
+            <table className="lb-table lb-team-table">
+              <caption className="sr-only">All six fan teams ranked by average demo points per active fan.</caption>
+              <thead><tr>
+                <th scope="col" className="lb-rank-col">Rank</th><th scope="col">Team</th>
+                <th scope="col" className="lb-fans-col">Active fans</th><th scope="col" className="lb-points-col" title="Average points per active fan">Avg pts<span className="sr-only"> per active fan</span></th>
+              </tr></thead>
+              <tbody>{STANDINGS.map(({ team, fans, average }, rank) => {
+                const yourTeam = ownTeam?.id === team.id;
+                return <tr key={team.id} data-podium={rank < 3 ? rank + 1 : undefined} className={yourTeam ? "lb-own-team" : undefined} aria-current={yourTeam ? "true" : undefined}>
+                  <td className="lb-rank">#{rank + 1}</td>
+                  <th scope="row"><div className="lb-team-identity" style={{ borderInlineStartColor: team.accent }}>
+                    <img src={team.logo} alt="" className="lb-logo" />
+                    <div><span className="lb-team-name">{team.name}</span>{yourTeam && <span className="lb-your-team">Your team</span>}<span className="lb-mobile-fans">{fans.length} simulated active fans</span></div>
+                  </div></th>
+                  <td className="lb-fans-col lb-active-fans">{fans.length}</td><td className="lb-points">{formatPoints(average)}</td>
+                </tr>;
+              })}</tbody>
+            </table>
+            <details className="lb-scoring"><summary>How scoring works · demo data</summary><p>Add each participating fan's points, then divide by the number of active fans on that team. All example scores shown here are generated for UI testing; real rankings will require a backend.</p></details>
+          </section>
+
+          <section className="lb-panel" id="lb-panel-fans" role="tabpanel" aria-labelledby="lb-tab-fans" hidden={activeTab !== "fans"} tabIndex={0}>
+            <div className="lb-panel-heading lb-fan-heading">
+              <div><h3>Top 10 fans</h3><p>Select a team logo to filter. Select it again to show all teams.</p></div>
+              <div className="lb-team-filter" role="group" aria-label="Filter fan rankings by team">
+                {TEAMS.map((team) => <button
+                  key={team.id} type="button" aria-label={team.name} title={team.name}
+                  aria-pressed={fansTeam === team.id}
+                  onClick={() => setFansTeam((current) => current === team.id ? "all" : team.id)}
+                ><img src={team.logo} alt="" /></button>)}
+              </div>
+            </div>
+            <div className="lb-fan-context">
+              <img src={chosenRankingTeam?.logo ?? "/images/background/spengler_cup_black.png"} alt="" className="lb-logo" />
+              <span>{chosenRankingTeam?.name ?? "Overall ranking · All teams"}<small>Top 10 · demo points</small></span>
+              <span className="lb-sample-label">SAMPLE FAN ACCOUNTS</span>
+            </div>
+            <table className="lb-table lb-fan-table">
+              <caption className="sr-only">Top 10 sample fan accounts for {chosenRankingTeam?.name ?? "all teams"}, ordered by points and then nickname.</caption>
+              <thead><tr><th scope="col" className="lb-rank-col">Rank</th><th scope="col">Fan nickname</th><th scope="col" className="lb-fan-team-col">Team</th><th scope="col" className="lb-points-col">Points</th></tr></thead>
+              <tbody>{topFans.map((fan, rank) => {
+                const team = TEAMS.find((entry) => entry.id === fan.team)!;
+                return <tr key={fan.id} data-podium={rank < 3 ? rank + 1 : undefined}>
+                  <td className="lb-rank">#{rank + 1}</td>
+                  <th scope="row" className="lb-fan-name">{fan.nickname}<span className="lb-fan-mobile-team"><img src={team.logo} alt="" />{team.name}</span></th>
+                  <td className="lb-fan-team-col"><div className="lb-fan-team"><img src={team.logo} alt="" className="lb-logo" /><span>{team.name}</span></div></td>
+                  <td className="lb-points">{fan.points}</td>
+                </tr>;
+              })}</tbody>
+            </table>
+          </section>
+        </div>
+        <p className="lb-data-note">Data note: This page demonstrates a planned feature for the Spengler Cup 2026. The original match dataset is from 2025, but none of the sample fan scores or rankings displayed here come from that dataset.</p>
+      </div>
     </FanQuestLayout>
   );
 }

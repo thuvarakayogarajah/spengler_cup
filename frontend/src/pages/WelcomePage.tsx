@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import TopBar from "../components/TopBar";
+import { OPENING_GAME } from "../components/EventCountdown";
 import { PRELOADER_DONE_EVENT, isPreloading } from "../components/preloaderEvents";
 import { Link } from "react-router";
 import { Cross, CountUp, FillText, RevealLines, Reveal, ScrambleText, ScrollWords, SquareAction } from "../components/Motion";
@@ -30,7 +31,7 @@ const features = [
     accent: "game",
     description: "Discover the stories and stats behind the score.",
     tag: "Stats",
-    href: "/replay",
+    href: "/match-center",
     visual: "stats",
   },
   {
@@ -307,54 +308,6 @@ function HeroVideo() {
   );
 }
 
-// Game 1 of the 2026 schedule (see SchedulePage).
-const OPENING_GAME = { start: new Date(2026, 11, 26, 15, 10), label: "SCL Tigers – Adler Mannheim · 15:10" };
-
-// Unit length and how many fit in the next larger unit (days are not capped).
-const COUNTDOWN_UNITS = [
-  { label: "Days", ms: 86_400_000, wrap: Infinity },
-  { label: "Hours", ms: 3_600_000, wrap: 24 },
-  { label: "Min", ms: 60_000, wrap: 60 },
-  { label: "Sec", ms: 1000, wrap: 60 },
-];
-
-// Live countdown to the opening game for the top bar; each digit slides in when it changes.
-function Countdown() {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const left = Math.max(0, OPENING_GAME.start.getTime() - now);
-  const parts = COUNTDOWN_UNITS.map(({ label, ms, wrap }) => ({
-    label,
-    value: String(Math.floor(left / ms) % wrap).padStart(2, "0"),
-  }));
-  const started = parts.every((part) => part.value === "00");
-
-  return (
-    <div className="flex items-center gap-3">
-      <span className={`hidden text-paper/50 md:inline ${MONO}`}>{started ? "The puck has dropped" : "Puck drop in"}</span>
-      <span className="sr-only">
-        {parts.map((part) => `${Number(part.value)} ${part.label}`).join(", ")} until the opening game.
-      </span>
-      <span aria-hidden="true" className="flex items-baseline gap-2 font-[Inter_Tight,var(--font-sans)] text-base leading-none font-medium tabular-nums sm:gap-3 sm:text-xl">
-        {parts.map((part) => (
-          <span key={part.label} className={`flex items-baseline gap-0.5 ${part.label === "Sec" ? "max-sm:hidden" : ""}`}>
-            {[...part.value].map((digit, place) => (
-              <span key={place} className="relative inline-block overflow-hidden">
-                <span key={digit} className="motion-tick inline-block">{digit}</span>
-              </span>
-            ))}
-            <span className="font-mono text-[10px] text-volt uppercase">{part.label[0]}</span>
-          </span>
-        ))}
-      </span>
-    </div>
-  );
-}
-
 const GIANT = "font-[Inter_Tight,var(--font-sans)] font-medium uppercase tracking-[-0.05em] leading-[0.84]";
 const MONO = "font-mono text-[11px] tracking-[0.08em] uppercase";
 
@@ -475,6 +428,7 @@ export default function WelcomePage() {
     { label: "Home", to: "/home" },
     { label: "Challenges", to: "/challenges" },
     { label: "Leaderboard", to: "/leaderboard" },
+    { label: "Match Center", to: "/match-center" },
     { label: "Schedule", to: "/schedule" },
     { label: "About", to: "/about" },
   ];
@@ -483,13 +437,13 @@ export default function WelcomePage() {
     <main className="min-h-svh bg-ink text-paper">
       <div className="grain flex min-h-svh flex-col overflow-hidden">
         <RinkBackdrop />
-        <TopBar aside={<Countdown />} showBack={false} />
+        <TopBar showBack={false} />
 
         {/* Hero: the trailer runs behind giant masked lines; the one action sits bottom right. */}
         <section className="relative flex min-h-[calc(100svh-4.5rem)] flex-col px-4 pt-6 pb-8 sm:px-10 sm:pb-12 lg:px-14">
           <HeroVideo />
           <div className={`relative z-10 flex justify-between gap-4 text-paper/70 ${MONO}`}>
-            <span className="pr-28 sm:pr-0">Spengler Cup Davos · 26–31 Dec 2026</span>
+            <span className="pr-28 sm:pr-0">Spengler Cup Davos · 26–31 Dec 2026 <span aria-hidden="true">/</span> <Link to="/schedule" className="underline-offset-4 hover:text-volt hover:underline">Match Schedule</Link></span>
           </div>
 
           <div className="relative z-10 mt-auto flex flex-col gap-10 pt-16 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
@@ -501,7 +455,6 @@ export default function WelcomePage() {
                   "Play the game",
                   <span key="beyond" className="motion-ink relative inline-block">
                     <span className="text-transparent [-webkit-text-stroke:1.5px_var(--color-paper)]">beyond</span>
-                    <span aria-hidden="true" className="motion-ink-fill absolute inset-0 text-volt">beyond</span>
                   </span>,
                   <span key="score">the score<span className="text-volt">.</span></span>,
                 ]}

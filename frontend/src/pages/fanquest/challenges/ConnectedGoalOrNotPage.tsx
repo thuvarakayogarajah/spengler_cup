@@ -1,3 +1,4 @@
+import FanQuestHeader from "../../../components/FanQuestHeader";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { fanThemeStyle, getFanTheme, readFanProfile } from "../../../lib/fanProfile";
@@ -227,6 +228,7 @@ export default function ConnectedGoalOrNotPage() {
   return (
     <main style={fanThemeStyle(getFanTheme(personalization.team))} className="min-h-svh bg-[var(--page)] px-4 py-5 text-paper sm:px-7 lg:px-10">
       <div className="stagger mx-auto max-w-6xl">
+        <FanQuestHeader profile={personalization} />
         <header className="mb-6 flex items-center justify-between gap-4">
           <div>
             <button type="button" onClick={() => navigate("/challenges")} className="mb-3 text-sm font-semibold text-paper/75 hover:text-paper">← Challenges</button>

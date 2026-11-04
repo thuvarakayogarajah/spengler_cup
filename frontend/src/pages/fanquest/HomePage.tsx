@@ -1,3 +1,4 @@
+import { FillText } from "../../components/Motion";
 import FanQuestLayout from "../../components/FanQuestLayout";
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
@@ -116,14 +117,28 @@ export default function HomePage() {
 
           {/* Hero: mascot sits beside the copy on desktop and below it on phones. */}
           <section className="home-challenge-hero fan-glass" aria-labelledby="home-challenge-heading">
+            <div className="home-hero-rink" aria-hidden="true">
+              <svg viewBox="0 0 700 340" fill="none" preserveAspectRatio="xMaxYMid slice">
+                <g transform="translate(155 40) rotate(-12 280 140) skewX(-25) scale(1 .72)">
+                  <rect x="0" y="0" width="590" height="300" rx="80" />
+                  {[50, 100, 150, 200, 250].map((y) => <path key={y} d={`M0 ${y}h590`} className="home-rink-grid" />)}
+                  {[60, 120, 180, 240, 300, 360, 420, 480, 540].map((x) => <path key={x} d={`M${x} 0v300`} className="home-rink-grid" />)}
+                  <path d="M295 0v300M195 0v300M395 0v300" />
+                  <circle cx="295" cy="150" r="47" />
+                  {[110, 480].flatMap((x) => [78, 222].map((y) => <g key={`${x}-${y}`}><circle cx={x} cy={y} r="43" /><circle cx={x} cy={y} r="5" /><path d={`M${x - 12} ${y}h-8m32 0h8`} /></g>))}
+                  <path d="M25 128h-13v44h13M565 128h13v44h-13" />
+                </g>
+              </svg>
+            </div>
             <div className="home-hero-copy">
-              <p className="home-challenge-label tag"><span aria-hidden="true" /> Next challenge</p>
-              <h2 id="home-challenge-heading" className="display">
-                Goal<br />or not<span className="text-[var(--accent)]">?</span>
+              <h2 id="home-challenge-heading" className="display home-quest-heading">
+                <span className="home-quest-line">Your team.</span>
+                <span className="home-quest-line"><FillText outline>Your</FillText>{" "}<span className="home-quest-accent">quest.</span></span>
               </h2>
               <p className="home-challenge-description">
-                A game situation awaits. Can you predict what happens next?
+                Discover the game through data. Take on challenges. Back your team.
               </p>
+              <p className="home-challenge-label home-next-challenge tag"><span aria-hidden="true" /> Next challenge · Goal or Not?</p>
               <div className="home-hero-actions">
                 <button
                   type="button"
@@ -134,7 +149,7 @@ export default function HomePage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => navigate("/replay")}
+                  onClick={() => navigate("/match-center")}
                   className="home-replay-cta rounded-full"
                 >
                   <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2.5 13 8l-8 5.5z" /></svg>
@@ -160,6 +175,17 @@ export default function HomePage() {
             </div>
           </section>
 
+          <div className="home-fan-ticker" tabIndex={0} role="region" aria-label="Fan Quest slogans; scrolling pauses while focused">
+            <p className="sr-only">Learn from data. Back your team. Real game. Real insights. Every fan counts.</p>
+            <div className="home-fan-ticker-window" aria-hidden="true">
+              <div className="home-fan-ticker-track">
+                {[0, 1].map((copy) => <div key={copy} className="home-fan-ticker-group">
+                  {[0, 1].flatMap((repeat) => ["Learn from data", "Back your team", "Real game. Real insights.", "Every fan counts"].map((text) => <span key={`${repeat}-${text}`}>{text}<span className="home-fan-ticker-star">✦</span></span>))}
+                </div>)}
+              </div>
+            </div>
+          </div>
+
           {/* Summary cards */}
           <div className="home-summary-grid">
             <Link to={fanProfileDestination(profile)} aria-label={profile.hasProfile ? "Your points: open My Fan Pass" : "Your points: set up your profile"} className="home-dashboard-card home-dashboard-link home-points-card fan-glass">
@@ -182,7 +208,7 @@ export default function HomePage() {
               </div>
               <div className="home-team-summary">
                 <img
-                  src={selectedTeam ? `/images/logos/${selectedTeam}_logo.png` : "/images/background/spengler_cup.png"}
+                  src={selectedTeam ? `/images/logos/${selectedTeam}_logo.png` : "/images/background/spengler_cup_white.png"}
                   alt={selectedTeam ? `${theme.name} logo` : "Spengler Cup logo"}
                   className="home-team-logo"
                 />

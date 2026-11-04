@@ -1,4 +1,4 @@
-import { memo, useId } from "react";
+import { memo, useEffect, useId, useRef, useState } from "react";
 import { rinkPosition, type PlayerPosition, type ReplayPlayer } from "../replay/api";
 import type { RinkPoint, ShotTrace } from "../replay/playback";
 import { playerPresentation } from "../replay/players";
@@ -15,13 +15,28 @@ type Props = {
 function ReplayRink({ positions, players, selectedId, onSelect, puck, shot }: Props) {
   const clipId = useId();
   const arrowId = useId();
+  const svg = useRef<SVGSVGElement>(null);
+  const [markerScale, setMarkerScale] = useState(1);
+  useEffect(() => {
+    const element = svg.current;
+    if (!element) return;
+    // Keep jersey numbers readable when the workspace or rink gets narrower.
+    const resize = () => {
+      const width = element.getBoundingClientRect().width;
+      if (width > 0) setMarkerScale(Math.max(1, 28 * 64 / (width * 1.72)));
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   const shotStart = shot ? rinkPosition(shot.start.x, shot.start.y) : null;
   const shotEnd = shot ? rinkPosition(shot.end.x, shot.end.y) : null;
   const shotColor = shot?.goal ? "#a66b00" : shot?.team
     ? `var(--replay-${shot.team.toLowerCase()}-fill, #233d56)` : "#233d56";
   const puckPoint = puck ? rinkPosition(puck.x, puck.y) : null;
   return (
-    <svg viewBox="-2 -2 64 34" className="replay-rink" aria-label="Ice rink with recorded player positions">
+    <svg ref={svg} viewBox="-2 -2 64 34" className="replay-rink" aria-label="Ice rink with recorded player positions">
       <defs>
         <clipPath id={clipId}><rect width="60" height="30" rx="8.5" /></clipPath>
         <marker id={arrowId} markerUnits="userSpaceOnUse" markerWidth="2" markerHeight="2" refX="1.8" refY="1" orient="auto" viewBox="0 0 2 2"><path d="M0 0 2 1 0 2Z" fill={shotColor} /></marker>
@@ -80,12 +95,14 @@ function ReplayRink({ positions, players, selectedId, onSelect, puck, shot }: Pr
             }}
           >
             <title>{label}</title>
-            <circle r="1.45" fill="transparent" />
-            <circle className="replay-marker-focus" r="1.18" fill="none" stroke="#111f35" strokeWidth="0.15" opacity={selected ? 1 : 0} />
-            <circle r="0.86" fill={`var(--replay-${side}-fill, ${position.team === "Home" ? "#1465b8" : "#b63851"})`} stroke={`var(--replay-${side}-trim, #fff)`} strokeWidth="0.16" />
-            {player.jerseyNumber != null
-              ? <text textAnchor="middle" dy="0.26" fill="white" fontSize="0.75" fontWeight="800">{player.jerseyNumber}</text>
-              : <circle r="0.17" fill="white" />}
+            <g transform={`scale(${markerScale})`}>
+              <circle r="1.45" fill="transparent" />
+              <circle className="replay-marker-focus" r="1.18" fill="none" stroke="#111f35" strokeWidth="0.15" opacity={selected ? 1 : 0} />
+              <circle r="0.86" fill={`var(--replay-${side}-fill, ${position.team === "Home" ? "#1465b8" : "#b63851"})`} stroke={`var(--replay-${side}-trim, #fff)`} strokeWidth="0.16" />
+              {player.jerseyNumber != null
+                ? <text textAnchor="middle" dy="0.26" fill="white" fontSize="0.75" fontWeight="800">{player.jerseyNumber}</text>
+                : <circle r="0.17" fill="white" />}
+            </g>
           </g>
         );
       })}

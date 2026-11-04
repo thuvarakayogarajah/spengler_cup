@@ -41,15 +41,15 @@ Older `volt` utilities inside a team-themed page inherit the action accent
 rather than forcing Cup yellow. The neutral Cup palette and welcome page
 retain their yellow/ice colours.
 
-### Shared alpine design for the six main pages
+### Shared alpine design for the seven main pages
 
-Home, Challenges, Leaderboard, My Team, Knowledge Level and About share
+Home, Challenges, Leaderboard, Match Center, My Team, Knowledge Level and About share
 `src/fanQuestPremium.css`: content widths, header placement, active sidebar
 navigation, dark glass cards, button treatments and keyboard focus styles.
-`FanQuestLayout.tsx` owns the shell on all six pages and My Fan Pass.
+`FanQuestLayout.tsx` owns the shell on all seven pages and My Fan Pass.
 `FanQuestHeader.tsx` supplies the common branding and profile controls;
 `FanQuestSidebar.tsx` supplies one shared browser-profile card, and
-`FanQuestNavigation.tsx` uses the same six routes and SVG icons for the sidebar
+`FanQuestNavigation.tsx` uses the same seven routes and SVG icons for the sidebar
 and mobile bottom navigation. Per-page copies of these layouts have been removed.
 `AlpineBackdrop.tsx` supplies layered, theme-coloured SVG mountains and light ribbons.
 No new raster backgrounds, image services or dependencies are used in the app.
@@ -67,7 +67,17 @@ There is no additional team selector. On phones the hero stacks its text and
 mascot and the status cards become a single column. Motion and transparency
 preferences are respected, and opaque surfaces support browsers without blur.
 
-The shared shell has a compact 50–56 px header and page titles of 30–42 px.
+The shared header has two rows. `EventBrandHeader` renders the same mountain,
+wordmark, opening-game countdown and white Cup logo on the landing page and all
+app pages. `FanQuestHeader` adds event dates, the Match Schedule link, Back to
+Start, notifications and the existing profile destination in a second row.
+`TopBar` reuses these components for onboarding pages. The live countdown is
+shared in `EventCountdown` and uses the scheduled Davos opening time in CET.
+The brand row stays on one line. Container queries use the actual header width
+(including in split-screen): all four units, including animated seconds, remain
+visible at every width. “Puck drop in” appears from 768 px. Narrower headers use
+compact brand sizes and tighter gaps to keep the full countdown on one line.
+Page titles remain 30–42 px.
 The home hero uses a 48–64 px, two-line title and a 310 px minimum height on
 short desktop viewports; dashboard cards start at 176 px. These are minimums,
 not fixed heights: long names, larger fonts and small windows can scroll naturally.
@@ -80,7 +90,7 @@ The alpine ridges sit behind the upper page area; the hero and status cards
 use translucent surfaces, inner reflections and restrained edge lighting.
 
 Responsive polish keeps the same routes and navigation items. The desktop
-sidebar is 200 px wide and appears at 1200 px; below that width, the same six-item
+sidebar is 200 px wide and appears at 1200 px; below that width, the same seven-item
 bottom navigation is used with safe-area-aware content padding. Short desktop
 sidebars scroll independently so the profile button remains reachable. Inactive
 navigation labels have increased contrast, while the repeated branding is smaller.
@@ -98,8 +108,8 @@ layered reflections. The hero gets a secondary-accent edge reflection and the
 primary CTA retains its team-action-colour glow. Colours still derive entirely
 from the current theme. Reduced-transparency and no-blur fallbacks stay opaque.
 
-Shared page styles are scoped to `.fanquest-page`; replay, mini-games and
-onboarding do not opt into this layout. All six pages retain their existing
+Shared page styles are scoped to `.fanquest-page`; mini-games and
+onboarding do not opt into this layout. All seven pages retain their existing
 content, filters, calculations and navigation handlers. My Team emphasizes the
 existing team logo, while the leaderboard adds visual podium highlights without
 changing scores or sorting. `KnowledgeModeRing.tsx` displays the existing selected
@@ -162,7 +172,7 @@ cp -n .env.example .env
 docker compose up -d --build
 ```
 
-Open **http://127.0.0.1:8000/replay** or **http://127.0.0.1:8000/**.
+Open **http://127.0.0.1:8000/match-center** or **http://127.0.0.1:8000/**.
 This builds the frontend and backend together using `Dockerfile.web` and
 connects them to the existing database volume. No separate Vite or Uvicorn
 process is needed. Stop any separately running backend on port 8000 first.
@@ -192,13 +202,27 @@ a separate port:
 npm run dev -- --host 127.0.0.1 --port 5174 --strictPort
 ```
 
-Open `http://127.0.0.1:5174/replay` for the match replay, or choose
-**My Team → Open match replay**. This page displays recorded player positions
+Open `http://127.0.0.1:5174/match-center` or choose **Match Center** directly
+after **Leaderboard** in the desktop or mobile navigation. The complete replay,
+key-moment example and player-card link live here. **My Team** links to this page
+instead of duplicating the replay panel. Old `/replay` URLs redirect to `/match-center`.
+The Livestream panel is a clearly labelled placeholder with no player or active
+stream link; no broadcast is embedded or available in this prototype.
+On wide desktops, the workspace uses more of the available width: a compact
+scoreboard and compact period selector sit above the rink. Play/restart, the
+progress slider and speed selector share a toolbar directly below the rink,
+while both on-ice team lists and the livestream placeholder share a right-hand
+column, with the livestream below the players. The event
+timeline spans the full workspace width below the rink and sidebar. Player
+selection highlights the marker and list entry without opening a separate
+selected-player panel. Smaller screens stack the panels. Rink markers
+retain their original proportional size and have a minimum visible diameter of
+28 CSS pixels so jersey numbers remain readable when the rink becomes narrower;
+player list circles stay 28 pixels and buttons retain 44-pixel minimum heights. This page displays recorded player positions
 as circles on a 60 × 30 metre rink. **Play/Pause** is directly above the ice;
 the speed selector offers 0.25× through 16×. At 1×, one second of recorded
-time takes one second, including recorded gaps and breaks. Replay time starts
-at 0:00 at the first snapshot; the scoreboard separately shows the recorded
-event clock. The time slider covers the entire recording and can be used
+time takes one second, including recorded gaps and breaks. The scoreboard shows the recorded Game Clock. A progress slider covers the
+entire recording without displaying a separate recording-time clock and can be used
 while playing or paused. All snapshot/timeline pages load before playback.
 The segmented selector above the playback controls offers **Full Game**,
 **1st**, **2nd**, **3rd**, and any recorded extra periods. Switching sections pauses playback and resets the
@@ -206,10 +230,9 @@ slider to that section's first recorded event; it stops at the last recorded
 event. A period view excludes the breaks between periods but preserves its
 recorded stoppages. Match scores stay cumulative across periods. Periods
 without recordings are disabled; recorded extra periods are included when
-available. The timer is labelled **Recording Time** (relative to the selected
-section), and the scoreboard **Game Clock**. Both labels have an info icon
-that opens the shared clock explanation, with an optional expert text selected
-using the existing profile level, directly beside the clocks.
+available. The scoreboard **Game Clock** has an info icon that explains playing
+time and recorded stoppages, with an optional expert text selected using the
+existing profile level.
 
 **Who's on the ice?** lists only players in the current position snapshot,
 not the complete roster. Clicking a circle or list entry selects the same
@@ -234,10 +257,10 @@ Onboarding and the Knowledge Level page keep their existing behaviour. No new mo
 automatic opening, quiz, points or badge system is introduced. For example:
 
 ```tsx
-<InfoQuest topic="clocks" label="Explain Game Clock and Recording Time" />
+<InfoQuest topic="clocks" label="Explain Game Clock" />
 ```
 
-The first topics are `clocks` (used by both clock labels) and `rinkMarkers`
+The first topics are `clocks` (beside the Game Clock) and `rinkMarkers`
 (beside **Who's on the ice?**). Add another topic centrally with a standard explanation,
 then use its typed topic key wherever the explanation is needed.
 
@@ -304,7 +327,7 @@ Missing names/details stay absent rather than being filled with mockup content.
 Run `npm run test:timeline` for synthetic-only filter, ordering, lead-in and
 seek/pause tests, including 0.5×, 1×, 2×, 4× and restoring the score when rewinding.
 To try the UI locally with the Docker backend already running, use `npm run dev`
-from `frontend/` and open `/replay` on the URL Vite prints. Expand **See all
+from `frontend/` and open `/match-center` on the URL Vite prints. Expand **See all
 events**, combine two type chips with a period and player search, reset the
 filters, then compare a row click (pause) with its **▶** button (play). Also try
 seeking backwards and selecting events from a different period.
@@ -335,3 +358,45 @@ For the connected K1 challenge, the database must contain open `K1` rounds for
 the fan's selected level. Without those rounds, the UI explains that setup is
 missing. Anonymous session tokens are stored in browser local storage; the API
 stores only their hashes.
+
+
+### Shared dashboard animations
+
+`components/FanQuestMotion.css` applies the existing `rise`/`fade` motion to
+cards, statistics and visible leaderboard panels, with consistent button
+hover/press transitions and visible keyboard focus. Effects use theme tokens;
+replay controls retain their existing interaction styles. No animation dependency
+was added. Transforms and opacity avoid reflow; hero text reuses the landing
+page's `FillText` component with a static inline outline variant. Outlined words
+stay empty on every page; the fill overlay and its animation have been removed.
+
+The existing Home slogan ticker pauses on hover and keyboard focus, without a
+visible pause button. With reduced motion it becomes a static, horizontally
+scrollable ribbon. Reduced-motion users also receive static outlined text,
+static progress arcs and no dashboard entrance/hover movement.
+
+`KnowledgeModeRing` accepts optional real `{ completed, total }` learning totals.
+`lib/knowledgeProgress.ts` validates these totals before deriving a percentage.
+Only valid supplied totals produce an animated progress arc and accessible
+progress value. The current Knowledge Level page provides no learning totals:
+Beginner/Expert remain freely selectable modes, with no invented percentages or
+progress earned by switching modes. A mode change only fades its label.
+
+Validation: `npm run build` includes the TypeScript project check. Existing tests
+are `test:profile`, `test:info`, `test:replay` and `test:timeline`; optional progress
+validation runs with `node --test tests/knowledgeProgress.test.mjs` in `frontend/`.
+
+
+### Simulated break notifications
+
+On Challenges, selecting **Short break** opens the notification panel with
+**Goal or Not?**. **Intermission** lists **Period Quiz** and **Fan Duel**, both
+labelled Intermission Quiz. The badge counts the currently offered, uncompleted
+challenges. Selecting another phase clears the notification when no games open.
+The bell reopens the panel; its close button or Escape dismisses it.
+
+The themed panel is portalled to the document body so it stays visible when the
+phase controls are scrolled into view on mobile. Links to intermission previews
+carry the explicitly simulated phase in router state. These are local demo UI
+notifications, not browser push notifications or live match triggers; no backend,
+permissions request, scoring or authentication change is involved.

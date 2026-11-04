@@ -15,17 +15,17 @@ for (const level of ["beginner", "expert"]) test(`InfoQuest reuses the saved ${l
   const profile = readFanProfile(storage(level));
   const clocks = infoQuestContent("clocks", profile.level);
   assert.equal(profile.level, level);
-  assert.equal(clocks.title, level === "expert" ? "Game Clock vs. Recording Time" : "Why are there two clocks?");
+  assert.equal(clocks.title, level === "expert" ? "Game Clock and recorded events" : "How does the Game Clock work?");
   assert.equal(clocks.paragraphs.length, 3);
   assert.match(clocks.note, /Full Game.*breaks between periods/);
-  assert.match(clocks.paragraphs.join(" "), level === "expert" ? /Unix timestamps/ : /stops during interruptions/);
+  assert.match(clocks.paragraphs.join(" "), level === "expert" ? /event timestamps/ : /stops during interruptions/);
 });
 
 test("guests and blocked storage receive the same standard explanation", () => {
   for (const source of [{ getItem: () => null }, { getItem: () => { throw new Error("Blocked"); } }]) {
     const profile = readFanProfile(source);
     assert.equal(profile.hasProfile, false);
-    assert.equal(infoQuestContent("clocks", profile.level).title, "Why are there two clocks?");
+    assert.equal(infoQuestContent("clocks", profile.level).title, "How does the Game Clock work?");
   }
 });
 
