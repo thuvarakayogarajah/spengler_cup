@@ -3,7 +3,7 @@ import OnboardingProgress from "../../components/OnboardingProgress";
 import TopBar from "../../components/TopBar";
 import { useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { login, register } from "../../lib/fanApi";
+import { fetchFan, login, register, startGuest } from "../../lib/fanApi";
 
 // Matches MIN_PASSWORD_LENGTH in backend/app/auth.py.
 const MIN_PASSWORD_LENGTH = 10;
@@ -91,7 +91,9 @@ export default function RegistrationPage() {
   const nextParam = searchParams.get("next") ?? "";
   // "?mode=login" opens the login form directly, e.g. from the Log in button on Home.
   const initialMode = searchParams.get("mode") === "login" ? "login" : "register";
-  const fallbackNext = initialMode === "login" ? "/home" : "/onboarding/confirm";
+  // Opened from Home or a challenge rather than as the last onboarding step.
+  const outsideOnboarding = initialMode === "login" || Boolean(nextParam);
+  const fallbackNext = outsideOnboarding ? "/home" : "/onboarding/confirm";
   const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : fallbackNext;
 
   const [mode, setMode] = useState<"register" | "login">(initialMode);
@@ -137,6 +139,20 @@ export default function RegistrationPage() {
     }
   }
 
+  /** Carries on without an account: guests can watch the challenges but not score. */
+  async function handleJustWatch() {
+    setError("");
+    setBusy(true);
+    try {
+      if (!(await fetchFan())) await startGuest();
+      navigate(next);
+    } catch {
+      setError("Could not connect. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function handleSkip() {
     localStorage.setItem("hitsch-fan-quest.registration-choice", "skipped");
     navigate("/onboarding/confirm");
@@ -153,7 +169,7 @@ export default function RegistrationPage() {
         {/* Centered registration card */}
         <OnboardingCard>
 
-            <OnboardingProgress activeStep={4} />
+            {!outsideOnboarding && <OnboardingProgress activeStep={4} />}
 
             {/* Heading */}
             <div className="registration-heading mb-3 text-center">
@@ -370,19 +386,26 @@ export default function RegistrationPage() {
             <div className="onboarding-navigation flex items-center justify-between gap-4">
               <button
                 type="button"
-                onClick={() => navigate("/onboarding/level")}
+                onClick={() => outsideOnboarding ? navigate(-1) : navigate("/onboarding/level")}
                 className="flex min-h-11 items-center gap-2 rounded-md px-3 font-semibold hover:bg-paper"
               >
                 <span aria-hidden="true">←</span>
                 Back
               </button>
-              <button
+              {outsideOnboarding ? <button
+                type="button"
+                onClick={() => void handleJustWatch()}
+                disabled={busy}
+                className="min-h-11 rounded-md px-3 font-semibold text-blue hover:bg-paper disabled:opacity-60"
+              >
+                Just watch <span aria-hidden="true">→</span>
+              </button> : <button
                 type="button"
                 onClick={handleSkip}
                 className="min-h-11 rounded-md px-3 font-semibold text-blue hover:bg-paper"
               >
                 Skip for now <span aria-hidden="true">→</span>
-              </button>
+              </button>}
             </div>
         </OnboardingCard>
       </div>

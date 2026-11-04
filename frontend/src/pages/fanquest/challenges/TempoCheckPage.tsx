@@ -73,8 +73,9 @@ export default function TempoCheckPage() {
   const guest = fan ? !fan.registered : false;
   const hint = !fan ? "" : fan.registered
     ? "Your guess is saved once. The real speed stays hidden until then."
-    : "Preview: you can watch the shots and try the puck. Create an account to lock in guesses.";
+    : "Preview: you can watch the shots and try the puck. Sign up or log in to lock in guesses.";
   const signUp = () => navigate(`/register?next=${encodeURIComponent("/challenges/tempo-check")}`);
+  const logIn = () => navigate(`/register?mode=login&next=${encodeURIComponent("/challenges/tempo-check")}`);
 
   const loadStandings = useCallback(async () => {
     try {
@@ -145,7 +146,7 @@ export default function TempoCheckPage() {
       await loadStandings();
     } catch (cause) {
       setError(errorText(cause, "Your guess could not be saved.", {
-        403: "Create an account to lock in your guess.",
+        403: "Sign up or log in to lock in your guess.",
         409: "You have already answered this shot.",
         422: `Your guess must be between ${round.question.scale.min} and ${round.question.scale.max} km/h.`,
       }));
@@ -207,9 +208,10 @@ export default function TempoCheckPage() {
                 <h3 className="display text-2xl sm:text-3xl">Ready for a round?</h3>
                 <HowToPlayButton game="Tempo Check" onClick={() => setIntroOpen(true)} />
               </div>
-              <p className="mt-3 max-w-md text-paper/75">Create an account to lock in guesses and score for {team} in the Fan Duel. Or just watch the shots first.</p>
+              <p className="mt-3 max-w-md text-paper/75">Sign up or log in to lock in guesses and score for {team} in the Fan Duel. Or just watch the shots first.</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
+                <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
                 <button type="button" onClick={() => void watchAsGuest()} disabled={busy} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10 disabled:opacity-60">{busy ? "Connecting …" : "Just watch"}</button>
               </div>
             </div> : round && scale ? <>
@@ -235,9 +237,10 @@ export default function TempoCheckPage() {
 
               {!resolution && guest && !locked ? <div className="mt-5 rounded-md border border-white/15 bg-white/5 p-5">
                 <p className="font-bold">Want to lock in {formatKmh(guess, scale.step)} km/h?</p>
-                <p className="mt-1 text-sm text-paper/75">Create an account to lock in your guess, score for {team} and see the real speed.</p>
+                <p className="mt-1 text-sm text-paper/75">Sign up or log in to lock in your guess, score for {team} and see the real speed.</p>
                 <div className="mt-4 flex flex-wrap gap-3">
                   <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
+                  <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
                   <button type="button" disabled={busy} onClick={() => setSkip((value) => value + 1)} className="min-h-12 rounded-md bg-white/10 px-5 font-bold hover:bg-white/15 disabled:opacity-60">Next shot</button>
                 </div>
               </div>
