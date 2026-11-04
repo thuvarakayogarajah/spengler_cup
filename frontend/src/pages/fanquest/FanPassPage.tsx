@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Navigate, useNavigate } from "react-router";
 import FanQuestLayout from "../../components/FanQuestLayout";
 import KnowledgeModeRing from "../../components/KnowledgeModeRing";
+import LogOutButton from "../../components/LogOutButton";
 import { CUP_LOGO, CUP_MASCOT, fanMascot, getFanTheme, readFanProfile } from "../../lib/fanProfile";
 import { PROFILE_SETTINGS_PATH, PROFILE_SETUP_PATH } from "../../lib/fanProfileNavigation";
 
@@ -21,7 +22,10 @@ export default function FanPassPage() {
           <h1 className="fanquest-page-title display mt-2">My Fan Pass</h1>
           <p className="mt-2 text-sm leading-relaxed text-paper/75">Your team, your hockey knowledge and your place in Fan Quest.</p>
         </div>
-        <button type="button" onClick={() => navigate(PROFILE_SETTINGS_PATH)} className="fanpass-secondary min-h-11 rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:bg-white/10">Profile settings</button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => navigate(PROFILE_SETTINGS_PATH)} className="fanpass-secondary min-h-11 rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:bg-white/10">Profile settings</button>
+          <LogOutButton className="min-h-11 rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:bg-white/10 disabled:opacity-60" />
+        </div>
       </div>
 
       <section className="fanpass-card fan-glass" aria-labelledby="fan-pass-nickname">
