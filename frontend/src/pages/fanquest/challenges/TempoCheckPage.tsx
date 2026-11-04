@@ -6,8 +6,8 @@ import { TOKEN_KEY, errorText, fetchFan, guestToken, logout, profileFromStorage,
 import { readFanProfile } from "../../../lib/fanProfile";
 import RoundClip from "./RoundClip";
 import PuckTrack from "./PuckTrack";
-import TempoIntro from "./TempoIntro";
-import "../../../components/InfoQuest.css";
+import { ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
+import { useChallengeIntro } from "./useChallengeIntro";
 import { formatKmh } from "./tempoFormat";
 
 type Scale = { min: number; max: number; step: number };
@@ -41,27 +41,8 @@ const TIERS = [
   { label: "Within 20 km/h", points: 4 },
   { label: "Further off", points: 0 },
 ];
-const CUP_MASCOT = "/images/mascots/cup_mascot3.png";
 // Hitsch's reaction by points: trophy, cheering, thumbs up, pointing at the next shot.
 const REACTION_POSE: Record<number, number> = { 10: 6, 7: 5, 4: 1, 0: 3 };
-const INTRO_SEEN_KEY = "hitsch-fan-quest.tempo-intro-seen";
-
-function introSeen(): boolean {
-  try { return localStorage.getItem(INTRO_SEEN_KEY) === "true"; } catch { return false; }
-}
-
-function markIntroSeen() {
-  try { localStorage.setItem(INTRO_SEEN_KEY, "true"); } catch { /* The intro just shows again next time. */ }
-}
-
-/** Reopens Hitsch's intro; it shows by itself on the first visit. */
-function HowToPlayButton({ onClick }: { onClick: () => void }) {
-  return <span className="info-quest tc-info">
-    <button type="button" onClick={onClick} className="info-quest-trigger" aria-label="How to play Tempo Check" title="How to play">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v6m0-10v.1" /></svg>
-    </button>
-  </span>;
-}
 const RATINGS: Record<number, string> = { 10: "Spot on!", 7: "Very close", 4: "Good eye", 0: "Missed" };
 
 /** Rounds to the step size without float leftovers such as 120.00000000000001. */
@@ -84,7 +65,7 @@ export default function TempoCheckPage() {
   const [guess, setGuess] = useState(120);
   const [resolution, setResolution] = useState<Resolution | null>(null);
   const [watched, setWatched] = useState(false);
-  const [introOpen, setIntroOpen] = useState(() => !introSeen());
+  const [introOpen, setIntroOpen] = useChallengeIntro("tempo");
   const [standings, setStandings] = useState<TeamStanding[]>([]);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -174,11 +155,6 @@ export default function TempoCheckPage() {
     }
   }
 
-  function closeIntro() {
-    markIntroSeen();
-    setIntroOpen(false);
-  }
-
   async function endSession() {
     await logout();
     setFan(null); setRound(null); setResolution(null); setError(""); setSkip(0);
@@ -207,20 +183,31 @@ export default function TempoCheckPage() {
             <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-5xl"><span>Tempo</span>{" "}<FillText outline>Check.</FillText></h2>
             <p className="mt-2 text-base text-paper/75">Watch the shot. Slide the puck to your guess.</p>
           </div>
-          <div className="fan-glass flex items-center gap-2 rounded-md border border-white/15 bg-[var(--surface)] px-3 py-2">
-            <img src={`/images/logos/${teamId}_logo.png`} alt="" className="h-9 w-9 shrink-0 object-contain" />
-            <div className="min-w-0"><p className="text-xs text-paper/75">Playing for</p><p className="text-sm font-bold">{team}</p></div>
-          </div>
+          <PlayingFor teamId={teamId} team={team} />
         </div>
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(290px,.8fr)]">
           <section className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
-            {introOpen ? <TempoIntro teamId={teamId} team={team} level={level} busy={false} onStart={closeIntro} />
+            {introOpen ? <ChallengeIntro
+              teamId={teamId}
+              pose={4}
+              poseAlt="Hitsch skating with a puck"
+              lead="The tracking system measured the speed of every shot in the game. Can you guess it just by watching? Show me your eye for speed."
+              steps={[
+                { title: "Watch the shot", text: "A real shot from the 2025 Spengler Cup, without the speed." },
+                { title: "Slide the puck", text: "Drag the puck along the ice to the speed you think it had." },
+                { title: "Lock it in", text: `The closer you are, the more points for ${team}. Spot on within 5 km/h is worth 10.` },
+              ]}
+              note={level === "expert"
+                ? "Expert mode: you guess to 0.1 km/h, and afterwards you'll see how the shot compares with the fastest one of the game."
+                : "Beginner mode: you move in 10 km/h steps, and a red flag on the ice shows a car at 80 km/h for comparison."}
+              onStart={() => setIntroOpen(false)}
+            />
             : fan === undefined ? <p className="py-10 text-paper/75">Loading …</p>
             : fan === null ? <div className="py-10">
               <div className="flex items-start justify-between gap-4">
                 <h3 className="display text-2xl sm:text-3xl">Ready for a round?</h3>
-                <HowToPlayButton onClick={() => setIntroOpen(true)} />
+                <HowToPlayButton game="Tempo Check" onClick={() => setIntroOpen(true)} />
               </div>
               <p className="mt-3 max-w-md text-paper/75">Create an account to lock in guesses and score for {team} in the Fan Duel. Or just watch the shots first.</p>
               <div className="mt-6 flex flex-wrap gap-3">
@@ -230,7 +217,7 @@ export default function TempoCheckPage() {
             </div> : round && scale ? <>
               <div className="flex items-start justify-between gap-4">
                 <h3 className="display text-2xl sm:text-3xl">How fast was the shot?</h3>
-                <HowToPlayButton onClick={() => setIntroOpen(true)} />
+                <HowToPlayButton game="Tempo Check" onClick={() => setIntroOpen(true)} />
               </div>
               <p className="mt-2 text-sm text-paper/70">{[round.period ? `Period ${round.period}` : null, round.question.shooting_team ? `${round.question.shooting_team} shooting` : null, level === "expert" ? "Expert · 0.1 km/h steps" : "Beginner · 10 km/h steps"].filter(Boolean).join(" · ")}</p>
               {round.question.has_clip && <RoundClip key={`clip-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/clip`} token={token} label="Game scene with the shot, without its speed" withSound={false} onEnded={() => setWatched(true)} />}
@@ -279,40 +266,18 @@ export default function TempoCheckPage() {
           </section>
 
           <div className="grid gap-5 lg:sticky lg:top-6">
-            <section aria-labelledby="tc-scoring" className="fan-glass overflow-hidden rounded-md border border-white/15 bg-[var(--surface)] p-5">
-              {resolution ? <div className="flex items-end justify-between gap-3">
-                <div>
-                  <h3 id="tc-scoring" className="display text-3xl">{RATINGS[resolution.points] ?? "Guessed"}</h3>
-                  <p className="mt-1 font-mono text-sm text-[var(--accent-soft)]">{resolution.points ? `+${resolution.points} points for ${team}` : "No points this time"}</p>
-                </div>
-                <img
-                  src={`/images/mascots/${teamId}_mascot${REACTION_POSE[resolution.points] ?? 3}.png`}
-                  onError={(event) => { const img = event.currentTarget; if (!img.src.endsWith(CUP_MASCOT)) img.src = CUP_MASCOT; }}
-                  alt=""
-                  className="tc-mascot -mb-5 h-28 w-auto shrink-0 object-contain"
-                />
-              </div> : <>
-                <h3 id="tc-scoring" className="text-lg font-extrabold">How points work</h3>
-                <p className="mt-1 text-sm text-paper/70">The closer your guess, the more you score for your team.</p>
-              </>}
-              <ol className="tc-tiers">
-                {TIERS.map((tier) => <li key={tier.label} className="tc-tier" data-hit={resolution?.points === tier.points || undefined}>
-                  <span>{tier.label}</span><span className="tc-tier-points">{tier.points} pts</span>
-                </li>)}
-              </ol>
+            <ScoringPanel
+              tiers={TIERS}
+              intro="The closer your guess, the more you score for your team."
+              result={resolution ? { points: resolution.points, rating: RATINGS[resolution.points] ?? "Guessed", pose: REACTION_POSE[resolution.points] ?? 3 } : undefined}
+              teamId={teamId}
+              team={team}
+            >
               {fastest && resolution && <p className="mt-4 border-t border-white/10 pt-4 text-sm text-paper/75">
                 Fastest shot of the game: <strong className="text-paper">{fastest.speed_kmh} km/h</strong>{fastest.shooter ? ` by ${fastest.shooter}` : ""}. This one reached {fastestShare} % of it.
               </p>}
-            </section>
-
-            <section aria-labelledby="tc-standings" className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-5">
-              <h3 id="tc-standings" className="text-lg font-extrabold">Fan Duel</h3>
-              <p className="mt-1 text-sm text-paper/70">Average points per fan and team.</p>
-              {standings.length ? <ol className="mt-4 space-y-1">{standings.map((row, index) => <li key={row.team} className="flex items-center justify-between gap-3 rounded-md px-3 py-2.5 text-sm odd:bg-white/5">
-                <span className="min-w-0 truncate font-bold"><span className="mr-2 font-mono text-[var(--accent)]">{index + 1}</span>{row.team}</span>
-                <span className="whitespace-nowrap font-mono text-paper/75">{Number(row.avg_points).toFixed(1)} pts · {row.participants} fans</span>
-              </li>)}</ol> : <p className="mt-4 text-sm text-paper/75">No answers yet. Yours could be the first.</p>}
-            </section>
+            </ScoringPanel>
+            <FanDuelPanel standings={standings} />
           </div>
         </div>
         {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
