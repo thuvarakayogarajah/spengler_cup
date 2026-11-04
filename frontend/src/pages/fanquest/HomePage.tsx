@@ -95,6 +95,7 @@ export default function HomePage() {
   const theme = getFanTheme(selectedTeam);
 
   const openRegistration = () => navigate("/onboarding/nickname");
+  const openLogin = () => navigate("/register?mode=login");
 
   return (
     <FanQuestLayout profile={profile} pageId="home">
@@ -261,7 +262,7 @@ export default function HomePage() {
                 </p>
                 <button
                   type="button"
-                  onClick={openRegistration}
+                  onClick={openLogin}
                   className="mt-5 min-h-11 rounded-full bg-[var(--accent-soft)] px-6 text-sm font-extrabold text-ink hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
                 >
                   Log in

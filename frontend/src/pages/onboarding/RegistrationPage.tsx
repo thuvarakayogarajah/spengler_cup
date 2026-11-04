@@ -89,9 +89,12 @@ export default function RegistrationPage() {
   const [searchParams] = useSearchParams();
   // Only same-site paths, so the link cannot send fans elsewhere after they sign in.
   const nextParam = searchParams.get("next") ?? "";
-  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/onboarding/confirm";
+  // "?mode=login" opens the login form directly, e.g. from the Log in button on Home.
+  const initialMode = searchParams.get("mode") === "login" ? "login" : "register";
+  const fallbackNext = initialMode === "login" ? "/home" : "/onboarding/confirm";
+  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : fallbackNext;
 
-  const [mode, setMode] = useState<"register" | "login">("register");
+  const [mode, setMode] = useState<"register" | "login">(initialMode);
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
