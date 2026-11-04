@@ -178,7 +178,8 @@ Der Ablauf: `POST /api/v1/fans` erzeugt eine Sitzung und gibt einmalig ein Token
 zurück. Dieses Token bei Folgeaufrufen als `X-Fan-Token` senden. Danach
 `GET /api/v1/rounds/next?game_code=K1` laden, mit
 `POST /api/v1/rounds/{round_id}/answers` und Body `{"answer":{"is_goal":true}}`
-antworten und die zurückgegebene Auflösung anzeigen. Für K1 gibt es 10 Punkte
+(Neulinge) bzw. `{"answer":{"shot_result":"Saved"}}` mit `Goal`, `Saved`, `Blocked`
+oder `Missed` (Experten) antworten und die zurückgegebene Auflösung anzeigen. Für K1 gibt es 10 Punkte
 für richtig und 2 fürs Mitmachen. `GET /api/v1/leaderboard/teams` liefert die
 Teamwertung, `/api/v1/leaderboard/teams/{team}/top` die Top 20 des Teams.
 

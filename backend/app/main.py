@@ -90,6 +90,23 @@ def tempo_points(deviation_kmh: float) -> int:
     return TEMPO_MISS_POINTS
 
 
+# K1: beginners call goal or no goal; experts call the exact outcome (ShotResult in the pipeline).
+K1_OUTCOMES = ("Goal", "Saved", "Blocked", "Missed")
+
+
+def _k1_correct(answer: dict[str, Any], solution: dict[str, Any], level: str) -> bool:
+    if level == "expert":
+        outcome = answer.get("shot_result")
+        if set(answer) != {"shot_result"} or outcome not in K1_OUTCOMES:
+            raise HTTPException(
+                status_code=422, detail=f"Answer must be one of: {', '.join(K1_OUTCOMES)}"
+            )
+        return outcome == solution["shot_result"]
+    if set(answer) != {"is_goal"} or not isinstance(answer["is_goal"], bool):
+        raise HTTPException(status_code=422, detail='Answer must be {"is_goal": true|false}')
+    return answer["is_goal"] == solution["is_goal"]
+
+
 def _tempo_guess(answer: dict[str, Any], question: dict[str, Any]) -> float:
     guess = answer.get("speed_kmh")
     scale = question["scale"]
@@ -206,12 +223,12 @@ def submit_answer(
                 deviation = round(abs(guess - solution["shot_speed_kmh"]), 1)
                 points = tempo_points(deviation)
                 correct = points == TEMPO_POINTS[0][1]
+            elif round_row["game_code"] == "K1":
+                correct = _k1_correct(payload.answer, solution, round_row["level"])
+                points = 10 if correct else 2
             else:
-                # K1 accepts {"is_goal": true|false}; other games can use exact JSON answers.
-                expected = (
-                    {"is_goal": solution["is_goal"]} if "is_goal" in payload.answer else solution
-                )
-                correct = payload.answer == expected
+                # Other games can use exact JSON answers.
+                correct = payload.answer == solution
                 points = 10 if correct else 2
             connection.execute(
                 text("""
