@@ -2,7 +2,11 @@ import OnboardingCard from "../../components/OnboardingCard";
 import OnboardingProgress from "../../components/OnboardingProgress";
 import TopBar from "../../components/TopBar";
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
+import { login, register } from "../../lib/fanApi";
+
+// Matches MIN_PASSWORD_LENGTH in backend/app/auth.py.
+const MIN_PASSWORD_LENGTH = 10;
 
 function MailIcon() {
   return (
@@ -82,7 +86,13 @@ function CheckIcon() {
 
 export default function RegistrationPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  // Only same-site paths, so the link cannot send fans elsewhere after they sign in.
+  const nextParam = searchParams.get("next") ?? "";
+  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/onboarding/confirm";
 
+  const [mode, setMode] = useState<"register" | "login">("register");
+  const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -90,11 +100,8 @@ export default function RegistrationPage() {
 
   const [error, setError] = useState("");
   const [legalNotice, setLegalNotice] = useState("");
-  const [demoComplete, setDemoComplete] = useState(
-    () => localStorage.getItem("hitsch-fan-quest.registration-choice") === "demo-completed"
-  );
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
 
@@ -105,22 +112,26 @@ export default function RegistrationPage() {
       return;
     }
 
-    if (password.length < 8) {
-      setError("Password must contain at least 8 characters.");
+    if (mode === "register" && password.length < MIN_PASSWORD_LENGTH) {
+      setError(`Password must contain at least ${MIN_PASSWORD_LENGTH} characters.`);
       return;
     }
 
-    if (!acceptedTerms) {
+    if (mode === "register" && !acceptedTerms) {
       setError("Please acknowledge the terms to continue.");
       return;
     }
 
-    // Frontend demo only:
-    // Do not save or send credentials.
-    setEmail("");
-    setPassword("");
-    localStorage.setItem("hitsch-fan-quest.registration-choice", "demo-completed");
-    setDemoComplete(true);
+    setBusy(true);
+    try {
+      if (mode === "register") await register(email.trim(), password);
+      else await login(email.trim(), password);
+      navigate(next);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   function handleSkip() {
@@ -144,46 +155,23 @@ export default function RegistrationPage() {
             {/* Heading */}
             <div className="registration-heading mb-3 text-center">
               <h1 className="display text-3xl sm:text-4xl">
-                Create your account
+                {mode === "register" ? "Create your account" : "Welcome back"}
               </h1>
 
               <p className="mx-auto mt-1 max-w-sm text-sm leading-snug text-ink/60">
-                Register now or skip this step and sign up later.
+                {mode === "register"
+                  ? "Register now or skip this step and sign up later."
+                  : "Log in to keep playing and collecting points."}
               </p>
+
+              <button
+                type="button"
+                onClick={() => { setMode(mode === "register" ? "login" : "register"); setError(""); }}
+                className="mt-2 text-sm font-semibold text-blue underline underline-offset-2"
+              >
+                {mode === "register" ? "Already have an account? Log in" : "New here? Create an account"}
+              </button>
             </div>
-
-            {demoComplete ? (
-
-              /* Frontend-only completion state */
-              <div className="flex flex-col items-center gap-5 text-center">
-
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-paper text-blue">
-                  <CheckIcon />
-                </div>
-
-                <h2 className="display text-2xl">
-                  Demo registration complete
-                </h2>
-
-                <p className="text-sm leading-snug text-ink/60">
-                  This was a frontend demonstration.
-                  No real account was created and no
-                  credentials were stored or sent.
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => navigate("/onboarding/confirm")}
-                  className="flex min-h-11 w-full items-center justify-center gap-3 rounded-md bg-volt px-6 py-2.5 text-base font-extrabold text-ink transition-colors hover:bg-volt-2"
-                >
-                  Continue to profile confirmation
-                  <span aria-hidden="true" className="text-xl">
-                    →
-                  </span>
-                </button>
-              </div>
-
-            ) : (
 
               <form onSubmit={handleSubmit} noValidate>
 
@@ -244,8 +232,8 @@ export default function RegistrationPage() {
                         setError("");
                       }}
                       placeholder="Password"
-                      minLength={8}
-                      autoComplete="new-password"
+                      minLength={mode === "register" ? MIN_PASSWORD_LENGTH : undefined}
+                      autoComplete={mode === "register" ? "new-password" : "current-password"}
                       required
                       className="min-w-0 flex-1 bg-transparent py-2.5 text-base text-ink outline-none placeholder:text-paper/75"
                     />
@@ -265,14 +253,15 @@ export default function RegistrationPage() {
                     </button>
                   </div>
 
-                  <p className="mt-2 text-xs text-ink/60">
-                    Demo only: use a made-up password,
-                    never your real password.
-                  </p>
+                  {mode === "register" && (
+                    <p className="mt-2 text-xs text-ink/60">
+                      At least {MIN_PASSWORD_LENGTH} characters.
+                    </p>
+                  )}
                 </div>
 
                 {/* Terms checkbox */}
-                <div className="mb-3 flex items-start gap-3">
+                {mode === "register" && <div className="mb-3 flex items-start gap-3">
 
                   <input
                     id="registration-terms"
@@ -319,7 +308,7 @@ export default function RegistrationPage() {
 
                     {" "}placeholders for this demo.
                   </label>
-                </div>
+                </div>}
 
                 {/* Legal placeholder notice */}
                 {legalNotice && (
@@ -344,9 +333,10 @@ export default function RegistrationPage() {
                 {/* Main CTA */}
                 <button
                   type="submit"
+                  disabled={busy}
                   className="flex min-h-11 w-full items-center justify-center gap-3 rounded-md bg-volt px-6 py-2.5 text-base font-extrabold text-ink transition-colors duration-200 hover:bg-volt-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-volt"
                 >
-                  Create account & play
+                  {busy ? "One moment …" : mode === "register" ? "Create account & play" : "Log in & play"}
                   <span aria-hidden="true" className="text-xl">
                     →
                   </span>
@@ -365,15 +355,14 @@ export default function RegistrationPage() {
                     </p>
 
                     <p className="mt-1 text-sm leading-snug text-ink/60">
-                      In the full version, an account will
-                      let you play challenges, collect
-                      points and contribute to your team.
+                      An account lets you answer challenges,
+                      collect points and contribute to your
+                      team. Without one you can only watch.
                     </p>
                   </div>
 
                 </div>
               </form>
-            )}
 
             <div className="onboarding-navigation flex items-center justify-between gap-4">
               <button
@@ -384,15 +373,13 @@ export default function RegistrationPage() {
                 <span aria-hidden="true">←</span>
                 Back
               </button>
-              {!demoComplete && (
-                <button
-                  type="button"
-                  onClick={handleSkip}
-                  className="min-h-11 rounded-md px-3 font-semibold text-blue hover:bg-paper"
-                >
-                  Skip for now <span aria-hidden="true">→</span>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={handleSkip}
+                className="min-h-11 rounded-md px-3 font-semibold text-blue hover:bg-paper"
+              >
+                Skip for now <span aria-hidden="true">→</span>
+              </button>
             </div>
         </OnboardingCard>
       </div>
