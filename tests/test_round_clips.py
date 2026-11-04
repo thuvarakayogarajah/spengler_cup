@@ -55,6 +55,8 @@ def setup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[tuple[Tes
                 {"id": 2, "level": "expert", "solution": json.dumps(clip)},
                 {"id": 3, "level": "beginner", "solution": json.dumps({"is_goal": True})},
                 {"id": 4, "level": "beginner", "solution": json.dumps({"clip_scene": "../secret"})},
+                {"id": 5, "level": "beginner",
+                 "solution": json.dumps(clip | {"question_clip": "aufloesung"})},
             ],
         )
     app.dependency_overrides[get_engine] = lambda: engine
@@ -85,6 +87,13 @@ def test_reveal_requires_an_answer(setup) -> None:
     with engine.begin() as connection:
         connection.execute(text("INSERT INTO answers VALUES (1, 1)"))
     response = client.get("/api/v1/rounds/1/reveal")
+    assert response.status_code == 200
+    assert response.content == REVEAL_BYTES
+
+
+def test_k2_question_clip_shows_the_whole_shot(setup) -> None:
+    client, _ = setup
+    response = client.get("/api/v1/rounds/5/clip")
     assert response.status_code == 200
     assert response.content == REVEAL_BYTES
 

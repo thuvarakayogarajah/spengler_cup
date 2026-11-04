@@ -186,6 +186,15 @@ Die K1-Runden müssen vorher aus den bereinigten Szenen erzeugt und in die
 Datenbank geschrieben werden. Das bestehende `build_k1_rounds(engine)` erledigt
 diesen Teil; die API lädt selbst keine Rohdaten.
 
+K2 „Tempo-Check“ funktioniert gleich: `build_k2_rounds(engine)` aus
+`spengler_pipeline.games.tempo_check` erzeugt die Runden aus denselben Clips.
+Szenen ohne `shot_speed_kmh` oder mit Tempo ausserhalb der Skala (60–180 km/h)
+fallen weg; das Protokoll zeigt, wie viele es sind. Antwort:
+`{"answer":{"speed_kmh":120}}`. Punkte nach Abweichung: bis 5 km/h 10, bis 10
+km/h 7, bis 20 km/h 4, sonst 0. Neulinge bekommen eine Skala in
+10er-Schritten und einen Vergleichswert, Experten 0,1er-Schritte und nach der
+Auflösung das Tempo des schnellsten Schusses im Spiel.
+
 ### Match Replay
 
 Abschnitt 6 von `src/spengler_pipeline/db/schema.sql` enthält die Replay-Tabellen

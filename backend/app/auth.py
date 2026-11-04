@@ -128,7 +128,7 @@ def current_fan(
             ).mappings().first()
             if fan:
                 return dict(fan)
-    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Nicht angemeldet")
+    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not signed in")
 
 
 class Credentials(BaseModel):
@@ -147,9 +147,9 @@ def register(
     email = payload.email.strip().lower()
     password = payload.password.get_secret_value()
     if "@" not in email:
-        raise HTTPException(status_code=422, detail="Ungültige E-Mail")
+        raise HTTPException(status_code=422, detail="Invalid email address")
     if len(password) < MIN_PASSWORD_LENGTH:
-        raise HTTPException(status_code=422, detail=f"Passwort braucht mindestens {MIN_PASSWORD_LENGTH} Zeichen")
+        raise HTTPException(status_code=422, detail=f"Password needs at least {MIN_PASSWORD_LENGTH} characters")
 
     try:
         with engine.begin() as connection:
@@ -169,10 +169,10 @@ def register(
                 },
             ).rowcount
             if updated == 0:
-                raise HTTPException(status_code=409, detail="Dieser Fan hat bereits einen Account")
+                raise HTTPException(status_code=409, detail="This fan already has an account")
             _start_session(connection, response, fan["fan_id"])
     except IntegrityError as exc:
-        raise HTTPException(status_code=409, detail="E-Mail ist bereits registriert") from exc
+        raise HTTPException(status_code=409, detail="Email address is already registered") from exc
     return {"ok": True}
 
 
@@ -195,7 +195,7 @@ def login(
     ):
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Zu viele Fehlversuche. Bitte später erneut versuchen.",
+            detail="Too many failed attempts. Please try again later.",
             headers={"Retry-After": str(LOGIN_WINDOW_SECONDS)},
         )
 
@@ -210,7 +210,7 @@ def login(
         if not password_hash.verify(password, stored_hash) or fan is None:
             failed_logins.add(email_key)
             failed_logins.add(ip_key)
-            raise HTTPException(status_code=401, detail="E-Mail oder Passwort falsch")
+            raise HTTPException(status_code=401, detail="Wrong email address or password")
 
         failed_logins.clear(email_key)
         _start_session(connection, response, fan["fan_id"])
