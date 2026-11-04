@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from "react-router";
 import { getFanTheme, type FanProfile } from "../lib/fanProfile";
 import { fanProfileDestination } from "../lib/fanProfileNavigation";
 import FanQuestNavigation from "./FanQuestNavigation";
+import AccountButton from "./AccountButton";
 
 export default function FanQuestSidebar({ profile }: { profile: FanProfile }) {
   const navigate = useNavigate();
@@ -27,6 +28,7 @@ export default function FanQuestSidebar({ profile }: { profile: FanProfile }) {
       <button type="button" aria-current={isPass ? "page" : undefined} onClick={() => navigate(destination)} className="arrow-link mt-3 min-h-11 w-full justify-center rounded-full bg-[var(--accent)] px-3 py-2 text-xs text-ink hover:bg-[var(--accent-hover)]">
         {profile.hasProfile ? "My Fan Pass" : "Set up your profile"} <span aria-hidden="true">→</span>
       </button>
+      <AccountButton className="mt-2 min-h-11 w-full rounded-full px-3 py-2 text-xs font-bold text-paper/75 hover:bg-white/10 hover:text-paper disabled:opacity-60" />
     </div>
   </aside>;
 }
