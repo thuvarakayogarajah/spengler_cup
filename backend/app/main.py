@@ -24,7 +24,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
 
-from .auth import current_fan
+from .auth import current_fan, registered_fan
 from .auth import router as auth_router
 from .database import get_engine
 
@@ -102,6 +102,7 @@ def create_fan(payload: FanCreate, engine: Engine = Depends(get_engine)) -> dict
 @app.get("/api/v1/rounds/next")
 def next_round(
     game_code: str = "K1",
+    skip: int = Query(default=0, ge=0),
     fan: dict[str, Any] = Depends(current_fan),
     engine: Engine = Depends(get_engine),
 ) -> dict[str, Any]:
@@ -116,10 +117,18 @@ def next_round(
                       SELECT 1 FROM answers a
                       WHERE a.fan_id = :fan_id AND a.round_id = r.round_id
                   )
-                ORDER BY r.round_id
-                LIMIT 1
+                -- Shuffled per fan: fans see the scenes in different orders, but a reload
+                -- keeps the same next scene instead of drawing a new one.
+                ORDER BY md5(CAST(r.round_id AS text) || ':' || CAST(:fan_id AS text))
+                LIMIT 1 OFFSET :skip
             """),
-            {"game_code": game_code, "level": fan["level"], "fan_id": fan["fan_id"]},
+            # Guests never answer, so they page through the scenes; fans must answer to move on.
+            {
+                "game_code": game_code,
+                "level": fan["level"],
+                "fan_id": fan["fan_id"],
+                "skip": 0 if fan.get("registered") else skip,
+            },
         ).mappings().first()
     if row is None:
         raise HTTPException(status_code=404, detail="Keine offene Runde verfügbar")
@@ -133,7 +142,7 @@ def next_round(
 def submit_answer(
     round_id: int,
     payload: AnswerCreate,
-    fan: dict[str, Any] = Depends(current_fan),
+    fan: dict[str, Any] = Depends(registered_fan),
     engine: Engine = Depends(get_engine),
 ) -> dict[str, Any]:
     try:
@@ -229,7 +238,7 @@ def round_clip(
 @app.get("/api/v1/rounds/{round_id}/reveal", response_class=FileResponse)
 def round_reveal(
     round_id: int,
-    fan: dict[str, Any] = Depends(current_fan),
+    fan: dict[str, Any] = Depends(registered_fan),
     engine: Engine = Depends(get_engine),
 ) -> FileResponse:
     """Auflösungs-Clip: erst, nachdem der Fan diese Runde beantwortet hat."""

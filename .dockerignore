@@ -18,6 +18,8 @@ reports/
 *.xlsx
 *.sqlite
 *.mp4
+# Exception: the selected K1 clips are needed in the image (Dockerfile.web)
+!assets/clips/*.mp4
 **/*.csv
 **/*.parquet
 **/*.xlsx
