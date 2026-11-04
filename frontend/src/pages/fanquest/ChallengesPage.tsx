@@ -13,7 +13,7 @@ const CHALLENGE_CUP_MASCOT = "/images/mascots/cup_mascot3.png";
 // No real match clock, account verification, or points calculation is implemented here.
 
 type MatchPhase = "playing" | "short_break" | "intermission" | "finished";
-type ChallengeId = "goal" | "period" | "duel";
+type ChallengeId = "goal" | "tempo" | "period" | "duel";
 type ChallengeStatus = "available" | "upcoming" | "closed" | "completed" | "practice";
 type IconName =
   | "home" | "trophy" | "chart" | "users" | "brain" | "info" | "bell"
@@ -50,6 +50,17 @@ const CHALLENGES: {
     detail: "A shot scene is displayed on an ice rink. Choose Goal or No Goal, then discover the result and why the moment mattered.",
   },
   {
+    id: "tempo",
+    title: "Tempo Check",
+    kicker: "QUICK CHALLENGE",
+    summary: "Watch a shot. Guess how fast the puck flew.",
+    icon: "bolt",
+    unlock: "short_break",
+    when: "Short breaks",
+    duration: "30–90 sec concept",
+    detail: "A shot is shown without its speed. Set your guess on a slider from 60 to 180 km/h, then see the real speed. The closer you are, the more points you earn.",
+  },
+  {
     id: "period",
     title: "Period Quiz",
     kicker: "INTERMISSION QUIZ",
@@ -72,6 +83,16 @@ const CHALLENGES: {
     detail: "A set of shot predictions contributes to a team competition. In the full product, a server will validate answers and calculate fair team results.",
   },
 ];
+
+// Challenges with a real game page; the others only have a preview.
+const GAME_ROUTES: Partial<Record<ChallengeId, string>> = {
+  goal: "/challenges/goal-or-not",
+  tempo: "/challenges/tempo-check",
+};
+
+function challengeRoute(id: ChallengeId): string {
+  return GAME_ROUTES[id] ?? `/challenges/${id}`;
+}
 
 function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
   const artwork: Record<IconName, ReactNode> = {
@@ -138,7 +159,7 @@ export default function ChallengesPage() {
       title: next === "short_break" ? "Short break · Quick challenge open" : "Intermission · Quizzes open",
       items: available.map((item) => ({
         id: item.id, title: item.title, description: item.kicker,
-        to: item.id === "goal" ? "/challenges/goal-or-not" : `/challenges/${item.id}`,
+        to: challengeRoute(item.id),
         phase: next,
       })),
     }));
@@ -225,7 +246,7 @@ export default function ChallengesPage() {
                 <h3 id="challenge-list-heading" className="text-xl font-extrabold">Choose a challenge</h3>
                 <p className="mt-1 text-sm text-paper/75">Choose a challenge to open its page.</p>
               </div>
-              <span className="text-sm font-semibold text-[var(--accent-soft)]">3 CORE GAMES</span>
+              <span className="text-sm font-semibold text-[var(--accent-soft)]">4 CORE GAMES</span>
             </div>
             <div className="fanquest-challenge-grid grid grid-cols-3 gap-2 sm:gap-4">
               {CHALLENGES.map((challenge) => {
@@ -235,7 +256,7 @@ export default function ChallengesPage() {
                   <button
                     key={challenge.id}
                     type="button"
-                    onClick={() => navigate(challenge.id === "goal" ? "/challenges/goal-or-not" : `/challenges/${challenge.id}`)}
+                    onClick={() => navigate(challengeRoute(challenge.id))}
                     className={`fan-glass fanquest-challenge-card group flex min-h-[245px] min-w-0 flex-col rounded-md border p-2 text-left [overflow-wrap:anywhere] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper sm:rounded-md sm:p-5 border-white/15 bg-[var(--surface)] hover:border-white/40`}
                   >
                     <div className="flex flex-col items-start justify-between gap-2 lg:flex-row">
@@ -276,16 +297,17 @@ export default function ChallengesPage() {
                 <span className="rounded-md bg-white/10 px-3 py-2">Your view: {profile.level === "expert" ? "Expert" : "Beginner"}</span>
               </div>
               <div className="mt-5 rounded-md bg-black/15 px-4 py-3 text-base text-paper/75">
-                {selectedChallenge.id === "goal"
-                  ? "Explore the Goal or Not? replay demo. Example points are saved on this device only."
+                {GAME_ROUTES[selectedChallenge.id]
+                  ? `Play ${selectedChallenge.title} with real 2025 shot scenes. Points are checked by the server and count for your team.`
                   : "The complete game with real 2025 event-based questions and points will be connected in the next development step."}
               </div>
               {(getStatus(selectedChallenge.id, selectedChallenge.unlock) === "available" || getStatus(selectedChallenge.id, selectedChallenge.unlock) === "practice") && (
                 <button
                   type="button"
                   onClick={() => {
-                    if (selectedChallenge.id === "goal") {
-                      navigate("/challenges/goal-or-not");
+                    const route = GAME_ROUTES[selectedChallenge.id];
+                    if (route) {
+                      navigate(route);
                       return;
                     }
                     setCompleted((ids) => ids.includes(selectedChallenge.id) ? ids : [...ids, selectedChallenge.id]);
@@ -293,8 +315,8 @@ export default function ChallengesPage() {
                   }}
                   className="mt-4 inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-5 py-3 text-base font-extrabold text-ink hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
                 >
-                  <Icon name={selectedChallenge.id === "goal" ? "arrow" : "check"} size={18} />
-                  {selectedChallenge.id === "goal" ? "Start Goal or Not?" : "Simulate completed round"}
+                  <Icon name={GAME_ROUTES[selectedChallenge.id] ? "arrow" : "check"} size={18} />
+                  {GAME_ROUTES[selectedChallenge.id] ? `Start ${selectedChallenge.title}` : "Simulate completed round"}
                 </button>
               )}
               {getStatus(selectedChallenge.id, selectedChallenge.unlock) === "upcoming" && (
@@ -310,7 +332,7 @@ export default function ChallengesPage() {
           {!selectedChallenge && <section className="fan-glass mt-7 rounded-md border border-white/10 bg-[var(--surface)] px-5 py-4">
             <p className="text-base font-extrabold">More game ideas — later</p>
             <div className="mt-3 flex flex-wrap gap-2 text-sm font-semibold text-paper/75">
-              {['Tempo Check', 'Rule Blitz', 'Danger Ranking'].map((name) => <span key={name} className="rounded-full border border-white/20 bg-white/5 px-3 py-2">{name} · planned</span>)}
+              {['Rule Blitz', 'Danger Ranking'].map((name) => <span key={name} className="rounded-full border border-white/20 bg-white/5 px-3 py-2">{name} · planned</span>)}
             </div>
           </section>}
         </div>

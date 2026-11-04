@@ -14,7 +14,7 @@ from sqlalchemy.engine import Engine
 def get_engine() -> Engine:
     database_url = os.getenv("DATABASE_URL")
     if not database_url:
-        raise HTTPException(status_code=503, detail="DATABASE_URL ist nicht konfiguriert")
+        raise HTTPException(status_code=503, detail="DATABASE_URL is not configured")
     # Hoster (z.B. Render) liefern "postgresql://…"; SQLAlchemy braucht den psycopg-Treiber.
     if database_url.startswith(("postgres://", "postgresql://")):
         database_url = "postgresql+psycopg://" + database_url.split("://", 1)[1]

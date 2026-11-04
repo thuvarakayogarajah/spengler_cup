@@ -10,6 +10,7 @@ import RegistrationPage from "./pages/onboarding/RegistrationPage";
 import HomePage from "./pages/fanquest/HomePage";
 import ChallengesPage from "./pages/fanquest/ChallengesPage";
 import ConnectedGoalOrNotPage from "./pages/fanquest/challenges/ConnectedGoalOrNotPage";
+import TempoCheckPage from "./pages/fanquest/challenges/TempoCheckPage";
 import LeaderboardPage from "./pages/fanquest/LeaderboardPage";
 import MyTeamPage from "./pages/fanquest/MyTeamPage";
 import KnowledgeLevelPage from "./pages/fanquest/KnowledgeLevelPage";
@@ -52,6 +53,7 @@ function App() {
         <Route path="/schedule" element={<SchedulePage />} />
         <Route path="/challenges" element={<ChallengesPage />} />
         <Route path="/challenges/goal-or-not" element={<ConnectedGoalOrNotPage />} />
+        <Route path="/challenges/tempo-check" element={<TempoCheckPage />} />
         <Route path="/challenges/:challengeId" element={<ChallengesPage />} />
       </Routes>
     </BrowserRouter>

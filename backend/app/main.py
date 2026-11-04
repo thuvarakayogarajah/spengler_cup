@@ -63,7 +63,7 @@ async def reject_cross_site_writes(
         origin = request.headers.get("origin")
         if origin is not None and not _is_trusted_origin(origin, request):
             return JSONResponse(
-                status_code=403, content={"detail": "Fremde Herkunft nicht erlaubt"}
+                status_code=403, content={"detail": "Cross-origin request not allowed"}
             )
     return await call_next(request)
 
@@ -76,6 +76,35 @@ class FanCreate(BaseModel):
 
 class AnswerCreate(BaseModel):
     answer: dict[str, Any]
+
+
+# K2: points by deviation in km/h, the same for beginners and experts. Further off: no points.
+TEMPO_POINTS = ((5, 10), (10, 7), (20, 4))
+TEMPO_MISS_POINTS = 0
+
+
+def tempo_points(deviation_kmh: float) -> int:
+    for max_deviation, points in TEMPO_POINTS:
+        if deviation_kmh <= max_deviation:
+            return points
+    return TEMPO_MISS_POINTS
+
+
+def _tempo_guess(answer: dict[str, Any], question: dict[str, Any]) -> float:
+    guess = answer.get("speed_kmh")
+    scale = question["scale"]
+    # bool is an int in Python and would otherwise count as a valid guess.
+    if (
+        set(answer) != {"speed_kmh"}
+        or isinstance(guess, bool)
+        or not isinstance(guess, int | float)
+        or not scale["min"] <= guess <= scale["max"]
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail=f"Guess must be between {scale['min']} and {scale['max']} km/h",
+        )
+    return float(guess)
 
 
 @app.get("/health")
@@ -131,7 +160,7 @@ def next_round(
             },
         ).mappings().first()
     if row is None:
-        raise HTTPException(status_code=404, detail="Keine offene Runde verfügbar")
+        raise HTTPException(status_code=404, detail="No open round available")
     result = dict(row)
     if isinstance(result["question"], str):
         result["question"] = json.loads(result["question"])
@@ -149,29 +178,41 @@ def submit_answer(
         with engine.begin() as connection:
             round_row = connection.execute(
                 text("""
-                    SELECT solution, level, closes_at
+                    SELECT game_code, question, solution, level, closes_at
                     FROM rounds WHERE round_id = :round_id FOR UPDATE
                 """),
                 {"round_id": round_id},
             ).mappings().first()
             if round_row is None:
-                raise HTTPException(status_code=404, detail="Runde nicht gefunden")
+                raise HTTPException(status_code=404, detail="Round not found")
             if round_row["level"] != fan["level"]:
-                raise HTTPException(status_code=403, detail="Runde passt nicht zum Fan-Level")
+                raise HTTPException(status_code=403, detail="Round does not match the fan's level")
             if round_row["closes_at"] is not None:
                 still_open = connection.execute(
                     text("SELECT :closes_at > now()"), {"closes_at": round_row["closes_at"]}
                 ).scalar_one()
                 if not still_open:
-                    raise HTTPException(status_code=409, detail="Antwortfrist abgelaufen")
+                    raise HTTPException(status_code=409, detail="Answer deadline has passed")
 
             solution = round_row["solution"]
             if isinstance(solution, str):
                 solution = json.loads(solution)
-            # K1 accepts {"is_goal": true|false}; other games can use exact JSON answers.
-            expected = {"is_goal": solution["is_goal"]} if "is_goal" in payload.answer else solution
-            correct = payload.answer == expected
-            points = 10 if correct else 2
+            deviation = None
+            if round_row["game_code"] == "K2":
+                question = round_row["question"]
+                if isinstance(question, str):
+                    question = json.loads(question)
+                guess = _tempo_guess(payload.answer, question)
+                deviation = round(abs(guess - solution["shot_speed_kmh"]), 1)
+                points = tempo_points(deviation)
+                correct = points == TEMPO_POINTS[0][1]
+            else:
+                # K1 accepts {"is_goal": true|false}; other games can use exact JSON answers.
+                expected = (
+                    {"is_goal": solution["is_goal"]} if "is_goal" in payload.answer else solution
+                )
+                correct = payload.answer == expected
+                points = 10 if correct else 2
             connection.execute(
                 text("""
                     INSERT INTO answers (fan_id, round_id, answer, points)
@@ -185,14 +226,18 @@ def submit_answer(
                 },
             )
     except IntegrityError as exc:
-        raise HTTPException(status_code=409, detail="Für diese Runde wurde schon geantwortet") from exc
+        raise HTTPException(status_code=409, detail="This round has already been answered") from exc
 
-    return {
+    result = {
         "correct": correct,
         "points": points,
         "solution": solution,
-        "message": "Richtig!" if correct else "Leider falsch.",
+        "message": "Correct!" if correct else "Sorry, wrong.",
     }
+    if deviation is not None:
+        result["deviation_kmh"] = deviation
+        result["message"] = f"{deviation:g} km/h off."
+    return result
 
 
 def _clip_response(
@@ -209,18 +254,21 @@ def _clip_response(
             {"round_id": round_id, "fan_id": fan["fan_id"]},
         ).mappings().first()
     if row is None or row["level"] != fan["level"]:
-        raise HTTPException(status_code=404, detail="Runde nicht gefunden")
+        raise HTTPException(status_code=404, detail="Round not found")
     solution = row["solution"]
     if isinstance(solution, str):
         solution = json.loads(solution)
     scene = solution.get("clip_scene")
     if not isinstance(scene, str) or not CLIP_SCENE_PATTERN.fullmatch(scene):
-        raise HTTPException(status_code=404, detail="Kein Clip für diese Runde")
+        raise HTTPException(status_code=404, detail="No clip for this round")
     if kind == "aufloesung" and not row["answered"]:
-        raise HTTPException(status_code=403, detail="Auflösung erst nach der Antwort")
+        raise HTTPException(status_code=403, detail="Reveal only after answering")
+    # K2 asks for the speed, not the outcome, so its question clip shows the whole shot.
+    if kind == "frage" and solution.get("question_clip") == "aufloesung":
+        kind = "aufloesung"
     path = CLIPS_DIR / f"{scene}_{kind}.mp4"
     if not path.is_file():
-        raise HTTPException(status_code=404, detail="Kein Clip für diese Runde")
+        raise HTTPException(status_code=404, detail="No clip for this round")
     # Ohne filename: kein Content-Disposition-Header, der den Dateinamen verraten würde.
     return FileResponse(path, media_type="video/mp4", headers={"Cache-Control": "private"})
 
@@ -304,7 +352,7 @@ def replay_match(engine: Engine = Depends(get_engine)) -> dict[str, Any]:
             FROM replay_match_info WHERE match_id = 1
         """)).mappings().first()
     if row is None:
-        raise HTTPException(status_code=404, detail="Noch kein Replay-Match importiert")
+        raise HTTPException(status_code=404, detail="No replay match imported yet")
     return dict(row)
 
 
@@ -335,13 +383,13 @@ class ReplayWindow:
         limit: int = Query(default=200, ge=1, le=1000),
     ) -> None:
         if (after_timestamp_ms is None) != (after_event_index is None):
-            raise HTTPException(status_code=422, detail="Beide Cursor-Felder sind erforderlich")
+            raise HTTPException(status_code=422, detail="Both cursor fields are required")
         if (
             from_timestamp_ms is not None
             and to_timestamp_ms is not None
             and from_timestamp_ms > to_timestamp_ms
         ):
-            raise HTTPException(status_code=422, detail="Ungültiger Replay-Zeitbereich")
+            raise HTTPException(status_code=422, detail="Invalid replay time range")
         self.limit = limit
         self.parameters = {
             "from_timestamp_ms": from_timestamp_ms,

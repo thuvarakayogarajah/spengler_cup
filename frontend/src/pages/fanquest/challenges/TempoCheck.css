@@ -1,0 +1,203 @@
+/* K2 Tempo Check: a puck on a sheet of ice. Rink colours match the K1 rink drawing. */
+
+.tc-play {
+  --ice: #f6fcfe;
+  --ice-shade: #dcebf3;
+  --boards: #739fb7;
+  --rink-red: #d55561;
+  --puck: 36px;
+  /* Half the ice height: the rounded ends are where the puck stops. */
+  --end: 32px;
+}
+
+/* Readout */
+.tc-readout { display: flex; align-items: baseline; justify-content: center; gap: 10px; }
+.tc-readout-value {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 900;
+  font-style: italic;
+  font-size: clamp(52px, 6.5vw, 84px);
+  line-height: .9;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+  transition: color 300ms var(--ease-out);
+}
+.tc-play[data-revealed] .tc-readout-value { color: var(--accent); }
+.tc-readout-unit { font: 600 14px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent-soft); }
+.tc-readout-label { margin-top: 8px; text-align: center; font-size: 15px; color: color-mix(in srgb, var(--color-paper) 72%, transparent); }
+
+/* Rink: flags above, ice, scale below */
+.tc-rink { position: relative; margin-top: 22px; padding-top: 28px; }
+
+.tc-ice {
+  position: relative;
+  height: calc(var(--end) * 2);
+  border-radius: var(--end);
+  background:
+    radial-gradient(ellipse 60% 120% at 28% -10%, #ffffff, transparent 70%),
+    repeating-linear-gradient(97deg, transparent 0 26px, #739fb714 26px 27px, transparent 27px 61px, #739fb70d 61px 62px),
+    linear-gradient(180deg, var(--ice), var(--ice-shade));
+  box-shadow: inset 0 0 0 3px var(--boards), inset 0 8px 14px #071b3726, 0 14px 32px #00000040;
+  transition: opacity 250ms var(--ease-out), filter 250ms var(--ease-out);
+}
+.tc-play[data-locked] .tc-ice { opacity: .5; filter: saturate(.5); }
+
+/* Layers span the puck's path: from one rounded end's centre to the other's. */
+.tc-layer { position: absolute; inset: 0 var(--end); pointer-events: none; isolation: isolate; }
+
+.tc-tick { position: absolute; bottom: 9px; width: 1.5px; height: 6px; margin-left: -.75px; background: #739fb780; }
+.tc-tick-major { height: 10px; background: var(--boards); }
+
+/* Faint skate groove from the start to the puck */
+.tc-groove {
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #739fb700, #739fb780);
+  transform-origin: left;
+}
+
+/* After the reveal: the distance between guess and real speed */
+.tc-gap {
+  position: absolute;
+  top: 50%;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+  animation: fade 300ms 650ms var(--ease-out) backwards;
+}
+
+.tc-puck {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: var(--puck);
+  height: var(--puck);
+  margin: calc(var(--puck) / -2) 0 0 calc(var(--puck) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 34%, #383a40, #0d0e10 66%);
+  box-shadow: inset 0 2px 0 #ffffff1f, inset 0 -3px 0 #00000099, 0 8px 12px #071b3773, 0 2px 3px #071b3766;
+  transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+}
+/* Centre print in the team accent */
+.tc-puck::after { content: ""; position: absolute; inset: 11px; border-radius: 50%; border: 2px solid var(--accent); }
+
+/* Ice spray trailing the puck */
+.tc-spray {
+  position: absolute;
+  right: 45%;
+  top: 50%;
+  width: 74px;
+  height: 26px;
+  margin-top: -13px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 100% 50%, #ffffff, #e6f1f7cc 38%, transparent 70%);
+  z-index: -1;
+}
+
+.tc-puck-ghost { background: none; box-shadow: none; border: 2px dashed var(--boards); }
+.tc-puck-ghost::after,
+.tc-puck-ghost .tc-spray { display: none; }
+
+/* Invisible native range input on top: keyboard, screen readers and touch work as usual.
+   The thumb is as wide as the ice is tall, so its centre matches the puck at both ends. */
+.tc-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; background: transparent; opacity: 0; cursor: grab; touch-action: pan-y; }
+.tc-input:active { cursor: grabbing; }
+.tc-input:disabled { cursor: not-allowed; }
+.tc-input::-webkit-slider-thumb { appearance: none; width: calc(var(--end) * 2); height: calc(var(--end) * 2); }
+.tc-input::-moz-range-thumb { width: calc(var(--end) * 2); height: calc(var(--end) * 2); border: 0; background: transparent; }
+.tc-ice:has(.tc-input:active) .tc-puck { transform: scale(1.06); }
+.tc-ice:has(.tc-input:focus-visible) .tc-puck { box-shadow: 0 0 0 3px var(--ice), 0 0 0 6px var(--accent), 0 8px 12px #071b3773; }
+
+.tc-scale { position: relative; height: 18px; margin: 10px var(--end) 0; }
+.tc-scale span { position: absolute; transform: translateX(-50%); font: 500 11px var(--font-mono); color: color-mix(in srgb, var(--color-paper) 62%, transparent); font-variant-numeric: tabular-nums; }
+
+/* Reference flags pinned into the ice */
+.tc-flags { position: absolute; top: 0; left: var(--end); right: var(--end); height: calc(28px + 12px); pointer-events: none; }
+.tc-flag { position: absolute; top: 0; bottom: 0; }
+.tc-flag::after { content: ""; position: absolute; top: 18px; bottom: 0; left: -1px; width: 2px; background: var(--rink-red); }
+.tc-flag-label { position: absolute; top: 0; left: 0; white-space: nowrap; padding: 1px 7px; border-radius: 3px; background: var(--rink-red); color: #fff; font: 600 11px/16px var(--font-mono); }
+
+/* Scoring table that becomes the result */
+.tc-tiers { margin-top: 14px; }
+.tc-tier { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 11px 14px; border-radius: 8px; font-size: 15px; color: color-mix(in srgb, var(--color-paper) 78%, transparent); transition: background-color 300ms var(--ease-out), color 300ms var(--ease-out); }
+.tc-tier + .tc-tier { margin-top: 2px; }
+.tc-tier-points { font: 600 14px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--color-paper); }
+.tc-tier[data-hit] { background: var(--accent); color: var(--color-ink); font-weight: 700; animation: tc-hit 420ms 750ms var(--ease-out) backwards; }
+.tc-tier[data-hit] .tc-tier-points { color: var(--color-ink); }
+@keyframes tc-hit {
+  from { background-color: transparent; color: color-mix(in srgb, var(--color-paper) 78%, transparent); }
+}
+
+.tc-mascot { animation: rise 500ms 800ms var(--ease-out) backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-puck,
+  .tc-ice,
+  .tc-readout-value,
+  .tc-tier { transition: none; }
+  .tc-ice:has(.tc-input:active) .tc-puck { transform: none; }
+  .tc-tier[data-hit],
+  .tc-mascot,
+  .tc-gap { animation: none; }
+}
+
+/* Intro: Hitsch with a speech bubble */
+.tc-intro { display: grid; grid-template-columns: minmax(150px, 34%) minmax(0, 1fr); align-items: end; gap: 8px; }
+.tc-intro-mascot { width: 100%; max-height: 380px; object-fit: contain; object-position: bottom; filter: drop-shadow(0 18px 24px #00000055); animation: rise-far 600ms var(--ease-out) backwards; }
+.tc-bubble {
+  position: relative;
+  align-self: center;
+  padding: 24px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--raised) 85%, transparent);
+  border: 1px solid #ffffff1f;
+  box-shadow: 0 16px 36px #00000038;
+  animation: rise 500ms 150ms var(--ease-out) backwards;
+}
+/* Tail pointing at Hitsch */
+.tc-bubble::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: 46%;
+  width: 16px;
+  height: 16px;
+  background: inherit;
+  border-left: 1px solid #ffffff1f;
+  border-bottom: 1px solid #ffffff1f;
+  transform: rotate(45deg);
+}
+.tc-steps { display: grid; gap: 14px; margin-top: 20px; }
+.tc-steps li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; font-size: 15px; line-height: 1.45; color: color-mix(in srgb, var(--color-paper) 75%, transparent); }
+.tc-step-number {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 34%, #383a40, #0d0e10 66%);
+  box-shadow: inset 0 0 0 2px var(--accent), 0 4px 8px #00000059;
+  font: 700 14px var(--font-mono);
+  color: var(--accent);
+}
+
+@media (max-width: 639px) {
+  .tc-intro { grid-template-columns: minmax(0, 1fr); }
+  .tc-intro-mascot { max-height: 190px; justify-self: start; width: auto; }
+  .tc-bubble { padding: 20px; }
+  .tc-bubble::before { left: 48px; top: -9px; border-left: 1px solid #ffffff1f; border-bottom: 0; border-top: 1px solid #ffffff1f; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-intro-mascot,
+  .tc-bubble { animation: none; }
+}
+
+/* "How to play" uses the app's info button; the page-wide 44px button height would stretch it. */
+.tc-info { flex-shrink: 0; margin-top: 2px; }
+.tc-info.info-quest .info-quest-trigger { width: 36px; height: 36px; min-height: 0; }

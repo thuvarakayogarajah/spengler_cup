@@ -6,11 +6,20 @@ import { getFanTheme, readFanProfile } from "./fanProfile";
 export const TOKEN_KEY = "hitsch-fan-quest.api-token";
 // Read by the onboarding steps to mark registration as done.
 const REGISTERED_KEY = "hitsch-fan-quest.registered";
+// Neutral fans play for HC Davos by default.
+const DEFAULT_TEAM = "HC Davos";
 
 export type Fan = { fan_id: number; nickname: string; team: string; level: "beginner" | "expert"; registered: boolean };
+export type TeamStanding = { team: string; participants: number; avg_points: number };
 
 export function guestToken(): string {
   return localStorage.getItem(TOKEN_KEY) ?? "";
+}
+
+/** The onboarding profile as the backend expects it. */
+export function profileFromStorage(): Pick<Fan, "nickname" | "team" | "level"> {
+  const saved = readFanProfile();
+  return { nickname: saved.nickname, team: saved.team ? getFanTheme(saved.team).name : DEFAULT_TEAM, level: saved.level };
 }
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -32,6 +41,12 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return payload as T;
 }
 
+/** Game-specific, player-friendly text per status code instead of the raw API message. */
+export function errorText(cause: unknown, fallback: string, byStatus: Record<number, string> = {}): string {
+  const status = (cause as { status?: number } | null)?.status;
+  return (status != null && byStatus[status]) || fallback;
+}
+
 /** The signed-in fan or guest, or null when neither is known to the backend. */
 export async function fetchFan(): Promise<Fan | null> {
   try {
@@ -43,14 +58,9 @@ export async function fetchFan(): Promise<Fan | null> {
 
 /** Creates an anonymous guest from the onboarding profile and keeps its token. */
 export async function startGuest(): Promise<void> {
-  const saved = readFanProfile();
   const fan = await request<{ token: string }>("/api/v1/fans", {
     method: "POST",
-    body: JSON.stringify({
-      nickname: saved.nickname,
-      team: saved.team ? getFanTheme(saved.team).name : "Neutral",
-      level: saved.level,
-    }),
+    body: JSON.stringify(profileFromStorage()),
   });
   localStorage.setItem(TOKEN_KEY, fan.token);
 }
