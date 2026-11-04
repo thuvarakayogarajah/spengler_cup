@@ -122,82 +122,11 @@
 .tc-flag::after { content: ""; position: absolute; top: 18px; bottom: 0; left: -1px; width: 2px; background: var(--rink-red); }
 .tc-flag-label { position: absolute; top: 0; left: 0; white-space: nowrap; padding: 1px 7px; border-radius: 3px; background: var(--rink-red); color: #fff; font: 600 11px/16px var(--font-mono); }
 
-/* Scoring table that becomes the result */
-.tc-tiers { margin-top: 14px; }
-.tc-tier { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 11px 14px; border-radius: 8px; font-size: 15px; color: color-mix(in srgb, var(--color-paper) 78%, transparent); transition: background-color 300ms var(--ease-out), color 300ms var(--ease-out); }
-.tc-tier + .tc-tier { margin-top: 2px; }
-.tc-tier-points { font: 600 14px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--color-paper); }
-.tc-tier[data-hit] { background: var(--accent); color: var(--color-ink); font-weight: 700; animation: tc-hit 420ms 750ms var(--ease-out) backwards; }
-.tc-tier[data-hit] .tc-tier-points { color: var(--color-ink); }
-@keyframes tc-hit {
-  from { background-color: transparent; color: color-mix(in srgb, var(--color-paper) 78%, transparent); }
-}
-
-.tc-mascot { animation: rise 500ms 800ms var(--ease-out) backwards; }
 
 @media (prefers-reduced-motion: reduce) {
   .tc-puck,
   .tc-ice,
-  .tc-readout-value,
-  .tc-tier { transition: none; }
+  .tc-readout-value { transition: none; }
   .tc-ice:has(.tc-input:active) .tc-puck { transform: none; }
-  .tc-tier[data-hit],
-  .tc-mascot,
   .tc-gap { animation: none; }
 }
-
-/* Intro: Hitsch with a speech bubble */
-.tc-intro { display: grid; grid-template-columns: minmax(150px, 34%) minmax(0, 1fr); align-items: end; gap: 8px; }
-.tc-intro-mascot { width: 100%; max-height: 380px; object-fit: contain; object-position: bottom; filter: drop-shadow(0 18px 24px #00000055); animation: rise-far 600ms var(--ease-out) backwards; }
-.tc-bubble {
-  position: relative;
-  align-self: center;
-  padding: 24px;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--raised) 85%, transparent);
-  border: 1px solid #ffffff1f;
-  box-shadow: 0 16px 36px #00000038;
-  animation: rise 500ms 150ms var(--ease-out) backwards;
-}
-/* Tail pointing at Hitsch */
-.tc-bubble::before {
-  content: "";
-  position: absolute;
-  left: -9px;
-  top: 46%;
-  width: 16px;
-  height: 16px;
-  background: inherit;
-  border-left: 1px solid #ffffff1f;
-  border-bottom: 1px solid #ffffff1f;
-  transform: rotate(45deg);
-}
-.tc-steps { display: grid; gap: 14px; margin-top: 20px; }
-.tc-steps li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; font-size: 15px; line-height: 1.45; color: color-mix(in srgb, var(--color-paper) 75%, transparent); }
-.tc-step-number {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 34%, #383a40, #0d0e10 66%);
-  box-shadow: inset 0 0 0 2px var(--accent), 0 4px 8px #00000059;
-  font: 700 14px var(--font-mono);
-  color: var(--accent);
-}
-
-@media (max-width: 639px) {
-  .tc-intro { grid-template-columns: minmax(0, 1fr); }
-  .tc-intro-mascot { max-height: 190px; justify-self: start; width: auto; }
-  .tc-bubble { padding: 20px; }
-  .tc-bubble::before { left: 48px; top: -9px; border-left: 1px solid #ffffff1f; border-bottom: 0; border-top: 1px solid #ffffff1f; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tc-intro-mascot,
-  .tc-bubble { animation: none; }
-}
-
-/* "How to play" uses the app's info button; the page-wide 44px button height would stretch it. */
-.tc-info { flex-shrink: 0; margin-top: 2px; }
-.tc-info.info-quest .info-quest-trigger { width: 36px; height: 36px; min-height: 0; }
