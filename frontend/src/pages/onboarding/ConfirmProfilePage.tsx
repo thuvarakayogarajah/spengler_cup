@@ -303,14 +303,14 @@ function ConfirmProfileForm() {
                   </span>
                 </div>
 
-                <button
+                {!registered && <button
                   type="button"
                   onClick={() => navigate("/register")}
                   aria-label="Open registration"
                   className="ml-2 rounded-md p-2 text-ink/60 transition-colors hover:bg-paper hover:text-blue"
                 >
                   <EditIcon />
-                </button>
+                </button>}
               </div>
             </div>
 

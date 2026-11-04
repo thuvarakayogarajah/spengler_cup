@@ -158,8 +158,10 @@ export default function ConnectedGoalOrNotPage() {
 
   async function endSession() {
     await logout();
+    // Same as Log out in the sidebar: back to Home with a fresh page.
+    if (!guest) return window.location.assign("/home");
     setFan(null); setRound(null); setResolution(null); setError(""); setSkip(0);
-    setStatus(guest ? "Preview ended." : "Signed out.");
+    setStatus("Preview ended.");
   }
 
   const shot = round?.question.shot;
@@ -293,7 +295,7 @@ export default function ConnectedGoalOrNotPage() {
             {error && round && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
             {fan && !introOpen && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm text-paper/60">
               <p role="status">{status || hint}</p>
-              <button type="button" onClick={() => void endSession()} className="font-semibold text-paper/75 underline-offset-4 hover:text-paper hover:underline">{guest ? "End preview" : "Sign out"}</button>
+              <button type="button" onClick={() => void endSession()} className="font-semibold text-paper/75 underline-offset-4 hover:text-paper hover:underline">{guest ? "End preview" : "Log out"}</button>
             </div>}
           </section>
 

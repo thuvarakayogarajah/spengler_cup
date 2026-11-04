@@ -1,3 +1,5 @@
+import { LOGIN_PATH } from "../../lib/fanProfileNavigation";
+import { useSignedIn } from "../../lib/useSignedIn";
 import { FillText } from "../../components/Motion";
 import FanQuestLayout from "../../components/FanQuestLayout";
 import { useState, type ReactNode } from "react";
@@ -95,7 +97,10 @@ export default function HomePage() {
   const theme = getFanTheme(selectedTeam);
 
   const openRegistration = () => navigate("/onboarding/nickname");
-  const openLogin = () => navigate("/register?mode=login");
+  const openLogin = () => navigate(LOGIN_PATH);
+  // Fans who finished onboarding go straight to the account form.
+  const openSignUp = () => navigate(profile.hasProfile ? "/register?next=/home" : "/onboarding/nickname");
+  const signedIn = useSignedIn();
 
   return (
     <FanQuestLayout profile={profile} pageId="home">
@@ -242,8 +247,8 @@ export default function HomePage() {
             </article>
           </div>
 
-          {/* Unlock card for guests (replaces the old guest notice) */}
-          {!profile.hasProfile && (
+          {/* Unlock card for everyone without an account */}
+          {!signedIn && (
             <section
               aria-labelledby="unlock-heading"
               className="fan-glass relative mt-4 overflow-hidden rounded-md border border-white/10 bg-[var(--surface)] px-5 py-6 sm:px-7"
@@ -271,7 +276,7 @@ export default function HomePage() {
                   New here?{" "}
                   <button
                     type="button"
-                    onClick={openRegistration}
+                    onClick={openSignUp}
                     className="font-bold text-[var(--accent-soft)] underline-offset-4 hover:underline"
                   >
                     Sign up

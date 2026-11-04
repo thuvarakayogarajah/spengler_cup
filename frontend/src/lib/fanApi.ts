@@ -51,8 +51,13 @@ export function errorText(cause: unknown, fallback: string, byStatus: Record<num
 /** The signed-in fan or guest, or null when neither is known to the backend. */
 export async function fetchFan(): Promise<Fan | null> {
   try {
-    return await request<Fan>("/api/v1/auth/me");
-  } catch {
+    const fan = await request<Fan>("/api/v1/auth/me");
+    if (fan.registered) localStorage.setItem(REGISTERED_KEY, "true");
+    else localStorage.removeItem(REGISTERED_KEY);
+    return fan;
+  } catch (cause) {
+    // The session expired or was ended elsewhere, so the stored flag is stale.
+    if ((cause as { status?: number }).status === 401) localStorage.removeItem(REGISTERED_KEY);
     return null;
   }
 }
@@ -71,7 +76,9 @@ export async function register(email: string, password: string): Promise<void> {
   const fan = await fetchFan();
   if (fan?.registered) throw new Error("You are already signed in.");
   if (!fan) await startGuest();
-  await request("/api/v1/auth/register", { method: "POST", body: JSON.stringify({ email, password }) });
+  // The guest may have been created before onboarding, so the account takes the current profile.
+  const profile = readFanProfile().hasProfile ? profileFromStorage() : {};
+  await request("/api/v1/auth/register", { method: "POST", body: JSON.stringify({ email, password, ...profile }) });
   // The guest token is retired by the backend; the session cookie takes over.
   localStorage.removeItem(TOKEN_KEY);
   localStorage.setItem(REGISTERED_KEY, "true");

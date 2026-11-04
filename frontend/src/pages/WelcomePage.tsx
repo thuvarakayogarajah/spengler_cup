@@ -5,6 +5,7 @@ import { PRELOADER_DONE_EVENT, isPreloading } from "../components/preloaderEvent
 import { Link } from "react-router";
 import { Cross, CountUp, FillText, RevealLines, Reveal, ScrambleText, ScrollWords, SquareAction } from "../components/Motion";
 import { useParallax, useScrollDrift, useSmoothScroll } from "../lib/motion";
+import { LOGIN_PATH } from "../lib/fanProfileNavigation";
 import RinkBackdrop from "../components/RinkBackdrop";
 
 // Feature cards between hairline rules, after the editorial sport reference. Each card's picture
@@ -464,8 +465,9 @@ export default function WelcomePage() {
               <p className="text-[15px] leading-snug text-paper/85">
                 The Spengler Cup fan game. Predict real match scenes, back your team and climb the leaderboard.
               </p>
-              <div className="mt-6">
+              <div className="mt-6 flex flex-wrap gap-3">
                 <SquareAction label="Start your quest" to="/home" />
+                <SquareAction label="Log in" to={LOGIN_PATH} ghost />
               </div>
             </Reveal>
           </div>
@@ -539,9 +541,12 @@ export default function WelcomePage() {
           </h2>
           <div className="mt-10 flex flex-wrap items-end justify-between gap-6">
             <p className="max-w-sm text-[15px] leading-snug text-paper/70">
-              No account needed to look around. Sign up later to keep your points and play for your team.
+              No account needed to look around. Sign up later to keep your points and play for your team, or log in if you already have one.
             </p>
-            <SquareAction label="Start your quest" to="/home" />
+            <div className="flex flex-wrap gap-3">
+              <SquareAction label="Start your quest" to="/home" />
+              <SquareAction label="Log in" to={LOGIN_PATH} ghost />
+            </div>
           </div>
         </section>
 

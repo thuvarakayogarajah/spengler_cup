@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Navigate, useNavigate } from "react-router";
 import FanQuestLayout from "../../components/FanQuestLayout";
 import KnowledgeModeRing from "../../components/KnowledgeModeRing";
-import LogOutButton from "../../components/LogOutButton";
+import AccountButton from "../../components/AccountButton";
 import { CUP_LOGO, CUP_MASCOT, fanMascot, getFanTheme, readFanProfile } from "../../lib/fanProfile";
 import { PROFILE_SETTINGS_PATH, PROFILE_SETUP_PATH } from "../../lib/fanProfileNavigation";
 
@@ -24,7 +24,7 @@ export default function FanPassPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => navigate(PROFILE_SETTINGS_PATH)} className="fanpass-secondary min-h-11 rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:bg-white/10">Profile settings</button>
-          <LogOutButton className="min-h-11 rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:bg-white/10 disabled:opacity-60" />
+          <AccountButton className="min-h-11 rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:bg-white/10 disabled:opacity-60" />
         </div>
       </div>
 
@@ -40,7 +40,7 @@ export default function FanPassPage() {
             </div>
           </div>
           <p className="mt-5 inline-flex rounded-full border border-[var(--accent)]/40 bg-white/5 px-3 py-2 text-sm font-bold text-[var(--accent)]">{level} mode</p>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-paper/75">This pass shows the profile saved in this browser. Personal account data and scores are not connected here yet.</p>
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-paper/75">Your nickname, team and level. Personal points are not shown here yet.</p>
         </div>
         <div className="fanpass-mascot">
           <img src={fanMascot(profile.team)} alt={`Hitsch wearing ${team.name} colours`} onError={(event) => { const image = event.currentTarget; if (!image.src.endsWith(CUP_MASCOT)) image.src = CUP_MASCOT; }} />

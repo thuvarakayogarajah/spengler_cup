@@ -94,7 +94,8 @@ export default function RegistrationPage() {
   // Opened from Home or a challenge rather than as the last onboarding step.
   const outsideOnboarding = initialMode === "login" || Boolean(nextParam);
   const fallbackNext = outsideOnboarding ? "/home" : "/onboarding/confirm";
-  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : fallbackNext;
+  const safeNext = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "";
+  const next = safeNext || fallbackNext;
 
   const [mode, setMode] = useState<"register" | "login">(initialMode);
   const [busy, setBusy] = useState(false);
@@ -131,7 +132,8 @@ export default function RegistrationPage() {
     try {
       if (mode === "register") await register(email.trim(), password);
       else await login(email.trim(), password);
-      navigate(next);
+      // A login skips the rest of onboarding, even when switched to from the sign-up step.
+      navigate(mode === "login" ? safeNext || "/home" : next);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Something went wrong. Please try again.");
     } finally {

@@ -63,7 +63,7 @@ const frequentlyAsked: { question: string; answer: string }[] = [
   },
   {
     question: "Can I explore without an account?",
-    answer: "Yes. The current frontend can be explored as a guest. Account registration and persistent, cross-device scores are planned features and are not implemented as a real service in this demo.",
+    answer: "Yes. As a guest you can watch the challenges. To lock in answers and score points for your team, create a free account with your email address.",
   },
   {
     question: "Why are some challenges locked?",

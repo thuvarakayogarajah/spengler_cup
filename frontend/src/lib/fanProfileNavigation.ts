@@ -4,6 +4,8 @@ import type { FanProfile } from "./fanProfile";
 export const FAN_PASS_PATH = "/onboarding/confirm?view=pass";
 export const PROFILE_SETTINGS_PATH = "/onboarding/confirm";
 export const PROFILE_SETUP_PATH = "/onboarding/nickname";
+// Returning fans log in here and land on Home, never in the onboarding steps.
+export const LOGIN_PATH = "/register?mode=login";
 
 export function fanProfileDestination(profile: Pick<FanProfile, "hasProfile">) {
   return profile.hasProfile ? FAN_PASS_PATH : PROFILE_SETUP_PATH;
