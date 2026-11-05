@@ -97,15 +97,26 @@ CREATE TABLE fans (
     level            TEXT NOT NULL DEFAULT 'beginner' CHECK (level IN ('beginner', 'expert')),
     session_token_hash CHAR(64) UNIQUE NOT NULL,
     email_normalized TEXT,                    -- NULL = Gast ohne Account
-    password_hash    TEXT,                    -- Argon2, nie das Klartext-Passwort
+    password_hash    TEXT,                    -- Argon2, nie das Klartext-Passwort; NULL bei Google
+    email_verified_at TIMESTAMPTZ,            -- NULL = Code noch nicht bestätigt
+    google_sub       TEXT,                    -- Google-Konto-ID bei "Sign in with Google"
     created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT fans_login_complete
-        CHECK ((email_normalized IS NULL) = (password_hash IS NULL))
+        CHECK (password_hash IS NULL OR email_normalized IS NOT NULL)
 );
 
 CREATE UNIQUE INDEX fans_email_normalized_uq
     ON fans (email_normalized)
     WHERE email_normalized IS NOT NULL;
+
+-- Fans can log in with their nickname: unique per account, guests may share one.
+CREATE UNIQUE INDEX fans_account_nickname_uq
+    ON fans (lower(nickname))
+    WHERE email_normalized IS NOT NULL;
+
+CREATE UNIQUE INDEX fans_google_sub_uq
+    ON fans (google_sub)
+    WHERE google_sub IS NOT NULL;
 
 CREATE TABLE answers (
     fan_id           INTEGER NOT NULL REFERENCES fans(fan_id) ON DELETE CASCADE,
@@ -115,6 +126,15 @@ CREATE TABLE answers (
     points           SMALLINT NOT NULL DEFAULT 0 CHECK (points >= 0),
     answered_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (fan_id, round_id)            -- genau eine Antwort pro Fan und Runde
+);
+
+-- One pending email verification code per account, stored as a hash.
+CREATE TABLE email_codes (
+    fan_id     INTEGER PRIMARY KEY REFERENCES fans(fan_id) ON DELETE CASCADE,
+    code_hash  CHAR(64) NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    attempts   INTEGER NOT NULL DEFAULT 0,
+    sent_at    TIMESTAMPTZ NOT NULL
 );
 
 CREATE TABLE fan_sessions (

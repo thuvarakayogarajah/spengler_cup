@@ -37,7 +37,7 @@ def setup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[tuple[Tes
         connection.execute(text("""
             CREATE TABLE fans (
                 fan_id INTEGER PRIMARY KEY, nickname TEXT, team TEXT, level TEXT,
-                session_token_hash TEXT, password_hash TEXT
+                session_token_hash TEXT, email_normalized TEXT, password_hash TEXT
             )
         """))
         connection.execute(
@@ -45,7 +45,7 @@ def setup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[tuple[Tes
         )
         connection.execute(text("CREATE TABLE answers (fan_id INTEGER, round_id INTEGER)"))
         connection.execute(
-            text("INSERT INTO fans VALUES (1, 'Fan', 'HC Davos', 'beginner', :hash, NULL)"),
+            text("INSERT INTO fans VALUES (1, 'Fan', 'HC Davos', 'beginner', :hash, NULL, NULL)"),
             {"hash": hashlib.sha256(TOKEN.encode()).hexdigest()},
         )
         clip = {"clip_scene": "p1_0674_goal"}
@@ -85,7 +85,8 @@ def test_question_clip_supports_range_requests(setup) -> None:
 def as_registered_fan() -> None:
     # The cookie session lookup needs PostgreSQL; stand in the fan it would return.
     app.dependency_overrides[current_fan] = lambda: {
-        "fan_id": 1, "nickname": "Fan", "team": "HC Davos", "level": "beginner", "registered": True,
+        "fan_id": 1, "nickname": "Fan", "team": "HC Davos", "level": "beginner",
+        "registered": True, "email_verified": True,
     }
 
 
@@ -120,9 +121,15 @@ def test_guest_cannot_answer(setup) -> None:
     assert response.status_code == 403
 
 
-def test_clip_requires_a_fan(setup) -> None:
-    client, _ = setup
-    assert client.get("/api/v1/rounds/1/clip", headers={"X-Fan-Token": "falsch"}).status_code == 401
+def test_visitors_watch_question_clips_without_a_fan(setup) -> None:
+    response = TestClient(app).get("/api/v1/rounds/1/clip?level=beginner")
+    assert response.status_code == 200
+    assert response.content == QUESTION_BYTES
+    assert TestClient(app).get("/api/v1/rounds/1/clip?level=expert").status_code == 404
+
+
+def test_visitors_never_get_the_reveal(setup) -> None:
+    assert TestClient(app).get("/api/v1/rounds/1/reveal").status_code == 401
 
 
 @pytest.mark.parametrize("round_id", [2, 3, 4, 99])

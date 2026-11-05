@@ -1,12 +1,26 @@
 import OnboardingCard from "../../components/OnboardingCard";
 import OnboardingProgress from "../../components/OnboardingProgress";
 import TopBar from "../../components/TopBar";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { fetchFan, login, register, startGuest } from "../../lib/fanApi";
+import { googleEnabled, googleSignInUrl, login, logout, register, startWatching } from "../../lib/fanApi";
+import { readFanProfile } from "../../lib/fanProfile";
+import { useSignedIn } from "../../lib/useSignedIn";
 
 // Matches MIN_PASSWORD_LENGTH in backend/app/auth.py.
 const MIN_PASSWORD_LENGTH = 10;
+
+// Google's multicolour "G", as its sign-in branding guidelines require.
+function GoogleIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+    </svg>
+  );
+}
 
 function MailIcon() {
   return (
@@ -100,11 +114,25 @@ export default function RegistrationPage() {
   const [mode, setMode] = useState<"register" | "login">(initialMode);
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
+  // Fans who skipped onboarding pick a nickname here; it doubles as their login name.
+  const [needsNickname] = useState(() => !readFanProfile().hasProfile);
+  const [nickname, setNickname] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() =>
+    searchParams.get("google") === "failed" ? "Google sign-in didn't work. Please try again or use your email." : "");
+  // A prototype without a Google OAuth client still shows the button, with a note instead.
+  const [googleReady, setGoogleReady] = useState(false);
+  const [googleNotice, setGoogleNotice] = useState("");
+  // The progress bar reaches this step after logging in too; then there is nothing to fill in.
+  const signedIn = useSignedIn();
+  useEffect(() => {
+    let active = true;
+    void googleEnabled().then((enabled) => { if (active) setGoogleReady(enabled); });
+    return () => { active = false; };
+  }, []);
   const [legalNotice, setLegalNotice] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -113,8 +141,18 @@ export default function RegistrationPage() {
 
     const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (!validEmail.test(email.trim())) {
+    if (mode === "login" && !email.trim()) {
+      setError("Please enter your email address or nickname.");
+      return;
+    }
+
+    if (mode === "register" && !validEmail.test(email.trim())) {
       setError("Please enter a valid email address.");
+      return;
+    }
+
+    if (mode === "register" && needsNickname && !nickname.trim()) {
+      setError("Please choose a nickname.");
       return;
     }
 
@@ -130,10 +168,16 @@ export default function RegistrationPage() {
 
     setBusy(true);
     try {
-      if (mode === "register") await register(email.trim(), password);
-      else await login(email.trim(), password);
       // A login skips the rest of onboarding, even when switched to from the sign-up step.
-      navigate(mode === "login" ? safeNext || "/home" : next);
+      const target = mode === "login" ? safeNext || "/home" : next;
+      const verifyFirst = `/verify-email?next=${encodeURIComponent(target)}`;
+      if (mode === "register") {
+        await register(email.trim(), password, needsNickname ? nickname.trim() : undefined);
+        navigate(verifyFirst);
+      } else {
+        const fan = await login(email.trim(), password);
+        navigate(fan && !fan.email_verified ? verifyFirst : target);
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Something went wrong. Please try again.");
     } finally {
@@ -141,18 +185,17 @@ export default function RegistrationPage() {
     }
   }
 
-  /** Carries on without an account: guests can watch the challenges but not score. */
-  async function handleJustWatch() {
-    setError("");
+  /** Switching accounts starts from a logged-out page with the forms. */
+  async function handleLogOut() {
     setBusy(true);
-    try {
-      if (!(await fetchFan())) await startGuest();
-      navigate(next);
-    } catch {
-      setError("Could not connect. Please try again.");
-    } finally {
-      setBusy(false);
-    }
+    await logout();
+    window.location.reload();
+  }
+
+  /** Carries on without an account: guests can watch the challenges but not score. */
+  function handleJustWatch() {
+    startWatching();
+    navigate(next);
   }
 
   function handleSkip() {
@@ -173,6 +216,31 @@ export default function RegistrationPage() {
 
             {!outsideOnboarding && <OnboardingProgress activeStep={4} />}
 
+            {signedIn ? <>
+              <div className="registration-heading mb-3 text-center">
+                <h1 className="display text-3xl sm:text-4xl">You're logged in</h1>
+                <p className="mx-auto mt-1 max-w-sm text-sm leading-snug text-ink/60">
+                  As {readFanProfile().nickname}. To use another account, log out first.
+                </p>
+              </div>
+              <div className="flex flex-col gap-3">
+                <button
+                  type="button"
+                  onClick={() => navigate(next)}
+                  className="flex min-h-11 w-full items-center justify-center gap-3 rounded-md bg-volt px-6 py-2.5 text-base font-extrabold text-ink transition-colors duration-200 hover:bg-volt-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-volt"
+                >
+                  Continue <span aria-hidden="true" className="text-xl">→</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleLogOut()}
+                  disabled={busy}
+                  className="min-h-11 w-full rounded-md border-2 border-ink/10 bg-white px-6 font-bold text-ink transition-colors hover:border-ink/25 disabled:opacity-60"
+                >
+                  {busy ? "Logging out …" : "Log out"}
+                </button>
+              </div>
+            </> : <>
             {/* Heading */}
             <div className="registration-heading mb-3 text-center">
               <h1 className="display text-3xl sm:text-4xl">
@@ -194,7 +262,53 @@ export default function RegistrationPage() {
               </button>
             </div>
 
+              <>
+                {googleReady
+                  ? <a
+                    href={googleSignInUrl(safeNext || "/home")}
+                    className="flex min-h-11 w-full items-center justify-center gap-3 rounded-md border-2 border-ink/10 bg-white px-6 py-2.5 text-base font-bold text-ink transition-colors hover:border-ink/25"
+                  >
+                    <GoogleIcon />
+                    Continue with Google
+                  </a>
+                  : <button
+                    type="button"
+                    onClick={() => setGoogleNotice("Google sign-in is a placeholder in this prototype. Please use your email for now.")}
+                    className="flex min-h-11 w-full items-center justify-center gap-3 rounded-md border-2 border-ink/10 bg-white px-6 py-2.5 text-base font-bold text-ink transition-colors hover:border-ink/25"
+                  >
+                    <GoogleIcon />
+                    Continue with Google
+                  </button>}
+                {googleNotice && <p role="status" className="mt-3 rounded-md bg-paper p-3 text-sm text-ink/60">{googleNotice}</p>}
+                <p className="my-3 flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-ink/45" aria-hidden="true">
+                  <span className="h-px flex-1 bg-ink/10" />or<span className="h-px flex-1 bg-ink/10" />
+                </p>
+              </>
+
               <form onSubmit={handleSubmit} noValidate>
+
+                {mode === "register" && needsNickname && <div className="mb-3">
+                  <label htmlFor="registration-nickname" className="mb-2 block text-sm font-bold">
+                    Nickname
+                  </label>
+                  <div className="flex min-h-11 items-center gap-3 rounded-md border-2 border-ink/10 bg-white px-4 transition-colors focus-within:border-ice">
+                    <input
+                      id="registration-nickname"
+                      type="text"
+                      value={nickname}
+                      onChange={(event) => {
+                        setNickname(event.target.value);
+                        setError("");
+                      }}
+                      placeholder="How other fans see you"
+                      autoComplete="nickname"
+                      maxLength={40}
+                      required
+                      className="min-w-0 flex-1 bg-transparent py-2.5 text-base text-ink outline-none placeholder:text-paper/75"
+                    />
+                  </div>
+                  <p className="mt-1 text-xs text-ink/60">You can log in with it too.</p>
+                </div>}
 
                 {/* Email field */}
                 <div className="mb-3">
@@ -203,7 +317,7 @@ export default function RegistrationPage() {
                     htmlFor="registration-email"
                     className="mb-2 block text-sm font-bold"
                   >
-                    Email address
+                    {mode === "login" ? "Email or nickname" : "Email address"}
                   </label>
 
                   <div className="flex min-h-11 items-center gap-3 rounded-md border-2 border-ink/10 bg-white px-4 transition-colors focus-within:border-ice">
@@ -214,14 +328,14 @@ export default function RegistrationPage() {
 
                     <input
                       id="registration-email"
-                      type="email"
+                      type={mode === "login" ? "text" : "email"}
                       value={email}
                       onChange={(event) => {
                         setEmail(event.target.value);
                         setError("");
                       }}
-                      placeholder="Email address"
-                      autoComplete="email"
+                      placeholder={mode === "login" ? "Email or nickname" : "Email address"}
+                      autoComplete={mode === "login" ? "username" : "email"}
                       required
                       className="min-w-0 flex-1 bg-transparent py-2.5 text-base text-ink outline-none placeholder:text-paper/75"
                     />
@@ -384,6 +498,7 @@ export default function RegistrationPage() {
 
                 </div>
               </form>
+            </>}
 
             <div className="onboarding-navigation flex items-center justify-between gap-4">
               <button
@@ -394,9 +509,9 @@ export default function RegistrationPage() {
                 <span aria-hidden="true">←</span>
                 Back
               </button>
-              {outsideOnboarding ? <button
+              {signedIn ? null : outsideOnboarding ? <button
                 type="button"
-                onClick={() => void handleJustWatch()}
+                onClick={handleJustWatch}
                 disabled={busy}
                 className="min-h-11 rounded-md px-3 font-semibold text-blue hover:bg-paper disabled:opacity-60"
               >

@@ -15,6 +15,7 @@ from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import IntegrityError
 
 from .database import get_engine
+from .email_codes import issue_code, send_code
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 password_hash = PasswordHash.recommended()
@@ -109,38 +110,63 @@ def current_fan(
         if session_token:
             fan = connection.execute(
                 text("""
-                    SELECT f.fan_id, f.nickname, f.team, f.level
+                    SELECT f.fan_id, f.nickname, f.team, f.level,
+                           f.email_verified_at IS NOT NULL AS email_verified
                     FROM fan_sessions s JOIN fans f USING (fan_id)
                     WHERE s.token_hash = :hash AND s.expires_at > now()
                 """),
                 {"hash": _hash_token(session_token)},
             ).mappings().first()
             if fan:
-                return {**dict(fan), "registered": True}
+                verified = bool(fan["email_verified"])
+                return {**dict(fan), "email_verified": verified, "registered": True}
         if x_fan_token:
             fan = connection.execute(
                 text("""
                     SELECT fan_id, nickname, team, level
                     FROM fans
-                    WHERE session_token_hash = :hash AND password_hash IS NULL
+                    WHERE session_token_hash = :hash AND email_normalized IS NULL
                 """),
                 {"hash": _hash_token(x_fan_token)},
             ).mappings().first()
             if fan:
-                return {**dict(fan), "registered": False}
+                return {**dict(fan), "email_verified": False, "registered": False}
     raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not signed in")
 
 
+def optional_fan(
+    session_token: str | None = Cookie(default=None),
+    x_fan_token: str | None = Header(default=None),
+    engine: Engine = Depends(get_engine),
+) -> dict[str, Any] | None:
+    """The signed-in fan or guest, or None for a visitor who is only watching."""
+    if not session_token and not x_fan_token:
+        return None
+    try:
+        return current_fan(session_token, x_fan_token, engine)
+    except HTTPException:
+        return None
+
+
 def registered_fan(fan: dict[str, Any] = Depends(current_fan)) -> dict[str, Any]:
-    """Fans with an account only. Guests may watch scenes but not answer or see results."""
+    """Verified accounts only. Guests and unverified accounts may watch but not answer."""
     if not fan.get("registered"):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Create an account to answer")
+    if not fan.get("email_verified"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Verify your email address to answer"
+        )
     return fan
 
 
 class Credentials(BaseModel):
-    email: str = Field(min_length=3, max_length=254)
+    # Registering needs an email address; logging in also accepts the account's nickname.
+    email: str = Field(min_length=1, max_length=254)
     password: SecretStr
+
+
+# Team of a new account when the visitor skipped choosing one; matches DEFAULT_TEAM in the frontend.
+DEFAULT_TEAM = "HC Davos"
 
 
 class Registration(Credentials):
@@ -155,36 +181,67 @@ class Registration(Credentials):
 def register(
     payload: Registration,
     response: Response,
-    fan: dict[str, Any] = Depends(current_fan),
+    fan: dict[str, Any] | None = Depends(optional_fan),
     engine: Engine = Depends(get_engine),
 ) -> dict[str, bool]:
-    """Stuft den aktuellen Gast-Fan zu einem Account hoch; Punkte bleiben erhalten."""
+    """Creates the account, or upgrades the current guest fan so its points carry over."""
     email = payload.email.strip().lower()
     password = payload.password.get_secret_value()
     if "@" not in email:
         raise HTTPException(status_code=422, detail="Invalid email address")
     if len(password) < MIN_PASSWORD_LENGTH:
         raise HTTPException(status_code=422, detail=f"Password needs at least {MIN_PASSWORD_LENGTH} characters")
+    nickname = payload.nickname.strip() if payload.nickname else fan["nickname"] if fan else ""
+    if not nickname:
+        raise HTTPException(status_code=422, detail="Choose a nickname")
 
     try:
         with engine.begin() as connection:
+            # Fans log in with their nickname too, so no two accounts may share one.
+            taken = connection.execute(
+                text("""
+                    SELECT 1 FROM fans
+                    WHERE lower(nickname) = lower(:nickname) AND email_normalized IS NOT NULL
+                """),
+                {"nickname": nickname},
+            ).first()
+            if taken:
+                raise HTTPException(
+                    status_code=409,
+                    detail="This nickname is already taken. Please choose another one.",
+                )
+            if fan is None:
+                # Created in the same transaction as the session, so a failed sign-up leaves no row.
+                fan = dict(connection.execute(
+                    text("""
+                        INSERT INTO fans (nickname, team, level, session_token_hash)
+                        VALUES (:nickname, :team, :level, :token_hash)
+                        RETURNING fan_id
+                    """),
+                    {
+                        "nickname": nickname,
+                        "team": payload.team or DEFAULT_TEAM,
+                        "level": payload.level or "beginner",
+                        "token_hash": _hash_token(secrets.token_urlsafe(32)),
+                    },
+                ).mappings().one())
             # Das Gast-Token wird durch einen unbekannten Hash ersetzt und ist danach wertlos.
             updated = connection.execute(
                 text("""
                     UPDATE fans
                     SET email_normalized = :email, password_hash = :hash,
                         session_token_hash = :retired_token_hash,
-                        nickname = COALESCE(:nickname, nickname),
+                        nickname = :nickname,
                         team = COALESCE(:team, team),
                         level = COALESCE(:level, level)
-                    WHERE fan_id = :fan_id AND password_hash IS NULL
+                    WHERE fan_id = :fan_id AND email_normalized IS NULL
                 """),
                 {
                     "email": email,
                     "hash": password_hash.hash(password),
                     "retired_token_hash": _hash_token(secrets.token_urlsafe(32)),
                     "fan_id": fan["fan_id"],
-                    "nickname": payload.nickname.strip() if payload.nickname else None,
+                    "nickname": nickname,
                     "team": payload.team,
                     "level": payload.level,
                 },
@@ -192,8 +249,16 @@ def register(
             if updated == 0:
                 raise HTTPException(status_code=409, detail="This fan already has an account")
             _start_session(connection, response, fan["fan_id"])
+            code = issue_code(connection, fan["fan_id"])
     except IntegrityError as exc:
-        raise HTTPException(status_code=409, detail="Email address is already registered") from exc
+        raise HTTPException(
+            status_code=409, detail="Email address or nickname is already registered"
+        ) from exc
+    try:
+        send_code(email, code)
+    except RuntimeError:
+        # The account exists; the verify page offers "Send a new code".
+        pass
     return {"ok": True}
 
 
@@ -204,11 +269,11 @@ def login(
     response: Response,
     engine: Engine = Depends(get_engine),
 ) -> dict[str, bool]:
-    email = payload.email.strip().lower()
+    identifier = payload.email.strip().lower()
     password = payload.password.get_secret_value()
 
     # Vor der DB-Abfrage prüfen, damit gesperrte Versuche auch keine Rechenzeit kosten.
-    email_key = f"email:{email}"
+    email_key = f"email:{identifier}"
     ip_key = f"ip:{request.client.host if request.client else 'unknown'}"
     if (
         failed_logins.count(email_key) >= MAX_FAILURES_PER_EMAIL
@@ -221,17 +286,24 @@ def login(
         )
 
     with engine.begin() as connection:
+        # An email address contains "@", which a nickname from onboarding never needs.
+        column = "email_normalized" if "@" in identifier else "lower(nickname)"
         fan = connection.execute(
-            text("SELECT fan_id, password_hash FROM fans WHERE email_normalized = :email"),
-            {"email": email},
+            text(f"""
+                SELECT fan_id, password_hash FROM fans
+                WHERE {column} = :identifier AND email_normalized IS NOT NULL
+            """),
+            {"identifier": identifier},
         ).mappings().first()
 
         # Dieselbe Antwort und ähnliche Dauer für unbekannte E-Mail und falsches Passwort.
-        stored_hash = fan["password_hash"] if fan else DUMMY_HASH
-        if not password_hash.verify(password, stored_hash) or fan is None:
+        # Google accounts have no password; they are checked against the dummy hash too.
+        stored_hash = fan["password_hash"] if fan and fan["password_hash"] else DUMMY_HASH
+        valid = password_hash.verify(password, stored_hash)
+        if fan is None or not fan["password_hash"] or not valid:
             failed_logins.add(email_key)
             failed_logins.add(ip_key)
-            raise HTTPException(status_code=401, detail="Wrong email address or password")
+            raise HTTPException(status_code=401, detail="Wrong email, nickname or password")
 
         failed_logins.clear(email_key)
         _start_session(connection, response, fan["fan_id"])

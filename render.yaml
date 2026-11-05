@@ -12,6 +12,17 @@ services:
         fromDatabase:
           name: fan-quest-db
           property: connectionString
+      # Login: verification codes via Resend, "Sign in with Google". Values set in the dashboard.
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: PUBLIC_BASE_URL
+        value: https://hitsch-fan-quest.onrender.com
 
 databases:
   - name: fan-quest-db

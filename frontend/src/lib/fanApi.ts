@@ -7,10 +7,20 @@ export const TOKEN_KEY = "hitsch-fan-quest.api-token";
 // Read by the onboarding steps to mark registration as done.
 const REGISTERED_KEY = "hitsch-fan-quest.registered";
 const PROFILE_KEYS = ["hitsch-fan-quest.nickname", "hitsch-fan-quest.team", "hitsch-fan-quest.level"];
+// Set once a visitor chose "Just watch"; also shuffles their scenes. Nothing is saved on the server.
+const WATCH_SEED_KEY = "hitsch-fan-quest.watch-seed";
 // Neutral fans play for HC Davos by default.
 const DEFAULT_TEAM = "HC Davos";
 
-export type Fan = { fan_id: number; nickname: string; team: string; level: "beginner" | "expert"; registered: boolean };
+export type Fan = {
+  fan_id: number;
+  nickname: string;
+  team: string;
+  level: "beginner" | "expert";
+  registered: boolean;
+  // Accounts verify their email with a code before they may answer.
+  email_verified: boolean;
+};
 export type TeamStanding = { team: string; participants: number; avg_points: number };
 
 export function guestToken(): string {
@@ -48,39 +58,56 @@ export function errorText(cause: unknown, fallback: string, byStatus: Record<num
   return (status != null && byStatus[status]) || fallback;
 }
 
-/** The signed-in fan or guest, or null when neither is known to the backend. */
+/** Lets the visitor watch the challenges without an account or any row on the server. */
+export function startWatching(): void {
+  // Not crypto.randomUUID: that only exists on https, and phones test the app over the LAN.
+  if (!localStorage.getItem(WATCH_SEED_KEY)) {
+    localStorage.setItem(WATCH_SEED_KEY, Math.random().toString(36).slice(2) + Date.now().toString(36));
+  }
+}
+
+/** A visitor who only watches, shaped like a guest so the challenge pages need no extra case. */
+function watchingFan(): Fan | null {
+  if (!localStorage.getItem(WATCH_SEED_KEY)) return null;
+  return { fan_id: 0, ...profileFromStorage(), registered: false, email_verified: false };
+}
+
+/** Query for rounds and question clips; visitors without a fan row bring their level and seed. */
+export function watchParams(): string {
+  const query = new URLSearchParams({ level: profileFromStorage().level, seed: localStorage.getItem(WATCH_SEED_KEY) ?? "" });
+  return query.toString();
+}
+
+/** The signed-in fan or guest, a watching visitor, or null when the visitor has not chosen yet. */
 export async function fetchFan(): Promise<Fan | null> {
   try {
     const fan = await request<Fan>("/api/v1/auth/me");
     if (fan.registered) localStorage.setItem(REGISTERED_KEY, "true");
     else localStorage.removeItem(REGISTERED_KEY);
+    // After Google sign-in the app reloads without a local profile; take the account's.
+    if (fan.registered && !readFanProfile().hasProfile) rememberProfile(fan);
     return fan;
   } catch (cause) {
-    // The session expired or was ended elsewhere, so the stored flag is stale.
-    if ((cause as { status?: number }).status === 401) localStorage.removeItem(REGISTERED_KEY);
-    return null;
+    // The session expired or the account is gone, so the flag and the account's profile are stale.
+    if ((cause as { status?: number }).status === 401 && isSignedIn()) {
+      for (const key of PROFILE_KEYS) localStorage.removeItem(key);
+      localStorage.removeItem(REGISTERED_KEY);
+    }
+    return watchingFan();
   }
 }
 
-/** Creates an anonymous guest from the onboarding profile and keeps its token. */
-export async function startGuest(): Promise<void> {
-  const fan = await request<{ token: string }>("/api/v1/fans", {
-    method: "POST",
-    body: JSON.stringify(profileFromStorage()),
-  });
-  localStorage.setItem(TOKEN_KEY, fan.token);
-}
-
-/** Turns the current guest (created first if needed) into an account; its points carry over. */
-export async function register(email: string, password: string): Promise<void> {
+/** Creates the account in one step; an older guest token is upgraded so its points carry over. */
+export async function register(email: string, password: string, nickname?: string): Promise<void> {
   const fan = await fetchFan();
   if (fan?.registered) throw new Error("You are already signed in.");
-  if (!fan) await startGuest();
   // The guest may have been created before onboarding, so the account takes the current profile.
-  const profile = readFanProfile().hasProfile ? profileFromStorage() : {};
+  // Without onboarding the form asks for the nickname, which fans can then log in with.
+  const profile = readFanProfile().hasProfile ? profileFromStorage() : nickname ? { nickname } : {};
   await request("/api/v1/auth/register", { method: "POST", body: JSON.stringify({ email, password, ...profile }) });
   // The guest token is retired by the backend; the session cookie takes over.
   localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(WATCH_SEED_KEY);
   localStorage.setItem(REGISTERED_KEY, "true");
 }
 
@@ -93,12 +120,40 @@ function rememberProfile(fan: Fan): void {
   localStorage.setItem(levelKey, fan.level);
 }
 
-export async function login(email: string, password: string): Promise<void> {
+/** Logs in and returns the account, so the caller can ask for the email code if still needed. */
+export async function login(email: string, password: string): Promise<Fan | null> {
   await request("/api/v1/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
   localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(WATCH_SEED_KEY);
   localStorage.setItem(REGISTERED_KEY, "true");
   const fan = await fetchFan();
   if (fan) rememberProfile(fan);
+  return fan;
+}
+
+export async function verifyEmail(code: string): Promise<void> {
+  await request("/api/v1/auth/verify-email", { method: "POST", body: JSON.stringify({ code }) });
+}
+
+export async function resendCode(): Promise<void> {
+  await request("/api/v1/auth/verify-email/resend", { method: "POST" });
+}
+
+/** Whether the backend has a Google OAuth client; without one the button stays hidden. */
+export async function googleEnabled(): Promise<boolean> {
+  return request<{ enabled: boolean }>("/api/v1/auth/google/enabled").then((reply) => reply.enabled, () => false);
+}
+
+/** A full-page navigation to Google; the onboarding profile names a newly created account. */
+export function googleSignInUrl(next: string): string {
+  const query = new URLSearchParams({ next });
+  if (readFanProfile().hasProfile) {
+    const { nickname, team, level } = profileFromStorage();
+    query.set("nickname", nickname);
+    query.set("team", team);
+    query.set("level", level);
+  }
+  return `/api/v1/auth/google/start?${query}`;
 }
 
 /** Whether this browser logged in to an account; the session cookie itself is httpOnly. */
@@ -110,6 +165,7 @@ export async function logout(): Promise<void> {
   // An account's profile goes with it, so the next person on this device starts fresh.
   if (isSignedIn()) for (const key of PROFILE_KEYS) localStorage.removeItem(key);
   localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(WATCH_SEED_KEY);
   localStorage.removeItem(REGISTERED_KEY);
   await request("/api/v1/auth/logout", { method: "POST" }).catch(() => undefined);
 }

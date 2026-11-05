@@ -221,4 +221,5 @@ def test_empty_import_returns_404_or_empty_pages(client: TestClient) -> None:
 def test_existing_api_still_available(client: TestClient) -> None:
     assert client.get("/health").json() == {"status": "ok"}
     assert client.get("/api/v1/players").json() == []
-    assert client.get("/api/v1/rounds/next").status_code == 401
+    # Watching is open to everyone; answering still needs a fan.
+    assert client.post("/api/v1/rounds/1/answers", json={"answer": {}}).status_code == 401
