@@ -40,6 +40,15 @@ export const INFO_QUESTS = {
       ],
     },
   },
+  challengeDemo: {
+    default: {
+      title: "About this demo",
+      paragraphs: [
+        "This demo previews planned Fan Quest features for 2026. Challenge unlocks are simulated and use concepts from 2025 matches.",
+        "Fan scores and rankings are generated sample data—not official 2026 standings and not derived from the 2025 match dataset. Live rankings would require a backend.",
+      ],
+    },
+  },
 } as const satisfies Record<string, InfoQuestTopic>;
 
 export type InfoQuestId = keyof typeof INFO_QUESTS;

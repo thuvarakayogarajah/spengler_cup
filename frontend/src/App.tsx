@@ -11,7 +11,6 @@ import HomePage from "./pages/fanquest/HomePage";
 import ChallengesPage from "./pages/fanquest/ChallengesPage";
 import ConnectedGoalOrNotPage from "./pages/fanquest/challenges/ConnectedGoalOrNotPage";
 import TempoCheckPage from "./pages/fanquest/challenges/TempoCheckPage";
-import LeaderboardPage from "./pages/fanquest/LeaderboardPage";
 import MyTeamPage from "./pages/fanquest/MyTeamPage";
 import KnowledgeLevelPage from "./pages/fanquest/KnowledgeLevelPage";
 import AboutFanQuestPage from "./pages/fanquest/AboutFanQuestPage";
@@ -43,7 +42,7 @@ function App() {
         />
         <Route path="/register" element={<RegistrationPage />} />
         <Route path="/home" element={<HomePage />} />
-        <Route path="/leaderboard" element={<LeaderboardPage />} />
+        <Route path="/leaderboard" element={<Navigate to="/challenges?tab=leaderboard" replace />} />
         <Route path="/my-team" element={<MyTeamPage />} />
         <Route path="/players" element={<PlayerCardsPage />} />
         <Route path="/match-center" element={<MatchReplayPage />} />

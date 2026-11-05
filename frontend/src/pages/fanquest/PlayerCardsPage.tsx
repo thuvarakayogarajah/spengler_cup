@@ -33,7 +33,7 @@ const TEAMS: Team[] = [
 const MENU: { label: string; path: string; icon: IconName }[] = [
   { label: "Home", path: "/home", icon: "home" },
   { label: "Challenges", path: "/challenges", icon: "trophy" },
-  { label: "Leaderboard", path: "/leaderboard", icon: "chart" },
+  { label: "Leaderboard", path: "/challenges?tab=leaderboard", icon: "chart" },
   { label: "My Team", path: "/my-team", icon: "users" },
   { label: "Knowledge Level", path: "/knowledge-level", icon: "brain" },
   { label: "About Fan Quest", path: "/about", icon: "info" },

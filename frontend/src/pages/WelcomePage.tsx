@@ -40,7 +40,7 @@ const features = [
     accent: "Repeat.",
     description: "Take on challenges and collect points as you play.",
     tag: "Points",
-    href: "/leaderboard",
+    href: "/challenges?tab=leaderboard",
     visual: "points",
   },
 ] as const;
@@ -428,7 +428,7 @@ export default function WelcomePage() {
   const footerLinks = [
     { label: "Home", to: "/home" },
     { label: "Challenges", to: "/challenges" },
-    { label: "Leaderboard", to: "/leaderboard" },
+    { label: "Leaderboard", to: "/challenges?tab=leaderboard" },
     { label: "Match Center", to: "/match-center" },
     { label: "Schedule", to: "/schedule" },
     { label: "About", to: "/about" },

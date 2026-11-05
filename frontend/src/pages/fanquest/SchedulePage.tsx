@@ -241,13 +241,15 @@ function ScheduleRow({
   match,
   showDate,
   selectedTeam,
+  separatorBefore = false,
 }: {
   match: Match;
   showDate: boolean;
   selectedTeam: string | null;
+  separatorBefore?: boolean;
 }) {
   return (
-    <div className="grid grid-cols-1 gap-3 lg:grid-cols-[140px_72px_1fr] lg:items-center">
+    <div className={`grid grid-cols-1 gap-3 lg:grid-cols-[140px_72px_1fr] lg:items-center ${separatorBefore ? "border-t border-ink/10 pt-6" : ""}`}>
       <div className="border-b border-ink/10 pb-3 lg:border-b-0 lg:pb-0">
         {showDate ? (
           <div>
@@ -328,6 +330,7 @@ export default function SchedulePage() {
                 match={match}
                 showDate={showDate}
                 selectedTeam={selectedTeam}
+                separatorBefore={showDate && index > 0}
               />
             );
           })}
@@ -347,6 +350,7 @@ export default function SchedulePage() {
                   match={match}
                   showDate={showDate}
                   selectedTeam={selectedTeam}
+                  separatorBefore={showDate && index > 0}
                 />
               );
             })}
@@ -367,6 +371,7 @@ export default function SchedulePage() {
                   match={match}
                   showDate={showDate}
                   selectedTeam={selectedTeam}
+                  separatorBefore={showDate && index > 0}
                 />
               );
             })}
@@ -387,6 +392,7 @@ export default function SchedulePage() {
                   match={match}
                   showDate={showDate}
                   selectedTeam={selectedTeam}
+                  separatorBefore={showDate && index > 0}
                 />
               );
             })}

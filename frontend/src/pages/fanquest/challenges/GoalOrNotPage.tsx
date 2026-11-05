@@ -16,7 +16,7 @@ type IconName = "home" | "trophy" | "chart" | "users" | "brain" | "info" | "arro
 const MENU: { label: string; icon: IconName; path: string }[] = [
   { label: "Home", icon: "home", path: "/home" },
   { label: "Challenges", icon: "trophy", path: "/challenges" },
-  { label: "Leaderboard", icon: "chart", path: "/leaderboard" },
+  { label: "Leaderboard", icon: "chart", path: "/challenges?tab=leaderboard" },
   { label: "My Team", icon: "users", path: "/my-team" },
   { label: "Knowledge Level", icon: "brain", path: "/knowledge-level" },
   { label: "About Fan Quest", icon: "info", path: "/about" },

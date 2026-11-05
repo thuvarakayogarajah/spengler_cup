@@ -63,7 +63,7 @@
   .event-countdown-digit .motion-tick { animation: none; }
 }
 
-.event-page-header .fanquest-notifications { color: #ecebe6; }
+.event-page-header .fanquest-notifications { color: #ecebe6; background: #ffffff08; border: 1px solid #ffffff30; border-radius: 50%; }
 .event-page-header .fanquest-header-notice { background: var(--surface-opaque, #1b1c1f); border-color: #ffffff30; }
 .event-page-header .back-to-start { color: #ecebe6; background: #ffffff08; border-color: #ffffff30; min-height: 44px; min-width: 44px; }
 
