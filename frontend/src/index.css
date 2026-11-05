@@ -243,11 +243,23 @@ a.arrow-link {
     background-color 200ms ease,
     color 200ms ease,
     border-color 200ms ease,
+    filter 160ms ease,
     opacity 200ms ease;
 }
 button:not(:disabled):active,
 a.arrow-link:active {
   transform: scale(0.97);
+}
+
+/* Consistent, restrained feedback for controls throughout the app. */
+@media (hover: hover) and (pointer: fine) {
+  :where(button:not(:disabled):not([aria-disabled="true"]), [role="button"]:not([aria-disabled="true"])):hover {
+    filter: brightness(1.06);
+  }
+}
+:where(button, [role="button"], a[href], input, select, summary):focus-visible {
+  outline: 2px solid var(--accent-soft, var(--color-volt));
+  outline-offset: 3px;
 }
 
 @keyframes marquee {
@@ -304,6 +316,7 @@ a.arrow-link:active {
   a.arrow-link:active {
     transform: none;
   }
+  :where(button, [role="button"]) { transition: none; }
   .preloader {
     transition: opacity 300ms ease;
   }

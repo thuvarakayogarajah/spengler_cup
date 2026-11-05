@@ -48,7 +48,6 @@ main.home-page .home-dashboard-card.fan-glass { position: relative; display: fle
 .home-stat-label svg { flex-shrink: 0; color: var(--accent-soft); }
 .home-points-value { font-size: 56px; font-weight: 800; margin-top: 12px; line-height: .95; }
 .home-stat-note { margin-top: auto; padding-top: 10px; color: #b9cce0; font-size: 12px; line-height: 1.45; }
-.home-dashboard-link { text-decoration: none; cursor: pointer; }
 .home-personal-rank { margin-top: 8px; color: #b9cce0; font-size: 11px; line-height: 1.5; }
 .home-page .home-dashboard-destination { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; margin-top: auto; padding: 10px 0 0; color: var(--accent-soft); font-size: 11px; font-weight: 700; line-height: 1.45; letter-spacing: normal; text-transform: none; }
 .home-dashboard-destination svg { flex-shrink: 0; }
@@ -62,7 +61,6 @@ main.home-page .home-dashboard-card.fan-glass { position: relative; display: fle
 .home-page :is(button, a):focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 4px; }
 
 @media (hover: hover) and (pointer: fine) {
-  main.home-page .home-dashboard-link.fan-glass:hover { border-color: var(--accent-soft); box-shadow: inset 0 1px 0 #ffffff55, 0 12px 36px #00000030; }
   .home-page .home-challenge-cta:hover { background: var(--accent-hover); transform: translateY(-2px); }
   .home-replay-cta:hover { border-color: var(--accent-soft); background: color-mix(in srgb, var(--accent-soft) 12%, var(--surface)); }
   .home-schedule-link:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -149,6 +147,50 @@ main.home-page .home-dashboard-card.fan-glass { position: relative; display: fle
   .home-page .home-challenge-cta:hover { transform: none; }
 }
 
+/* Keep the hero actions clear of the rink artwork and use link-style secondary actions. */
+.home-hero-actions { flex-direction: column; align-items: flex-start; }
+main.home-page .home-hero-actions .home-challenge-cta {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: min(100%, 270px);
+}
+.home-page .home-replay-cta {
+  flex: 0 1 auto;
+  min-height: 40px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--accent-soft);
+  text-align: left;
+}
+.home-page .home-replay-title { font-size: 12px; text-transform: none; }
+.home-page .home-replay-caption { font-size: 10px; }
+.home-hero-rink svg { right: -5%; width: 60%; opacity: .3; }
+.home-page .home-dashboard-destination {
+  width: auto;
+  min-height: 0;
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 8px 0 0;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--accent-soft) 45%, transparent);
+}
+.home-dashboard-destination:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 767px) {
+  .home-hero-rink svg { right: -9%; width: 86%; opacity: .2; }
+}
+
+@media (min-width: 1024px) {
+  .home-hero-actions { flex-direction: row; align-items: center; gap: 12px; }
+  main.home-page .home-hero-actions .home-challenge-cta {
+    flex: 0 1 auto;
+    max-width: 205px;
+  }
+  .home-page .home-replay-cta { flex: 0 1 auto; }
+  .home-hero-rink svg { right: -9%; }
+}
+
 /* Leave room for all dashboard actions below the two-row header on short desktops. */
 @media (min-width: 1024px) and (max-height: 850px) {
   .home-page .fanquest-header.event-page-header { margin-bottom: 12px; }
@@ -167,7 +209,7 @@ main.home-page .home-dashboard-card.fan-glass { position: relative; display: fle
   .home-team-summary { gap: 10px; margin-top: 8px; }
   .home-team-logo { width: 44px; height: 44px; }
   .home-break-status { margin-top: 8px; font-size: 23px; }
-  .home-page .home-dashboard-destination { min-height: 44px; padding-top: 6px; }
+  .home-page .home-dashboard-destination { min-height: 0; padding-top: 6px; }
 }
 
 /* Landing-page display lettering with the neon treatment from the hero reference. */
@@ -279,10 +321,20 @@ main.home-page .home-summary-grid > :nth-child(odd) { box-shadow: var(--dashboar
 
 main.home-page .home-challenge-hero h2 { font-variation-settings: "wdth" 125, "wght" 900; }
 
-.home-page .home-summary-grid .home-dashboard-destination { padding: 9px 12px; margin-top: auto; border: 1px solid var(--dashboard-edge); border-radius: 9px; background: color-mix(in srgb, var(--raised) 80%, transparent); color: var(--color-paper); text-decoration: none; box-shadow: inset 0 1px 0 #ffffff1a; }
+.home-page .home-summary-grid .home-dashboard-destination {
+  margin-top: auto;
+  padding: 8px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--accent-soft);
+  text-decoration: none;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--accent-soft) 45%, transparent);
+  box-shadow: none;
+}
 .home-summary-grid .home-personal-rank, .home-summary-grid .home-stat-note:not(.home-dashboard-destination) { flex: 1; }
 @media (hover: hover) and (pointer: fine) {
-  .home-dashboard-link:hover .home-dashboard-destination, .home-page .home-summary-grid .home-dashboard-destination:hover { border-color: var(--accent-soft); background: color-mix(in srgb, var(--accent-soft) 15%, var(--raised)); }
+  .home-page .home-summary-grid .home-dashboard-destination:hover { text-decoration: underline; text-underline-offset: 4px; }
   .home-hero-art .home-mascot { transition: transform 300ms ease; transform-origin: center bottom; }
   .home-challenge-hero:hover .home-mascot { transform: translateY(-4px) scale(1.035); }
   main.home-page .home-hero-actions .home-challenge-cta:hover { background: var(--accent-hover); box-shadow: var(--dashboard-shadow), 0 0 22px color-mix(in srgb, var(--accent) 35%, transparent); }
@@ -318,10 +370,41 @@ main.home-page .home-challenge-hero .home-quest-heading { display: block; margin
   .home-summary-grid .home-personal-rank { margin-top: 5px; padding-bottom: 6px; }
   .home-summary-grid .home-team-rank { margin-top: 3px; }
   .home-summary-grid .home-stat-note:not(.home-dashboard-destination) { padding-top: 6px; padding-bottom: 6px; }
-  .home-page .home-summary-grid .home-dashboard-destination { min-height: 44px; padding: 8px 10px; font-size: 11px; }
+  .home-page .home-summary-grid .home-dashboard-destination { min-height: 0; padding: 8px 0 0; font-size: 11px; }
 }
 @media (min-width: 1024px) and (max-height: 760px) {
   main.home-page .home-summary-grid .home-dashboard-card.fan-glass { min-height: 128px; padding-block: 8px; }
   .home-summary-grid .home-team-summary { margin-bottom: 4px; }
   .home-fan-ticker, .home-fan-ticker + .home-summary-grid { margin-top: 6px; }
+}
+
+main.home-page { --home-link-color: var(--accent-soft); }
+main.home-page[data-team-theme="scl"] { --home-link-color: var(--accent); }
+.home-page .home-summary-grid .home-dashboard-destination {
+  width: fit-content;
+  min-height: 30px;
+  gap: 8px;
+  padding: 3px 11px;
+  border: 1px solid color-mix(in srgb, var(--home-link-color) 75%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--home-link-color) 7%, transparent);
+  color: var(--home-link-color);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-stretch: 125%;
+  font-weight: 750;
+  font-variation-settings: "wdth" 115, "wght" 750;
+  letter-spacing: .025em;
+  text-shadow: 0 0 9px color-mix(in srgb, var(--home-link-color) 55%, transparent);
+  box-shadow: inset 0 0 8px color-mix(in srgb, var(--home-link-color) 8%, transparent), 0 0 8px color-mix(in srgb, var(--home-link-color) 20%, transparent);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.home-page .home-summary-grid .home-dashboard-destination svg { color: var(--home-link-color); }
+.home-page .home-summary-grid .home-dashboard-destination:is(:hover, :focus-visible, :active) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: inset 0 0 10px color-mix(in srgb, var(--accent) 12%, transparent), 0 0 6px color-mix(in srgb, var(--accent) 65%, transparent), 0 0 16px color-mix(in srgb, var(--accent) 38%, transparent);
+}
+.home-page .home-summary-grid .home-dashboard-destination:is(:hover, :focus-visible, :active) svg {
+  color: var(--accent);
 }

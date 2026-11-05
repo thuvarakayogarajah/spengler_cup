@@ -12,8 +12,7 @@ import HomePage from "./pages/fanquest/HomePage";
 import ChallengesPage from "./pages/fanquest/ChallengesPage";
 import ConnectedGoalOrNotPage from "./pages/fanquest/challenges/ConnectedGoalOrNotPage";
 import TempoCheckPage from "./pages/fanquest/challenges/TempoCheckPage";
-import MyTeamPage from "./pages/fanquest/MyTeamPage";
-import KnowledgeLevelPage from "./pages/fanquest/KnowledgeLevelPage";
+import FanPassPage from "./pages/fanquest/FanPassPage";
 import AboutFanQuestPage from "./pages/fanquest/AboutFanQuestPage";
 import SchedulePage from "./pages/fanquest/SchedulePage";
 import PlayerCardsPage from "./pages/fanquest/PlayerCardsPage";
@@ -45,11 +44,12 @@ function App() {
         <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/home" element={<HomePage />} />
         <Route path="/leaderboard" element={<Navigate to="/challenges?tab=leaderboard" replace />} />
-        <Route path="/my-team" element={<MyTeamPage />} />
+        <Route path="/profile" element={<FanPassPage />} />
+        <Route path="/my-team" element={<Navigate to="/profile?tab=team" replace />} />
         <Route path="/players" element={<PlayerCardsPage />} />
         <Route path="/match-center" element={<MatchReplayPage />} />
         <Route path="/replay" element={<Navigate to="/match-center" replace />} />
-        <Route path="/knowledge-level" element={<KnowledgeLevelPage />} />
+        <Route path="/knowledge-level" element={<Navigate to="/profile?tab=knowledge" replace />} />
         <Route path="/about" element={<AboutFanQuestPage />} />
         <Route path="/schedule" element={<SchedulePage />} />
         <Route path="/challenges" element={<ChallengesPage />} />

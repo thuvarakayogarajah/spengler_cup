@@ -1,9 +1,10 @@
 import FanQuestHeader from "../../components/FanQuestHeader";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import PlayerCard, { type CardTheme, type PlayerStats } from "../../components/PlayerCard";
 import { DEMO_PLAYERS } from "./demoPlayers";
 import { CUP_LOGO, NEUTRAL_THEME, fanThemeStyle, getFanTheme, readFanProfile } from "../../lib/fanProfile";
+import { fanProfileDestination } from "../../lib/fanProfileNavigation";
 
 /**
  * Hitsch Fan Quest — Player cards.
@@ -17,7 +18,7 @@ import { CUP_LOGO, NEUTRAL_THEME, fanThemeStyle, getFanTheme, readFanProfile } f
  */
 
 type TeamId = "hcd" | "scl" | "man" | "usc" | "fhc" | "ilv";
-type IconName = "home" | "trophy" | "chart" | "users" | "brain" | "info" | "arrow";
+type IconName = "home" | "trophy" | "chart" | "users" | "brain" | "info" | "arrow" | "play" | "user";
 type Team = CardTheme & { id: TeamId; name: string; sidebar: string; surface: string };
 
 // Same team themes as the other Fan Quest pages.
@@ -33,10 +34,9 @@ const TEAMS: Team[] = [
 const MENU: { label: string; path: string; icon: IconName }[] = [
   { label: "Home", path: "/home", icon: "home" },
   { label: "Challenges", path: "/challenges", icon: "trophy" },
-  { label: "Leaderboard", path: "/challenges?tab=leaderboard", icon: "chart" },
-  { label: "My Team", path: "/my-team", icon: "users" },
-  { label: "Knowledge Level", path: "/knowledge-level", icon: "brain" },
+  { label: "Match Center", path: "/match-center", icon: "play" },
   { label: "About Fan Quest", path: "/about", icon: "info" },
+  { label: "Profile", path: "/profile", icon: "user" },
 ];
 
 function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
@@ -48,6 +48,8 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
     brain: <><path d="M12 18V5a3 3 0 0 0-5.7-1.3A4 4 0 0 0 4 10a4 4 0 0 0 1 7.6A3.5 3.5 0 0 0 12 18ZM12 18V5a3 3 0 0 1 5.7-1.3A4 4 0 0 1 20 10a4 4 0 0 1-1 7.6A3.5 3.5 0 0 1 12 18Z"/></>,
     info: <><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></>,
     arrow: <><path d="M4 12h16m-6-6 6 6-6 6"/></>,
+    play: <><rect x="3" y="4" width="18" height="14" rx="2"/><path d="m10 8 5 3-5 3V8ZM8 22h8M12 18v4"/></>,
+    user: <><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></>,
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{drawings[name]}</svg>;
 }
@@ -56,6 +58,7 @@ const teamByName = (name: string) => TEAMS.find((team) => team.name === name);
 
 export default function PlayerCardsPage() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [profile] = useState(readFanProfile);
   const ownTeam = TEAMS.find((team) => team.id === profile.team);
   const fallbackCardTheme = { ...NEUTRAL_THEME, short: "CUP", logo: CUP_LOGO };
@@ -92,12 +95,12 @@ export default function PlayerCardsPage() {
   const cssTheme = fanThemeStyle(getFanTheme(profile.team));
 
   const navItems = MENU.map(({ label, icon, path }) => {
-    const active = label === "My Team";
+    const active = pathname === path;
     return (
       <button
         key={label}
         type="button"
-        onClick={() => navigate(path)}
+        onClick={() => navigate(path === "/profile" ? fanProfileDestination(profile) : path)}
         aria-current={active ? "page" : undefined}
         className={`flex min-h-12 min-w-0 items-center justify-center border-l-2 p-2 font-mono text-xs uppercase tracking-[0.08em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper lg:justify-start lg:gap-3 lg:px-4 lg:py-3 lg:text-left ${active ? "border-[var(--accent)] bg-[var(--surface)] text-paper" : "border-transparent text-paper/60 hover:bg-[var(--surface)] hover:text-paper"}`}
       >
@@ -128,7 +131,7 @@ export default function PlayerCardsPage() {
 
       <div className="min-w-0 px-4 pb-[calc(6rem_+_env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:px-9 lg:pb-10 lg:pt-7 xl:px-12">
         <FanQuestHeader profile={profile} pageTitle="Player Cards" />
-        <nav aria-label="Main navigation" className="fan-glass-nav fixed inset-x-0 bottom-0 z-50 grid grid-cols-6 gap-1 border-t border-white/15 bg-[var(--sidebar)] px-2 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] lg:hidden">{navItems}</nav>
+        <nav aria-label="Main navigation" className="fan-glass-nav fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 gap-1 border-t border-white/15 bg-[var(--sidebar)] px-2 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] lg:hidden">{navItems}</nav>
 
         <div className="stagger mx-auto max-w-[1180px] space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -189,8 +192,8 @@ export default function PlayerCardsPage() {
             {isDemo && "Data note: All names and numbers on this page are invented for the design preview. "}
             {!isDemo && "Data note: "}G = goals, A = assists, PTS = points, SOG = shots on goal, SHOTS = all shot attempts, xG = expected goals. {!isDemo && "Only players with at least one shot or assist in the 2025 replay match have a card."}
           </p>
-          <button type="button" onClick={() => navigate("/my-team")} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--accent)] hover:underline">
-            Back to My Team <Icon name="arrow" size={18} />
+          <button type="button" onClick={() => navigate("/profile?tab=team")} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--accent)] hover:underline">
+            Back to Profile <Icon name="arrow" size={18} />
           </button>
         </div>
       </div>
