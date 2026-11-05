@@ -24,12 +24,16 @@ from sqlalchemy import text
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
 
-from .auth import current_fan, registered_fan
+from .auth import optional_fan, registered_fan
 from .auth import router as auth_router
 from .database import get_engine
+from .email_verification import router as email_verification_router
+from .google_sso import router as google_router
 
 app = FastAPI(title="Hitsch Fan Quest API", version="0.1.0")
 app.include_router(auth_router, prefix="/api/v1")  # → /api/v1/auth/login usw.
+app.include_router(email_verification_router, prefix="/api/v1")
+app.include_router(google_router, prefix="/api/v1")
 
 # Im Deployment-Image liegt hier der Vite-Build (siehe Dockerfile.web).
 STATIC_DIR = Path(__file__).parent / "static"
@@ -149,7 +153,10 @@ def create_fan(payload: FanCreate, engine: Engine = Depends(get_engine)) -> dict
 def next_round(
     game_code: str = "K1",
     skip: int = Query(default=0, ge=0),
-    fan: dict[str, Any] = Depends(current_fan),
+    # Visitors who only watch have no fan row; they bring their level and a shuffle seed.
+    level: str = Query(default="beginner", pattern="^(beginner|expert)$"),
+    seed: str = Query(default="", max_length=64),
+    fan: dict[str, Any] | None = Depends(optional_fan),
     engine: Engine = Depends(get_engine),
 ) -> dict[str, Any]:
     with engine.connect() as connection:
@@ -165,15 +172,16 @@ def next_round(
                   )
                 -- Shuffled per fan: fans see the scenes in different orders, but a reload
                 -- keeps the same next scene instead of drawing a new one.
-                ORDER BY md5(CAST(r.round_id AS text) || ':' || CAST(:fan_id AS text))
+                ORDER BY md5(CAST(r.round_id AS text) || ':' || :order_key)
                 LIMIT 1 OFFSET :skip
             """),
             # Guests never answer, so they page through the scenes; fans must answer to move on.
             {
                 "game_code": game_code,
-                "level": fan["level"],
-                "fan_id": fan["fan_id"],
-                "skip": 0 if fan.get("registered") else skip,
+                "level": fan["level"] if fan else level,
+                "fan_id": fan["fan_id"] if fan else None,
+                "order_key": str(fan["fan_id"]) if fan else f"watch:{seed}",
+                "skip": skip if fan is None or not fan.get("registered") else 0,
             },
         ).mappings().first()
     if row is None:
@@ -258,7 +266,7 @@ def submit_answer(
 
 
 def _clip_response(
-    round_id: int, kind: Literal["frage", "aufloesung"], fan: dict[str, Any], engine: Engine
+    round_id: int, kind: Literal["frage", "aufloesung"], fan_id: int | None, level: str, engine: Engine
 ) -> FileResponse:
     with engine.connect() as connection:
         row = connection.execute(
@@ -268,9 +276,9 @@ def _clip_response(
                                WHERE a.round_id = r.round_id AND a.fan_id = :fan_id) AS answered
                 FROM rounds r WHERE r.round_id = :round_id
             """),
-            {"round_id": round_id, "fan_id": fan["fan_id"]},
+            {"round_id": round_id, "fan_id": fan_id},
         ).mappings().first()
-    if row is None or row["level"] != fan["level"]:
+    if row is None or row["level"] != level:
         raise HTTPException(status_code=404, detail="Round not found")
     solution = row["solution"]
     if isinstance(solution, str):
@@ -293,11 +301,14 @@ def _clip_response(
 @app.get("/api/v1/rounds/{round_id}/clip", response_class=FileResponse)
 def round_clip(
     round_id: int,
-    fan: dict[str, Any] = Depends(current_fan),
+    level: str = Query(default="beginner", pattern="^(beginner|expert)$"),
+    fan: dict[str, Any] | None = Depends(optional_fan),
     engine: Engine = Depends(get_engine),
 ) -> FileResponse:
-    """Frage-Clip: endet vor dem Ergebnis und hat keinen Ton."""
-    return _clip_response(round_id, "frage", fan, engine)
+    """Frage-Clip: endet vor dem Ergebnis und hat keinen Ton. Also open to visitors who watch."""
+    if fan is None:
+        return _clip_response(round_id, "frage", None, level, engine)
+    return _clip_response(round_id, "frage", fan["fan_id"], fan["level"], engine)
 
 
 @app.get("/api/v1/rounds/{round_id}/reveal", response_class=FileResponse)
@@ -307,7 +318,7 @@ def round_reveal(
     engine: Engine = Depends(get_engine),
 ) -> FileResponse:
     """Auflösungs-Clip: erst, nachdem der Fan diese Runde beantwortet hat."""
-    return _clip_response(round_id, "aufloesung", fan, engine)
+    return _clip_response(round_id, "aufloesung", fan["fan_id"], fan["level"], engine)
 
 
 @app.get("/api/v1/leaderboard/teams")

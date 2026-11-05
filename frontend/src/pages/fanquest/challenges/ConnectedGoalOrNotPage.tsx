@@ -3,7 +3,7 @@ import { FillText } from "../../../components/Motion";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { readFanProfile } from "../../../lib/fanProfile";
-import { TOKEN_KEY, errorText, fetchFan, guestToken, logout, profileFromStorage, request, startGuest, type Fan, type TeamStanding } from "../../../lib/fanApi";
+import { TOKEN_KEY, errorText, fetchFan, guestToken, logout, profileFromStorage, request, startWatching, watchParams, type Fan, type TeamStanding } from "../../../lib/fanApi";
 import RoundClip from "./RoundClip";
 import { ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
 
@@ -73,12 +73,18 @@ export default function ConnectedGoalOrNotPage() {
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const token = guestToken();
-  const guest = fan ? !fan.registered : false;
-  const hint = !fan ? "" : fan.registered
+  // Accounts play once their email is verified; until then they watch like guests.
+  const player = Boolean(fan?.registered && fan.email_verified);
+  const unverified = Boolean(fan?.registered && !fan.email_verified);
+  const guest = fan ? !player : false;
+  const hint = !fan ? "" : unverified
+    ? "Verify your email address to play. Until then you can watch."
+    : player
     ? "Your answer is saved once. The solution stays hidden until you answer."
     : "Preview: you can watch the scenes. Sign up or log in to answer and see the reveal.";
   const signUp = () => navigate(`/register?next=${encodeURIComponent("/challenges/goal-or-not")}`);
   const logIn = () => navigate(`/register?mode=login&next=${encodeURIComponent("/challenges/goal-or-not")}`);
+  const verify = () => navigate(`/verify-email?next=${encodeURIComponent("/challenges/goal-or-not")}`);
 
   const loadStandings = useCallback(async () => {
     try {
@@ -96,7 +102,7 @@ export default function ConnectedGoalOrNotPage() {
     setChoice(null);
     setStatus("");
     try {
-      setRound(await request<Round>(`/api/v1/rounds/next?game_code=K1&skip=${offset}`));
+      setRound(await request<Round>(`/api/v1/rounds/next?game_code=K1&skip=${offset}&${watchParams()}`));
     } catch (cause) {
       setRound(null);
       setError(errorText(cause, "The round could not be loaded.", { 404: "No new scenes right now. Check back soon." }));
@@ -116,14 +122,14 @@ export default function ConnectedGoalOrNotPage() {
 
   useEffect(() => {
     if (!fan) return;
-    void loadRound(fan.registered ? 0 : skip);
+    void loadRound(player ? 0 : skip);
   }, [fan, skip, loadRound]);
 
   async function watchAsGuest() {
     setBusy(true);
     setError("");
     try {
-      await startGuest();
+      startWatching();
       setFan(await fetchFan());
     } catch (cause) {
       setError(errorText(cause, "Could not connect. Please try again."));
@@ -133,7 +139,7 @@ export default function ConnectedGoalOrNotPage() {
   }
 
   async function submitAnswer(answer: { is_goal: boolean } | { shot_result: Outcome }, label: string) {
-    if (!fan?.registered || !round) return;
+    if (!player || !round) return;
     setBusy(true);
     setError("");
     try {
@@ -159,7 +165,7 @@ export default function ConnectedGoalOrNotPage() {
   async function endSession() {
     await logout();
     // Same as Log out in the sidebar: back to Home with a fresh page.
-    if (!guest) return window.location.assign("/home");
+    if (fan?.registered) return window.location.assign("/home");
     setFan(null); setRound(null); setResolution(null); setError(""); setSkip(0);
     setStatus("Preview ended.");
   }
@@ -235,7 +241,7 @@ export default function ConnectedGoalOrNotPage() {
               {facts && <p className="mt-2 text-sm text-paper/70">{facts}</p>}
               {round.question.has_clip ? (resolution
                 ? <RoundClip key={`reveal-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/reveal`} token={token} label="Reveal of the scene" withSound />
-                : <RoundClip key={`clip-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/clip`} token={token} label="Game scene up to just before the shot" withSound={false} onEnded={() => setWatched(true)} />
+                : <RoundClip key={`clip-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/clip?${watchParams()}`} token={token} label="Game scene up to just before the shot" withSound={false} onEnded={() => setWatched(true)} />
               ) : <div className="mt-5 overflow-hidden rounded-md border border-white/20 bg-paper p-3 sm:p-5">
                 <svg viewBox="0 0 600 255" role="img" aria-label="Rink with shot and goalie" className="h-auto w-full">
                   <rect x="13" y="13" width="574" height="229" rx="52" fill="#F6FCFE" stroke="#739FB7" strokeWidth="4" />
@@ -250,10 +256,12 @@ export default function ConnectedGoalOrNotPage() {
 
               {!resolution && guest && !locked ? <div className="mt-6 rounded-md border border-white/15 bg-white/5 p-5">
                 <p className="font-bold">{expert ? "Goal, saved, blocked or missed?" : "Goal or no goal?"}</p>
-                <p className="mt-1 text-sm text-paper/75">Sign up or log in to make your call, score for {team} and see how the scene ends.</p>
+                <p className="mt-1 text-sm text-paper/75">{unverified ? "Verify your email address to make" : "Sign up or log in to make"} your call, score for {team} and see how the scene ends.</p>
                 <div className="mt-4 flex flex-wrap gap-3">
-                  <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
-                  <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
+                  {unverified ? <button type="button" onClick={verify} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Verify email</button> : <>
+                    <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
+                    <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
+                  </>}
                   <button type="button" disabled={busy} onClick={() => setSkip((value) => value + 1)} className="min-h-12 rounded-md bg-white/10 px-5 font-bold hover:bg-white/15 disabled:opacity-60">Next scene</button>
                 </div>
               </div>
@@ -295,7 +303,7 @@ export default function ConnectedGoalOrNotPage() {
             {error && round && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
             {fan && !introOpen && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm text-paper/60">
               <p role="status">{status || hint}</p>
-              <button type="button" onClick={() => void endSession()} className="font-semibold text-paper/75 underline-offset-4 hover:text-paper hover:underline">{guest ? "End preview" : "Log out"}</button>
+              <button type="button" onClick={() => void endSession()} className="font-semibold text-paper/75 underline-offset-4 hover:text-paper hover:underline">{fan?.registered ? "Log out" : "End preview"}</button>
             </div>}
           </section>
 
