@@ -104,7 +104,42 @@ docker exec -i fan_quest_db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
   < backend/migrations/006_login_nickname.sql
 docker exec -i fan_quest_db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
   < backend/migrations/007_email_verification_google.sql
+docker exec -i fan_quest_db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < backend/migrations/008_fan_duel.sql
 ```
+
+### L2 Fan-Duell anlegen
+
+Ein Duell läuft während einer Pause: zwei Teams, ein Zeitfenster und je fünf Szenen
+für Neulinge und Experten. Die Szenen sind Kopien von K1-Runden mit `game_code = 'L2'`,
+damit Fans eine Szene aus K1 im Duell trotzdem tippen können. Teamnamen müssen genau
+`fans.team` entsprechen. Gewertet wird der Durchschnitt pro Teilnehmer; ein Team braucht
+mindestens 5 Spieler (`MIN_DUEL_PLAYERS` in `backend/app/main.py`).
+
+```sql
+WITH duel AS (
+    INSERT INTO duel_sessions (team_left, team_right, opens_at, closes_at)
+    VALUES ('HC Davos', 'Team Canada', now(), now() + interval '17 minutes')
+    RETURNING session_id
+), picked AS (
+    SELECT level, question, solution,
+           row_number() OVER (PARTITION BY level ORDER BY random()) AS position
+    FROM rounds WHERE game_code = 'K1'
+), copies AS (
+    INSERT INTO rounds (game_code, level, question, solution)
+    SELECT 'L2', level, question, solution FROM picked WHERE position <= 5
+    RETURNING round_id, level
+)
+INSERT INTO duel_rounds (session_id, round_id, position)
+SELECT duel.session_id, copies.round_id,
+       row_number() OVER (PARTITION BY copies.level ORDER BY copies.round_id)
+FROM copies CROSS JOIN duel;
+```
+
+Endpunkte: `GET /api/v1/duels/current`, `GET /api/v1/duels/{id}/next`,
+`GET /api/v1/duels/{id}/standings` (während der Pause) und `GET /api/v1/duels/{id}/result`
+(erst nach `closes_at`). Antworten laufen über `POST /api/v1/rounds/{round_id}/answers`;
+der Server erkennt die Duell-Runde selbst und wertet sie wie K1.
 
 ### E-Mail-Bestätigung und Google-Login
 
@@ -205,7 +240,7 @@ zurück. Dieses Token bei Folgeaufrufen als `X-Fan-Token` senden. Danach
 `POST /api/v1/rounds/{round_id}/answers` und Body `{"answer":{"is_goal":true}}`
 (Neulinge) bzw. `{"answer":{"shot_result":"Saved"}}` mit `Goal`, `Saved`, `Blocked`
 oder `Missed` (Experten) antworten und die zurückgegebene Auflösung anzeigen. Für K1 gibt es 10 Punkte
-für richtig und 2 fürs Mitmachen. `GET /api/v1/leaderboard/teams` liefert die
+für richtig und 0 für falsch. `GET /api/v1/leaderboard/teams` liefert die
 Teamwertung, `/api/v1/leaderboard/teams/{team}/top` die Top 20 des Teams.
 
 Die K1-Runden müssen vorher aus den bereinigten Szenen erzeugt und in die
