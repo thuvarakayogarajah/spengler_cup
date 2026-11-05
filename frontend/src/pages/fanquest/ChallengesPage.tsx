@@ -70,12 +70,12 @@ const CHALLENGES: {
     id: "duel",
     title: "Fan Duel",
     kicker: "INTERMISSION QUIZ",
-    summary: "Make predictions and represent your chosen team.",
+    summary: "Call five shot scenes and play for your team.",
     icon: "trophy",
     unlock: "intermission",
     when: "Intermissions",
-    duration: "5–10 min concept",
-    detail: "A set of shot predictions contributes to a team competition. In the full product, a server will validate answers and calculate fair team results.",
+    duration: "5 scenes",
+    detail: "Five shot scenes during the break. Your points go into your team's average, so the team with the most fans doesn't win automatically. At the end of the break: winning team, top player and the top 20 of each team.",
   },
 ];
 
@@ -83,6 +83,7 @@ const CHALLENGES: {
 const GAME_ROUTES: Partial<Record<ChallengeId, string>> = {
   goal: "/challenges/goal-or-not",
   tempo: "/challenges/tempo-check",
+  duel: "/challenges/fan-duel",
 };
 
 function challengeRoute(id: ChallengeId): string {

@@ -13,6 +13,7 @@ import ChallengesPage from "./pages/fanquest/ChallengesPage";
 import ConnectedGoalOrNotPage from "./pages/fanquest/challenges/ConnectedGoalOrNotPage";
 import TempoCheckPage from "./pages/fanquest/challenges/TempoCheckPage";
 import FanPassPage from "./pages/fanquest/FanPassPage";
+import FanDuelPage from "./pages/fanquest/challenges/FanDuelPage";
 import AboutFanQuestPage from "./pages/fanquest/AboutFanQuestPage";
 import SchedulePage from "./pages/fanquest/SchedulePage";
 import PlayerCardsPage from "./pages/fanquest/PlayerCardsPage";
@@ -55,6 +56,7 @@ function App() {
         <Route path="/challenges" element={<ChallengesPage />} />
         <Route path="/challenges/goal-or-not" element={<ConnectedGoalOrNotPage />} />
         <Route path="/challenges/tempo-check" element={<TempoCheckPage />} />
+        <Route path="/challenges/fan-duel" element={<FanDuelPage />} />
         <Route path="/challenges/:challengeId" element={<ChallengesPage />} />
       </Routes>
     </BrowserRouter>
