@@ -41,7 +41,7 @@ function formatPoints(points: number) {
   return points.toFixed(1);
 }
 
-export default function LeaderboardPage() {
+export default function LeaderboardPage({ embedded = false }: { embedded?: boolean }) {
   const [profile] = useState(readFanProfile);
   const ownTeam = TEAMS.find((team) => team.id === profile.team);
   const [activeTab, setActiveTab] = useState<"teams" | "fans">("teams");
@@ -70,7 +70,7 @@ export default function LeaderboardPage() {
   }
 
   return (
-    <FanQuestLayout profile={profile} pageId="leaderboard" pageTitle="Leaderboard">
+    <FanQuestLayout profile={profile} pageId="leaderboard" pageTitle="Leaderboard" embedded={embedded}>
       <div className="fanquest-body lb-page">
         <header className="lb-intro">
           <div>
@@ -124,7 +124,12 @@ export default function LeaderboardPage() {
 
           <section className="lb-panel" id="lb-panel-teams" role="tabpanel" aria-labelledby="lb-tab-teams" hidden={activeTab !== "teams"} tabIndex={0}>
             <div className="lb-panel-heading">
-              <div><h3>Fan Duel standings</h3><p>Ranked by <strong>average points per active fan.</strong></p></div>
+              <div><h3>Fan Duel standings</h3>
+                <details className="lb-scoring lb-scoring-inline">
+                  <summary><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7h.01" /></svg>How scoring works</summary>
+                  <p>Add each participating fan's points, then divide by the number of active fans on that team. All example scores shown here are generated for UI testing; real rankings will require a backend.</p>
+                </details>
+              </div>
               <span className="lb-sample-label">{totalDemoFans} simulated fans</span>
             </div>
             <table className="lb-table lb-team-table">
@@ -137,7 +142,7 @@ export default function LeaderboardPage() {
                 const yourTeam = ownTeam?.id === team.id;
                 return <tr key={team.id} data-podium={rank < 3 ? rank + 1 : undefined} className={yourTeam ? "lb-own-team" : undefined} aria-current={yourTeam ? "true" : undefined}>
                   <td className="lb-rank">#{rank + 1}</td>
-                  <th scope="row"><div className="lb-team-identity" style={{ borderInlineStartColor: team.accent }}>
+                  <th scope="row"><div className="lb-team-identity">
                     <img src={team.logo} alt="" className="lb-logo" />
                     <div><span className="lb-team-name">{team.name}</span>{yourTeam && <span className="lb-your-team">Your team</span>}<span className="lb-mobile-fans">{fans.length} simulated active fans</span></div>
                   </div></th>
@@ -145,7 +150,6 @@ export default function LeaderboardPage() {
                 </tr>;
               })}</tbody>
             </table>
-            <details className="lb-scoring"><summary>How scoring works · demo data</summary><p>Add each participating fan's points, then divide by the number of active fans on that team. All example scores shown here are generated for UI testing; real rankings will require a backend.</p></details>
           </section>
 
           <section className="lb-panel" id="lb-panel-fans" role="tabpanel" aria-labelledby="lb-tab-fans" hidden={activeTab !== "fans"} tabIndex={0}>
@@ -179,7 +183,6 @@ export default function LeaderboardPage() {
             </table>
           </section>
         </div>
-        <p className="lb-data-note">Data note: This page demonstrates a planned feature for the Spengler Cup 2026. The original match dataset is from 2025, but none of the sample fan scores or rankings displayed here come from that dataset.</p>
       </div>
     </FanQuestLayout>
   );

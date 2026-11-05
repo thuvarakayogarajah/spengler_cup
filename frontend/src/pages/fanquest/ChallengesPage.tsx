@@ -1,8 +1,10 @@
 import { FillText } from "../../components/Motion";
 import type { ChallengeNotification } from "../../components/FanQuestHeader";
 import FanQuestLayout from "../../components/FanQuestLayout";
+import InfoQuest from "../../components/InfoQuest";
+import LeaderboardPage from "./LeaderboardPage";
 import "./ChallengesPage.css";
-import { useState, type ReactNode } from "react";
+import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { CUP_LOGO, getFanTheme, readFanProfile } from "../../lib/fanProfile";
 
@@ -14,18 +16,11 @@ const CHALLENGE_CUP_MASCOT = "/images/mascots/cup_mascot3.png";
 
 type MatchPhase = "playing" | "short_break" | "intermission" | "finished";
 type ChallengeId = "goal" | "tempo" | "period" | "duel";
-type ChallengeStatus = "available" | "upcoming" | "closed" | "completed" | "practice";
+type ChallengeStatus = "available" | "upcoming" | "closed" | "completed";
 type IconName =
   | "home" | "trophy" | "chart" | "users" | "brain" | "info" | "bell"
   | "clock" | "target" | "lock" | "check" | "arrow" | "bolt" | "eye"
   | "sliders" | "shield" | "sparkles" | "chevron" | "user";
-
-const PHASES: { id: MatchPhase; label: string; explanation: string }[] = [
-  { id: "playing", label: "Game in progress", explanation: "Break challenges are waiting for the next pause." },
-  { id: "short_break", label: "Short break", explanation: "Quick-fire rounds become available." },
-  { id: "intermission", label: "Intermission", explanation: "The period quiz and Fan Duel open." },
-  { id: "finished", label: "Final whistle", explanation: "This match's challenge windows have closed." },
-];
 
 const CHALLENGES: {
   id: ChallengeId;
@@ -126,7 +121,6 @@ function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
 function statusLabel(status: ChallengeStatus) {
   switch (status) {
     case "available": return "Available now";
-    case "practice": return "Practice preview";
     case "completed": return "Completed · demo";
     case "closed": return "Window closed";
     default: return "Locked";
@@ -138,17 +132,28 @@ export default function ChallengesPage() {
   const { challengeId } = useParams<{ challengeId: string }>();
   const [profile] = useState(readFanProfile);
   const location = useLocation();
-  const [phase, setPhase] = useState<MatchPhase>(() => PHASES.find((item) => item.id === location.state?.demoPhase)?.id ?? "playing");
+  const [phase, setPhase] = useState<MatchPhase>(() => location.state?.demoPhase === "short_break" ? "short_break" : "playing");
   const [notification, setNotification] = useState<ChallengeNotification | null>(null);
-  const [practiceMode, setPracticeMode] = useState(false);
   const [completed, setCompleted] = useState<ChallengeId[]>([]);
   const [notice, setNotice] = useState("");
 
+  const activeTab = new URLSearchParams(location.search).get("tab") === "leaderboard" ? "leaderboard" : "challenges";
   const selectedTeam = profile.team;
   const theme = getFanTheme(selectedTeam);
 
-  const currentPhase = PHASES.find((item) => item.id === phase)!;
   const selectedChallenge = CHALLENGES.find((item) => item.id === challengeId);
+
+  function handleSectionTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    const tabs = ["challenges", "leaderboard"] as const;
+    const current = tabs.indexOf(activeTab);
+    const next = event.key === "Home" ? 0 : event.key === "End" ? 1
+      : event.key === "ArrowRight" ? (current + 1) % 2
+      : event.key === "ArrowLeft" ? (current + 1) % 2 : null;
+    if (next == null) return;
+    event.preventDefault();
+    navigate(tabs[next] === "leaderboard" ? "/challenges?tab=leaderboard" : "/challenges");
+    event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+  }
 
   function selectPhase(next: MatchPhase) {
     setPhase(next);
@@ -167,7 +172,6 @@ export default function ChallengesPage() {
 
   function getStatus(id: ChallengeId, unlock: MatchPhase): ChallengeStatus {
     if (completed.includes(id)) return "completed";
-    if (practiceMode) return "practice";
     if (phase === unlock) return "available";
     if (phase === "finished") return "closed";
     return "upcoming";
@@ -179,7 +183,21 @@ export default function ChallengesPage() {
     <FanQuestLayout profile={profile} pageId="challenges" pageTitle="Challenges" notification={notification}>
         <div className="fanquest-body stagger mx-auto max-w-[1180px]">
           {!selectedChallenge && (<>
-          <div className="mb-5 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 sm:items-center">
+              <div className="challenge-tabs" role="tablist" aria-label="Challenge sections">
+                <button type="button" role="tab" id="challenges-tab" aria-controls="challenges-panel" aria-selected={activeTab === "challenges"} tabIndex={activeTab === "challenges" ? 0 : -1} onClick={() => navigate("/challenges")} onKeyDown={handleSectionTabKeyDown}>Challenges</button>
+                <button type="button" role="tab" id="leaderboard-tab" aria-controls="leaderboard-panel" aria-selected={activeTab === "leaderboard"} tabIndex={activeTab === "leaderboard" ? 0 : -1} onClick={() => navigate("/challenges?tab=leaderboard")} onKeyDown={handleSectionTabKeyDown}>Leaderboard</button>
+              </div>
+            </>)}
+
+          {!selectedChallenge && (
+            <div id="leaderboard-panel" role="tabpanel" aria-labelledby="leaderboard-tab" hidden={activeTab !== "leaderboard"}>
+              <LeaderboardPage embedded />
+            </div>
+          )}
+
+          {!selectedChallenge && (
+            <div id="challenges-panel" role="tabpanel" aria-labelledby="challenges-tab" hidden={activeTab !== "challenges"}>
+              <div className="mb-5 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 sm:items-center">
             <div className="min-w-0">
               <p className="tag text-[var(--accent-soft)] sm:text-sm">Your next challenge awaits</p>
               <h2 className="fanquest-page-title display mt-1 text-2xl sm:text-4xl"><span>Play.</span>{" "}<FillText outline>Predict.</FillText>{" "}<span className="headline-accent">Earn.</span></h2>
@@ -191,18 +209,13 @@ export default function ChallengesPage() {
             </div>
           </div>
 
-          {/* Important separation between planned 2026 experience and replay source */}
-          <div className="fan-glass mb-5 flex flex-wrap items-center gap-2 rounded-md border border-[var(--accent-soft)]/30 bg-[var(--surface)] px-4 py-3 text-base">
-            <Icon name="info" size={19} />
-            <p><strong>Replay demo:</strong> Challenge flow for the 2026 Fan Quest, illustrated using 2025 match concepts. Times and unlocks below are simulated.</p>
-          </div>
-
           {/* Mascot always to the right, even on narrower layouts */}
           <section className="fan-glass grid min-h-[215px] grid-cols-[minmax(0,1fr)_minmax(95px,31%)] items-center overflow-hidden rounded-md border border-white/15 bg-[var(--surface)] sm:min-h-[245px]">
             <div className="relative z-10 min-w-0 py-6 pl-4 pr-1 sm:pl-7 lg:pl-9">
               <p className="tag text-[var(--accent-soft)]">Made for match breaks</p>
               <h3 className="display mt-3 text-[clamp(1.6rem,4.6vw,4rem)]">Pause the game.<br /><span className="text-[var(--accent)]">Start the quest.</span></h3>
               <p className="mt-3 max-w-lg text-base leading-relaxed text-paper/75">New challenges unlock at the right moment. Practise anytime without affecting your team's score.</p>
+              <div className="challenge-demo-info"><InfoQuest topic="challengeDemo" label="About this demo" /><span>About this demo</span></div>
             </div>
             <img
               src={selectedTeam ? `/images/mascots/${selectedTeam}_mascot3.png` : CHALLENGE_CUP_MASCOT}
@@ -213,30 +226,6 @@ export default function ChallengesPage() {
               alt={selectedTeam ? `Hitsch in ${theme.name} colours` : "Hitsch, the neutral Spengler Cup mascot"}
               className={`max-h-[200px] w-full self-end object-contain object-bottom sm:max-h-[255px] ${selectedTeam ? "" : "mix-blend-lighten"}`}
             />
-          </section>
-
-          {/* Demo controls: explicit simulation, not a live feed */}
-          <section aria-labelledby="demo-heading" className="fan-glass mt-5 rounded-md border border-white/15 bg-[var(--surface)] p-4 sm:p-5">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2"><Icon name="sliders" size={20} /><h3 id="demo-heading" className="text-lg font-extrabold">Demo match controls</h3></div>
-              <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-bold text-paper/75">SIMULATION · NOT LIVE</span>
-            </div>
-            <div className="grid grid-cols-4 gap-1 sm:gap-2" role="group" aria-label="Select simulated match phase">
-              {PHASES.map((item) => (
-                <button
-                  type="button"
-                  key={item.id}
-                  aria-pressed={phase === item.id}
-                  onClick={() => selectPhase(item.id)}
-                  className={`min-h-11 min-w-0 rounded-md border px-1 py-2 text-xs leading-tight font-bold break-words transition-colors sm:px-3 sm:text-base ${phase === item.id ? "border-[var(--accent)] bg-[var(--accent)] text-ink" : "border-white/20 bg-white/5 text-paper/75 hover:bg-white/15"}`}
-                >{item.label}</button>
-              ))}
-            </div>
-            <p className="mt-3 text-sm text-paper/75">{currentPhase.explanation}</p>
-            <label className="mt-4 flex cursor-pointer items-center gap-3 border-t border-white/15 pt-4 text-base">
-              <input type="checkbox" checked={practiceMode} onChange={(event) => { setPracticeMode(event.target.checked); }} className="h-5 w-5 accent-volt" />
-              <span><strong>Practice Mode</strong> <span className="text-paper/75">· previews anytime · no official points</span></span>
-            </label>
           </section>
 
           {/* Challenge cards */}
@@ -251,12 +240,18 @@ export default function ChallengesPage() {
             <div className="fanquest-challenge-grid grid grid-cols-3 gap-2 sm:gap-4">
               {CHALLENGES.map((challenge) => {
                 const status = getStatus(challenge.id, challenge.unlock);
-                const positive = status === "available" || status === "practice";
+                const positive = status === "available";
                 return (
                   <button
                     key={challenge.id}
                     type="button"
-                    onClick={() => navigate(challengeRoute(challenge.id))}
+                    onClick={() => {
+                      if (status === "upcoming" && challenge.unlock === "short_break") {
+                        selectPhase("short_break");
+                        return;
+                      }
+                      navigate(challengeRoute(challenge.id));
+                    }}
                     className={`fan-glass fanquest-challenge-card group flex min-h-[245px] min-w-0 flex-col rounded-md border p-2 text-left [overflow-wrap:anywhere] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper sm:rounded-md sm:p-5 border-white/15 bg-[var(--surface)] hover:border-white/40`}
                   >
                     <div className="flex flex-col items-start justify-between gap-2 lg:flex-row">
@@ -278,7 +273,8 @@ export default function ChallengesPage() {
             </div>
           </section>
 
-          </>)}
+            </div>
+          )}
 
           {/* Dedicated challenge detail route. */}
           {selectedChallenge && (
@@ -301,7 +297,7 @@ export default function ChallengesPage() {
                   ? `Play ${selectedChallenge.title} with real 2025 shot scenes. Points are checked by the server and count for your team.`
                   : "The complete game with real 2025 event-based questions and points will be connected in the next development step."}
               </div>
-              {(getStatus(selectedChallenge.id, selectedChallenge.unlock) === "available" || getStatus(selectedChallenge.id, selectedChallenge.unlock) === "practice") && (
+              {getStatus(selectedChallenge.id, selectedChallenge.unlock) === "available" && (
                 <button
                   type="button"
                   onClick={() => {
@@ -320,16 +316,16 @@ export default function ChallengesPage() {
                 </button>
               )}
               {getStatus(selectedChallenge.id, selectedChallenge.unlock) === "upcoming" && (
-                <p className="mt-4 text-base font-semibold text-paper">This challenge unlocks at the next {selectedChallenge.when.toLowerCase()}. Turn on Practice Mode to preview it now.</p>
+                <p className="mt-4 text-base font-semibold text-paper">{selectedChallenge.unlock === "short_break" ? "Tap a short-break challenge from the list to unlock all short-break games in this demo." : `This challenge unlocks at the next ${selectedChallenge.when.toLowerCase()}.`}</p>
               )}
               {getStatus(selectedChallenge.id, selectedChallenge.unlock) === "closed" && <p className="mt-4 text-base text-paper">This match window has ended. You can still explore the rules here.</p>}
               {getStatus(selectedChallenge.id, selectedChallenge.unlock) === "completed" && <p className="mt-4 text-base font-semibold text-[var(--accent)]">Completed in the local demo. No points were awarded.</p>}
             </section>
           )}
 
-          {notice && <div role="status" className="fan-glass mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-white/20 bg-[var(--surface)] p-4 text-base"><span>{notice}</span><button type="button" onClick={() => setNotice("")} className="rounded-md border border-white/30 px-3 py-2 text-sm font-bold hover:bg-white/10">Dismiss</button></div>}
+          {activeTab === "challenges" && notice && <div role="status" className="fan-glass mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-white/20 bg-[var(--surface)] p-4 text-base"><span>{notice}</span><button type="button" onClick={() => setNotice("")} className="rounded-md border border-white/30 px-3 py-2 text-sm font-bold hover:bg-white/10">Dismiss</button></div>}
 
-          {!selectedChallenge && <section className="fan-glass mt-7 rounded-md border border-white/10 bg-[var(--surface)] px-5 py-4">
+          {!selectedChallenge && activeTab === "challenges" && <section className="fan-glass mt-7 rounded-md border border-white/10 bg-[var(--surface)] px-5 py-4">
             <p className="text-base font-extrabold">More game ideas — later</p>
             <div className="mt-3 flex flex-wrap gap-2 text-sm font-semibold text-paper/75">
               {['Rule Blitz', 'Danger Ranking'].map((name) => <span key={name} className="rounded-full border border-white/20 bg-white/5 px-3 py-2">{name} · planned</span>)}

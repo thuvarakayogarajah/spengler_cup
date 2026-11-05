@@ -109,7 +109,7 @@ export default function MyTeamPage() {
               </div>
               <p className="text-sm font-medium text-paper">{teamId ? `${team.country} · Group ${team.group}` : "Every fan is welcome."}</p>
               <p className="mt-2 max-w-md text-sm leading-relaxed text-paper/75">{teamId ? "Your team selection is saved for this demo. Support them by taking part in Fan Quest challenges." : "Choose your nickname, team and knowledge level to make Fan Quest your own."}</p>
-              <button type="button" onClick={() => navigate(teamId ? "/leaderboard" : "/onboarding/nickname")} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-3 text-sm font-extrabold text-ink hover:brightness-110 sm:px-6">
+              <button type="button" onClick={() => navigate(teamId ? "/challenges?tab=leaderboard" : "/onboarding/nickname")} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-3 text-sm font-extrabold text-ink hover:brightness-110 sm:px-6">
                 {teamId ? "View Fan Duel" : "Set up your profile"} <Icon name="arrow" size={18} />
               </button>
               <button type="button" onClick={() => navigate("/players")} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-md border border-white/20 bg-[var(--raised)] px-4 py-3 text-sm font-bold text-paper hover:brightness-110 sm:ml-3">

@@ -207,7 +207,7 @@ export default function HomePage() {
               </p>
             </Link>
 
-            <Link to="/leaderboard" aria-label="Your team: open leaderboard" className="home-dashboard-card home-dashboard-link home-team-card fan-glass">
+            <Link to="/challenges?tab=leaderboard" aria-label="Your team: open leaderboard" className="home-dashboard-card home-dashboard-link home-team-card fan-glass">
               <div className="home-stat-label tag">
                 <Icon name="users" size={23} />
                 Your team

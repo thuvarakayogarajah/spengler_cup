@@ -1,19 +1,19 @@
 /* Leaderboard composition uses the shared Fan Quest surfaces, colours and spacing. */
 .lb-page { display: grid; gap: 14px; }
-.lb-intro { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 16px; align-items: center; }
+.lb-intro { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 16px; align-items: center; }
 .lb-intro h2 { margin-top: 6px; }
 .lb-intro-description { margin-top: 6px; color: #ecebe6bf; font-size: 13px; line-height: 1.5; }
 .lb-demo-badge { display: inline-block; margin-top: 8px; padding: 5px 9px; border: 1px solid #facb0e66; border-radius: 6px; color: var(--color-volt); background: #facb0e0d; font: 700 10px/1.5 var(--font-mono); letter-spacing: .04em; }
-.lb-mascot { width: 100%; height: 125px; object-fit: contain; filter: drop-shadow(0 6px 12px #0003); }
+.lb-mascot { width: 100%; height: 195px; object-fit: contain; filter: drop-shadow(0 6px 12px #0003); }
 .lb-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.lb-stat { min-width: 0; padding: 12px 14px; border: 1px solid var(--dashboard-edge); border-radius: var(--dashboard-radius); background: var(--dashboard-glass); box-shadow: var(--dashboard-shadow); }
-.lb-stat h3 { color: #ecebe6bf; font-size: 11px; line-height: 1.4; font-weight: 600; }
-.lb-stat-content { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
+.lb-stat { min-width: 0; padding: 13px 14px; border: 1px solid var(--dashboard-edge); border-radius: var(--dashboard-radius); background: var(--dashboard-glass); box-shadow: var(--dashboard-shadow); }
+.lb-stat h3 { color: #ecebe6bf; font-size: 11px; line-height: 1.45; font-weight: 600; }
+.lb-stat-content { display: flex; gap: 9px; align-items: center; margin-top: 8px; }
 .lb-stat-content > div { min-width: 0; }
 .lb-logo { width: 34px; height: 34px; flex: 0 0 auto; padding: 3px; border-radius: 6px; background: white; object-fit: contain; }
 .lb-neutral-logo { background: var(--color-ink); }
-.lb-stat-value { font-size: 13px; font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
-.lb-stat-detail { margin-top: 3px; color: var(--accent-soft); font-size: 11px; line-height: 1.4; }
+.lb-stat-value { font-size: 14px; font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
+.lb-stat-detail { margin-top: 3px; color: var(--accent-soft); font-size: 11px; line-height: 1.45; }
 .lb-unranked { margin-top: 8px; }
 .lb-rankings { min-width: 0; overflow: hidden; border: 1px solid var(--dashboard-edge); border-radius: var(--dashboard-radius); background-color: var(--dashboard-glass); background-image: var(--dashboard-reflection); box-shadow: var(--dashboard-shadow); }
 .lb-tablist { display: flex; gap: 4px; padding: 6px; border-bottom: 1px solid var(--glass-border); background: #00000014; }
@@ -39,7 +39,7 @@
 .lb-fans-col { width: 100px; text-align: right; font-variant-numeric: tabular-nums; }
 .lb-points-col { width: 92px; text-align: right; }
 .lb-points { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
-.lb-team-identity { display: flex; align-items: center; gap: 10px; padding-left: 8px; border-inline-start: 3px solid transparent; min-width: 0; }
+.lb-team-identity { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .lb-team-identity > div { min-width: 0; }
 .lb-team-name { line-height: 1.4; overflow-wrap: anywhere; }
 .lb-your-team { display: inline-block; margin-left: 8px; color: var(--accent); font: 700 9px/1.5 var(--font-mono); text-transform: uppercase; white-space: nowrap; }
@@ -50,6 +50,11 @@
 .lb-scoring summary::before { content: '+'; color: var(--accent-soft); font-size: 16px; }
 .lb-scoring[open] summary::before { content: '−'; }
 .lb-scoring p { line-height: 1.6; padding: 0 0 8px; }
+.lb-scoring-inline { display: inline-block; margin-top: 4px; }
+.lb-scoring-inline summary { display: inline-flex; gap: 6px; min-height: 32px; color: var(--accent-soft); font-size: 12px; font-weight: 700; list-style: none; }
+.lb-scoring-inline summary::-webkit-details-marker { display: none; }
+.lb-scoring-inline summary::before { content: none; }
+.lb-scoring-inline p { max-width: 560px; padding: 5px 0 8px; }
 .lb-fan-context { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; font-size: 12px; font-weight: 700; }
 .lb-fan-context > span { min-width: 0; overflow-wrap: anywhere; }
 .lb-fan-context small { display: block; margin-top: 2px; color: #ecebe6bf; font-size: 10px; font-weight: 400; }
@@ -60,10 +65,9 @@
 .lb-fan-team span { overflow-wrap: anywhere; }
 .lb-fan-name { overflow-wrap: anywhere; }
 .lb-fan-mobile-team { display: none; }
-.lb-data-note { color: #ecebe699; font-size: 10px; line-height: 1.6; }
 @media (max-width: 600px) {
-  .lb-intro { grid-template-columns: minmax(0, 1fr) 78px; gap: 8px; }
-  .lb-mascot { height: 106px; }
+  .lb-intro { grid-template-columns: minmax(0, 1fr) 98px; gap: 8px; }
+  .lb-mascot { height: 128px; }
   .lb-intro-description { font-size: 12px; }
   .lb-stats { gap: 6px; }
   .lb-stat { padding: 10px 8px; border-radius: 10px; }
@@ -71,7 +75,7 @@
   .lb-stat-content { flex-wrap: wrap; gap: 5px; }
   .lb-stat-value { font-size: 12px; }
   .lb-stat-detail { font-size: 10px; }
-  .lb-stat .lb-logo { width: 28px; height: 28px; }
+  .lb-stat .lb-logo { width: 26px; height: 26px; }
   .lb-panel { padding: 12px 8px 8px; }
   .lb-panel-heading { align-items: start; flex-wrap: wrap; gap: 6px; }
   .lb-panel-heading p { font-size: 11px; }
@@ -91,8 +95,8 @@
 }
 @media (min-width: 1024px) and (max-height: 800px) {
   .lb-page { gap: 10px; }
-  .lb-mascot { height: 100px; }
-  .lb-intro { grid-template-columns: minmax(0, 1fr) 100px; }
+  .lb-mascot { height: 155px; }
+  .lb-intro { grid-template-columns: minmax(0, 1fr) 150px; }
   .lb-stat { padding-block: 10px; }
   .lb-table tbody :is(td, th) { padding-block: 6px; }
 }
@@ -100,7 +104,7 @@
 @media (min-width: 1024px) and (max-height: 850px) {
   .lb-intro .fanquest-page-title { font-size: 34px; }
   .lb-intro-description { display: none; }
-  .lb-mascot { height: 94px; }
+  .lb-mascot { height: 145px; }
   .lb-stat { padding-block: 8px; }
   .lb-panel-heading > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; }
   .lb-panel-heading p { margin-top: 0; }

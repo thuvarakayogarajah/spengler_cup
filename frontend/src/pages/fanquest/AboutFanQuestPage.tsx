@@ -204,7 +204,7 @@ export default function AboutFanQuestPage() {
                 </div>
               </div>
               <p className="mt-4 text-xs leading-relaxed text-paper/75">For clarity: the current Goal or Not? demo awards 10 points for a correct answer or 2 participation points. The proposed xG rule is not connected yet.</p>
-              <button type="button" onClick={() => navigate("/leaderboard")} className="mt-auto inline-flex min-h-11 items-center gap-2 self-start pt-5 text-sm font-bold text-[var(--accent)] hover:underline">Explore the leaderboard <Icon name="arrow" size={17} /></button>
+              <button type="button" onClick={() => navigate("/challenges?tab=leaderboard")} className="mt-auto inline-flex min-h-11 items-center gap-2 self-start pt-5 text-sm font-bold text-[var(--accent)] hover:underline">Explore the leaderboard <Icon name="arrow" size={17} /></button>
             </section>
           </div>
 
