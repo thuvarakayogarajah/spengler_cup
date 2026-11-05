@@ -165,7 +165,8 @@ def test_failed_register_without_a_guest_leaves_no_fan(engine: Engine) -> None:
     _add_account(engine, "taken", "t1@example.com")
     before = _fan_count(engine)
     response = TestClient(app).post(
-        "/api/v1/auth/register", json={**CREDENTIALS, "email": "t1@example.com", "nickname": "other"}
+        "/api/v1/auth/register",
+        json={**CREDENTIALS, "email": "t1@example.com", "nickname": "other"},
     )
     assert response.status_code == 409
     assert _fan_count(engine) == before
