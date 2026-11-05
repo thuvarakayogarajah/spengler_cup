@@ -1,0 +1,43 @@
+/* L2 Fan Duel: team left, scene in the middle, team right. */
+
+/* Side colors instead of team colors: several teams share a red accent. Validated as a pair
+   against every team surface (CVD ΔE ≈ 25); team names label every bar, so color is never alone. */
+.fd-side-left { --side: #C07E1A; }
+.fd-side-right { --side: #3E95DB; }
+
+.fd-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.fd-left { order: 1; }
+.fd-right { order: 2; }
+.fd-scene { order: 3; grid-column: 1 / -1; }
+@media (min-width: 1024px) {
+  .fd-layout { grid-template-columns: 250px minmax(0, 1fr) 250px; gap: 20px; }
+  .fd-left, .fd-right, .fd-scene { order: 0; grid-column: auto; }
+  .fd-left, .fd-right { position: sticky; top: 24px; }
+}
+
+.fd-team { border-top: 3px solid var(--side); }
+
+/* Average points as a bar from 0 to the maximum a player can reach. */
+.fd-track { height: 10px; border-radius: 4px; background: #ffffff14; overflow: hidden; }
+.fd-track-empty { background: repeating-linear-gradient(135deg, #ffffff14 0 6px, transparent 6px 12px); }
+.fd-bar { height: 100%; border-radius: 4px; background: var(--side); transition: width 500ms var(--ease-out); }
+
+/* Experts: how many players got 0 to 5 calls right. */
+.fd-histogram { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; height: 56px; align-items: end; border-bottom: 1px solid #ffffff26; }
+.fd-column { height: 100%; display: flex; align-items: flex-end; cursor: default; }
+.fd-column:hover .fd-column-bar { filter: brightness(1.2); }
+.fd-column-bar { width: 100%; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--side); transition: height 500ms var(--ease-out); }
+.fd-histogram-axis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 4px; text-align: center; font: 500 11px var(--font-mono); color: color-mix(in srgb, var(--color-paper) 60%, transparent); }
+
+.fd-list-heading { border-left: 3px solid var(--side); padding-left: 10px; }
+
+/* One dot per scene: answered, current, still to come. */
+.fd-progress { display: flex; gap: 6px; }
+.fd-progress li { width: 28px; height: 6px; border-radius: 3px; background: #ffffff1f; }
+.fd-progress li[data-current] { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.fd-progress li[data-done] { background: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fd-bar,
+  .fd-column-bar { transition: none; }
+}

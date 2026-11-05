@@ -6,6 +6,8 @@ import { readFanProfile } from "../../../lib/fanProfile";
 import { TOKEN_KEY, errorText, fetchFan, guestToken, logout, profileFromStorage, request, startWatching, watchParams, type Fan, type TeamStanding } from "../../../lib/fanApi";
 import RoundClip from "./RoundClip";
 import { ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
+import { RevealLine, ShotCallButtons } from "./ShotCall";
+import { RATINGS, REACTION_POSE, tiersFor, type ShotAnswer, type ShotResolution as Resolution } from "./shotScoring";
 
 type Round = {
   round_id: number;
@@ -23,31 +25,6 @@ type Round = {
     team_strength?: string;
   };
 };
-type Resolution = {
-  correct: boolean;
-  points: number;
-  solution: { is_goal: boolean; xg?: number; shooter?: string; shot_result?: Outcome };
-};
-// Experts call the exact outcome; the values match ShotResult in the pipeline and K1_OUTCOMES in the API.
-type Outcome = "Goal" | "Saved" | "Blocked" | "Missed";
-const OUTCOMES: { value: Outcome; hint: string }[] = [
-  { value: "Goal", hint: "it goes in" },
-  { value: "Saved", hint: "by the goalie" },
-  { value: "Blocked", hint: "by a skater" },
-  { value: "Missed", hint: "off target" },
-];
-
-// Same rule as the backend's K1 scoring; shown here for transparency only.
-function tiersFor(level: "beginner" | "expert") {
-  const call = level === "expert" ? "outcome" : "call";
-  return [
-    { label: `Right ${call}`, points: 10 },
-    { label: `Wrong ${call}, for taking part`, points: 2 },
-  ];
-}
-const RATINGS: Record<number, string> = { 10: "Right call!", 2: "Not this time" };
-// Hitsch's reaction: cheering for a right call, thumbs up for taking part.
-const REACTION_POSE: Record<number, number> = { 10: 5, 2: 1 };
 
 function fieldCoordinate(value: number | undefined, min: number, max: number, extent: number): number {
   if (value == null || !Number.isFinite(value)) return extent / 2;
@@ -138,7 +115,7 @@ export default function ConnectedGoalOrNotPage() {
     }
   }
 
-  async function submitAnswer(answer: { is_goal: boolean } | { shot_result: Outcome }, label: string) {
+  async function submitAnswer(answer: ShotAnswer, label: string) {
     if (!player || !round) return;
     setBusy(true);
     setError("");
@@ -214,7 +191,7 @@ export default function ConnectedGoalOrNotPage() {
               steps={[
                 { title: "Watch the scene", text: "A real attack from the 2025 Spengler Cup. The clip stops just before the shot." },
                 { title: "Make your call", text: expert ? "Goal, saved, blocked or missed? Decide before you see what happens." : "Goal or no goal? Decide before you see what happens." },
-                { title: "See the reveal", text: `Watch how the scene ends. A right call is worth 10 points for ${team}, taking part still earns 2.` },
+                { title: "See the reveal", text: `Watch how the scene ends. A right call is worth 10 points for ${team}, a wrong one earns nothing.` },
               ]}
               note={level === "expert"
                 ? "Expert mode: you call the exact outcome and see the shot distance, angle and team strength. After the reveal you also get the shot's expected goals (xG)."
@@ -266,33 +243,12 @@ export default function ConnectedGoalOrNotPage() {
                 </div>
               </div>
               : !resolution ? <>
-                {expert ? <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  {OUTCOMES.map((outcome) => <button
-                    key={outcome.value}
-                    type="button"
-                    disabled={busy || locked}
-                    onClick={() => void submitAnswer({ shot_result: outcome.value }, outcome.value.toLowerCase())}
-                    className={`flex min-h-16 flex-col items-center justify-center rounded-md px-2 py-2 disabled:opacity-50 ${outcome.value === "Goal" ? "bg-[var(--accent)] text-ink hover:bg-[var(--accent-hover)]" : "border border-white/25 bg-white/10 hover:bg-white/15"}`}
-                  >
-                    <span className="text-lg font-extrabold">{outcome.value}</span>
-                    <span className={`text-xs ${outcome.value === "Goal" ? "text-ink/75" : "text-paper/70"}`}>{outcome.hint}</span>
-                  </button>)}
-                </div> : <div className="mt-6 grid grid-cols-2 gap-3">
-                  <button type="button" disabled={busy || locked} onClick={() => void submitAnswer({ is_goal: true }, "goal")} className="min-h-14 rounded-md bg-[var(--accent)] text-lg font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-50">Goal</button>
-                  <button type="button" disabled={busy || locked} onClick={() => void submitAnswer({ is_goal: false }, "no goal")} className="min-h-14 rounded-md border border-white/25 bg-white/10 text-lg font-extrabold hover:bg-white/15 disabled:opacity-50">No goal</button>
-                </div>}
+                <ShotCallButtons expert={expert} disabled={busy || locked} onAnswer={(answer, label) => void submitAnswer(answer, label)} />
                 {locked && <p className="mt-3 text-center text-sm text-paper/70">Watch the scene to the end, then make your call.</p>}
               </>
               : <div className="mt-6 flex flex-wrap items-center justify-between gap-4" aria-live="polite">
                 <p className="w-full font-mono text-sm text-[var(--accent)] lg:hidden">{RATINGS[resolution.points] ?? "Answered"} · +{resolution.points} points</p>
-                <p className="text-base text-paper/80">
-                  <strong className="text-paper">{expert && resolution.solution.shot_result
-                    ? `${resolution.solution.shot_result}${resolution.solution.shot_result === "Goal" ? "!" : "."}`
-                    : resolution.solution.is_goal ? "Goal!" : "No goal."}</strong>
-                  {choice != null && ` You said ${choice}.`}
-                  {resolution.solution.shooter ? ` Shot by ${resolution.solution.shooter}.` : ""}
-                  {level === "expert" && resolution.solution.xg != null && ` Expected goals (xG): ${resolution.solution.xg.toFixed(2)}.`}
-                </p>
+                <RevealLine resolution={resolution} choice={choice} expert={expert} />
                 <button type="button" disabled={busy} onClick={() => void loadRound(0)} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">Next scene</button>
               </div>}
             </> : <div className="py-10">

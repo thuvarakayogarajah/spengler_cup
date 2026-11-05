@@ -11,6 +11,7 @@ import json
 import os
 import re
 import secrets
+import statistics
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any, Literal
@@ -96,6 +97,14 @@ def tempo_points(deviation_kmh: float) -> int:
 
 # K1: beginners call goal or no goal; experts call the exact outcome (ShotResult in the pipeline).
 K1_OUTCOMES = ("Goal", "Saved", "Blocked", "Missed")
+K1_HIT_POINTS = 10
+# A wrong call earns nothing: points reward right calls, not taking part.
+K1_MISS_POINTS = 0
+
+# L2: a team needs this many players before its average counts; one duel has 5 scenes per level.
+MIN_DUEL_PLAYERS = 5
+DUEL_SCENES = 5
+DUEL_TOP_FANS = 20
 
 
 def _k1_correct(answer: dict[str, Any], solution: dict[str, Any], level: str) -> bool:
@@ -219,6 +228,11 @@ def submit_answer(
                 if not still_open:
                     raise HTTPException(status_code=409, detail="Answer deadline has passed")
 
+            # L2 rounds belong to a duel; the server looks it up, the client never sends it.
+            session_id = None
+            if round_row["game_code"] == "L2":
+                session_id = _open_duel_for_round(connection, round_id)
+
             solution = round_row["solution"]
             if isinstance(solution, str):
                 solution = json.loads(solution)
@@ -231,21 +245,23 @@ def submit_answer(
                 deviation = round(abs(guess - solution["shot_speed_kmh"]), 1)
                 points = tempo_points(deviation)
                 correct = points == TEMPO_POINTS[0][1]
-            elif round_row["game_code"] == "K1":
+            elif round_row["game_code"] in ("K1", "L2"):
+                # The fan duel plays K1 scenes with the same answers and points.
                 correct = _k1_correct(payload.answer, solution, round_row["level"])
-                points = 10 if correct else 2
+                points = K1_HIT_POINTS if correct else K1_MISS_POINTS
             else:
                 # Other games can use exact JSON answers.
                 correct = payload.answer == solution
-                points = 10 if correct else 2
+                points = K1_HIT_POINTS if correct else K1_MISS_POINTS
             connection.execute(
                 text("""
-                    INSERT INTO answers (fan_id, round_id, answer, points)
-                    VALUES (:fan_id, :round_id, CAST(:answer AS jsonb), :points)
+                    INSERT INTO answers (fan_id, round_id, session_id, answer, points)
+                    VALUES (:fan_id, :round_id, :session_id, CAST(:answer AS jsonb), :points)
                 """),
                 {
                     "fan_id": fan["fan_id"],
                     "round_id": round_id,
+                    "session_id": session_id,
                     "answer": json.dumps(payload.answer),
                     "points": points,
                 },
@@ -357,6 +373,195 @@ def _top_fans(engine: Engine, team: str | None = None) -> list[dict[str, Any]]:
     return [dict(row) for row in rows]
 
 
+# CURRENT_TIMESTAMP instead of now(): the same SQL then also runs in the SQLite tests.
+DUEL_COLUMNS = """
+    session_id, team_left, team_right, opens_at, closes_at,
+    opens_at <= CURRENT_TIMESTAMP AS started, closes_at > CURRENT_TIMESTAMP AS is_open
+"""
+
+
+def _duel(connection: Any, session_id: int) -> dict[str, Any]:
+    row = connection.execute(
+        text(f"SELECT {DUEL_COLUMNS} FROM duel_sessions WHERE session_id = :session_id"),
+        {"session_id": session_id},
+    ).mappings().first()
+    if row is None or not row["started"]:
+        raise HTTPException(status_code=404, detail="Duel not found")
+    return {**row, "started": True, "is_open": bool(row["is_open"])}
+
+
+def _open_duel_for_round(connection: Any, round_id: int) -> int:
+    session_id = connection.execute(
+        text("SELECT session_id FROM duel_rounds WHERE round_id = :round_id"),
+        {"round_id": round_id},
+    ).scalar()
+    if session_id is None:
+        raise HTTPException(status_code=404, detail="Round is not part of a duel")
+    duel = connection.execute(
+        text(f"SELECT {DUEL_COLUMNS} FROM duel_sessions WHERE session_id = :session_id"),
+        {"session_id": session_id},
+    ).mappings().one()
+    if not duel["started"]:
+        raise HTTPException(status_code=409, detail="The duel has not started yet")
+    if not duel["is_open"]:
+        raise HTTPException(status_code=409, detail="The duel is over")
+    return session_id
+
+
+def _duel_fans(connection: Any, duel: dict[str, Any]) -> list[dict[str, Any]]:
+    """Duel points per fan of the two teams, best first; ties go to whoever got there first."""
+    rows = connection.execute(text("""
+        SELECT f.fan_id, f.nickname, f.team, SUM(a.points) AS points, COUNT(*) AS answered,
+               SUM(CASE WHEN a.points = :hit THEN 1 ELSE 0 END) AS hits,
+               MAX(a.answered_at) AS reached_at
+        FROM answers a JOIN fans f ON f.fan_id = a.fan_id
+        WHERE a.session_id = :session_id AND f.team IN (:left, :right)
+        GROUP BY f.fan_id, f.nickname, f.team
+        ORDER BY points DESC, reached_at, f.fan_id
+    """), {
+        "session_id": duel["session_id"], "hit": K1_HIT_POINTS,
+        "left": duel["team_left"], "right": duel["team_right"],
+    }).mappings().all()
+    return [dict(row) for row in rows]
+
+
+def _team_standing(team: str, side: str, fans: list[dict[str, Any]]) -> dict[str, Any]:
+    enough = len(fans) >= MIN_DUEL_PLAYERS
+    standing: dict[str, Any] = {
+        "team": team, "side": side, "participants": len(fans), "enough_players": enough,
+        "avg_points": None, "spread": None, "hit_rate": None, "hits_distribution": None,
+    }
+    # Below the minimum the numbers would expose single fans and swing wildly, so they stay hidden.
+    if not enough:
+        return standing
+    points = [fan["points"] for fan in fans]
+    distribution = [0] * (DUEL_SCENES + 1)
+    for fan in fans:
+        distribution[fan["hits"]] += 1
+    standing.update(
+        avg_points=round(statistics.fmean(points), 1),
+        spread=round(statistics.pstdev(points), 1),
+        hit_rate=round(sum(fan["hits"] for fan in fans) / sum(fan["answered"] for fan in fans), 2),
+        # Index = number of right calls (0 to 5), value = how many fans got that many.
+        hits_distribution=distribution,
+    )
+    return standing
+
+
+def _duel_standings(connection: Any, duel: dict[str, Any]) -> tuple[list[dict], list[dict]]:
+    fans = _duel_fans(connection, duel)
+    teams = [
+        _team_standing(team, side, [fan for fan in fans if fan["team"] == team])
+        for team, side in ((duel["team_left"], "left"), (duel["team_right"], "right"))
+    ]
+    return fans, teams
+
+
+def _duel_info(duel: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "session_id": duel["session_id"], "team_left": duel["team_left"],
+        "team_right": duel["team_right"], "opens_at": duel["opens_at"],
+        "closes_at": duel["closes_at"], "open": duel["is_open"],
+    }
+
+
+@app.get("/api/v1/duels/current")
+def current_duel(
+    fan: dict[str, Any] | None = Depends(optional_fan),
+    engine: Engine = Depends(get_engine),
+) -> dict[str, Any]:
+    """The latest duel that has started, open or just finished, with the fan's progress."""
+    with engine.connect() as connection:
+        row = connection.execute(text(f"""
+            SELECT {DUEL_COLUMNS} FROM duel_sessions
+            WHERE opens_at <= CURRENT_TIMESTAMP ORDER BY opens_at DESC LIMIT 1
+        """)).mappings().first()
+        if row is None:
+            raise HTTPException(status_code=404, detail="No duel available")
+        duel = {**row, "is_open": bool(row["is_open"])}
+        progress = connection.execute(text("""
+            SELECT COUNT(*) AS answered, COALESCE(SUM(points), 0) AS points
+            FROM answers WHERE session_id = :session_id AND fan_id = :fan_id
+        """), {"session_id": duel["session_id"], "fan_id": fan["fan_id"] if fan else None},
+        ).mappings().one()
+    return {**_duel_info(duel), "scenes": DUEL_SCENES, **progress}
+
+
+@app.get("/api/v1/duels/{session_id}/next")
+def next_duel_round(
+    session_id: int,
+    skip: int = Query(default=0, ge=0),
+    level: str = Query(default="beginner", pattern="^(beginner|expert)$"),
+    fan: dict[str, Any] | None = Depends(optional_fan),
+    engine: Engine = Depends(get_engine),
+) -> dict[str, Any]:
+    with engine.connect() as connection:
+        duel = _duel(connection, session_id)
+        if not duel["is_open"]:
+            raise HTTPException(status_code=409, detail="The duel is over")
+        # Everyone plays the scenes in the same order, so the teams compare like for like.
+        row = connection.execute(text("""
+            SELECT r.round_id, r.game_code, r.level, r.question, d.position
+            FROM duel_rounds d JOIN rounds r ON r.round_id = d.round_id
+            WHERE d.session_id = :session_id AND r.level = :level
+              AND NOT EXISTS (
+                  SELECT 1 FROM answers a WHERE a.fan_id = :fan_id AND a.round_id = r.round_id
+              )
+            ORDER BY d.position LIMIT 1 OFFSET :skip
+        """), {
+            "session_id": session_id,
+            "level": fan["level"] if fan else level,
+            "fan_id": fan["fan_id"] if fan else None,
+            # As in K1: guests page through the scenes, fans must answer to move on.
+            "skip": skip if fan is None or not fan.get("registered") else 0,
+        }).mappings().first()
+    if row is None:
+        raise HTTPException(status_code=404, detail="All duel scenes played")
+    result = dict(row)
+    if isinstance(result["question"], str):
+        result["question"] = json.loads(result["question"])
+    return result
+
+
+@app.get("/api/v1/duels/{session_id}/standings")
+def duel_standings(session_id: int, engine: Engine = Depends(get_engine)) -> dict[str, Any]:
+    with engine.connect() as connection:
+        duel = _duel(connection, session_id)
+        _, teams = _duel_standings(connection, duel)
+    return {**_duel_info(duel), "min_players": MIN_DUEL_PLAYERS, "teams": teams}
+
+
+@app.get("/api/v1/duels/{session_id}/result")
+def duel_result(session_id: int, engine: Engine = Depends(get_engine)) -> dict[str, Any]:
+    with engine.connect() as connection:
+        duel = _duel(connection, session_id)
+        if duel["is_open"]:
+            raise HTTPException(status_code=409, detail="The duel is still running")
+        fans, teams = _duel_standings(connection, duel)
+
+    for standing in teams:
+        top = [fan for fan in fans if fan["team"] == standing["team"]][:DUEL_TOP_FANS]
+        standing["top_fans"] = [
+            {"rank": rank, "nickname": fan["nickname"], "points": fan["points"]}
+            for rank, fan in enumerate(top, start=1)
+        ]
+    left, right = teams
+    # A winner needs both teams at the minimum; the same average is a draw.
+    decided = left["enough_players"] and right["enough_players"]
+    draw = decided and left["avg_points"] == right["avg_points"]
+    winner = None
+    if decided and not draw:
+        winner = max(teams, key=lambda standing: standing["avg_points"])["team"]
+    top_player = (
+        {"nickname": fans[0]["nickname"], "team": fans[0]["team"], "points": fans[0]["points"]}
+        if fans else None
+    )
+    return {
+        **_duel_info(duel), "min_players": MIN_DUEL_PLAYERS, "winner": winner, "draw": draw,
+        "top_player": top_player, "teams": teams,
+    }
+
+
 @app.get("/api/v1/players")
 def players(
     team: str | None = None, engine: Engine = Depends(get_engine)
@@ -397,6 +602,8 @@ def replay_players(
             ORDER BY team, player_id
         """), {"team": team}).mappings().all()
     return [dict(row) for row in rows]
+
+@app.get("/api/v1/duels/current")
 
 
 class ReplayWindow:

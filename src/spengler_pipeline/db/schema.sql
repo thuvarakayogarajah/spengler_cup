@@ -83,7 +83,19 @@ CREATE INDEX rounds_game_level_idx ON rounds (game_code, level);
 CREATE TABLE duel_sessions (
     session_id       INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     break_id         INTEGER REFERENCES breaks(break_id),
-    round_ids        INTEGER[] NOT NULL CHECK (cardinality(round_ids) = 5)
+    team_left        TEXT NOT NULL,
+    team_right       TEXT NOT NULL,
+    opens_at         TIMESTAMPTZ NOT NULL,
+    closes_at        TIMESTAMPTZ NOT NULL      -- end of the break
+);
+
+-- 5 beginner + 5 expert rounds per duel. Duel rounds are their own L2 rounds (copies of
+-- K1 scenes), so a fan who already called a scene in K1 can still play it in the duel.
+CREATE TABLE duel_rounds (
+    session_id       INTEGER NOT NULL REFERENCES duel_sessions(session_id) ON DELETE CASCADE,
+    round_id         INTEGER NOT NULL UNIQUE REFERENCES rounds(round_id),
+    position         SMALLINT NOT NULL CHECK (position BETWEEN 1 AND 5),
+    PRIMARY KEY (session_id, round_id)
 );
 
 -- ---------------------------------------------------------------

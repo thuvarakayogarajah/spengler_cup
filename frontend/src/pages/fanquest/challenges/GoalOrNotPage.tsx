@@ -209,7 +209,7 @@ export default function GoalOrNotPage() {
                     <span className="rounded-md bg-black/15 px-3 py-2 text-sm font-semibold">Your answer: {answer === "goal" ? "Goal" : "No Goal"}</span>
                     <span className="rounded-md bg-black/15 px-3 py-2 text-sm font-extrabold text-[var(--accent)]">{correct ? "Correct" : "Not quite"} · +{demoPoints} demo pts</span>
                   </div>
-                  <p className="mt-3 text-xs text-paper/75">Example scoring: 10 for correct, 2 for taking part. No official team points are awarded.</p>
+                  <p className="mt-3 text-xs text-paper/75">Example scoring: 10 for correct, 0 for wrong. No official team points are awarded.</p>
                 </div>
               )}
             </section>
