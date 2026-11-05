@@ -4,12 +4,14 @@ import FanQuestLayout from "../../components/FanQuestLayout";
 import KnowledgeModeRing from "../../components/KnowledgeModeRing";
 import AccountButton from "../../components/AccountButton";
 import { CUP_LOGO, CUP_MASCOT, fanMascot, getFanTheme, readFanProfile } from "../../lib/fanProfile";
-import { PROFILE_SETTINGS_PATH, PROFILE_SETUP_PATH } from "../../lib/fanProfileNavigation";
+import { PROFILE_SETTINGS_PATH, PROFILE_SETUP_PATH, SIGN_UP_PATH } from "../../lib/fanProfileNavigation";
+import { useSignedIn } from "../../lib/useSignedIn";
 
 /** Existing browser profile only. No identity, scores or history are inferred from public rankings. */
 export default function FanPassPage() {
   const navigate = useNavigate();
   const [profile] = useState(readFanProfile);
+  const signedIn = useSignedIn();
   // This is the existing personalization prerequisite, not server authentication.
   if (!profile.hasProfile) return <Navigate to={PROFILE_SETUP_PATH} replace />;
   const team = getFanTheme(profile.team);
@@ -30,7 +32,7 @@ export default function FanPassPage() {
 
       <section className="fanpass-card fan-glass" aria-labelledby="fan-pass-nickname">
         <div className="fanpass-identity">
-          <p className="tag text-[var(--accent-soft)]">BROWSER PROFILE · DEMO PREVIEW</p>
+          <p className="tag text-[var(--accent-soft)]">{signedIn ? "SIGNED IN · YOUR ACCOUNT" : "NOT SIGNED IN · ONLY ON THIS DEVICE"}</p>
           <h2 id="fan-pass-nickname" className="mt-4 break-words text-3xl font-extrabold leading-tight sm:text-4xl">{profile.nickname}</h2>
           <div className="mt-5 flex items-center gap-3">
             <img src={profile.team ? `/images/logos/${profile.team}_logo.png` : CUP_LOGO} alt={`${team.name} logo`} className="h-16 w-16 shrink-0 object-contain" />
@@ -41,6 +43,12 @@ export default function FanPassPage() {
           </div>
           <p className="mt-5 inline-flex rounded-full border border-[var(--accent)]/40 bg-white/5 px-3 py-2 text-sm font-bold text-[var(--accent)]">{level} mode</p>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-paper/75">Your nickname, team and level. Personal points are not shown here yet.</p>
+          {!signedIn && <div className="mt-4 max-w-md">
+            <p className="text-sm leading-relaxed text-paper/75">This profile is not an account yet. Create one to keep it and to answer challenges.</p>
+            <button type="button" onClick={() => navigate(SIGN_UP_PATH)} className="arrow-link mt-3 min-h-11 rounded-full bg-[var(--accent)] px-4 py-2 text-sm text-ink hover:bg-[var(--accent-hover)]">
+              Create account <span aria-hidden="true">→</span>
+            </button>
+          </div>}
         </div>
         <div className="fanpass-mascot">
           <img src={fanMascot(profile.team)} alt={`Hitsch wearing ${team.name} colours`} onError={(event) => { const image = event.currentTarget; if (!image.src.endsWith(CUP_MASCOT)) image.src = CUP_MASCOT; }} />

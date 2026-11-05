@@ -117,7 +117,7 @@ export default function HomePage() {
               </p>
             </div>
             <span className="home-profile-badge tag">
-              {profile.hasProfile ? "Fan profile · Demo preview" : "Guest mode · Demo preview"}
+              {signedIn ? "Signed in" : profile.hasProfile ? "Not signed in · Profile on this device" : "Guest mode · Not signed in"}
             </span>
           </div>
 
