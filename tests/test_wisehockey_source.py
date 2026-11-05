@@ -106,4 +106,4 @@ def test_load_players_from_primary_and_secondary_columns(tmp_path, config):
     assert set(by_id) == {"888057609", "888057610", "345038"}
     assert by_id["888057610"].full_name == "Aiden Fink"  # nur als Pass-Empfaenger vorhanden
     assert by_id["345038"].jersey_number == 19
-    assert by_id["345038"].team_name == "HC Davos"
+    assert by_id["345038"].team_name == "U.S. Collegiate Selects"  # Away laut column_mapping.yaml

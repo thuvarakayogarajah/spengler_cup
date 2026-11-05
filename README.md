@@ -91,7 +91,8 @@ Migration angewendet werden. Für eine bestehende Datenbank dieses Update einmal
 ausführen: `psql "$DATABASE_URL" -f backend/migrations/001_api_mvp.sql`.
 
 Für Login und K1-Clips braucht eine bestehende Datenbank die Migrationen
-`001_api_mvp.sql` und `005_fan_login.sql`. Ohne lokales `psql` geht es über den
+`001_api_mvp.sql`, `005_fan_login.sql` und `006_login_nickname.sql` (Login per
+E-Mail oder Nickname; Nicknames von Accounts sind deshalb eindeutig). Ohne lokales `psql` geht es über den
 Container (Zugangsdaten aus `.env`):
 
 ```bash
@@ -99,7 +100,31 @@ docker exec -i fan_quest_db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
   < backend/migrations/001_api_mvp.sql
 docker exec -i fan_quest_db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
   < backend/migrations/005_fan_login.sql
+docker exec -i fan_quest_db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < backend/migrations/006_login_nickname.sql
+docker exec -i fan_quest_db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < backend/migrations/007_email_verification_google.sql
 ```
+
+### E-Mail-Bestätigung und Google-Login
+
+Nach der Registrierung kommt ein 6-stelliger Code per E-Mail (15 Minuten gültig,
+höchstens 5 Versuche, neuer Code frühestens nach 60 Sekunden). Erst danach darf
+ein Account Runden beantworten; vorher nur zuschauen wie ein Gast. Accounts von
+vor Migration 007 gelten als bestätigt.
+
+| Variable | Zweck |
+|---|---|
+| `RESEND_API_KEY` | API-Key von resend.com. Fehlt er (lokal), steht der Code nur im Backend-Log. |
+| `EMAIL_FROM` | Absender, z.B. `Hitsch Fan Quest <login@deine-domain.ch>` (Domain bei Resend verifizieren). Standard ist Resends Testabsender, der nur an die eigene Resend-Adresse zustellt. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | OAuth-Client (Typ „Web application“) aus der Google Cloud Console. Ohne beide ist der Google-Button ausgeblendet. |
+| `PUBLIC_BASE_URL` | Öffentliche Adresse, z.B. `https://hitsch-fan-quest.onrender.com`. |
+
+In der Google Cloud Console als „Authorized redirect URI“ eintragen:
+`<PUBLIC_BASE_URL>/api/v1/auth/google/callback` (lokal zusätzlich
+`http://localhost:8000/api/v1/auth/google/callback`). Ein Google-Login mit einer
+bereits registrierten E-Mail landet im selben Account; war diese noch nicht
+bestätigt, wird ihr Passwort verworfen.
 
 `POSTGRES_PASSWORD` gilt nur beim ersten Anlegen des Volumes. Bei einer
 bestehenden Datenbank deshalb `DATABASE_URL` aus `.env` bilden:

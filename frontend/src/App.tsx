@@ -7,6 +7,7 @@ import TeamSelectionPage from "./pages/onboarding/TeamSelectionPage";
 import LevelSelectionPage from "./pages/onboarding/LevelSelectionPage";
 import ConfirmProfilePage from "./pages/onboarding/ConfirmProfilePage";
 import RegistrationPage from "./pages/onboarding/RegistrationPage";
+import VerifyEmailPage from "./pages/onboarding/VerifyEmailPage";
 import HomePage from "./pages/fanquest/HomePage";
 import ChallengesPage from "./pages/fanquest/ChallengesPage";
 import ConnectedGoalOrNotPage from "./pages/fanquest/challenges/ConnectedGoalOrNotPage";
@@ -40,6 +41,7 @@ function App() {
           element={<ConfirmProfilePage />}
         />
         <Route path="/register" element={<RegistrationPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/home" element={<HomePage />} />
         <Route path="/leaderboard" element={<Navigate to="/challenges?tab=leaderboard" replace />} />
         <Route path="/profile" element={<FanPassPage />} />

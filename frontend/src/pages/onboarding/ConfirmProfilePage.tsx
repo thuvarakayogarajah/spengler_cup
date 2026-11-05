@@ -1,3 +1,4 @@
+import AccountButton from "../../components/AccountButton";
 import OnboardingProgress from "../../components/OnboardingProgress";
 import OnboardingCard from "../../components/OnboardingCard";
 import TopBar from "../../components/TopBar";
@@ -302,7 +303,7 @@ function ConfirmProfileForm() {
                   </span>
                 </div>
 
-                {!registered && <button
+                {registered ? <AccountButton className="ml-2 min-h-11 rounded-md px-3 text-sm font-semibold text-blue hover:bg-paper" /> : <button
                   type="button"
                   onClick={() => navigate("/register")}
                   aria-label="Open registration"
