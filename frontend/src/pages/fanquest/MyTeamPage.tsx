@@ -1,4 +1,3 @@
-import { FillText } from "../../components/Motion";
 import FanQuestLayout from "../../components/FanQuestLayout";
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
@@ -73,7 +72,7 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
 
 const logo = (id: TeamId | null) => id ? `/images/logos/${id}_logo.png` : CUP_LOGO;
 
-export default function MyTeamPage() {
+export default function MyTeamPage({ embedded = false }: { embedded?: boolean }) {
   const navigate = useNavigate();
   const [profile] = useState(readFanProfile);
 
@@ -81,18 +80,22 @@ export default function MyTeamPage() {
   const team = teamId ? TEAMS[teamId] : {
     ...NEUTRAL_THEME, id: null, short: "CUP", country: "", group: null,
   };
-  const groupMembers = TEAM_ORDER.map((id) => TEAMS[id]).filter((member) => member.group === team.group).sort((a, b) => Number(b.id === teamId) - Number(a.id === teamId));
+  const groupMembers = TEAM_ORDER.map((id) => TEAMS[id])
+    .filter((member) => member.group === team.group)
+    .sort((a, b) => Number(b.id === teamId) - Number(a.id === teamId));
+  const otherGroup = team.group === "Cattini" ? "Torriani" : team.group === "Torriani" ? "Cattini" : null;
+  const otherGroupMembers = TEAM_ORDER.map((id) => TEAMS[id]).filter((member) => member.group === otherGroup);
 
   return (
-    <FanQuestLayout profile={profile} pageId="my-team" pageTitle="My Team">
+    <FanQuestLayout profile={profile} pageId="my-team" pageTitle="Profile & Team" embedded={embedded}>
         <div className="fanquest-body stagger mx-auto max-w-[1180px] space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="tag text-[var(--accent-soft)]">{teamId ? "YOUR TEAM · SPENGLER CUP 2026" : "SPENGLER CUP · NEUTRAL MODE"}</p>
-              <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-4xl">{teamId ? <><span>Proud</span>{" "}<FillText outline>to back</FillText>{" "}<span className="headline-accent">{team.short}.</span></> : <><span>Your</span>{" "}<FillText outline>colours.</FillText>{" "}<span className="headline-accent">Your choice.</span></>}</h2>
-              <p className="mt-2 text-sm text-paper/75">Follow your team, discover the tournament and explore what lies behind the game.</p>
+              <p className="tag text-[var(--accent-soft)]">YOUR FAN PROFILE · SPENGLER CUP 2026</p>
+              <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-4xl">{profile.nickname}</h2>
+              <p className="mt-2 text-sm text-paper/75">Your profile and selected team.</p>
             </div>
-            <span className="rounded-full border border-white/20 bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-paper">2026 tournament preview</span>
+            <span className="rounded-full border border-white/20 bg-[var(--surface)] px-3 py-2 text-xs font-semibold text-paper">Fan profile</span>
           </div>
 
           {/* Hero — Hitsch stays on the right across screen widths */}
@@ -107,12 +110,9 @@ export default function MyTeamPage() {
                   <p className="mt-1 text-xl font-black leading-tight sm:text-3xl">{teamId ? team.name : "No team selected"}</p>
                 </div>
               </div>
-              <p className="text-sm font-medium text-paper">{teamId ? `${team.country} · Group ${team.group}` : "Every fan is welcome."}</p>
-              <p className="mt-2 max-w-md text-sm leading-relaxed text-paper/75">{teamId ? "Your team selection is saved for this demo. Support them by taking part in Fan Quest challenges." : "Choose your nickname, team and knowledge level to make Fan Quest your own."}</p>
-              <button type="button" onClick={() => navigate(teamId ? "/challenges?tab=leaderboard" : "/onboarding/nickname")} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md bg-[var(--accent)] px-4 py-3 text-sm font-extrabold text-ink hover:brightness-110 sm:px-6">
-                {teamId ? "View Fan Duel" : "Set up your profile"} <Icon name="arrow" size={18} />
-              </button>
-              <button type="button" onClick={() => navigate("/players")} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-md border border-white/20 bg-[var(--raised)] px-4 py-3 text-sm font-bold text-paper hover:brightness-110 sm:ml-3">
+              <p className="text-sm font-medium text-paper">{teamId ? team.country : "Every fan is welcome."}</p>
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-paper/75">{teamId ? "Every Fan Quest challenge you play supports your team. Explore the player cards to get to know the players." : "Choose your nickname, team and knowledge level to make Fan Quest your own."}</p>
+              <button type="button" onClick={() => navigate("/players")} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md border border-white/20 bg-[var(--raised)] px-4 py-3 text-sm font-bold text-paper hover:brightness-110">
                 View player cards <Icon name="users" size={18} />
               </button>
             </div>
@@ -131,36 +131,17 @@ export default function MyTeamPage() {
             </div>
           </section>
 
-          {/* Summary cards — dates intentionally have no invented kick-off times */}
-          <div className="fanquest-stat-grid grid grid-cols-3 gap-2 sm:gap-4">
-            <article className="fan-glass flex min-h-[155px] min-w-0 flex-col rounded-md border border-white/10 bg-[var(--surface)] p-2 text-paper [overflow-wrap:anywhere] sm:rounded-md sm:p-5">
-              <div className="flex flex-col items-start gap-1 text-sm font-extrabold sm:flex-row sm:items-center sm:gap-2"><span className="shrink-0 text-volt"><Icon name="shield" /></span>Tournament group</div>
-              <p className="mt-4 text-2xl font-black">{team.group ?? "—"}</p>
-              <p className="mt-auto pt-2 text-sm leading-snug text-paper/70">{teamId ? "One of two groups in the 2026 tournament." : "Choose a team to see its tournament group."}</p>
-            </article>
-            <article className="fan-glass flex min-h-[155px] min-w-0 flex-col rounded-md border border-white/10 bg-[var(--surface)] p-2 text-paper [overflow-wrap:anywhere] sm:rounded-md sm:p-5">
-              <div className="flex flex-col items-start gap-1 text-sm font-extrabold sm:flex-row sm:items-center sm:gap-2"><span className="shrink-0 text-volt"><Icon name="calendar" /></span>Tournament dates</div>
-              <p className="mt-4 text-base leading-tight font-black sm:text-xl">26–31 Dec 2026</p>
-              <p className="mt-auto pt-2 text-sm leading-snug text-paper/70">Exact team game times are not in this demo.</p>
-            </article>
-            <article className="fan-glass flex min-h-[155px] min-w-0 flex-col rounded-md border border-white/10 bg-[var(--surface)] p-2 text-paper [overflow-wrap:anywhere] sm:rounded-md sm:p-5">
-              <div className="flex flex-col items-start gap-1 text-sm font-extrabold sm:flex-row sm:items-center sm:gap-2"><span className="shrink-0 text-volt"><Icon name="clock" /></span>Next match</div>
-              <p className="mt-4 text-base leading-tight font-black sm:text-xl">To be announced</p>
-              <p className="mt-auto pt-2 text-sm leading-snug text-paper/70">No simulated fixture is presented as real.</p>
-            </article>
-          </div>
-
-          <div className="grid gap-4 xl:grid-cols-[1.25fr_0.75fr]">
+          <div>
             {/* Group standings/roster is a fixed participant list, NOT a ranking */}
             <section className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-4 sm:p-6">
               <div className="mb-4">
                 <p className="tag text-[var(--accent-soft)]">{team.group ? `GROUP ${team.group.toUpperCase()}` : "SPENGLER CUP"}</p>
                 <h3 className="mt-1 text-xl font-extrabold">{teamId ? "Your group" : "Choose your team"}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-paper/75">{teamId ? "These three teams are in the same 2026 group. This is not a standings table." : "No team or group is assigned until your fan profile is complete."}</p>
+                <p className="mt-2 text-sm leading-relaxed text-paper/75">{teamId ? "All three teams in your 2026 group are listed here. Your team is highlighted." : "No team or group is assigned until your fan profile is complete."}</p>
               </div>
               <div className="space-y-3">
                 {groupMembers.map((member) => (
-                  <div key={member.id} className={`flex items-center gap-3 rounded-md border p-3 ${member.id === teamId ? "border-[var(--accent)] bg-[var(--raised)]" : "border-white/10 bg-black/10"}`}>
+                  <div key={member.id} className={`flex items-center gap-3 rounded-md border p-3 ${member.id === teamId ? "border-[#ff3158] bg-[var(--raised)] shadow-[0_0_6px_#ff3158,0_0_18px_#ff315866]" : "border-white/10 bg-black/10"}`}>
                     <img src={logo(member.id)} alt="" className="h-13 w-13 h-[52px] w-[52px] shrink-0 rounded-md bg-white p-1 object-contain" />
                     <div className="min-w-0 flex-1">
                       <p className="font-bold leading-snug">{member.name}</p>
@@ -170,22 +151,25 @@ export default function MyTeamPage() {
                   </div>
                 ))}
               </div>
-            </section>
-
-            <section className="fan-glass flex flex-col rounded-md border border-white/15 bg-[var(--surface)] p-4 sm:p-6">
-              <p className="tag text-[var(--accent-soft)]">MATCH CENTER</p>
-              <h3 className="mt-2 text-xl font-extrabold">See the game behind the score.</h3>
-              <p className="mt-3 text-sm leading-relaxed text-paper/75">Follow recorded match action and explore the moments behind the result.</p>
-              <div className="mt-4 space-y-3 rounded-md border border-white/10 bg-[var(--raised)] p-4">
-                <div><p className="text-sm font-bold">Complete match replay</p><p className="mt-1 text-xs leading-relaxed text-paper/75">HC Davos vs. U.S. Collegiate Selects · 2025 historical replay, not a live 2026 match.</p></div>
-                <div><p className="text-sm font-bold">Livestream · Not available yet</p><p className="mt-1 text-xs leading-relaxed text-paper/75">The future home of official broadcasts. No stream is available in this prototype.</p></div>
-              </div>
-              <button type="button" onClick={() => navigate("/match-center")} className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-5 py-3 text-sm font-bold text-ink hover:brightness-110">
-                Open Match Center <Icon name="play" size={18} />
-              </button>
-              <button type="button" onClick={() => navigate("/challenges")} className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-white/20 bg-[var(--raised)] px-4 py-3 text-sm font-bold text-paper hover:brightness-110">
-                Play during the breaks <Icon name="arrow" size={18} />
-              </button>
+              {otherGroup && (
+                <details className="mt-5 rounded-md border border-white/15 bg-[var(--raised)]">
+                  <summary className="cursor-pointer rounded-md px-4 py-3 text-sm font-bold text-paper marker:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]">
+                    <span className="mr-2 text-[var(--accent)]" aria-hidden="true">ⓘ</span>
+                    See the other group · {otherGroup}
+                  </summary>
+                  <ul className="space-y-2 px-4 pb-4">
+                    {otherGroupMembers.map((member) => (
+                      <li key={member.id} className="flex items-center gap-3 rounded-md border border-white/10 bg-black/10 p-3">
+                        <img src={logo(member.id)} alt="" className="h-[44px] w-[44px] shrink-0 rounded-md bg-white p-1 object-contain" />
+                        <div>
+                          <p className="font-bold leading-snug">{member.name}</p>
+                          <p className="mt-1 text-xs text-paper/75">{member.country}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
             </section>
           </div>
         </div>

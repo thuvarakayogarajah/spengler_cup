@@ -57,7 +57,7 @@ const expertFeatures = [
   "Additional comparisons and tactical insights",
 ];
 
-export default function KnowledgeLevelPage() {
+export default function KnowledgeLevelPage({ embedded = false }: { embedded?: boolean }) {
   const navigate = useNavigate();
   const [profile] = useState(readFanProfile);
   const [level, setLevel] = useState<Level>(profile.level);
@@ -75,16 +75,18 @@ export default function KnowledgeLevelPage() {
   }
 
   return (
-    <FanQuestLayout profile={{...profile, level}} pageId="knowledge-level" pageTitle="Knowledge Level">
+    <FanQuestLayout profile={{...profile, level}} pageId="knowledge-level" pageTitle="Knowledge Level" embedded={embedded}>
         <div className="fanquest-body stagger mx-auto max-w-[1180px] space-y-5">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <p className="tag text-[var(--accent-soft)]">LEARN MORE · PLAY SMARTER</p>
-              <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-4xl"><span>Your</span>{" "}<FillText outline>game.</FillText>{" "}<span className="headline-accent">Your level.</span></h2>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/75">Understand every moment at your own pace. Choose how much detail Hitsch shows you.</p>
+          {!embedded && (
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="tag text-[var(--accent-soft)]">LEARN MORE · PLAY SMARTER</p>
+                <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-4xl"><span>Your</span>{" "}<FillText outline>game.</FillText>{" "}<span className="headline-accent">Your level.</span></h2>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/75">Understand every moment at your own pace. Choose how much detail Hitsch shows you.</p>
+              </div>
+              <span className="rounded-full border border-white/20 bg-[var(--surface)] px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-[var(--accent)]">{level} mode</span>
             </div>
-            <span className="rounded-full border border-white/20 bg-[var(--surface)] px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-[var(--accent)]">{level} mode</span>
-          </div>
+          )}
 
           {/* Hero: text and Hitsch remain side by side on narrow viewports */}
           <section className="fan-glass grid min-h-[210px] grid-cols-[minmax(0,1fr)_minmax(100px,36%)] items-center overflow-hidden rounded-md border border-white/15 bg-[var(--surface)] sm:min-h-[260px] sm:grid-cols-[minmax(0,1fr)_minmax(180px,38%)]">

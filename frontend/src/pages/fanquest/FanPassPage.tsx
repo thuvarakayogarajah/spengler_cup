@@ -1,80 +1,81 @@
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router";
-import FanQuestLayout from "../../components/FanQuestLayout";
-import KnowledgeModeRing from "../../components/KnowledgeModeRing";
+import { Link, Navigate, useSearchParams } from "react-router";
 import AccountButton from "../../components/AccountButton";
-import { CUP_LOGO, CUP_MASCOT, fanMascot, getFanTheme, readFanProfile } from "../../lib/fanProfile";
+import FanQuestLayout from "../../components/FanQuestLayout";
+import { FillText } from "../../components/Motion";
 import { PROFILE_SETTINGS_PATH, PROFILE_SETUP_PATH } from "../../lib/fanProfileNavigation";
+import { readFanProfile } from "../../lib/fanProfile";
+import KnowledgeLevelPage from "./KnowledgeLevelPage";
+import MyTeamPage from "./MyTeamPage";
 
-/** Existing browser profile only. No identity, scores or history are inferred from public rankings. */
+/** Combined profile entry for the fan identity, team and knowledge overview. */
 export default function FanPassPage() {
-  const navigate = useNavigate();
   const [profile] = useState(readFanProfile);
-  // This is the existing personalization prerequisite, not server authentication.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get("tab") === "knowledge" ? "knowledge" : "team";
+
   if (!profile.hasProfile) return <Navigate to={PROFILE_SETUP_PATH} replace />;
-  const team = getFanTheme(profile.team);
-  const level = profile.level === "expert" ? "Expert" : "Beginner";
-  return <FanQuestLayout profile={profile} pageId="fan-pass">
-    <div className="fanquest-body stagger space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="tag text-[var(--accent-soft)]">YOUR FAN IDENTITY</p>
-          <h1 className="fanquest-page-title display mt-2">My Fan Pass</h1>
-          <p className="mt-2 text-sm leading-relaxed text-paper/75">Your team, your hockey knowledge and your place in Fan Quest.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => navigate(PROFILE_SETTINGS_PATH)} className="fanpass-secondary min-h-11 rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:bg-white/10">Profile settings</button>
-          <AccountButton className="min-h-11 rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:bg-white/10 disabled:opacity-60" />
-        </div>
-      </div>
 
-      <section className="fanpass-card fan-glass" aria-labelledby="fan-pass-nickname">
-        <div className="fanpass-identity">
-          <p className="tag text-[var(--accent-soft)]">BROWSER PROFILE · DEMO PREVIEW</p>
-          <h2 id="fan-pass-nickname" className="mt-4 break-words text-3xl font-extrabold leading-tight sm:text-4xl">{profile.nickname}</h2>
-          <div className="mt-5 flex items-center gap-3">
-            <img src={profile.team ? `/images/logos/${profile.team}_logo.png` : CUP_LOGO} alt={`${team.name} logo`} className="h-16 w-16 shrink-0 object-contain" />
-            <div className="min-w-0">
-              <p className="tag text-paper/70">YOUR TEAM</p>
-              <p className="mt-1 text-base font-bold">{team.name}</p>
-            </div>
+  function selectTab(tab: "team" | "knowledge") {
+    setSearchParams({ tab }, { replace: true });
+  }
+
+  return (
+    <FanQuestLayout profile={profile} pageId="fan-pass" pageTitle="Profile">
+      <div className="fanquest-body stagger space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="tag text-[var(--accent-soft)]">YOUR FAN IDENTITY</p>
+            <h1 className="fanquest-page-title display mt-2">My Profile</h1>
+            <p className="mt-2 text-sm leading-relaxed text-paper/75">Your profile, team and hockey knowledge in one place.</p>
           </div>
-          <p className="mt-5 inline-flex rounded-full border border-[var(--accent)]/40 bg-white/5 px-3 py-2 text-sm font-bold text-[var(--accent)]">{level} mode</p>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-paper/75">Your nickname, team and level. Personal points are not shown here yet.</p>
+          <div className="flex flex-wrap gap-2">
+            <Link to={PROFILE_SETTINGS_PATH} className="fanpass-secondary inline-flex min-h-11 items-center rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:bg-white/10">Profile settings</Link>
+            <AccountButton className="min-h-11 rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:bg-white/10 disabled:opacity-60" />
+          </div>
         </div>
-        <div className="fanpass-mascot">
-          <img src={fanMascot(profile.team)} alt={`Hitsch wearing ${team.name} colours`} onError={(event) => { const image = event.currentTarget; if (!image.src.endsWith(CUP_MASCOT)) image.src = CUP_MASCOT; }} />
-        </div>
-      </section>
 
-      <div className="grid gap-5 md:grid-cols-2">
-        <section className="fan-glass p-5 sm:p-6" aria-labelledby="fan-pass-statistics">
-          <p className="tag text-[var(--accent-soft)]">MY STATISTICS</p>
-          <h2 id="fan-pass-statistics" className="mt-2 text-xl font-extrabold">Your personal results</h2>
-          <dl className="mt-5 grid grid-cols-2 gap-4">
-            <div><dt className="text-sm text-paper/75">Total points</dt><dd className="mt-2 text-3xl font-bold" aria-label="Total points unavailable">—</dd></div>
-            <div><dt className="text-sm text-paper/75">Answered challenges</dt><dd className="mt-2 text-3xl font-bold" aria-label="Answered challenges unavailable">—</dd></div>
-          </dl>
-          <p className="mt-5 text-sm leading-relaxed text-paper/75">Your personal statistics will appear here when account results are available. These values are unavailable, rather than zero.</p>
+        <div className="flex flex-wrap gap-3" role="tablist" aria-label="Profile sections">
+          <button type="button" role="tab" id="profile-team-tab" aria-controls="profile-team-panel" aria-selected={activeTab === "team"} onClick={() => selectTab("team")} className={`min-h-12 rounded-xl border-2 px-5 py-2 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${activeTab === "team" ? "border-[var(--accent)] border-b-4 bg-[var(--surface)] text-paper shadow-[0_0_14px_color-mix(in_srgb,var(--accent)_30%,transparent)]" : "border-white/20 border-b-2 bg-[var(--surface)]/40 text-paper/65 hover:border-white/40 hover:text-paper"}`}>
+            Profile &amp; Team
+          </button>
+          <button type="button" role="tab" id="profile-knowledge-tab" aria-controls="profile-knowledge-panel" aria-selected={activeTab === "knowledge"} onClick={() => selectTab("knowledge")} className={`min-h-12 rounded-xl border-2 px-5 py-2 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${activeTab === "knowledge" ? "border-[var(--accent)] border-b-4 bg-[var(--surface)] text-paper shadow-[0_0_14px_color-mix(in_srgb,var(--accent)_30%,transparent)]" : "border-white/20 border-b-2 bg-[var(--surface)]/40 text-paper/65 hover:border-white/40 hover:text-paper"}`}>
+            Knowledge Level
+          </button>
+        </div>
+
+        <section id="profile-team-panel" role="tabpanel" aria-labelledby="profile-team-tab" hidden={activeTab !== "team"}>
+          <MyTeamPage embedded />
         </section>
-        <section className="fan-glass flex flex-col p-5 sm:p-6" aria-labelledby="fan-pass-recent">
-          <p className="tag text-[var(--accent-soft)]">RECENT CHALLENGES</p>
-          <h2 id="fan-pass-recent" className="mt-2 text-xl font-extrabold">Your challenge moments</h2>
-          <p className="mt-4 text-sm leading-relaxed text-paper/75">Personal challenge history is not connected yet. You can still explore the existing challenges.</p>
-          <button type="button" onClick={() => navigate("/challenges")} className="mt-auto min-h-11 self-start pt-5 text-sm font-bold text-[var(--accent-soft)] hover:underline">Explore challenges →</button>
+        <section id="profile-knowledge-panel" role="tabpanel" aria-labelledby="profile-knowledge-tab" hidden={activeTab !== "knowledge"} className="space-y-5">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="tag text-[var(--accent-soft)]">LEARN MORE · PLAY SMARTER</p>
+                <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-4xl"><span>Your</span>{" "}<FillText outline>game.</FillText>{" "}<span className="headline-accent">Your level.</span></h2>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/75">Understand every moment at your own pace. Choose how much detail Hitsch shows you.</p>
+              </div>
+              <span className="rounded-full border border-white/20 bg-[var(--surface)] px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-[var(--accent)]">{profile.level} mode</span>
+            </div>
+            <section className="grid gap-5 md:grid-cols-2" aria-label="Personal points overview">
+              <article className="fan-glass p-5 sm:p-6">
+                <p className="tag text-[var(--accent-soft)]">MY POINTS</p>
+                <h2 className="mt-2 text-xl font-extrabold">Your personal results</h2>
+                <dl className="mt-5 grid grid-cols-2 gap-4">
+                  <div><dt className="text-sm text-paper/75">Total points</dt><dd className="mt-2 text-3xl font-bold" aria-label="Total points unavailable">—</dd></div>
+                  <div><dt className="text-sm text-paper/75">Answered challenges</dt><dd className="mt-2 text-3xl font-bold" aria-label="Answered challenges unavailable">—</dd></div>
+                </dl>
+                <p className="mt-5 text-sm leading-relaxed text-paper/75">Your personal results are not available yet. These values are unavailable, rather than zero.</p>
+              </article>
+              <article className="fan-glass p-5 sm:p-6">
+                <p className="tag text-[var(--accent-soft)]">RECENT CHALLENGES</p>
+                <h2 className="mt-2 text-xl font-extrabold">Your challenge moments</h2>
+                <p className="mt-4 text-sm leading-relaxed text-paper/75">Personal challenge history is not connected yet. You can still explore the existing challenges.</p>
+                <Link to="/challenges" className="mt-4 inline-flex min-h-11 items-center pt-2 text-sm font-bold text-[var(--accent-soft)] hover:underline">Explore challenges →</Link>
+              </article>
+            </section>
+            <KnowledgeLevelPage embedded />
         </section>
       </div>
-
-      <section className="fan-glass grid items-center gap-5 p-5 sm:grid-cols-[200px_minmax(0,1fr)] sm:p-6" aria-labelledby="fan-pass-knowledge">
-        <KnowledgeModeRing level={profile.level} />
-        <div>
-          <p className="tag text-[var(--accent-soft)]">YOUR HOCKEY KNOWLEDGE</p>
-          <h2 id="fan-pass-knowledge" className="mt-2 text-xl font-extrabold">{level}, at your own pace</h2>
-          <p className="mt-3 text-sm leading-relaxed text-paper/75">Beginner and Expert are both available from the start. Your selected mode controls the depth of explanations; it is not an XP level.</p>
-          <button type="button" onClick={() => navigate("/knowledge-level")} className="mt-4 min-h-11 rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:bg-white/10">Choose knowledge mode</button>
-        </div>
-      </section>
-      <p className="text-xs leading-relaxed text-paper/70">Your game session is managed in Goal or Not. <button type="button" onClick={() => navigate("/challenges/goal-or-not")} className="min-h-11 font-bold text-[var(--accent-soft)] underline underline-offset-4">Open game session controls</button></p>
-    </div>
-  </FanQuestLayout>;
+    </FanQuestLayout>
+  );
 }

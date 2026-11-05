@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { CUP_MASCOT, fanMascot, fanThemeStyle, getFanTheme, readFanProfile } from "../../../lib/fanProfile";
+import { fanProfileDestination } from "../../../lib/fanProfileNavigation";
 
 /**
  * Hitsch Fan Quest — Goal or Not? (self-contained frontend demo)
@@ -11,15 +12,14 @@ import { CUP_MASCOT, fanMascot, fanThemeStyle, getFanTheme, readFanProfile } fro
 
 type Answer = "goal" | "no-goal";
 type Level = "beginner" | "expert";
-type IconName = "home" | "trophy" | "chart" | "users" | "brain" | "info" | "arrow" | "check" | "refresh";
+type IconName = "home" | "trophy" | "chart" | "users" | "brain" | "info" | "arrow" | "check" | "refresh" | "play" | "user";
 
 const MENU: { label: string; icon: IconName; path: string }[] = [
   { label: "Home", icon: "home", path: "/home" },
   { label: "Challenges", icon: "trophy", path: "/challenges" },
-  { label: "Leaderboard", icon: "chart", path: "/challenges?tab=leaderboard" },
-  { label: "My Team", icon: "users", path: "/my-team" },
-  { label: "Knowledge Level", icon: "brain", path: "/knowledge-level" },
+  { label: "Match Center", icon: "play", path: "/match-center" },
   { label: "About Fan Quest", icon: "info", path: "/about" },
+  { label: "Profile", icon: "user", path: "/profile" },
 ];
 
 const ANSWER_KEY = "hitsch-fan-quest.demo.goal-or-not.2025-final-1112";
@@ -36,6 +36,8 @@ function Icon({ name, size = 21 }: { name: IconName; size?: number }) {
     arrow: <path d="M4 12h16m-6-6 6 6-6 6" />,
     check: <path d="m5 12 4 4L19 6" />,
     refresh: <><path d="M20 11a8 8 0 1 0-2 6" /><path d="M20 4v7h-7" /></>,
+    play: <><rect x="3" y="4" width="18" height="14" rx="2" /><path d="m10 8 5 3-5 3V8ZM8 22h8M12 18v4" /></>,
+    user: <><circle cx="12" cy="8" r="4" /><path d="M5 21v-2a7 7 0 0 1 14 0v2" /></>,
   };
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -106,7 +108,7 @@ export default function GoalOrNotPage() {
     <button
       key={item.label}
       type="button"
-      onClick={() => navigate(item.path)}
+      onClick={() => navigate(item.path === "/profile" ? fanProfileDestination(profile) : item.path)}
       aria-current={item.label === "Challenges" ? "page" : undefined}
       className={`flex shrink-0 items-center gap-3 rounded-md px-4 py-3 text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper ${item.label === "Challenges" ? "bg-[var(--surface)] text-[var(--accent)]" : "text-paper/75 hover:bg-[var(--surface)] hover:text-paper"}`}
     ><Icon name={item.icon} size={20} />{item.label}</button>

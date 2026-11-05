@@ -142,7 +142,7 @@ export default function HomePage() {
                 <span className="home-quest-line"><FillText outline>Your</FillText>{" "}<span className="home-quest-accent">quest.</span></span>
               </h2>
               <p className="home-challenge-description">
-                Discover the game through data. Take on challenges. Back your team.
+                Make your call in a challenge. Relive the action in the replay.
               </p>
               <p className="home-challenge-label home-next-challenge tag"><span aria-hidden="true" /> Next challenge · Goal or Not?</p>
               <div className="home-hero-actions">
@@ -163,6 +163,7 @@ export default function HomePage() {
                     <span className="home-replay-title">Watch match replay</span>
                     <span className="home-replay-caption">2025 · Historical Replay</span>
                   </span>
+                  <Icon name="arrow" size={16} />
                 </button>
               </div>
             </div>
@@ -194,20 +195,20 @@ export default function HomePage() {
 
           {/* Summary cards */}
           <div className="home-summary-grid">
-            <Link to={fanProfileDestination(profile)} aria-label={profile.hasProfile ? "Your points: open My Fan Pass" : "Your points: set up your profile"} className="home-dashboard-card home-dashboard-link home-points-card fan-glass">
+            <article className="home-dashboard-card home-points-card fan-glass">
               <div className="home-stat-label tag">
                 <Icon name="star" size={23} />
                 Your points
               </div>
               <p className="home-points-value display" aria-label="Personal points unavailable">—</p>
               <p className="home-personal-rank">{profile.hasProfile ? "Rank in your team: not available yet." : "Set up your profile to get started."}</p>
-              <p className="home-stat-note home-dashboard-destination">
+              <Link to={fanProfileDestination(profile)} aria-label={profile.hasProfile ? "View points and profile" : "Set up your profile"} className="home-stat-note home-dashboard-destination">
                 <span>{profile.hasProfile ? "View points & profile" : "Set up your profile"}</span>
                 <Icon name="arrow" size={16} />
-              </p>
-            </Link>
+              </Link>
+            </article>
 
-            <Link to="/challenges?tab=leaderboard" aria-label="Your team: open leaderboard" className="home-dashboard-card home-dashboard-link home-team-card fan-glass">
+            <article className="home-dashboard-card home-team-card fan-glass">
               <div className="home-stat-label tag">
                 <Icon name="users" size={23} />
                 Your team
@@ -223,11 +224,11 @@ export default function HomePage() {
                   <p className="home-team-rank">Team standings</p>
                 </div>
               </div>
-              <p className="home-stat-note home-dashboard-destination">
+              <Link to="/challenges?tab=leaderboard" aria-label="Open leaderboard" className="home-stat-note home-dashboard-destination">
                 <span>Open leaderboard</span>
                 <Icon name="arrow" size={16} />
-              </p>
-            </Link>
+              </Link>
+            </article>
 
             <article className="home-dashboard-card home-break-card fan-glass">
               <div className="home-stat-label tag">
@@ -236,14 +237,10 @@ export default function HomePage() {
               </div>
               <p className="home-break-status display">Not scheduled</p>
               <p className="home-stat-note">A break challenge will appear here during a match.</p>
-              <button
-                type="button"
-                onClick={() => navigate("/schedule")}
-                className="home-stat-note home-dashboard-destination home-schedule-link"
-              >
+              <Link to="/schedule" className="home-stat-note home-dashboard-destination home-schedule-link">
                 <span>View schedule</span>
                 <Icon name="arrow" size={16} />
-              </button>
+              </Link>
             </article>
           </div>
 
