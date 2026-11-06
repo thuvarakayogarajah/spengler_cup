@@ -1,15 +1,14 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import TopBar from "../components/TopBar";
 import { PRELOADER_DONE_EVENT, isPreloading } from "../components/preloaderEvents";
 import { Link } from "react-router";
-import { Cross, FillText, RevealLines, Reveal, ScrambleText, ScrollWords, SquareAction } from "../components/Motion";
+import { RevealLines, Reveal, ScrambleText, ScrollWords, SquareAction } from "../components/Motion";
 import { useParallax, useScrollDrift, useSmoothScroll } from "../lib/motion";
 import { LOGIN_PATH } from "../lib/fanProfileNavigation";
 import RinkBackdrop from "../components/RinkBackdrop";
 import BreakModeShowcase from "../components/BreakModeShowcase";
 
-// Feature cards between hairline rules, after the editorial sport reference. Each card's picture
-// is a light-streak composition (see CardVisual), no photos.
+// Feature cards, staggered in a row, each on a photo from the Spengler Cup's Instagram.
 const features = [
   {
     title: "Know your",
@@ -17,7 +16,7 @@ const features = [
     description: "Call real match scenes and test your hockey knowledge.",
     tag: "Quiz",
     href: "/challenges",
-    visual: "quiz",
+    image: "/images/landing/cards/quiz.jpg",
   },
   {
     title: "Back your",
@@ -25,7 +24,7 @@ const features = [
     description: "Show your colours. Support your favourite team.",
     tag: "Team",
     href: "/my-team",
-    visual: "team",
+    image: "/images/landing/cards/team.jpg",
   },
   {
     title: "Read the",
@@ -33,7 +32,9 @@ const features = [
     description: "Discover the stories and stats behind the score.",
     tag: "Stats",
     href: "/match-center",
-    visual: "stats",
+    image: "/images/landing/cards/stats.jpg",
+    // The player sits on the left of a wide photo.
+    focus: "15% center",
   },
   {
     title: "Play. Earn.",
@@ -41,95 +42,9 @@ const features = [
     description: "Take on challenges and collect points as you play.",
     tag: "Points",
     href: "/challenges?tab=leaderboard",
-    visual: "points",
+    image: "/images/landing/cards/points.jpg",
   },
 ] as const;
-
-// Fills the picture box of a feature card: Kinetic-style light streaks, one composition per card.
-// Each streak: top %, thickness, colour, softness, opacity and optionally left/width; the set is
-// tilted by the card's angle. Soft streaks are drawn as radial-gradient ellipses instead of
-// filter: blur, which is far too costly to rasterise this often while scrolling.
-type Streak = [top: string, height: string, colour: string, blur: number, opacity: number, left?: string, width?: string];
-const STREAKS: Record<(typeof features)[number]["visual"], { angle: number; streaks: Streak[] }> = {
-  // A puck's flight: thin white and ice lines, a volt trail.
-  quiz: {
-    angle: -4,
-    streaks: [
-      ["22%", "0.5rem", "var(--color-ice)", 12, 0.7],
-      ["38%", "3.5rem", "var(--color-volt)", 28, 0.55],
-      ["44%", "0.25rem", "#ffffff", 1, 0.95],
-      ["50%", "0.15rem", "#ffffff", 0, 0.6],
-      ["64%", "2.5rem", "var(--color-blue)", 30, 0.7],
-      ["78%", "0.3rem", "var(--color-ice)", 2, 0.6],
-    ],
-  },
-  // Team colours in motion: blue and red bands crossing steeply.
-  team: {
-    angle: -14,
-    streaks: [
-      ["14%", "3rem", "#e3263a", 30, 0.6],
-      ["32%", "0.35rem", "#ffffff", 2, 0.8],
-      ["42%", "4.5rem", "var(--color-blue)", 34, 0.85],
-      ["56%", "0.3rem", "var(--color-ice)", 1, 0.9],
-      ["70%", "2.5rem", "#e3263a", 26, 0.45],
-      ["84%", "0.25rem", "#ffffff", 1, 0.5],
-    ],
-  },
-  // Warm and cool bands stacked like a scoreboard.
-  stats: {
-    angle: -8,
-    streaks: [
-      ["12%", "2.5rem", "#ff4d1a", 40, 0.8],
-      ["26%", "2rem", "#ff8a1a", 24, 1],
-      ["33%", "4rem", "var(--color-volt)", 40, 1],
-      ["37%", "0.5rem", "#ffffff", 3, 1, "5%", "95%"],
-      ["45%", "0.25rem", "#fff4c2", 1, 1, "20%", "70%"],
-      ["52%", "5rem", "var(--color-blue)", 40, 1],
-      ["60%", "0.375rem", "var(--color-ice)", 2, 1, "0%", "110%"],
-      ["72%", "2rem", "#ff4d1a", 40, 0.6],
-    ],
-  },
-  // Gold for points: volt and orange rising the other way.
-  points: {
-    angle: 7,
-    streaks: [
-      ["18%", "2.5rem", "#ff8a1a", 28, 0.6],
-      ["34%", "4rem", "var(--color-volt)", 30, 0.8],
-      ["40%", "0.3rem", "#fff4c2", 1, 0.95],
-      ["52%", "0.2rem", "#ffffff", 0, 0.7],
-      ["62%", "3rem", "#ff4d1a", 32, 0.5],
-      ["76%", "0.35rem", "var(--color-volt)", 2, 0.7],
-    ],
-  },
-};
-
-function streakStyle([top, height, colour, blur, opacity, left = "-25%", width = "150%"]: Streak): CSSProperties {
-  // Thin lines stay crisp; a few pixels of softness are not worth a filter.
-  if (blur <= 3) return { top, height, left, width, opacity, background: `linear-gradient(90deg, transparent, ${colour}, transparent)` };
-  // Grow the box by the softness on both sides and let an ellipse fade out towards its edges.
-  const spread = blur * 1.5;
-  return {
-    top: `calc(${top} - ${spread}px)`,
-    height: `calc(${height} + ${spread * 2}px)`,
-    left,
-    width,
-    opacity,
-    background: `radial-gradient(closest-side, ${colour}, color-mix(in srgb, ${colour} 45%, transparent) 55%, transparent)`,
-  };
-}
-
-function CardVisual({ visual }: { visual: (typeof features)[number]["visual"] }) {
-  const { angle, streaks } = STREAKS[visual];
-  return (
-    <span className="absolute inset-0 overflow-hidden">
-      <span className="absolute inset-0 transition-transform duration-700 ease-out group-hover:translate-x-[6%]" style={{ rotate: `${angle}deg` }}>
-        {streaks.map((streak, index) => (
-          <span key={index} className="absolute" style={streakStyle(streak)} />
-        ))}
-      </span>
-    </span>
-  );
-}
 
 const TRAILER_ID = "8OjKyzFvs9A";
 const AFTERMOVIE_ID = "z8MIrL7oulU"; // Spengler Cup 2025 – Official Aftermovie (Spengler Cup Davos channel)
@@ -345,7 +260,7 @@ function Trailer() {
   );
 }
 
-function FeatureCard({ feature, index }: { feature: (typeof features)[number]; index: number }) {
+function FeatureCard({ feature }: { feature: (typeof features)[number] }) {
   const [hover, setHover] = useState(false);
   return (
     <Link
@@ -354,27 +269,30 @@ function FeatureCard({ feature, index }: { feature: (typeof features)[number]; i
       onPointerLeave={() => setHover(false)}
       onFocus={() => setHover(true)}
       onBlur={() => setHover(false)}
-      className="group flex h-full min-w-0 flex-col p-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-volt sm:p-6"
+      className="group relative flex aspect-[4/4.3] min-w-0 flex-col justify-between overflow-hidden rounded-[1.4rem] bg-ink-2 p-5 text-paper transition-transform duration-500 ease-out hover:-translate-y-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-volt sm:p-6"
     >
-      <span className={`grid grid-cols-[4.5rem_1fr_auto] ${MONO}`}>
-        <span className="text-paper/40">{feature.tag}</span>
-        <span className="text-paper"><ScrambleText text={`${feature.title} ${feature.accent}`} active={hover} /></span>
-        <span className="text-paper/40">{String(index + 1).padStart(3, "0")}</span>
+      <img
+        src={feature.image}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        style={{ objectPosition: "focus" in feature ? feature.focus : undefined }}
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+      />
+      {/* Darkens the top and bottom so the tag and the text stay readable on any photo. */}
+      <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-black/35" />
+      <span className="relative flex items-start justify-between gap-3">
+        <span className="rounded-full border border-paper/60 bg-black/20 px-3 py-1 text-[11px] backdrop-blur-sm">{feature.tag}</span>
+        <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-volt text-ink opacity-0 transition-opacity group-hover:opacity-100">→</span>
       </span>
-      <span className="motion-zoom relative mt-5 block aspect-[4/3] overflow-hidden bg-ink-2">
-        <span className="absolute inset-0 block"><CardVisual visual={feature.visual} /></span>
-      </span>
-      <span className="mt-6 mb-6 block text-[1.2rem] leading-[1.2] font-medium tracking-[-0.025em] font-[Inter_Tight,var(--font-sans)]">
-        {feature.description}
-      </span>
-      <span className="mt-auto flex w-fit items-stretch gap-[3px]">
-        <span className={`flex h-11 items-center bg-volt px-4 text-ink transition-colors group-hover:bg-paper ${MONO}`}>
-          <ScrambleText text={`Open ${feature.tag}`} active={hover} />
+      <span className="relative">
+        <span aria-hidden="true" className="text-volt">✦</span>
+        <span className="mt-2 block text-[1.35rem] leading-[1.15] font-medium tracking-[-0.025em] font-[Inter_Tight,var(--font-sans)]">
+          <ScrambleText text={feature.title} active={hover} />
+          <br />
+          <ScrambleText text={feature.accent} active={hover} />
         </span>
-        <span aria-hidden="true" className="motion-arrow relative flex h-11 w-11 items-center justify-center overflow-hidden bg-volt text-ink transition-colors group-hover:bg-paper">
-          <span>→</span>
-          <span>→</span>
-        </span>
+        <span className="mt-3 block max-w-[24ch] text-[13px] leading-snug text-paper/70">{feature.description}</span>
       </span>
     </Link>
   );
@@ -444,39 +362,33 @@ export default function WelcomePage() {
         {/* Break mode: tilted phones with the games, point tickers between giant lines. */}
         <BreakModeShowcase />
 
-        {/* Closing: the line fills in, then the action. */}
-        <section aria-labelledby="ready-heading" className="px-4 pt-32 sm:px-10 sm:pt-40 lg:px-14">
-          <h2 id="ready-heading" className={`text-[clamp(3rem,10vw,9.5rem)] ${GIANT}`}>
-            <FillText>Ready? Get</FillText>
-            <FillText fill="text-volt">on the ice.</FillText>
+        {/* Closing: centred under the mountain mark, the last line in grey, then the action. */}
+        <section aria-labelledby="ready-heading" className="px-4 pt-32 text-center sm:px-10 sm:pt-40 lg:px-14">
+          <img src="/images/background/mountain_white.png" alt="" className="mx-auto h-7 w-auto sm:h-9" />
+          <h2 id="ready-heading" className={`mt-10 text-[clamp(3rem,9vw,8.5rem)] ${GIANT}`}>
+            <RevealLines
+              lines={[
+                "Ready? Get on",
+                <span key="ice">the <span className="text-volt">ice</span> with</span>,
+                <span key="team" className="text-paper/30">your team.</span>,
+              ]}
+            />
           </h2>
-          <div className="mt-10 flex flex-wrap items-end justify-between gap-6">
-            <p className="max-w-sm text-[15px] leading-snug text-paper/70">
-              No account needed to look around. Sign up later to keep your points and play for your team, or log in if you already have one.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <SquareAction label="Start your quest" to="/home" />
-              <SquareAction label="Log in" to={LOGIN_PATH} ghost />
-            </div>
+          <p className="mx-auto mt-10 max-w-md text-[15px] leading-snug text-paper/70">
+            No account needed to look around. Sign up later to keep your points and play for your team, or log in if you already have one.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <SquareAction label="Start your quest" to="/home" />
+            <SquareAction label="Log in" to={LOGIN_PATH} ghost />
           </div>
         </section>
 
-        {/* Feature cards between hairline rules, with turning crosses where the rules meet. */}
+        {/* Feature cards: a staggered row, every second card set lower. */}
         <section aria-label="What you can do" className="px-4 pt-20 pb-24 sm:px-10 sm:pt-28 sm:pb-32 lg:px-14">
-          <div className="relative grid border-y border-paper/15 sm:grid-cols-2 lg:grid-cols-4">
-            {["left-0", "left-full", "left-1/2 max-sm:hidden", "left-1/4 max-lg:hidden", "left-3/4 max-lg:hidden"].map((x, i) => (
-              <span key={x} className="contents">
-                <Cross className={`top-0 ${x}`} reverse={i % 2 === 1} />
-                <Cross className={`top-full ${x}`} reverse={i % 2 === 0} />
-              </span>
-            ))}
+          <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {features.map((feature, index) => (
-              <Reveal
-                key={feature.tag}
-                delay={index * 90}
-                className={`min-w-0 border-paper/15 ${index > 0 ? "max-sm:border-t" : ""} ${index % 2 === 1 ? "sm:border-l" : ""} ${index === 2 ? "sm:max-lg:border-t lg:border-l" : ""} ${index === 3 ? "sm:max-lg:border-t" : ""}`}
-              >
-                <FeatureCard feature={feature} index={index} />
+              <Reveal key={feature.tag} delay={index * 90} className={`min-w-0 ${index % 2 === 1 ? "sm:mt-24" : ""}`}>
+                <FeatureCard feature={feature} />
               </Reveal>
             ))}
           </div>
