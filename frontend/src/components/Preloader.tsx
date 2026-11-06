@@ -114,30 +114,23 @@ export default function Preloader() {
         </div>
       </div>
 
-      <div className="relative flex justify-end">
-        <span className="tag text-muted">● Spengler Cup Davos 2026</span>
+      <div className="relative flex items-center justify-between gap-4">
+        <span className="display text-base sm:text-lg">
+          Hitsch<span className="text-volt">.</span>Fan Quest
+        </span>
+        <span className="tag text-muted">26–31 Dec 2026</span>
       </div>
 
-      {/* The header's wordmark in the middle of the screen, as outlines; a solid copy on top is uncovered
-          left to right with the count. */}
-      <p className="relative mx-auto w-fit max-w-full text-[clamp(1.6rem,7.2vw,8rem)] leading-[0.8]">
-        <span aria-hidden="true" className="preloader-outline flex items-end gap-[0.25em]">
-          <img src="/images/background/mountain_white.png" alt="" className="h-[0.78em] w-auto shrink-0 object-contain object-bottom opacity-25" />
-          <span className="display whitespace-nowrap">
-            Hitsch<span className="text-volt">.</span>Fan Quest
-          </span>
-        </span>
-        <span
-          aria-hidden="true"
-          className="absolute inset-0 flex items-end gap-[0.25em]"
-          style={{ clipPath: `inset(0 ${100 - shown}% 0 0)` }}
-        >
-          <img src="/images/background/mountain_white.png" alt="" className="h-[0.78em] w-auto shrink-0 object-contain object-bottom" />
-          <span className="display whitespace-nowrap">
-            Hitsch<span className="text-volt">.</span>Fan Quest
-          </span>
-        </span>
-      </p>
+      {/* The Spengler Cup mark in the middle: a faint copy underneath, the solid one fills bottom to top with the count. */}
+      <div aria-hidden="true" className="relative mx-auto h-[clamp(10rem,36svh,22rem)] w-fit">
+        <img src="/images/background/spengler_cup_white.png" alt="" className="block h-full w-auto opacity-20" />
+        <img
+          src="/images/background/spengler_cup_white.png"
+          alt=""
+          className="absolute inset-0 h-full w-auto"
+          style={{ clipPath: `inset(${100 - shown}% 0 0 0)` }}
+        />
+      </div>
 
       <div className="tag relative flex justify-between text-muted">
         <span>{leaving ? "Let's play" : "Getting the ice ready"}</span>
