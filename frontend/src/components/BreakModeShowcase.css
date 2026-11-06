@@ -31,7 +31,7 @@
 .bm-giant .motion-line { display: block; }
 .bm-line-right { display: block; text-align: right; }
 .bm-line-indent { display: block; padding-left: 18%; }
-.bm-accent { color: #ff5a1f; font-style: italic; }
+.bm-accent { color: var(--color-volt); font-style: italic; }
 
 .bm-aside { max-width: 15rem; line-height: 1.5; }
 .bm-aside-top { margin-bottom: 1.5rem; }
