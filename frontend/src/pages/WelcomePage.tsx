@@ -131,33 +131,6 @@ function CardVisual({ visual }: { visual: (typeof features)[number]["visual"] })
   );
 }
 
-const teams = [
-  { id: "hcd", name: "HC Davos" },
-  { id: "fhc", name: "Frölunda HC" },
-  { id: "man", name: "Adler Mannheim" },
-  { id: "scl", name: "SCL Tigers" },
-  { id: "ilv", name: "Ilves Tampere" },
-  { id: "usc", name: "U.S. Collegiate Selects" },
-] as const;
-
-function TeamTicker() {
-  // Rendered twice so the CSS animation can loop seamlessly at -50%.
-  const items = [...teams, ...teams];
-  return (
-    <div className="marquee border-y border-ink bg-volt py-3 text-ink" aria-hidden="true">
-      <div className="marquee-track">
-        {items.map((team, index) => (
-          <span key={`${team.id}-${index}`} className="display flex items-center gap-6 px-6 text-xl sm:text-2xl">
-            <img src={`/images/logos/${team.id}_logo.png`} alt="" className="h-8 w-8 object-contain" />
-            {team.name}
-            <span className="text-base">✦</span>
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 const TRAILER_ID = "8OjKyzFvs9A";
 const AFTERMOVIE_ID = "z8MIrL7oulU"; // Spengler Cup 2025 – Official Aftermovie (Spengler Cup Davos channel)
 const TRAILER_TITLE = "Welcome to the 98th Spengler Cup Davos – Trailer 2026";
@@ -457,8 +430,6 @@ export default function WelcomePage() {
           </div>
         </section>
 
-        <TeamTicker />
-
         {/* Statement: the words light up as it scrolls through. */}
         <section aria-label="About the game" className="px-4 pt-24 sm:px-10 sm:pt-32 lg:px-14">
           <p className={`text-paper/50 ${MONO}`}>The fan game</p>
@@ -491,16 +462,8 @@ export default function WelcomePage() {
         </section>
 
         {/* Feature cards between hairline rules, with turning crosses where the rules meet. */}
-        <section aria-labelledby="features-heading" className="px-4 pt-32 pb-24 sm:px-10 sm:pt-40 sm:pb-32 lg:px-14">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <h2 id="features-heading" className={`text-[clamp(2.6rem,6vw,5.5rem)] ${GIANT}`}>
-              <RevealLines lines={["More than", "a game"]} />
-            </h2>
-            <p className="max-w-xs text-[15px] leading-snug text-paper/70">
-              Quizzes on real match scenes, your team, the stories behind the score and a leaderboard.
-            </p>
-          </div>
-          <div className="relative mt-14 grid border-y border-paper/15 sm:grid-cols-2 lg:grid-cols-4">
+        <section aria-label="What you can do" className="px-4 pt-20 pb-24 sm:px-10 sm:pt-28 sm:pb-32 lg:px-14">
+          <div className="relative grid border-y border-paper/15 sm:grid-cols-2 lg:grid-cols-4">
             {["left-0", "left-full", "left-1/2 max-sm:hidden", "left-1/4 max-lg:hidden", "left-3/4 max-lg:hidden"].map((x, i) => (
               <span key={x} className="contents">
                 <Cross className={`top-0 ${x}`} reverse={i % 2 === 1} />
