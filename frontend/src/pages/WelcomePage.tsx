@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import TopBar from "../components/TopBar";
-import { OPENING_GAME } from "../components/EventCountdown";
 import { PRELOADER_DONE_EVENT, isPreloading } from "../components/preloaderEvents";
 import { Link } from "react-router";
-import { Cross, CountUp, FillText, RevealLines, Reveal, ScrambleText, ScrollWords, SquareAction } from "../components/Motion";
+import { Cross, FillText, RevealLines, Reveal, ScrambleText, ScrollWords, SquareAction } from "../components/Motion";
 import { useParallax, useScrollDrift, useSmoothScroll } from "../lib/motion";
 import { LOGIN_PATH } from "../lib/fanProfileNavigation";
 import RinkBackdrop from "../components/RinkBackdrop";
+import BreakModeShowcase from "../components/BreakModeShowcase";
 
 // Feature cards between hairline rules, after the editorial sport reference. Each card's picture
 // is a light-streak composition (see CardVisual), no photos.
@@ -418,22 +418,6 @@ export default function WelcomePage() {
     return () => window.removeEventListener(PRELOADER_DONE_EVENT, ready);
   }, []);
 
-  const [daysToPuckDrop] = useState(() => Math.max(0, Math.ceil((OPENING_GAME.start.getTime() - Date.now()) / 86_400_000)));
-  const numbers = [
-    { words: "Teams in Davos", value: teams.length, note: "Six clubs, one cup" },
-    { words: "Days of hockey", value: 6, note: "26–31 December 2026" },
-    { words: "Scenes to call", value: 21, note: "Real moments from 2025" },
-    { words: "Days to puck drop", value: daysToPuckDrop, note: OPENING_GAME.label },
-  ];
-  const footerLinks = [
-    { label: "Home", to: "/home" },
-    { label: "Challenges", to: "/challenges" },
-    { label: "Leaderboard", to: "/challenges?tab=leaderboard" },
-    { label: "Match Center", to: "/match-center" },
-    { label: "Schedule", to: "/schedule" },
-    { label: "About", to: "/about" },
-  ];
-
   return (
     <main className="min-h-svh bg-ink text-paper">
       <div className="grain flex min-h-svh flex-col overflow-hidden">
@@ -486,8 +470,28 @@ export default function WelcomePage() {
 
         <Trailer />
 
+        {/* Break mode: tilted phones with the games, point tickers between giant lines. */}
+        <BreakModeShowcase />
+
+        {/* Closing: the line fills in, then the action. */}
+        <section aria-labelledby="ready-heading" className="px-4 pt-32 sm:px-10 sm:pt-40 lg:px-14">
+          <h2 id="ready-heading" className={`text-[clamp(3rem,10vw,9.5rem)] ${GIANT}`}>
+            <FillText>Ready? Get</FillText>
+            <FillText fill="text-volt">on the ice.</FillText>
+          </h2>
+          <div className="mt-10 flex flex-wrap items-end justify-between gap-6">
+            <p className="max-w-sm text-[15px] leading-snug text-paper/70">
+              No account needed to look around. Sign up later to keep your points and play for your team, or log in if you already have one.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <SquareAction label="Start your quest" to="/home" />
+              <SquareAction label="Log in" to={LOGIN_PATH} ghost />
+            </div>
+          </div>
+        </section>
+
         {/* Feature cards between hairline rules, with turning crosses where the rules meet. */}
-        <section aria-labelledby="features-heading" className="px-4 sm:px-10 lg:px-14">
+        <section aria-labelledby="features-heading" className="px-4 pt-32 pb-24 sm:px-10 sm:pt-40 sm:pb-32 lg:px-14">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <h2 id="features-heading" className={`text-[clamp(2.6rem,6vw,5.5rem)] ${GIANT}`}>
               <RevealLines lines={["More than", "a game"]} />
@@ -514,67 +518,6 @@ export default function WelcomePage() {
             ))}
           </div>
         </section>
-
-        {/* The cup in numbers: lines reveal, figures count up. */}
-        <section aria-labelledby="numbers-heading" className="px-4 pt-32 sm:px-10 sm:pt-40 lg:px-14">
-          <h2 id="numbers-heading" className={`text-center text-paper/50 ${MONO}`}>The cup in numbers</h2>
-          <ul className="mt-12">
-            {numbers.map((row) => (
-              <li key={row.words} className="grid items-end gap-x-6 gap-y-3 border-b border-paper/15 py-7 sm:grid-cols-[1fr_auto]">
-                <span className={`text-[clamp(2.2rem,5.6vw,5rem)] ${GIANT}`}>
-                  <RevealLines lines={[<>{row.words}{"\u00a0"}<span className="text-volt">→</span></>]} />
-                </span>
-                <span className="flex items-end gap-4 sm:flex-col sm:items-end sm:gap-1">
-                  <CountUp value={row.value} className={`text-[clamp(2.6rem,6vw,5.5rem)] ${GIANT}`} />
-                  <span className={`pb-1 text-paper/50 sm:pb-0 ${MONO}`}>{row.note}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* Closing: the line fills in, then the action. */}
-        <section aria-labelledby="ready-heading" className="px-4 pt-32 sm:px-10 sm:pt-40 lg:px-14">
-          <h2 id="ready-heading" className={`text-[clamp(3rem,10vw,9.5rem)] ${GIANT}`}>
-            <FillText>Ready? Get</FillText>
-            <FillText fill="text-volt">on the ice.</FillText>
-          </h2>
-          <div className="mt-10 flex flex-wrap items-end justify-between gap-6">
-            <p className="max-w-sm text-[15px] leading-snug text-paper/70">
-              No account needed to look around. Sign up later to keep your points and play for your team, or log in if you already have one.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <SquareAction label="Start your quest" to="/home" />
-              <SquareAction label="Log in" to={LOGIN_PATH} ghost />
-            </div>
-          </div>
-        </section>
-
-        {/* Footer: framed wordmark with crosses in its corners, links that underline on hover. */}
-        <footer className="px-4 pt-32 pb-8 sm:px-10 lg:px-14">
-          <nav aria-label="Footer" className={`flex flex-wrap gap-x-6 gap-y-3 ${MONO}`}>
-            {footerLinks.map((link) => (
-              <Link key={link.to} to={link.to} className="motion-underline text-paper/80 hover:text-paper">{link.label}</Link>
-            ))}
-          </nav>
-          <div className="relative mt-10 border border-paper/20 px-4 py-6 sm:px-8 sm:py-10">
-            <Cross className="top-0 left-0" />
-            <Cross className="top-0 left-full" reverse />
-            <Cross className="top-full left-0" reverse />
-            <Cross className="top-full left-full" />
-            {/* The header's wordmark, sized to run the full width of the frame. */}
-            <p aria-label="Hitsch Fan Quest" className="flex items-end gap-[0.25em] text-[clamp(1.15rem,5.25vw,5.7rem)] leading-[0.8]">
-              <img src="/images/background/mountain_white.png" alt="" className="h-[0.78em] w-auto shrink-0 object-contain object-bottom" />
-              <span aria-hidden="true" className="display min-w-0 flex-1 whitespace-nowrap">
-                <FillText>Hitsch<span className="text-volt">.</span>Fan Quest</FillText>
-              </span>
-            </p>
-          </div>
-          <div className={`mt-6 flex flex-wrap justify-between gap-3 text-paper/40 ${MONO}`}>
-            <span>© 2026 Hitsch Fan Quest</span>
-            <span>A fan game for the Spengler Cup Davos</span>
-          </div>
-        </footer>
       </div>
     </main>
   );
