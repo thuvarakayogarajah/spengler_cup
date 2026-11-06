@@ -106,6 +106,8 @@ docker exec -i fan_quest_db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
   < backend/migrations/007_email_verification_google.sql
 docker exec -i fan_quest_db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
   < backend/migrations/008_fan_duel.sql
+docker exec -i fan_quest_db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < backend/migrations/009_game_chronicle.sql
 ```
 
 ### L2 Fan-Duell anlegen
@@ -255,6 +257,21 @@ fallen weg; das Protokoll zeigt, wie viele es sind. Antwort:
 km/h 7, bis 20 km/h 4, sonst 0. Neulinge bekommen eine Skala in
 10er-Schritten und einen Vergleichswert, Experten 0,1er-Schritte und nach der
 Auflösung das Tempo des schnellsten Schusses im Spiel.
+
+L3 „Spiel-Chronik“: `build_l3_rounds(engine)` aus `spengler_pipeline.games.game_chronicle`
+baut die Runden aus Toren und Strafen in `events` (ohne Video). Pro beendetem Drittel gibt es
+eine Runde je Niveau, die nur Ereignisse bis zu diesem Drittel enthält und mindestens eines aus
+dem gerade beendeten. Beide Niveaus sortieren 5 Karten, Experten sehen zusätzlich den
+Spielstand als Hinweis. Tore kommen aus dem Shot mit `ShotResult=Goal` (Schütze, xG,
+Schussort, Stärke), nicht aus dem Goal-Event. Die API liefert die Chroniken in
+Drittel-Reihenfolge; `GET /api/v1/rounds/next?game_code=L3&period=2` holt gezielt die nach
+dem 2. Drittel. Zwei Ereignisse in derselben Sekunde
+desselben Drittels kommen nie zusammen in eine Runde; reichen die Ereignisse nicht, fällt die
+Runde weg. Sind die Strafen in den Events unsauber, `INCLUDE_PENALTIES = False` setzen: dann
+bestehen die Karten nur aus Toren. Antwort: `{"answer":{"order":["c3","c1","c2"]}}` von zuerst
+bis zuletzt, jede Karte genau einmal. Punkte: 2 pro richtig platzierter Karte plus 6 Bonus für
+die perfekte Reihenfolge (perfekt = 16). Eine bestehende Datenbank
+braucht dafür `backend/migrations/009_game_chronicle.sql`.
 
 ### Match Replay
 

@@ -106,6 +106,16 @@ MIN_DUEL_PLAYERS = 5
 DUEL_SCENES = 5
 DUEL_TOP_FANS = 20
 
+# L3: points per card in the right place, plus a bonus for the whole order
+# (five cards: 2 to 10 points, a perfect order 16).
+CHRONICLE_CARD_POINTS = 2
+CHRONICLE_PERFECT_BONUS = 6
+
+
+def chronicle_points(placed_right: list[bool]) -> int:
+    points = CHRONICLE_CARD_POINTS * sum(placed_right)
+    return points + CHRONICLE_PERFECT_BONUS if all(placed_right) else points
+
 
 def _k1_correct(answer: dict[str, Any], solution: dict[str, Any], level: str) -> bool:
     if level == "expert":
@@ -137,6 +147,22 @@ def _tempo_guess(answer: dict[str, Any], question: dict[str, Any]) -> float:
     return float(guess)
 
 
+def _chronicle_order(answer: dict[str, Any], question: dict[str, Any]) -> list[str]:
+    order = answer.get("order")
+    card_ids = [card["card_id"] for card in question["cards"]]
+    # Every card exactly once: no card left out, none placed twice.
+    if (
+        set(answer) != {"order"}
+        or not isinstance(order, list)
+        or not all(isinstance(card_id, str) for card_id in order)
+        or sorted(order) != sorted(card_ids)
+    ):
+        raise HTTPException(
+            status_code=422, detail='Answer must be {"order": [...]} with every card exactly once'
+        )
+    return order
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
@@ -165,6 +191,8 @@ def next_round(
     # Visitors who only watch have no fan row; they bring their level and a shuffle seed.
     level: str = Query(default="beginner", pattern="^(beginner|expert)$"),
     seed: str = Query(default="", max_length=64),
+    # L3 in the break: the chronicle of the period that just ended.
+    period: int | None = Query(default=None, ge=1, le=5),
     fan: dict[str, Any] | None = Depends(optional_fan),
     engine: Engine = Depends(get_engine),
 ) -> dict[str, Any]:
@@ -174,19 +202,23 @@ def next_round(
                 SELECT r.round_id, r.game_code, r.level, r.period, r.question
                 FROM rounds r
                 WHERE r.game_code = :game_code AND r.level = :level
+                  AND (CAST(:period AS INTEGER) IS NULL OR r.period = :period)
                   AND (r.closes_at IS NULL OR r.closes_at > now())
                   AND NOT EXISTS (
                       SELECT 1 FROM answers a
                       WHERE a.fan_id = :fan_id AND a.round_id = r.round_id
                   )
-                -- Shuffled per fan: fans see the scenes in different orders, but a reload
-                -- keeps the same next scene instead of drawing a new one.
-                ORDER BY md5(CAST(r.round_id AS text) || ':' || :order_key)
+                -- L3 follows the game: the chronicle after period 1 comes before the one
+                -- after period 2. Other games have no order (NULL) and are only shuffled:
+                -- per fan, but a reload keeps the same next scene instead of drawing a new one.
+                ORDER BY CASE WHEN r.game_code = 'L3' THEN r.period END,
+                         md5(CAST(r.round_id AS text) || ':' || :order_key)
                 LIMIT 1 OFFSET :skip
             """),
             # Guests never answer, so they page through the scenes; fans must answer to move on.
             {
                 "game_code": game_code,
+                "period": period,
                 "level": fan["level"] if fan else level,
                 "fan_id": fan["fan_id"] if fan else None,
                 "order_key": str(fan["fan_id"]) if fan else f"watch:{seed}",
@@ -236,15 +268,24 @@ def submit_answer(
             solution = round_row["solution"]
             if isinstance(solution, str):
                 solution = json.loads(solution)
+            question = round_row["question"]
+            if isinstance(question, str):
+                question = json.loads(question)
             deviation = None
+            placed_right = None
             if round_row["game_code"] == "K2":
-                question = round_row["question"]
-                if isinstance(question, str):
-                    question = json.loads(question)
                 guess = _tempo_guess(payload.answer, question)
                 deviation = round(abs(guess - solution["shot_speed_kmh"]), 1)
                 points = tempo_points(deviation)
                 correct = points == TEMPO_POINTS[0][1]
+            elif round_row["game_code"] == "L3":
+                order = _chronicle_order(payload.answer, question)
+                placed_right = [
+                    given == right
+                    for given, right in zip(order, solution["order"], strict=True)
+                ]
+                points = chronicle_points(placed_right)
+                correct = all(placed_right)
             elif round_row["game_code"] in ("K1", "L2"):
                 # The fan duel plays K1 scenes with the same answers and points.
                 correct = _k1_correct(payload.answer, solution, round_row["level"])
@@ -278,6 +319,10 @@ def submit_answer(
     if deviation is not None:
         result["deviation_kmh"] = deviation
         result["message"] = f"{deviation:g} km/h off."
+    if placed_right is not None:
+        # Per position of the fan's order: did that card belong there?
+        result["placed_right"] = placed_right
+        result["message"] = f"{sum(placed_right)} of {len(placed_right)} cards in the right place."
     return result
 
 
@@ -602,8 +647,6 @@ def replay_players(
             ORDER BY team, player_id
         """), {"team": team}).mappings().all()
     return [dict(row) for row in rows]
-
-@app.get("/api/v1/duels/current")
 
 
 class ReplayWindow:
