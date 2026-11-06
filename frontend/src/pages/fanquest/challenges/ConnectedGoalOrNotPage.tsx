@@ -248,7 +248,7 @@ export default function ConnectedGoalOrNotPage() {
               </>
               : <div className="mt-6 flex flex-wrap items-center justify-between gap-4" aria-live="polite">
                 <p className="w-full font-mono text-sm text-[var(--accent)] lg:hidden">{RATINGS[resolution.points] ?? "Answered"} · +{resolution.points} points</p>
-                <RevealLine resolution={resolution} choice={choice} expert={expert} />
+                <RevealLine resolution={resolution} choice={choice} expert={expert} team={round.question.shooting_team} />
                 <button type="button" disabled={busy} onClick={() => void loadRound(0)} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">Next scene</button>
               </div>}
             </> : <div className="py-10">
@@ -271,7 +271,7 @@ export default function ConnectedGoalOrNotPage() {
               teamId={teamId}
               team={team}
             />
-            <FanDuelPanel standings={standings} />
+            <FanDuelPanel standings={standings} teamId={teamId} />
           </div>
         </div>
         {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}

@@ -1,0 +1,115 @@
+/* The player-card look for the challenges (see components/PlayerCard.tsx): team gradient,
+   border in the team colour, big outlined card art, stat boxes on dark tiles.
+   Colours come from --card-top, --card-bottom, --card-accent and --card-soft. */
+
+/* Frame for panels and answer tiles */
+.pk-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 2px solid var(--card-accent);
+  background: linear-gradient(160deg, var(--card-top) 0%, var(--card-bottom) 70%);
+  box-shadow: 0 10px 30px #00000059;
+}
+/* Rows and figures inside a frame sit on the same dark tiles as the stat boxes */
+.pk-box { border-radius: 6px; background: #00000040; }
+.pk-art {
+  position: absolute;
+  font: 900 7rem / 1 var(--font-display);
+  color: transparent;
+  -webkit-text-stroke: 2px var(--card-soft);
+  opacity: .3;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Answer tile */
+.pk-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 6px;
+  min-height: 96px;
+  padding: 12px;
+  text-align: left;
+  color: var(--color-paper);
+  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out), border-color 200ms var(--ease-out);
+}
+.pk-tile-art { right: -4px; top: 50%; transform: translateY(-50%); font-size: 5.5rem; opacity: .18; }
+.pk-tile[data-goal] .pk-tile-art { -webkit-text-stroke-color: var(--accent); opacity: .3; }
+.pk-tile-label { position: relative; font: 900 20px / 1 var(--font-display); text-transform: uppercase; }
+.pk-tile[data-goal] .pk-tile-label { color: var(--accent); }
+.pk-tile-hint { position: relative; padding: 3px 8px; font: 500 11px var(--font-mono); letter-spacing: .06em; color: color-mix(in srgb, var(--color-paper) 75%, transparent); }
+@media (hover: hover) and (pointer: fine) {
+  .pk-tile:hover:not(:disabled) { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 16px 36px #00000073; }
+}
+.pk-tile:disabled { opacity: .5; }
+
+/* Player card as a row */
+.pk-card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  min-height: 76px;
+  padding: 10px 12px;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 2px solid var(--card-accent);
+  background: linear-gradient(160deg, var(--card-top) 0%, var(--card-bottom) 70%);
+  box-shadow: 0 10px 30px #00000059;
+  transition: border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+.pk-card-art {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 900 7rem / 1 var(--font-display);
+  color: transparent;
+  -webkit-text-stroke: 2px var(--card-soft);
+  opacity: .3;
+  pointer-events: none;
+  user-select: none;
+}
+.pk-card-id { position: relative; display: flex; flex-direction: column; align-items: flex-start; width: 46px; flex-shrink: 0; }
+.pk-card-number { font: 900 30px / 1 var(--font-display); color: var(--card-accent); }
+.pk-card-short { margin-top: 4px; font: 500 10px var(--font-mono); letter-spacing: .14em; color: color-mix(in srgb, var(--color-paper) 70%, transparent); }
+.pk-card-logo { position: relative; width: 40px; height: 40px; flex-shrink: 0; padding: 4px; border-radius: 8px; background: #fff; object-fit: contain; }
+.pk-card-name { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pk-card-name strong { font: 900 17px / 1.15 var(--font-display); text-transform: uppercase; color: var(--color-paper); overflow-wrap: anywhere; }
+.pk-card-name span { margin-top: 2px; font-size: 13px; color: color-mix(in srgb, var(--color-paper) 70%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pk-card-stats { position: relative; display: flex; gap: 5px; flex-shrink: 0; }
+.pk-card-stats > span { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 58px; padding: 5px 6px; border-radius: 6px; background: #00000040; }
+.pk-card-label { font: 500 10px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; color: color-mix(in srgb, var(--color-paper) 65%, transparent); }
+.pk-card-value { font: 900 16px var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--color-paper); }
+.pk-card-stats > [data-highlight] .pk-card-value { color: var(--card-accent); }
+
+/* Shooter after a reveal */
+.pk-shooter { flex-basis: 100%; width: 100%; }
+.pk-shooter-label { margin-bottom: 6px; font: 600 12px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent-soft); }
+.pk-shooter .pk-card { animation: rise 420ms var(--ease-out) backwards; }
+
+@media (max-width: 639px) {
+  /* Two rows: number, logo and name on top; stat boxes below */
+  .pk-card { flex-wrap: wrap; gap: 8px 10px; padding: 10px; }
+  .pk-card-art { font-size: 5.5rem; top: 6px; transform: none; }
+  .pk-card-id { width: auto; min-width: 30px; }
+  .pk-card-number { font-size: 24px; }
+  .pk-card-logo { width: 32px; height: 32px; padding: 3px; }
+  .pk-card-name { flex-basis: calc(100% - 90px); }
+  .pk-card-name strong { font-size: 15px; }
+  .pk-card-stats { flex: 1 1 100%; }
+  .pk-card-stats > span { flex: 1; min-width: 0; padding: 4px; }
+  .pk-card-label { font-size: 9px; letter-spacing: .06em; }
+  .pk-card-value { font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pk-card,
+  .pk-tile { transition: none; }
+  .pk-shooter .pk-card { animation: none; }
+}

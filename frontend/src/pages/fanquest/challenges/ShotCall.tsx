@@ -1,4 +1,6 @@
 // The call on a shot scene, shared by K1 Goal or Not and the L2 Fan Duel (same answers, same points).
+import type { CSSProperties } from "react";
+import { ShooterCard, type CardStat } from "./PlayerCardKit";
 import type { Outcome, ShotAnswer, ShotResolution } from "./shotScoring";
 
 const OUTCOMES: { value: Outcome; hint: string }[] = [
@@ -8,6 +10,29 @@ const OUTCOMES: { value: Outcome; hint: string }[] = [
   { value: "Missed", hint: "off target" },
 ];
 
+/** An answer as a tile in the player-card look: the page's team colours, a big outlined letter
+ *  as card art. Goal is the highlighted choice, as before. */
+function CallTile({ label, hint, art, goal, disabled, onClick }: {
+  label: string;
+  hint: string;
+  art: string;
+  goal: boolean;
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  const style = {
+    "--card-top": "var(--raised)",
+    "--card-bottom": "var(--page)",
+    "--card-accent": goal ? "var(--accent)" : "#ffffff40",
+    "--card-soft": "var(--accent-soft)",
+  } as CSSProperties;
+  return <button type="button" disabled={disabled} onClick={onClick} className="pk-frame pk-tile" data-goal={goal || undefined} style={style}>
+    <span className="pk-art pk-tile-art" aria-hidden="true">{art}</span>
+    <span className="pk-tile-label">{label}</span>
+    <span className="pk-box pk-tile-hint">{hint}</span>
+  </button>;
+}
+
 /** Goal / No goal for beginners, the four outcomes for experts. */
 export function ShotCallButtons({ expert, disabled, onAnswer }: {
   expert: boolean;
@@ -16,37 +41,44 @@ export function ShotCallButtons({ expert, disabled, onAnswer }: {
 }) {
   if (expert) {
     return <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {OUTCOMES.map((outcome) => <button
+      {OUTCOMES.map((outcome) => <CallTile
         key={outcome.value}
-        type="button"
+        label={outcome.value}
+        hint={outcome.hint}
+        art={outcome.value[0]}
+        goal={outcome.value === "Goal"}
         disabled={disabled}
         onClick={() => onAnswer({ shot_result: outcome.value }, outcome.value.toLowerCase())}
-        className={`flex min-h-16 flex-col items-center justify-center rounded-md px-2 py-2 disabled:opacity-50 ${outcome.value === "Goal" ? "bg-[var(--accent)] text-ink hover:bg-[var(--accent-hover)]" : "border border-white/25 bg-white/10 hover:bg-white/15"}`}
-      >
-        <span className="text-lg font-extrabold">{outcome.value}</span>
-        <span className={`text-xs ${outcome.value === "Goal" ? "text-ink/75" : "text-paper/70"}`}>{outcome.hint}</span>
-      </button>)}
+      />)}
     </div>;
   }
   return <div className="mt-6 grid grid-cols-2 gap-3">
-    <button type="button" disabled={disabled} onClick={() => onAnswer({ is_goal: true }, "goal")} className="min-h-14 rounded-md bg-[var(--accent)] text-lg font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-50">Goal</button>
-    <button type="button" disabled={disabled} onClick={() => onAnswer({ is_goal: false }, "no goal")} className="min-h-14 rounded-md border border-white/25 bg-white/10 text-lg font-extrabold hover:bg-white/15 disabled:opacity-50">No goal</button>
+    <CallTile label="Goal" hint="it goes in" art="G" goal disabled={disabled} onClick={() => onAnswer({ is_goal: true }, "goal")} />
+    <CallTile label="No goal" hint="saved, blocked or missed" art="✕" goal={false} disabled={disabled} onClick={() => onAnswer({ is_goal: false }, "no goal")} />
   </div>;
 }
 
-/** "Saved. You said goal. Shot by …" after the reveal. */
-export function RevealLine({ resolution, choice, expert }: {
+/** The shooter as a player card, then "Saved. You said goal." after the reveal. */
+export function RevealLine({ resolution, choice, expert, team }: {
   resolution: ShotResolution;
   choice: string | null;
   expert: boolean;
+  // The shooting team, from the question.
+  team?: string;
 }) {
   const { solution } = resolution;
-  return <p className="text-base text-paper/80">
-    <strong className="text-paper">{expert && solution.shot_result
-      ? `${solution.shot_result}${solution.shot_result === "Goal" ? "!" : "."}`
-      : solution.is_goal ? "Goal!" : "No goal."}</strong>
-    {choice != null && ` You said ${choice}.`}
-    {solution.shooter ? ` Shot by ${solution.shooter}.` : ""}
-    {expert && solution.xg != null && ` Expected goals (xG): ${solution.xg.toFixed(2)}.`}
-  </p>;
+  const result = expert && solution.shot_result ? solution.shot_result : solution.is_goal ? "Goal" : "No goal";
+  const stats: CardStat[] = [
+    { label: "Result", value: result.toUpperCase(), highlight: true },
+    ...(solution.shot_speed_kmh != null ? [{ label: "Speed", value: `${solution.shot_speed_kmh}`, title: `${solution.shot_speed_kmh} km/h` }] : []),
+    ...(expert && solution.xg != null ? [{ label: "xG", value: solution.xg.toFixed(2), title: "Expected goals" }] : []),
+  ];
+  return <>
+    <ShooterCard team={team} shooter={solution.shooter} stats={stats} />
+    <p className="text-base text-paper/80">
+      <strong className="text-paper">{`${result}${result === "Goal" ? "!" : "."}`}</strong>
+      {choice != null && ` You said ${choice}.`}
+      {solution.shot_speed_kmh != null && ` The puck flew at ${solution.shot_speed_kmh} km/h.`}
+    </p>
+  </>;
 }

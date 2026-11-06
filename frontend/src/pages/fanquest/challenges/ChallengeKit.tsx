@@ -1,9 +1,17 @@
 import type { ReactNode } from "react";
 import type { TeamStanding } from "../../../lib/fanApi";
+import { isTeamId, TEAM_THEMES } from "../../../lib/fanProfile";
 import "../../../components/InfoQuest.css";
 import "./ChallengeKit.css";
+import "./PlayerCardKit.css";
+import { cardStyle, teamLook } from "./playerCardLook";
 
-// Pieces shared by the connected challenges (K1 Goal or Not, K2 Tempo Check).
+// Pieces shared by the connected challenges (K1 Goal or Not, K2 Tempo Check, L2, L3).
+// The side panels use the player-card frame (PlayerCardKit.css) in the fan's team colours.
+
+function fanCard(teamId: string | undefined) {
+  return cardStyle(teamLook(teamId && isTeamId(teamId) ? TEAM_THEMES[teamId].name : undefined));
+}
 
 const CUP_MASCOT = "/images/mascots/cup_mascot3.png";
 
@@ -74,7 +82,7 @@ export function ScoringPanel({ tiers, intro, result, teamId, team, children }: {
   team: string;
   children?: ReactNode;
 }) {
-  return <section aria-labelledby="ck-scoring" className="fan-glass overflow-hidden rounded-md border border-white/15 bg-[var(--surface)] p-5">
+  return <section aria-labelledby="ck-scoring" className="pk-frame ck-panel p-5" style={fanCard(teamId)}>
     {result ? <div className="flex items-end justify-between gap-3">
       <div>
         <h3 id="ck-scoring" className="display text-3xl">{result.rating}</h3>
@@ -86,7 +94,7 @@ export function ScoringPanel({ tiers, intro, result, teamId, team, children }: {
       <p className="mt-1 text-sm text-paper/70">{intro}</p>
     </>}
     <ol className="ck-tiers">
-      {tiers.map((tier) => <li key={tier.label} className="ck-tier" data-hit={result?.points === tier.points || undefined}>
+      {tiers.map((tier) => <li key={tier.label} className="ck-tier pk-box" data-hit={result?.points === tier.points || undefined}>
         <span>{tier.label}</span><span className="ck-tier-points">{tier.points} pts</span>
       </li>)}
     </ol>
@@ -94,13 +102,17 @@ export function ScoringPanel({ tiers, intro, result, teamId, team, children }: {
   </section>;
 }
 
-export function FanDuelPanel({ standings }: { standings: TeamStanding[] }) {
-  return <section aria-labelledby="ck-standings" className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-5">
+export function FanDuelPanel({ standings, teamId }: { standings: TeamStanding[]; teamId?: string }) {
+  return <section aria-labelledby="ck-standings" className="pk-frame ck-panel p-5" style={fanCard(teamId)}>
     <h3 id="ck-standings" className="text-lg font-extrabold">Fan Duel</h3>
     <p className="mt-1 text-sm text-paper/70">Average points per fan and team.</p>
-    {standings.length ? <ol className="mt-4 space-y-1">{standings.map((row, index) => <li key={row.team} className="flex items-center justify-between gap-3 rounded-md px-3 py-2.5 text-sm odd:bg-white/5">
-      <span className="min-w-0 truncate font-bold"><span className="mr-2 font-mono text-[var(--accent)]">{index + 1}</span>{row.team}</span>
-      <span className="whitespace-nowrap font-mono text-paper/75">{Number(row.avg_points).toFixed(1)} pts · {row.participants} fans</span>
+    {standings.length ? <ol className="mt-4 space-y-1.5">{standings.map((row, index) => <li key={row.team} className="pk-box flex items-center justify-between gap-3 px-3 py-2 text-sm">
+      <span className="flex min-w-0 items-center gap-2 font-bold">
+        <span className="font-mono text-[var(--card-accent)]">{index + 1}</span>
+        {teamLook(row.team).logo && <img src={teamLook(row.team).logo!} alt="" className="h-6 w-6 shrink-0 rounded bg-white p-0.5 object-contain" />}
+        <span className="[overflow-wrap:anywhere]">{row.team}</span>
+      </span>
+      <span className="shrink-0 text-right font-mono text-xs leading-tight text-paper/75">{Number(row.avg_points).toFixed(1)} pts<br />{row.participants} fans</span>
     </li>)}</ol> : <p className="mt-4 text-sm text-paper/75">No answers yet. Yours could be the first.</p>}
   </section>;
 }

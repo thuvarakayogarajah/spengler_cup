@@ -7,6 +7,7 @@ import { TOKEN_KEY, errorText, fetchFan, guestToken, profileFromStorage, request
 import RoundClip from "./RoundClip";
 import { ChallengeIntro, HowToPlayButton, ScoringPanel } from "./ChallengeKit";
 import { RevealLine, ShotCallButtons } from "./ShotCall";
+import { cardStyle, teamLook } from "./playerCardLook";
 import { RATINGS, REACTION_POSE, tiersFor, type ShotAnswer, type ShotResolution } from "./shotScoring";
 import "./FanDuel.css";
 
@@ -75,9 +76,9 @@ function TeamPanel({ standing, minPlayers, maxPoints, expert, own }: {
   const share = standing.avg_points == null ? 0 : Math.min(1, standing.avg_points / maxPoints);
   const distribution = standing.hits_distribution;
   const mostFans = distribution ? Math.max(1, ...distribution) : 1;
-  return <section className={`fd-team fd-side-${standing.side} fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-4`} aria-label={`${standing.team} standing`}>
+  return <section className={`fd-side-${standing.side} pk-frame ck-panel p-4`} style={cardStyle(teamLook(standing.team))} aria-label={`${standing.team} standing`}>
     <div className="flex items-center gap-3">
-      <img src={teamLogo(standing.team)} alt="" className="h-10 w-10 shrink-0 object-contain" />
+      <img src={teamLogo(standing.team)} alt="" className="h-10 w-10 shrink-0 rounded-lg bg-white p-1 object-contain" />
       <div className="min-w-0">
         <p className="truncate font-extrabold leading-tight">{standing.team}</p>
         <p className="text-xs text-paper/70">{standing.participants} {standing.participants === 1 ? "player" : "players"}{own && " · your team"}</p>
@@ -371,7 +372,7 @@ export default function FanDuelPage() {
       : <div className="mt-6 flex flex-wrap items-center justify-between gap-4" aria-live="polite">
         <div>
           <p className="font-mono text-sm text-[var(--accent)]">{RATINGS[resolution.points] ?? "Answered"} · +{resolution.points} points · {duel.points} in total</p>
-          <div className="mt-1"><RevealLine resolution={resolution} choice={choice} expert={expert} /></div>
+          <div className="mt-1 grid gap-3"><RevealLine resolution={resolution} choice={choice} expert={expert} team={round.question.shooting_team} /></div>
         </div>
         <button type="button" disabled={busy} onClick={() => void loadRound(duel.session_id, 0)} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">{duel.answered >= scenes ? "See my score" : "Next scene"}</button>
       </div>}

@@ -6,7 +6,7 @@ export type ShotAnswer = { is_goal: boolean } | { shot_result: Outcome };
 export type ShotResolution = {
   correct: boolean;
   points: number;
-  solution: { is_goal: boolean; xg?: number; shooter?: string; shot_result?: Outcome };
+  solution: { is_goal: boolean; xg?: number; shooter?: string; shot_result?: Outcome; shot_speed_kmh?: number | null };
 };
 
 export const RATINGS: Record<number, string> = { 10: "Right call!", 0: "Not this time" };

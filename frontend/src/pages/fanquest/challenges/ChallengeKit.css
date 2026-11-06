@@ -3,7 +3,9 @@
 /* Scoring table that becomes the result */
 .ck-tiers { margin-top: 14px; }
 .ck-tier { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 11px 14px; border-radius: 8px; font-size: 15px; color: color-mix(in srgb, var(--color-paper) 78%, transparent); transition: background-color 300ms var(--ease-out), color 300ms var(--ease-out); }
-.ck-tier + .ck-tier { margin-top: 2px; }
+.ck-tier + .ck-tier { margin-top: 4px; }
+/* Panels sit in the player-card frame; their text stays above the card art. */
+.ck-panel > * { position: relative; }
 .ck-tier-points { font: 600 14px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--color-paper); }
 .ck-tier[data-hit] { background: var(--accent); color: var(--color-ink); font-weight: 700; animation: ck-hit 420ms 750ms var(--ease-out) backwards; }
 .ck-tier[data-hit] .ck-tier-points { color: var(--color-ink); }
