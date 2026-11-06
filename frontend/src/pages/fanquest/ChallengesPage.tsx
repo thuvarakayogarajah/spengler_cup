@@ -15,7 +15,7 @@ const CHALLENGE_CUP_MASCOT = "/images/mascots/cup_mascot3.png";
 // No real match clock, account verification, or points calculation is implemented here.
 
 type MatchPhase = "playing" | "short_break" | "intermission" | "finished";
-type ChallengeId = "goal" | "tempo" | "period" | "duel";
+type ChallengeId = "goal" | "tempo" | "period" | "duel" | "chronicle";
 type ChallengeStatus = "available" | "upcoming" | "closed" | "completed";
 type IconName =
   | "home" | "trophy" | "chart" | "users" | "brain" | "info" | "bell"
@@ -77,6 +77,17 @@ const CHALLENGES: {
     duration: "5 scenes",
     detail: "Five shot scenes during the break. Your points go into your team's average, so the team with the most fans doesn't win automatically. At the end of the break: winning team, top player and the top 20 of each team.",
   },
+  {
+    id: "chronicle",
+    title: "Game Chronicle",
+    kicker: "INTERMISSION QUIZ",
+    summary: "Put the goals and penalties back in the right order.",
+    icon: "clock",
+    unlock: "intermission",
+    when: "Intermissions",
+    duration: "2–5 cards",
+    detail: "Goals and penalties from the periods that have ended, as cards without their time. Sort them from first to last, then see the period and clock of each one. Points for every card in the right place, a bonus for a perfect order. Beginners only decide which of two moments came first.",
+  },
 ];
 
 // Challenges with a real game page; the others only have a preview.
@@ -84,6 +95,7 @@ const GAME_ROUTES: Partial<Record<ChallengeId, string>> = {
   goal: "/challenges/goal-or-not",
   tempo: "/challenges/tempo-check",
   duel: "/challenges/fan-duel",
+  chronicle: "/challenges/game-chronicle",
 };
 
 function challengeRoute(id: ChallengeId): string {
@@ -236,7 +248,7 @@ export default function ChallengesPage() {
                 <h3 id="challenge-list-heading" className="text-xl font-extrabold">Choose a challenge</h3>
                 <p className="mt-1 text-sm text-paper/75">Choose a challenge to open its page.</p>
               </div>
-              <span className="text-sm font-semibold text-[var(--accent-soft)]">4 CORE GAMES</span>
+              <span className="text-sm font-semibold text-[var(--accent-soft)]">5 CORE GAMES</span>
             </div>
             <div className="fanquest-challenge-grid grid grid-cols-3 gap-2 sm:gap-4">
               {CHALLENGES.map((challenge) => {
@@ -329,7 +341,7 @@ export default function ChallengesPage() {
           {!selectedChallenge && activeTab === "challenges" && <section className="fan-glass mt-7 rounded-md border border-white/10 bg-[var(--surface)] px-5 py-4">
             <p className="text-base font-extrabold">More game ideas — later</p>
             <div className="mt-3 flex flex-wrap gap-2 text-sm font-semibold text-paper/75">
-              {['Rule Blitz', 'Danger Ranking'].map((name) => <span key={name} className="rounded-full border border-white/20 bg-white/5 px-3 py-2">{name} · planned</span>)}
+              {['Rule Blitz'].map((name) => <span key={name} className="rounded-full border border-white/20 bg-white/5 px-3 py-2">{name} · planned</span>)}
             </div>
           </section>}
         </div>
