@@ -131,33 +131,6 @@ function CardVisual({ visual }: { visual: (typeof features)[number]["visual"] })
   );
 }
 
-const teams = [
-  { id: "hcd", name: "HC Davos" },
-  { id: "fhc", name: "Frölunda HC" },
-  { id: "man", name: "Adler Mannheim" },
-  { id: "scl", name: "SCL Tigers" },
-  { id: "ilv", name: "Ilves Tampere" },
-  { id: "usc", name: "U.S. Collegiate Selects" },
-] as const;
-
-function TeamTicker() {
-  // Rendered twice so the CSS animation can loop seamlessly at -50%.
-  const items = [...teams, ...teams];
-  return (
-    <div className="marquee border-y border-ink bg-volt py-3 text-ink" aria-hidden="true">
-      <div className="marquee-track">
-        {items.map((team, index) => (
-          <span key={`${team.id}-${index}`} className="display flex items-center gap-6 px-6 text-xl sm:text-2xl">
-            <img src={`/images/logos/${team.id}_logo.png`} alt="" className="h-8 w-8 object-contain" />
-            {team.name}
-            <span className="text-base">✦</span>
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 const TRAILER_ID = "8OjKyzFvs9A";
 const AFTERMOVIE_ID = "z8MIrL7oulU"; // Spengler Cup 2025 – Official Aftermovie (Spengler Cup Davos channel)
 const TRAILER_TITLE = "Welcome to the 98th Spengler Cup Davos – Trailer 2026";
@@ -456,8 +429,6 @@ export default function WelcomePage() {
             </Reveal>
           </div>
         </section>
-
-        <TeamTicker />
 
         {/* Statement: the words light up as it scrolls through. */}
         <section aria-label="About the game" className="px-4 pt-24 sm:px-10 sm:pt-32 lg:px-14">

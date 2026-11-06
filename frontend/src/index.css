@@ -101,21 +101,6 @@ body {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
-  /* Endless ticker band. Content must be rendered twice inside .marquee-track. */
-  .marquee {
-    overflow: hidden;
-    white-space: nowrap;
-  }
-  .marquee-track {
-    display: inline-flex;
-    animation: marquee 28s linear infinite;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .marquee:hover .marquee-track {
-      animation-play-state: paused;
-    }
-  }
-
   /* Headline line reveal: each line slides up out of its own mask. */
   .line-mask {
     display: block;
@@ -306,12 +291,6 @@ a.arrow-link:active {
   outline-offset: 3px;
 }
 
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
 @keyframes line-up {
   from {
     transform: translateY(105%);
@@ -346,7 +325,6 @@ a.arrow-link:active {
 
 /* Reduced motion: keep the fades that explain state, drop movement. */
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track,
   .line-mask > span,
   .grow-x {
     animation: none;
