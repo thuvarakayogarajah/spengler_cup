@@ -27,7 +27,7 @@ const collage = Array.from({ length: COLLAGE_ROWS }, (_, row) =>
   Array.from({ length: COLLAGE_COLS }, (_, col) => TEAM_IDS[(row * 2 + col) % TEAM_IDS.length]),
 );
 
-const MIN_MS = 900; // long enough for the count to be readable
+const MIN_MS = 1400; // long enough for the count to be readable
 const MAX_MS = 6000; // never block the app on a slow asset
 const EXIT_MS = 700;
 
