@@ -8,6 +8,7 @@ import RoundClip from "./RoundClip";
 import PuckTrack from "./PuckTrack";
 import { ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
 import { formatKmh } from "./tempoFormat";
+import { ShooterCard } from "./PlayerCardKit";
 
 type Scale = { min: number; max: number; step: number };
 type Round = {
@@ -258,7 +259,17 @@ export default function TempoCheckPage() {
                 ? <button type="button" disabled={busy || locked} onClick={() => void submitGuess()} className="mt-5 min-h-12 w-full rounded-md bg-[var(--accent)] text-base font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-50">{busy ? "Sending …" : locked ? "Watch the shot first" : `Lock in ${formatKmh(guess, scale.step)} km/h`}</button>
                 : <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
                   <p className="w-full font-mono text-sm text-[var(--accent)] lg:hidden">{RATINGS[resolution.points] ?? "Guessed"} · {resolution.points ? `+${resolution.points} points` : "no points"}</p>
-                  <p className="text-base text-paper/80">You guessed <strong className="text-paper">{formatKmh(guess, scale.step)} km/h</strong>{resolution.deviation_kmh === 0 ? ", exactly right." : <>, <strong className="text-paper">{resolution.deviation_kmh} km/h</strong> off.</>}{resolution.solution.shooter ? ` Shot by ${resolution.solution.shooter}.` : ""}</p>
+                  <p className="text-base text-paper/80">You guessed <strong className="text-paper">{formatKmh(guess, scale.step)} km/h</strong>{resolution.deviation_kmh === 0 ? ", exactly right." : <>, <strong className="text-paper">{resolution.deviation_kmh} km/h</strong> off.</>}</p>
+                  <ShooterCard
+                    team={round.question.shooting_team}
+                    shooter={resolution.solution.shooter}
+                    stats={[
+                      { label: "Speed", value: resolution.solution.shot_speed_kmh, title: `${resolution.solution.shot_speed_kmh} km/h`, highlight: true },
+                      { label: "Guess", value: formatKmh(guess, scale.step) },
+                      { label: "Off by", value: resolution.deviation_kmh },
+                      ...(fastest ? [{ label: "Fastest", value: fastest.speed_kmh, title: `Fastest shot of the game: ${fastest.speed_kmh} km/h` }] : []),
+                    ]}
+                  />
                   <button type="button" disabled={busy} onClick={() => void loadRound(0)} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">Next shot</button>
                 </div>}
             </> : <div className="py-10">
@@ -285,7 +296,7 @@ export default function TempoCheckPage() {
                 Fastest shot of the game: <strong className="text-paper">{fastest.speed_kmh} km/h</strong>{fastest.shooter ? ` by ${fastest.shooter}` : ""}. This one reached {fastestShare} % of it.
               </p>}
             </ScoringPanel>
-            <FanDuelPanel standings={standings} />
+            <FanDuelPanel standings={standings} teamId={teamId} />
           </div>
         </div>
         {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}

@@ -21,7 +21,7 @@ CREATE TABLE events (
     assist2_id       BIGINT
 );
 
--- Schussszenen (K1, K2, L2, L3)
+-- Schussszenen (K1, K2, L2)
 CREATE TABLE shot_scenes (
     event_index      INTEGER PRIMARY KEY REFERENCES events(event_index),
     xg               REAL NOT NULL CHECK (xg BETWEEN 0 AND 1),
@@ -62,7 +62,7 @@ INSERT INTO games VALUES
     ('K3', 'Regel-Blitz',       'short', '{beginner}'),
     ('L1', 'Drittel-Quiz',      'long',  '{beginner,expert}'),
     ('L2', 'Fan-Duell-Runde',   'long',  '{beginner,expert}'),
-    ('L3', 'Gefahren-Ranking',  'long',  '{expert}');
+    ('L3', 'Spiel-Chronik',     'long',  '{beginner,expert}');
 
 -- Eine Runde = eine Frage bzw. eine Szene, von der Pipeline vorab erzeugt.
 -- question: was der Fan sieht (Szene, Antwortoptionen) – OHNE Lösung

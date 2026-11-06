@@ -15,7 +15,6 @@
   .fd-left, .fd-right { position: sticky; top: 24px; }
 }
 
-.fd-team { border-top: 3px solid var(--side); }
 
 /* Average points as a bar from 0 to the maximum a player can reach. */
 .fd-track { height: 10px; border-radius: 4px; background: #ffffff14; overflow: hidden; }
