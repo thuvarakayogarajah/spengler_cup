@@ -32,7 +32,7 @@ function ReplayRink({ positions, players, selectedId, onSelect, puck, shot }: Pr
   }, []);
   const shotStart = shot ? rinkPosition(shot.start.x, shot.start.y) : null;
   const shotEnd = shot ? rinkPosition(shot.end.x, shot.end.y) : null;
-  const shotColor = shot?.goal ? "#a66b00" : shot?.team
+  const shotColor = shot?.goal ? "var(--accent-dark, #a66b00)" : shot?.team
     ? `var(--replay-${shot.team.toLowerCase()}-fill, #233d56)` : "#233d56";
   const puckPoint = puck ? rinkPosition(puck.x, puck.y) : null;
   return (
@@ -68,7 +68,7 @@ function ReplayRink({ positions, players, selectedId, onSelect, puck, shot }: Pr
           <line x1={shotStart.x} y1={shotStart.y} x2={shotEnd.x} y2={shotEnd.y} stroke="white" strokeWidth="0.65" strokeLinecap="round" />
           <line x1={shotStart.x} y1={shotStart.y} x2={shotEnd.x} y2={shotEnd.y} stroke={shotColor} strokeWidth="0.3" strokeLinecap="round" markerEnd={`url(#${arrowId})`} />
           <circle cx={shotStart.x} cy={shotStart.y} r="0.3" fill="white" stroke={shotColor} strokeWidth="0.15" />
-          {shot.goal && <circle cx={shotEnd.x} cy={shotEnd.y} r="1.25" fill="none" stroke="#c68c0a" strokeWidth="0.25" />}
+          {shot.goal && <circle cx={shotEnd.x} cy={shotEnd.y} r="1.25" fill="none" stroke="var(--accent-dark, #c68c0a)" strokeWidth="0.25" />}
         </g>
       )}
       {positions.map((position) => {

@@ -1,9 +1,11 @@
-import FanQuestHeader from "../../components/FanQuestHeader";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { useLocation, useNavigate } from "react-router";
+import FanQuestLayout from "../../components/FanQuestLayout";
+import QuestFooter from "../../components/QuestFooter";
+import "./PlayerCardsPage.css";
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router";
 import PlayerCard, { type CardTheme, type PlayerStats } from "../../components/PlayerCard";
 import { DEMO_PLAYERS } from "./demoPlayers";
-import { CUP_LOGO, NEUTRAL_THEME, fanThemeStyle, getFanTheme, readFanProfile } from "../../lib/fanProfile";
+import { CUP_LOGO, NEUTRAL_THEME, TEAM_IDS, TEAM_THEMES, readFanProfile } from "../../lib/fanProfile";
 import { fanProfileDestination } from "../../lib/fanProfileNavigation";
 
 /**
@@ -18,47 +20,16 @@ import { fanProfileDestination } from "../../lib/fanProfileNavigation";
  */
 
 type TeamId = "hcd" | "scl" | "man" | "usc" | "fhc" | "ilv";
-type IconName = "home" | "trophy" | "chart" | "users" | "brain" | "info" | "arrow" | "play" | "user";
 type Team = CardTheme & { id: TeamId; name: string; sidebar: string; surface: string };
 
 // Same team themes as the other Fan Quest pages.
-const TEAMS: Team[] = [
-  { id: "hcd", name: "HC Davos", short: "HCD", page: "#07162D", sidebar: "#081B33", surface: "#102B4B", surfaceRaised: "#18395B", accent: "#E6B93D", accentSoft: "#4CCDDD", logo: "/images/logos/hcd_logo.png" },
-  { id: "scl", name: "SCL Tigers", short: "SCL", page: "#20161B", sidebar: "#2B1820", surface: "#40222C", surfaceRaised: "#552C35", accent: "#F5C849", accentSoft: "#FF7886", logo: "/images/logos/scl_logo.png" },
-  { id: "man", name: "Adler Mannheim", short: "MAN", page: "#071D38", sidebar: "#0A305A", surface: "#124A78", surfaceRaised: "#1D6090", accent: "#59D3E8", accentSoft: "#F07D86", logo: "/images/logos/man_logo.png" },
-  { id: "usc", name: "U.S. Collegiate Selects", short: "USC", page: "#171528", sidebar: "#241D3A", surface: "#352943", surfaceRaised: "#473556", accent: "#F16A71", accentSoft: "#A8C9FF", logo: "/images/logos/usc_logo.png" },
-  { id: "fhc", name: "Frölunda HC", short: "FHC", page: "#10271F", sidebar: "#123227", surface: "#204637", surfaceRaised: "#2A5846", accent: "#F17679", accentSoft: "#9ADEB4", logo: "/images/logos/fhc_logo.png" },
-  { id: "ilv", name: "Ilves Tampere", short: "ILV", page: "#14251F", sidebar: "#193427", surface: "#294835", surfaceRaised: "#345841", accent: "#F0C94C", accentSoft: "#9FE2A5", logo: "/images/logos/ilv_logo.png" },
-];
-
-const MENU: { label: string; path: string; icon: IconName }[] = [
-  { label: "Home", path: "/home", icon: "home" },
-  { label: "Challenges", path: "/challenges", icon: "trophy" },
-  { label: "Match Center", path: "/match-center", icon: "play" },
-  { label: "About Fan Quest", path: "/about", icon: "info" },
-  { label: "Profile", path: "/profile", icon: "user" },
-];
-
-function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
-  const drawings: Record<IconName, ReactNode> = {
-    home: <><path d="m3 11 9-8 9 8"/><path d="M5 10v11h14V10M9 21v-7h6v7"/></>,
-    trophy: <><path d="M8 4h8v7a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4v3a4 4 0 0 0 4 4M16 6h4v3a4 4 0 0 1-4 4M12 15v5M8 22h8"/></>,
-    chart: <><path d="M4 20v-7h3v7M10 20V9h3v11M16 20V4h3v16"/></>,
-    users: <><circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v2"/></>,
-    brain: <><path d="M12 18V5a3 3 0 0 0-5.7-1.3A4 4 0 0 0 4 10a4 4 0 0 0 1 7.6A3.5 3.5 0 0 0 12 18ZM12 18V5a3 3 0 0 1 5.7-1.3A4 4 0 0 1 20 10a4 4 0 0 1-1 7.6A3.5 3.5 0 0 1 12 18Z"/></>,
-    info: <><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></>,
-    arrow: <><path d="M4 12h16m-6-6 6 6-6 6"/></>,
-    play: <><rect x="3" y="4" width="18" height="14" rx="2"/><path d="m10 8 5 3-5 3V8ZM8 22h8M12 18v4"/></>,
-    user: <><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></>,
-  };
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{drawings[name]}</svg>;
-}
+const TEAMS: Team[] = TEAM_IDS.map((id) => ({
+  ...TEAM_THEMES[id], id, short: id.toUpperCase(), logo: `/images/logos/${id}_logo.png`,
+}));
 
 const teamByName = (name: string) => TEAMS.find((team) => team.name === name);
 
 export default function PlayerCardsPage() {
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
   const [profile] = useState(readFanProfile);
   const ownTeam = TEAMS.find((team) => team.id === profile.team);
   const fallbackCardTheme = { ...NEUTRAL_THEME, short: "CUP", logo: CUP_LOGO };
@@ -92,52 +63,13 @@ export default function PlayerCardsPage() {
   const teamPlayers = players.filter((player) => player.team_name === activeTeam);
   const topScorerId = teamPlayers[0]?.points ? teamPlayers[0].player_id : null;
 
-  const cssTheme = fanThemeStyle(getFanTheme(profile.team));
-
-  const navItems = MENU.map(({ label, icon, path }) => {
-    const active = pathname === path;
-    return (
-      <button
-        key={label}
-        type="button"
-        onClick={() => navigate(path === "/profile" ? fanProfileDestination(profile) : path)}
-        aria-current={active ? "page" : undefined}
-        className={`flex min-h-12 min-w-0 items-center justify-center border-l-2 p-2 font-mono text-xs uppercase tracking-[0.08em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper lg:justify-start lg:gap-3 lg:px-4 lg:py-3 lg:text-left ${active ? "border-[var(--accent)] bg-[var(--surface)] text-paper" : "border-transparent text-paper/60 hover:bg-[var(--surface)] hover:text-paper"}`}
-      >
-        <Icon name={icon} size={20} /><span className="sr-only lg:not-sr-only">{label}</span>
-      </button>
-    );
-  });
-
   return (
-    <main data-team-theme={profile.team ?? undefined} style={cssTheme} className="min-h-svh grain bg-[var(--page)] text-paper lg:grid lg:grid-cols-[245px_minmax(0,1fr)]">
-      <aside className="fan-glass-nav sticky top-0 hidden h-svh flex-col overflow-y-auto border-r border-white/10 bg-[var(--sidebar)] px-4 py-7 lg:flex">
-        <div className="mb-9 px-3">
-          <img src="/images/background/mountain_white.png" alt="" className="h-12 w-28 object-contain object-left" />
-          <p className="display mt-2 text-xl text-paper">Hitsch<span className="text-volt">.</span><br />Fan Quest</p>
-        </div>
-        <nav aria-label="Main navigation" className="flex flex-col gap-1">{navItems}</nav>
-        <div className="fan-glass mt-auto border border-white/10 bg-[var(--surface)] p-3">
-          <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-[var(--accent-soft)]"><Icon name="users" /></span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-bold">{profile.nickname}</p>
-              <p className="mt-1 text-xs text-paper/75">Guest mode · {profile.level === "expert" ? "Expert" : "Beginner"}</p>
-            </div>
-          </div>
-          <button type="button" onClick={() => navigate("/onboarding/nickname")} className="arrow-link mt-3 w-full justify-center rounded-full bg-volt px-3 py-2 text-xs text-ink hover:bg-volt-2">Register to play →</button>
-        </div>
-      </aside>
-
-      <div className="min-w-0 px-4 pb-[calc(6rem_+_env(safe-area-inset-bottom))] pt-4 sm:px-6 lg:px-9 lg:pb-10 lg:pt-7 xl:px-12">
-        <FanQuestHeader profile={profile} pageTitle="Player Cards" />
-        <nav aria-label="Main navigation" className="fan-glass-nav fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 gap-1 border-t border-white/15 bg-[var(--sidebar)] px-2 pt-2 pb-[calc(0.5rem_+_env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.2)] lg:hidden">{navItems}</nav>
-
-        <div className="stagger mx-auto max-w-[1180px] space-y-5">
+    <FanQuestLayout profile={profile} pageId="players">
+        <div className="fanquest-body players-page space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="tag text-[var(--accent-soft)]">{isDemo ? "PLAYER CARDS · PREVIEW" : "PLAYER CARDS · 2025 REPLAY"}</p>
-              <h2 className="display mt-2 text-3xl sm:text-4xl">Know the faces on the ice.</h2>
+              <h1 className="display players-heading">Know the faces <span>on the ice.</span></h1>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-paper/75">
                 {isDemo
                   ? "A preview of the card design with fictional players. Real cards appear once match data is loaded."
@@ -145,12 +77,12 @@ export default function PlayerCardsPage() {
               </p>
             </div>
             {isDemo
-              ? <span className="rounded-md border border-amber-300/40 bg-amber-100 px-3 py-2 text-xs font-extrabold tracking-wide text-ink/60">FICTIONAL PLAYERS · DEMO DATA</span>
+              ? <span className="players-data-badge">FICTIONAL PLAYERS · DEMO DATA</span>
               : <span className="rounded-md border border-white/20 bg-[var(--surface)] px-3 py-2 text-xs font-bold text-paper">2025 MATCH DATA · NOT LIVE</span>}
           </div>
 
           {teamNames.length > 1 && (
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Select team">
+            <div className="players-team-filter" role="group" aria-label="Select team">
               {teamNames.map((name) => {
                 const team = teamByName(name);
                 const active = name === activeTeam;
@@ -192,11 +124,9 @@ export default function PlayerCardsPage() {
             {isDemo && "Data note: All names and numbers on this page are invented for the design preview. "}
             {!isDemo && "Data note: "}G = goals, A = assists, PTS = points, SOG = shots on goal, SHOTS = all shot attempts, xG = expected goals. {!isDemo && "Only players with at least one shot or assist in the 2025 replay match have a card."}
           </p>
-          <button type="button" onClick={() => navigate("/profile?tab=team")} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--accent)] hover:underline">
-            Back to Profile <Icon name="arrow" size={18} />
-          </button>
+          <Link to={fanProfileDestination(profile)} className="players-back-link">Back to Profile <span aria-hidden="true">→</span></Link>
+          <QuestFooter />
         </div>
-      </div>
-    </main>
+    </FanQuestLayout>
   );
 }

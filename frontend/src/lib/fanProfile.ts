@@ -56,6 +56,7 @@ export type FanTheme = {
   surfaceRaised: string;
   accent: string;
   accentSoft: string;
+  accentDark?: string;
   glow?: string;
 };
 
@@ -68,7 +69,8 @@ export const TEAM_THEMES: Record<TeamId, FanTheme> = {
     surface: "#12365FBD",
     surfaceRaised: "#204875E6",
     accent: "#FFD633",
-    accentSoft: "#53B7FF",
+    accentSoft: "#78B8FF",
+    accentDark: "#215FB2",
     glow: "#258BFF",
   },
 
@@ -78,9 +80,10 @@ export const TEAM_THEMES: Record<TeamId, FanTheme> = {
     sidebar: "#32111FEB",
     surface: "#451B2CBD",
     surfaceRaised: "#592237E6",
-    accent: "#FF445C",
-    accentSoft: "#FFD044",
-    glow: "#E9284E",
+    accent: "#FFD044",
+    accentSoft: "#FF7B8C",
+    accentDark: "#BF334C",
+    glow: "#BF334C",
   },
 
   man: {
@@ -89,9 +92,10 @@ export const TEAM_THEMES: Record<TeamId, FanTheme> = {
     sidebar: "#0B2538EB",
     surface: "#10364CBD",
     surfaceRaised: "#17415DE6",
-    accent: "#33D4FF",
-    accentSoft: "#7EB8FF",
-    glow: "#009FD5",
+    accent: "#85BDFF",
+    accentSoft: "#FF7B8C",
+    accentDark: "#BF334C",
+    glow: "#215FB2",
   },
 
   usc: {
@@ -100,9 +104,10 @@ export const TEAM_THEMES: Record<TeamId, FanTheme> = {
     sidebar: "#16234BEB",
     surface: "#222F60BD",
     surfaceRaised: "#303C74E6",
-    accent: "#FF566D",
-    accentSoft: "#A3C9FF",
-    glow: "#496EFF",
+    accent: "#85BDFF",
+    accentSoft: "#FF7B8C",
+    accentDark: "#BF334C",
+    glow: "#215FB2",
   },
 
   fhc: {
@@ -111,9 +116,10 @@ export const TEAM_THEMES: Record<TeamId, FanTheme> = {
     sidebar: "#0B3125EB",
     surface: "#123F30BD",
     surfaceRaised: "#18513CE6",
-    accent: "#FF515A",
-    accentSoft: "#38DFB0",
-    glow: "#00B889",
+    accent: "#FF8991",
+    accentSoft: "#83D6A3",
+    accentDark: "#197444",
+    glow: "#197444",
   },
 
   ilv: {
@@ -123,8 +129,9 @@ export const TEAM_THEMES: Record<TeamId, FanTheme> = {
     surface: "#284425BD",
     surfaceRaised: "#34542BE6",
     accent: "#FFE03C",
-    accentSoft: "#8BE86F",
-    glow: "#59C83F",
+    accentSoft: "#83D6A3",
+    accentDark: "#197444",
+    glow: "#197444",
   },
 };
 
@@ -147,6 +154,13 @@ export function fanThemeStyle(theme: FanTheme): CSSProperties {
     "--raised": theme.surfaceRaised,
     "--accent": theme.accent,
     "--accent-soft": theme.accentSoft,
+    "--accent-dark": theme.accentDark ?? theme.accent,
+    "--accent-dark-ink": theme.accentDark ? "#ffffff" : "#111214",
+    "--accent-tint": `color-mix(in srgb, ${theme.accent} 8%, transparent)`,
+    "--color-volt": theme.accent,
+    "--color-volt-2": `color-mix(in srgb, ${theme.accent} 88%, white)`,
+    "--color-ice": theme.accentSoft,
+    ...(theme.accentDark ? { "--color-flare": theme.accentDark, "--color-blue": theme.accentSoft } : {}),
     "--glow": theme.glow ?? theme.accentSoft,
     "--accent-hover": theme.glow ? `color-mix(in srgb, ${theme.accent} 88%, white)` : "#ecebe6",
     "--theme-atmosphere": theme.glow

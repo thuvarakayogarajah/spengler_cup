@@ -1,6 +1,9 @@
+/* Legacy Quest rules must never override the redesigned shell or page styles. */
+@layer theme, base, legacy-quest, components, utilities;
 @import "tailwindcss";
-@import "./themeGlass.css";
-@import "./fanQuestPremium.css";
+@import "./themeGlass.css" layer(legacy-quest);
+@import "./fanQuestPremium.css" layer(legacy-quest);
+@import "./questShell.css";
 
 /*
   Design system, inspired by itsoffbrand.com (near-black, off-white, one loud

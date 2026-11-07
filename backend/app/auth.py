@@ -5,7 +5,7 @@ import threading
 import time
 from collections import deque
 from datetime import datetime, timedelta, timezone
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Request, Response, status
 from pwdlib import PasswordHash
@@ -328,3 +328,68 @@ def logout(
 @router.get("/me")
 def me(fan: dict[str, Any] = Depends(current_fan)) -> dict[str, Any]:
     return fan
+
+
+class ProfileUpdate(BaseModel):
+    nickname: str = Field(min_length=1, max_length=40)
+    team: str = Field(pattern=r"^(HC Davos|SCL Tigers|Adler Mannheim|U\.S\. Collegiate Selects|Frölunda HC|Ilves Tampere)$")
+
+
+@router.patch("/me")
+def update_profile(
+    payload: ProfileUpdate,
+    fan: dict[str, Any] = Depends(current_fan),
+    engine: Engine = Depends(get_engine),
+) -> dict[str, Any]:
+    """Update account identity without changing the team fixed at registration."""
+    if not fan.get("registered"):
+        raise HTTPException(status_code=403, detail="Log in to save your account profile")
+    nickname = payload.nickname.strip()
+    if not nickname:
+        raise HTTPException(status_code=422, detail="Choose a nickname")
+    try:
+        with engine.begin() as connection:
+            current = connection.execute(
+                text("SELECT team FROM fans WHERE fan_id = :id"), {"id": fan["fan_id"]}
+            ).mappings().one()
+            if current["team"] != payload.team:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Your team is fixed after registration and cannot be changed",
+                )
+            duplicate = connection.execute(
+                text("""SELECT 1 FROM fans WHERE lower(nickname) = lower(:nickname)
+                        AND email_normalized IS NOT NULL AND fan_id != :id"""),
+                {"nickname": nickname, "id": fan["fan_id"]},
+            ).first()
+            if duplicate:
+                raise HTTPException(status_code=409, detail="This nickname is already taken")
+            connection.execute(
+                text("UPDATE fans SET nickname = :nickname WHERE fan_id = :id"),
+                {"nickname": nickname, "id": fan["fan_id"]},
+            )
+    except IntegrityError as exc:
+        raise HTTPException(status_code=409, detail="This nickname is already taken") from exc
+    return {**fan, "nickname": nickname, "team": current["team"]}
+
+
+class KnowledgeLevelUpdate(BaseModel):
+    level: Literal["beginner", "expert"]
+
+
+@router.patch("/me/level")
+def update_knowledge_level(
+    payload: KnowledgeLevelUpdate,
+    fan: dict[str, Any] = Depends(current_fan),
+    engine: Engine = Depends(get_engine),
+) -> dict[str, Any]:
+    """Change explanation depth independently of account identity or scored answers."""
+    if not fan.get("registered"):
+        raise HTTPException(status_code=403, detail="Log in to save your account level")
+    with engine.begin() as connection:
+        saved = connection.execute(
+            text("""UPDATE fans SET level = :level WHERE fan_id = :id
+                    RETURNING nickname, team, level"""),
+            {"level": payload.level, "id": fan["fan_id"]},
+        ).mappings().one()
+    return {**fan, **dict(saved)}
