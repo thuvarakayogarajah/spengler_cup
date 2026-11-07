@@ -65,3 +65,4 @@
 @media (prefers-reduced-motion: reduce) { .challenge-photo-card > img { transition: none; } }
 
 .challenges-heading.challenges-heading-leaderboard h1 { max-width: 100%; font-style: normal; }
+.challenge-break-caption { margin: -6px 0 20px; color: var(--accent-soft); font: 12px/1.7 var(--font-mono); }

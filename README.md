@@ -197,8 +197,11 @@ Ein separates `npm run dev` oder `uvicorn` ist bei diesem Start nicht nötig.
 Ein bereits lokal laufendes Backend auf Port 8000 vorher beenden.
 
 Die vorhandene Datenbank bleibt im selben `pgdata`-Volume erhalten. Beim
-Start werden keine zusätzlichen Migrationen oder Datenimporte ausgeführt.
-Replay-Daten müssen bereits in dieser Datenbank vorhanden sein.
+App-Start ergänzt `010_auth_bootstrap` einmalig fehlende Auth-Spalten,
+Indizes und Sitzungstabellen. Das behebt den Login-Fehler `500` bei älteren
+Docker-Volumes (`password_hash` fehlt). Matchdaten und Antworten bleiben
+erhalten; Datenimporte werden nicht ausgeführt. Replay-Daten müssen bereits
+in dieser Datenbank vorhanden sein. Das Volume dafür nicht löschen.
 
 ```bash
 docker compose ps           # Status der Dienste
@@ -209,6 +212,27 @@ docker compose stop         # Dienste stoppen, Daten bleiben gespeichert
 Nach Codeänderungen erneut `docker compose up -d --build` ausführen.
 Diese lokale Variante benötigt kein Render-Deployment und kann vollständig
 auf dem aktuellen Feature-Branch verwendet werden.
+
+#### Isolierte Challenge-Vorschau
+
+`Admin Mode` ist eine Vorschau ohne Admin-Rechte: Beispielszenen und ihre
+Ergebnisse leben nur im Arbeitsspeicher. Die Vorschau schreibt weder Antworten
+noch Punkte, Ranglisten oder Profile. Der reguläre Spielmodus behält seine
+Login- und Verifikationsregeln. Period Quiz ist weiterhin ein Konzept; nur
+die Vorschau enthält drei spielbare Beispielfragen.
+
+Ein einziger Schalter steuert die komplette Vorschau:
+`VITE_CHALLENGE_PREVIEW`. Lokal mit Vite und im lokalen Docker-Compose ist
+sie standardmäßig aktiv. Zum Entfernen aus dem Docker-Build:
+
+```bash
+VITE_CHALLENGE_PREVIEW=false docker compose up -d --build app
+```
+
+Direkte Produktions-Builds und Render deaktivieren die Vorschau standardmäßig.
+Nur eine ausdrücklich als Demo vorgesehene Umgebung sollte beim Build
+`VITE_CHALLENGE_PREVIEW=true` setzen. Mit deaktiviertem Schalter verschwinden
+der Mode-Button und der Zugang über `?preview=1`.
 
 ### Frontend und Backend separat zur Entwicklung starten
 

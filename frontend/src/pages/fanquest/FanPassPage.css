@@ -51,6 +51,8 @@
 .profile-team-option img { width: 42px; height: 50px; flex-shrink: 0; object-fit: contain; }
 .profile-team-option span { min-width: 0; font-size: 11px; font-weight: 800; line-height: 1.4; text-transform: uppercase; overflow-wrap: anywhere; }
 .profile-save-note { margin-top: 20px; color: #ecebe699; font: 9px/1.7 var(--font-mono); text-transform: uppercase; letter-spacing: .04em; }
+.profile-team-info { display: flex; align-items: flex-start; gap: 8px; }
+.profile-team-info > svg { flex-shrink: 0; color: var(--accent); }
 .profile-save-row { display: flex; justify-content: end; margin-top: 16px; }
 .profile-page .profile-save { min-height: 48px; padding: 12px 30px; background: var(--color-volt); color: var(--color-ink); border-radius: 0; font-size: 16px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
 .profile-page button:disabled { opacity: .45; cursor: default; }
@@ -97,3 +99,19 @@
   .profile-pass-mascot { grid-area: 3 / 1 / 4 / -1; width: 70%; height: 210px; justify-self: end; }
   .profile-pass-stats { grid-area: 4 / 1 / 5 / -1; }
 }
+.profile-fanpass { aspect-ratio: 2 / 3; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; }
+.profile-pass-column { container-type: inline-size; }
+.profile-pass-name { align-self: start; }
+.profile-pass-name p { font-size: clamp(14px, 4cqw, 20px); line-height: 1.5; letter-spacing: .035em; font-weight: 700; }
+.profile-pass-mascot { min-height: 0; height: 100%; max-height: 100%; }
+.profile-pass-background { object-position: center; }
+.profile-team-group { margin-top: 20px; }
+.profile-team-group h4 { color: var(--accent-soft); font: 700 12px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; }
+.profile-team-group .profile-team-options { margin-top: 12px; }
+@container (max-width: 420px) {
+  .profile-fanpass { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .profile-pass-name { margin-top: 10px; padding-top: 10px; }
+  .profile-pass-mascot { height: 100%; width: 100%; }
+  .profile-pass-stats { padding-block: 14px; }
+}
+@media (max-width: 600px) { .profile-fanpass { min-height: 0; } }

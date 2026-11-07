@@ -1,8 +1,8 @@
 import { useEffect, useState, type KeyboardEvent } from "react";
-import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import AccountButton from "../../components/AccountButton";
 import FanQuestLayout from "../../components/FanQuestLayout";
-import { PROFILE_SETTINGS_PATH, PROFILE_SETUP_PATH } from "../../lib/fanProfileNavigation";
+import { PROFILE_SETTINGS_PATH } from "../../lib/fanProfileNavigation";
 import { readFanProfile } from "../../lib/fanProfile";
 import { useSignedIn } from "../../lib/useSignedIn";
 import KnowledgeLevelPage from "./KnowledgeLevelPage";
@@ -38,7 +38,6 @@ export default function FanPassPage() {
     event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next === "team" ? 0 : 1]?.focus();
   }
 
-  if (!profile.hasProfile) return <Navigate to={PROFILE_SETUP_PATH} replace />;
 
   function selectTab(tab: "team" | "knowledge") {
     setSearchParams({ tab }, { replace: true });

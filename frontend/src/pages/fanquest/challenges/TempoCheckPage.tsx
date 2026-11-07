@@ -1,8 +1,9 @@
+import type { PreviewTransport } from "../../../lib/challengePreview";
 import FanQuestLayout from "../../../components/FanQuestLayout";
 import { FillText } from "../../../components/Motion";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { TOKEN_KEY, errorText, fetchFan, guestToken, logout, profileFromStorage, request, startWatching, watchParams, type Fan, type TeamStanding } from "../../../lib/fanApi";
+import { TOKEN_KEY, errorText, fetchFan as apiFetchFan, guestToken, logout as apiLogout, profileFromStorage, request as apiRequest, startWatching, watchParams, type Fan, type TeamStanding } from "../../../lib/fanApi";
 import { readFanProfile } from "../../../lib/fanProfile";
 import RoundClip from "./RoundClip";
 import PuckTrack from "./PuckTrack";
@@ -53,7 +54,10 @@ function scaleStart({ min, max, step }: Scale): number {
   return snap(min + (max - min) / 2, step);
 }
 
-export default function TempoCheckPage() {
+export default function TempoCheckPage({ preview }: { preview?: PreviewTransport } = {}) {
+  const request = preview?.request ?? apiRequest;
+  const fetchFan = preview?.fetchFan ?? apiFetchFan;
+  const logout = preview?.logout ?? apiLogout;
   const navigate = useNavigate();
   const [personalization] = useState(readFanProfile);
   const [profile] = useState(profileFromStorage);
@@ -90,7 +94,7 @@ export default function TempoCheckPage() {
     } catch {
       // The challenge still works if the public leaderboard is temporarily unavailable.
     }
-  }, []);
+  }, [request]);
 
   const loadRound = useCallback(async (offset: number) => {
     setBusy(true);
@@ -110,7 +114,7 @@ export default function TempoCheckPage() {
     } finally {
       setBusy(false);
     }
-  }, []);
+  }, [request]);
 
   useEffect(() => {
     void loadStandings();
@@ -119,12 +123,12 @@ export default function TempoCheckPage() {
       if (!current) localStorage.removeItem(TOKEN_KEY);
       setFan(current);
     });
-  }, [loadStandings]);
+  }, [loadStandings, fetchFan]);
 
   useEffect(() => {
     if (!fan) return;
     void loadRound(player ? 0 : skip);
-  }, [fan, skip, loadRound]);
+  }, [fan, player, skip, loadRound]);
 
   async function watchAsGuest() {
     setBusy(true);
@@ -183,7 +187,7 @@ export default function TempoCheckPage() {
   const locked = Boolean(round?.question.has_clip && !watched && !resolution);
 
   return (
-    <FanQuestLayout profile={personalization} pageId="challenges" pageTitle="Tempo Check">
+    <FanQuestLayout preview={Boolean(preview)} profile={personalization} pageId="challenges" pageTitle="Tempo Check">
       <div className="fanquest-body stagger mx-auto max-w-[1180px]">
         <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
           <div className="min-w-0">

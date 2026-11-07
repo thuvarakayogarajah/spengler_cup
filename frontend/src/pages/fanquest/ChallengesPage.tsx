@@ -1,3 +1,4 @@
+import { CHALLENGE_PREVIEW_ENABLED } from "../../lib/challengePreview";
 import QuestPhoto, { type QuestPhotoKind } from "../../components/QuestPhoto";
 import type { ChallengeNotification } from "../../components/FanQuestHeader";
 import FanQuestLayout from "../../components/FanQuestLayout";
@@ -96,7 +97,7 @@ export default function ChallengesPage() {
   const [profile] = useState(readFanProfile);
   const signedIn = useSignedIn();
   const theme = getFanTheme(profile.team);
-  const [mode, setMode] = useState<"all" | "break">("all");
+  const [mode, setMode] = useState<"all" | "break" | "admin">("all");
   const [phase, setPhase] = useState<MatchPhase>(() => location.state?.demoPhase === "intermission" ? "intermission" : "short_break");
   const [notification, setNotification] = useState<ChallengeNotification | null>(null);
   const activeTab = new URLSearchParams(location.search).get("tab") === "leaderboard" ? "leaderboard" : "challenges";
@@ -135,7 +136,7 @@ export default function ChallengesPage() {
       </div>
       {!selectedChallenge && <div id="leaderboard-panel" role="tabpanel" aria-labelledby="leaderboard-tab" hidden={activeTab !== "leaderboard"}><LeaderboardPage embedded /></div>}
       <div id="challenges-panel" role="tabpanel" aria-labelledby="challenges-tab" hidden={activeTab !== "challenges"}>
-        {!signedIn && <section className="challenge-auth-band" aria-label="Sign in to play">
+        {!signedIn && mode !== "admin" && <section className="challenge-auth-band" aria-label="Sign in to play">
           <p>Log in to play, earn points and support your team.</p>
           <div><Link className="challenge-play" to={loginPath("/challenges")}>Log in</Link><Link className="challenge-signup" to="/register?next=%2Fchallenges">Sign up</Link></div>
         </section>}
@@ -150,23 +151,25 @@ export default function ChallengesPage() {
             <div className="challenge-mode-buttons" role="group" aria-label="Challenge mode">
               <button type="button" aria-pressed={mode === "all"} onClick={() => setMode("all")}>All challenges</button>
               <button type="button" aria-pressed={mode === "break"} onClick={() => setMode("break")}>Break mode</button>
+              {CHALLENGE_PREVIEW_ENABLED && <button type="button" aria-pressed={mode === "admin"} onClick={() => setMode("admin")}>Admin Mode</button>}
             </div>
-            <p>{mode === "all" ? "Quick calls for short breaks. Bigger games between periods." : "Choose a break to explore its challenges · Demo"}</p>
+            <p>{mode === "admin" ? "Isolated preview · No login, saved answers or rankings" : mode === "all" ? "Quick calls for short breaks. Bigger games between periods." : "Choose a break to explore its challenges · Demo"}</p>
           </div>
           {mode === "break" && <div className="challenge-phase-buttons" role="group" aria-label="Simulated match break">
             <button type="button" aria-pressed={phase === "short_break"} onClick={() => selectPhase("short_break")}>Short break</button>
             <button type="button" aria-pressed={phase === "intermission"} onClick={() => selectPhase("intermission")}>Intermission</button>
           </div>}
+          {mode === "break" && <p className="challenge-break-caption">Pause the game. Start the quest.</p>}
           <section className="challenge-photo-grid" aria-label="Choose a challenge">
-            {CHALLENGES.filter((item) => mode === "all" || item.unlock === phase).map((challenge) => {
-              const route = GAME_ROUTES[challenge.id];
+            {CHALLENGES.filter((item) => mode !== "break" || item.unlock === phase).map((challenge) => {
+              const route = mode === "admin" ? `${GAME_ROUTES[challenge.id] ?? "/challenges/period-quiz"}?preview=1` : GAME_ROUTES[challenge.id];
               return <article key={challenge.id} className={`challenge-photo-card ${challenge.unlock === "short_break" ? "challenge-photo-card-wide" : ""}`}>
                 <ChallengePhoto team={profile.team} id={challenge.id} />
                 <div className="challenge-photo-content">
                   <span className="challenge-kicker">{challenge.unlock === "short_break" ? "Short break" : "Intermission"}</span>
                   <h2 className="display">{challenge.title}</h2>
                   <p>{challenge.summary}</p>
-                  {route ? <Link className="challenge-play" to={signedIn ? route : loginPath(route)} aria-label={`${signedIn ? "Play" : "Log in to play"} ${challenge.title}`}>{signedIn ? "Play" : "Log in to play"}</Link> : <Link className="challenge-coming-soon" to="/challenges/period">Coming soon <span aria-hidden="true">↗</span></Link>}
+                  {route ? <Link className="challenge-play" to={mode === "admin" || signedIn ? route : loginPath(route)} aria-label={`${mode === "admin" ? "Preview" : signedIn ? "Play" : "Log in to play"} ${challenge.title}`}>{mode === "admin" ? "Preview" : signedIn ? "Play" : "Log in to play"}</Link> : <Link className="challenge-coming-soon" to="/challenges/period">Coming soon <span aria-hidden="true">↗</span></Link>}
                 </div>
               </article>;
             })}

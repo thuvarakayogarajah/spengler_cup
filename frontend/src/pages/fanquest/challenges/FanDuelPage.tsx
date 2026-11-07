@@ -1,9 +1,10 @@
+import type { PreviewTransport } from "../../../lib/challengePreview";
 import FanQuestLayout from "../../../components/FanQuestLayout";
 import { FillText } from "../../../components/Motion";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { CUP_LOGO, TEAM_IDS, TEAM_THEMES, readFanProfile } from "../../../lib/fanProfile";
-import { TOKEN_KEY, errorText, fetchFan, guestToken, profileFromStorage, request, startWatching, watchParams, type Fan } from "../../../lib/fanApi";
+import { TOKEN_KEY, errorText, fetchFan as apiFetchFan, guestToken, profileFromStorage, request as apiRequest, startWatching, watchParams, type Fan } from "../../../lib/fanApi";
 import RoundClip from "./RoundClip";
 import { ChallengeIntro, HowToPlayButton, ScoringPanel } from "./ChallengeKit";
 import { RevealLine, ShotCallButtons } from "./ShotCall";
@@ -137,7 +138,9 @@ function ResultView({ result, nickname }: { result: DuelResult; nickname: string
   </section>;
 }
 
-export default function FanDuelPage() {
+export default function FanDuelPage({ preview }: { preview?: PreviewTransport } = {}) {
+  const request = preview?.request ?? apiRequest;
+  const fetchFan = preview?.fetchFan ?? apiFetchFan;
   const navigate = useNavigate();
   const [personalization] = useState(readFanProfile);
   const [profile] = useState(profileFromStorage);
@@ -179,7 +182,7 @@ export default function FanDuelPage() {
       setDuel(null);
       if ((cause as { status?: number }).status !== 404) setError(errorText(cause, "The Fan Duel could not be loaded."));
     }
-  }, []);
+  }, [request]);
 
   const loadRound = useCallback(async (sessionId: number, offset: number) => {
     setBusy(true);
@@ -198,7 +201,7 @@ export default function FanDuelPage() {
     } finally {
       setBusy(false);
     }
-  }, []);
+  }, [request]);
 
   useEffect(() => {
     void loadDuel();
@@ -206,7 +209,7 @@ export default function FanDuelPage() {
       if (!current) localStorage.removeItem(TOKEN_KEY);
       setFan(current);
     });
-  }, [loadDuel]);
+  }, [loadDuel, fetchFan]);
 
   // The countdown drives the switch from the duel to the result.
   useEffect(() => {
@@ -229,7 +232,7 @@ export default function FanDuelPage() {
     void poll();
     const timer = window.setInterval(poll, POLL_MS);
     return () => { cancelled = true; window.clearInterval(timer); };
-  }, [duel, running]);
+  }, [duel, running, request]);
 
   // After the break: the server only hands out the result once closes_at has passed on its clock.
   useEffect(() => {
@@ -246,7 +249,7 @@ export default function FanDuelPage() {
     };
     void load();
     return () => { cancelled = true; window.clearTimeout(retry); };
-  }, [duel, running, result]);
+  }, [duel, running, result, request]);
 
   useEffect(() => {
     if (!fan || !duel || !running) return;
@@ -392,7 +395,7 @@ export default function FanDuelPage() {
   const finished = Boolean(duel && !running && !introOpen);
 
   return (
-    <FanQuestLayout profile={personalization} pageId="challenges" pageTitle="Fan Duel">
+    <FanQuestLayout preview={Boolean(preview)} profile={personalization} pageId="challenges" pageTitle="Fan Duel">
       <div className="fanquest-body stagger mx-auto max-w-[1280px]">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">

@@ -1,7 +1,7 @@
 import QuestPhoto from "../../components/QuestPhoto";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router";
-import { CUP_LOGO, TEAM_IDS, TEAM_THEMES, getFanTheme, type FanProfile, type TeamId } from "../../lib/fanProfile";
+import { CUP_LOGO, TEAM_GROUPS, TEAM_THEMES, getFanTheme, type FanProfile, type TeamId } from "../../lib/fanProfile";
 import { isSignedIn, updateFanProfile } from "../../lib/fanApi";
 
 export default function ProfileTeamPanel({ profile, onSaved, teamLocked }: { profile: FanProfile; teamLocked: boolean; onSaved: (next: FanProfile) => void }) {
@@ -32,9 +32,10 @@ export default function ProfileTeamPanel({ profile, onSaved, teamLocked }: { pro
       else {
         localStorage.setItem("hitsch-fan-quest.nickname", clean);
         localStorage.setItem("hitsch-fan-quest.team", team);
+        localStorage.setItem("hitsch-fan-quest.level", profile.level);
       }
       setNickname(clean);
-      onSaved({ ...profile, nickname: clean, team });
+      onSaved({ ...profile, nickname: clean, team, hasProfile: true });
       setMessage(isSignedIn() ? "Your profile has been saved." : "Your profile has been saved on this device.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Changes could not be saved. Please try again.");
@@ -64,7 +65,7 @@ export default function ProfileTeamPanel({ profile, onSaved, teamLocked }: { pro
           <div><dt>Knowledge</dt><dd className="profile-pass-level">{profile.level}</dd></div>
         </dl>
       </article>
-      <div className="profile-pass-actions"><button type="button" className="profile-secondary" aria-expanded={avatarOpen} aria-controls="profile-avatar-options" onClick={() => setAvatarOpen((value) => !value)}>Edit avatar</button><Link to="/players">Player cards <span aria-hidden="true">↗</span></Link></div>
+      <div className="profile-pass-actions"><button type="button" className="profile-secondary" aria-expanded={avatarOpen} aria-controls="profile-avatar-options" onClick={() => setAvatarOpen((value) => !value)}>Edit avatar</button><Link to="/players">View player cards <span aria-hidden="true">↗</span></Link></div>
       {avatarOpen && <div className="profile-avatar-options" id="profile-avatar-options" role="group" aria-label="Choose your Hitsch avatar">
         {[1, 2, 3, 4, 5, 6].map((value) => <button type="button" key={value} aria-label={`Hitsch pose ${value}`} aria-pressed={pose === value} onClick={() => selectAvatar(value)}><img src={`/images/mascots/${team}_mascot${value}.png`} alt="" /></button>)}
       </div>}
@@ -74,11 +75,16 @@ export default function ProfileTeamPanel({ profile, onSaved, teamLocked }: { pro
       <fieldset className="profile-team-fieldset" disabled={busy || teamLocked} aria-describedby="profile-team-lock-note">
         <legend className="display">Your team</legend>
         <div className="profile-selected-team"><img src={`/images/logos/${team}_logo.png`} alt="" /><h3>{theme.name}</h3><span>{team === profile.team ? "Selected" : "Preview"}</span></div>
-        <div className="profile-team-options">
-          {TEAM_IDS.map((id) => <label key={id} className="profile-team-option"><input type="radio" name="profile-team" value={id} checked={team === id} onChange={() => { setTeam(id); setMessage(""); setError(""); }} /><img src={`/images/logos/${id}_logo.png`} alt="" /><span>{TEAM_THEMES[id].name}</span></label>)}
-        </div>
+        {TEAM_GROUPS.map((group) => <section key={group.name} className="profile-team-group" aria-label={group.name}>
+          <h4>{group.name}</h4><div className="profile-team-options">
+            {group.teams.map((id) => <label key={id} className="profile-team-option"><input type="radio" name="profile-team" value={id} checked={team === id} onChange={() => { setTeam(id); setMessage(""); setError(""); }} /><img src={`/images/logos/${id}_logo.png`} alt="" /><span>{TEAM_THEMES[id].name}</span></label>)}
+          </div>
+        </section>)}
       </fieldset>
-      <p id="profile-team-lock-note" className="profile-save-note">{teamLocked ? "Your team is fixed after registration and cannot be changed." : "Choose your team before registering. It will be fixed to your account after registration."}</p>
+      <p id="profile-team-lock-note" className="profile-save-note profile-team-info" role="note">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7h.01" /></svg>
+        <span>{teamLocked ? "Your team is fixed after registration and cannot be changed." : "Choose your team before registering. It will be fixed to your account after registration."}</span>
+      </p>
       <div className="profile-save-row"><button type="submit" className="profile-save" disabled={busy || !dirty}>{busy ? "Saving…" : "Save changes"}</button></div>
       {message && <p className="profile-feedback" role="status">{message}</p>}
       {error && <p className="profile-feedback profile-error" role="alert">{error}</p>}

@@ -393,3 +393,24 @@ def update_knowledge_level(
             {"level": payload.level, "id": fan["fan_id"]},
         ).mappings().one()
     return {**fan, **dict(saved)}
+
+
+@router.get("/me/progress")
+def personal_progress(
+    fan: dict[str, Any] = Depends(current_fan),
+    engine: Engine = Depends(get_engine),
+) -> dict[str, Any]:
+    """Only the current account's totals and recently answered moments."""
+    if not fan.get("registered"):
+        raise HTTPException(status_code=403, detail="Log in to view your personal results")
+    with engine.connect() as connection:
+        totals = connection.execute(text("""
+            SELECT COALESCE(SUM(points), 0) AS total_points, COUNT(*) AS answered_challenges
+            FROM answers WHERE fan_id = :id
+        """), {"id": fan["fan_id"]}).mappings().one()
+        moments = connection.execute(text("""
+            SELECT a.round_id, r.game_code, r.period, a.points, a.answered_at
+            FROM answers a JOIN rounds r ON r.round_id = a.round_id
+            WHERE a.fan_id = :id ORDER BY a.answered_at DESC, a.round_id DESC LIMIT 10
+        """), {"id": fan["fan_id"]}).mappings().all()
+    return {**dict(totals), "moments": [dict(moment) for moment in moments]}

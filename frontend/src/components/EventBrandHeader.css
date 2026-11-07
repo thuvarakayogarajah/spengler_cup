@@ -69,7 +69,7 @@
 
 .event-page-header { z-index: 20; }
 .fanquest-notifications { position: relative; }
-.fanquest-notification-dot { position: absolute; top: 3px; right: 3px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent, var(--color-volt)); box-shadow: 0 0 0 2px #111214; }
+.fanquest-notification-dot { position: absolute; top: 0; right: 0; width: 12px; height: 12px; border-radius: 50%; background: #f04452; box-shadow: 0 0 0 2px #111214; pointer-events: none; }
 .challenge-notifications { width: min(360px, calc(100vw - 32px)); max-height: min(65svh, 420px); overflow-y: auto; }
 .challenge-notifications-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .challenge-notifications-heading h2 { font-size: 15px; font-weight: 800; line-height: 1.4; }

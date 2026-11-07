@@ -2,6 +2,10 @@ import type { CSSProperties } from "react";
 
 export const TEAM_IDS = ["hcd", "scl", "man", "usc", "fhc", "ilv"] as const;
 export type TeamId = (typeof TEAM_IDS)[number];
+export const TEAM_GROUPS: { name: string; teams: readonly TeamId[] }[] = [
+  { name: "Group Cattini", teams: ["hcd", "fhc", "usc"] },
+  { name: "Group Torriani", teams: ["scl", "man", "ilv"] },
+];
 
 export const CUP_MASCOT = "/images/mascots/cup_mascot1.png";
 export const NEUTRAL_THEME = {

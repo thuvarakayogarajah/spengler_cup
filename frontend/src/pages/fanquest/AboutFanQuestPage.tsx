@@ -1,3 +1,4 @@
+import AboutDetails from "./AboutDetails";
 import QuestPhoto from "../../components/QuestPhoto";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
@@ -34,6 +35,7 @@ export default function AboutFanQuestPage() {
       <section className="about-hero" aria-labelledby="about-title">
         <div className="about-hero-copy">
           <h1 id="about-title" className="display">Hockey is<br /><span className="about-outline">more</span> than<br />a <span className="about-team-accent">score.</span></h1>
+          <p className="about-subheading">Feel the action. Understand the game.</p>
           <p>Predict real moments. Learn the game. Back your team.</p>
           <Link to="/challenges" className="about-cta">Explore challenges</Link>
         </div>
@@ -47,31 +49,8 @@ export default function AboutFanQuestPage() {
         </Link>)}
       </section>
 
-      <section className="about-info" aria-label="About the Fan Quest">
-        <div className="about-faq">
-          <details>
-            <summary><h2>What is the Fan Quest?</h2><span aria-hidden="true" className="about-faq-toggle" /></summary>
-            <div className="about-faq-answer">
-              <p>Hitsch Fan Quest brings you closer to the game through quick predictions, hockey challenges and explanations. Pick a team and choose Beginner or Expert: the level changes how the moments are explained, and you can switch in your profile.</p>
-              <p>You can explore the pages and watch historical replays without an account. To answer challenges and earn points, log in and verify your email address.</p>
-              <p>Short challenges are designed for stoppages; longer rounds fit the intermissions. In this prototype, Break mode lets you explore simulated match phases. Period Quiz is still in development.</p>
-              <p>The match replay uses historical Spengler Cup 2025 data. It is not a live 2026 feed, and no livestream is currently connected.</p>
-              <Link to="/match-center">Explore the match center <span aria-hidden="true">↗</span></Link>
-            </div>
-          </details>
-          <details>
-            <summary><h2>How do team points work?</h2><span aria-hidden="true" className="about-faq-toggle" /></summary>
-            <div className="about-faq-answer">
-              <p>Make your prediction and discover the result. Each playable challenge explains its own scoring rules. You need a signed-in account with a verified email address to submit answers.</p>
-              <p>In Fan Duel, teams are compared by average points per participating fan. Having more fans alone does not put a team ahead.</p>
-              <p>The leaderboard overview currently shows generated sample fans and scores. Those demo rankings are separate from your account and are not official tournament standings.</p>
-              <Link to="/challenges?tab=leaderboard">Explore the leaderboard <span aria-hidden="true">↗</span></Link>
-            </div>
-          </details>
-          <p className="about-data-note">2025 historical data. Built for the 2026 fan experience.</p>
-        </div>
-        <img className={`about-mascot ${profile.team ? "" : "mix-blend-lighten"}`} src={profile.team ? `/images/mascots/${profile.team}_mascot4.png` : CUP_MASCOT} alt={`Hitsch wearing ${theme.name} colours`} onError={(event) => { if (!event.currentTarget.src.endsWith(CUP_MASCOT)) event.currentTarget.src = CUP_MASCOT; }} />
-      </section>
+      <AboutDetails />
+      <img className="about-mascot about-closing-mascot" src={profile.team ? `/images/mascots/${profile.team}_mascot4.png` : CUP_MASCOT} alt={`Hitsch wearing ${theme.name} colours`} onError={(event) => { if (!event.currentTarget.src.endsWith(CUP_MASCOT)) event.currentTarget.src = CUP_MASCOT; }} />
       <QuestFooter />
     </div>
   </FanQuestLayout>;

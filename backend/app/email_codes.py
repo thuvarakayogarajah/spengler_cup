@@ -65,7 +65,7 @@ def send_code(email: str, code: str) -> None:
         return
     minutes = int(CODE_TTL.total_seconds() // 60)
     body = json.dumps({
-        "from": os.getenv("EMAIL_FROM", DEFAULT_SENDER),
+        "from": os.getenv("EMAIL_FROM") or DEFAULT_SENDER,
         "to": [email],
         "subject": f"{code} is your Hitsch Fan Quest code",
         "text": f"Your verification code is {code}. It is valid for {minutes} minutes.",

@@ -76,3 +76,13 @@
   .ck-tier[data-hit],
   .ck-mascot { animation: none; }
 }
+/* Shared rule views retain their exact text and callbacks, using the redesigned shell. */
+.fanquest-page .ck-intro { gap: 20px; align-items: center; }
+.fanquest-page .ck-bubble { border-radius: 0; border-color: #ecebe650; background: #111214; box-shadow: none; padding: clamp(20px, 3vw, 36px); }
+.fanquest-page .ck-bubble::before { display: none; }
+.fanquest-page .ck-bubble h3.display { font-size: clamp(26px, 3vw, 40px); line-height: 1.1; }
+.fanquest-page .ck-steps li { font-size: 13px; line-height: 1.8; }
+.fanquest-page .ck-step-number { border-radius: 0; background: var(--accent-tint); box-shadow: inset 0 0 0 1px var(--accent); }
+.fanquest-page .ck-bubble > button { border-radius: 0; min-height: 48px; letter-spacing: .05em; text-transform: uppercase; }
+.fanquest-page section.fan-glass:has(> .ck-intro) { border-radius: 0; background: #1b1c1f; border-color: #ecebe650; }
+@media (max-width: 639px) { .fanquest-page .ck-intro-mascot { width: 120px; height: 150px; justify-self: end; } }
