@@ -15,7 +15,7 @@ const CHALLENGE_CUP_MASCOT = "/images/mascots/cup_mascot3.png";
 // No real match clock, account verification, or points calculation is implemented here.
 
 type MatchPhase = "playing" | "short_break" | "intermission" | "finished";
-type ChallengeId = "goal" | "tempo" | "period" | "duel" | "chronicle";
+type ChallengeId = "goal" | "tempo" | "rules" | "period" | "duel" | "chronicle";
 type ChallengeStatus = "available" | "upcoming" | "closed" | "completed";
 type IconName =
   | "home" | "trophy" | "chart" | "users" | "brain" | "info" | "bell"
@@ -56,6 +56,17 @@ const CHALLENGES: {
     detail: "A shot is shown without its speed. Set your guess on a slider from 60 to 180 km/h, then see the real speed. The closer you are, the more points you earn.",
   },
   {
+    id: "rules",
+    title: "Rule Flash",
+    kicker: "QUICK CHALLENGE",
+    summary: "One quick question about an ice hockey rule.",
+    icon: "shield",
+    unlock: "short_break",
+    when: "Short breaks",
+    duration: "1 question",
+    detail: "A rule question with four answers and no clock. Your first tap locks the answer, then a sentence or two explains the rule. Beginners get the basics; experts get finer points like the Coach's Challenge.",
+  },
+  {
     id: "period",
     title: "Period Quiz",
     kicker: "INTERMISSION QUIZ",
@@ -94,6 +105,7 @@ const CHALLENGES: {
 const GAME_ROUTES: Partial<Record<ChallengeId, string>> = {
   goal: "/challenges/goal-or-not",
   tempo: "/challenges/tempo-check",
+  rules: "/challenges/rule-flash",
   period: "/challenges/period-quiz",
   duel: "/challenges/fan-duel",
   chronicle: "/challenges/game-chronicle",
