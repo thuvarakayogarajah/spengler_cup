@@ -7,10 +7,15 @@ import { readFanProfile } from "../../lib/fanProfile";
 import { useSignedIn } from "../../lib/useSignedIn";
 import KnowledgeLevelPage from "./KnowledgeLevelPage";
 import ProfileTeamPanel from "./ProfileTeamPanel";
+import ProfilePointsPanel from "./ProfilePointsPanel";
 import QuestFooter from "../../components/QuestFooter";
 import { fetchFan } from "../../lib/fanApi";
 import { TEAM_IDS, TEAM_THEMES } from "../../lib/fanProfile";
 import "./FanPassPage.css";
+
+const TABS = ["team", "knowledge", "points"] as const;
+type ProfileTab = typeof TABS[number];
+const TAB_LABEL: Record<ProfileTab, string> = { team: "Profile & Team", knowledge: "Knowledge Level", points: "Points" };
 
 /** Combined profile entry for the fan identity, team and knowledge overview. */
 export default function FanPassPage() {
@@ -18,7 +23,8 @@ export default function FanPassPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const signedIn = useSignedIn();
-  const activeTab = searchParams.get("tab") === "knowledge" ? "knowledge" : "team";
+  const requested = searchParams.get("tab");
+  const activeTab: ProfileTab = TABS.find((tab) => tab === requested) ?? "team";
 
   useEffect(() => {
     let active = true;
@@ -33,23 +39,24 @@ export default function FanPassPage() {
   function handleTabKeys(event: KeyboardEvent<HTMLButtonElement>) {
     if (!["Home", "End", "ArrowLeft", "ArrowRight"].includes(event.key)) return;
     event.preventDefault();
-    const next = event.key === "Home" ? "team" : event.key === "End" ? "knowledge" : activeTab === "team" ? "knowledge" : "team";
-    selectTab(next);
-    event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next === "team" ? 0 : 1]?.focus();
+    const index = TABS.indexOf(activeTab);
+    const nextIndex = event.key === "Home" ? 0 : event.key === "End" ? TABS.length - 1 : (index + (event.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length;
+    selectTab(TABS[nextIndex]);
+    event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[nextIndex]?.focus();
   }
 
 
-  function selectTab(tab: "team" | "knowledge") {
+  function selectTab(tab: ProfileTab) {
     setSearchParams({ tab }, { replace: true });
   }
 
   return (
     <FanQuestLayout profile={profile} pageId="fan-pass">
       <div className="fanquest-body profile-page">
-        <header className="profile-heading"><h1 className="display quest-page-title">{activeTab === "knowledge" ? <><span className="quest-heading-group">Your game.</span>{" "}<span className="quest-heading-group profile-heading-accent">Your level.</span></> : <><span className="quest-heading-group">Make it</span>{" "}<span className="quest-heading-group profile-heading-accent">your quest.</span></>}</h1></header>
+        <header className="profile-heading"><h1 className="display quest-page-title">{activeTab === "points" ? <><span className="quest-heading-group">Every call</span>{" "}<span className="quest-heading-group profile-heading-accent">counts.</span></> : activeTab === "knowledge" ? <><span className="quest-heading-group">Your game.</span>{" "}<span className="quest-heading-group profile-heading-accent">Your level.</span></> : <><span className="quest-heading-group">Make it</span>{" "}<span className="quest-heading-group profile-heading-accent">your quest.</span></>}</h1></header>
         <div className="profile-toolbar">
           <div className="profile-tabs" role="tablist" aria-label="Profile sections">
-            {(["team", "knowledge"] as const).map((tab) => <button type="button" key={tab} role="tab" id={`profile-${tab}-tab`} aria-controls={`profile-${tab}-panel`} aria-selected={activeTab === tab} tabIndex={activeTab === tab ? 0 : -1} onClick={() => selectTab(tab)} onKeyDown={handleTabKeys}>{tab === "team" ? "Profile & Team" : "Knowledge Level"}</button>)}
+            {TABS.map((tab) => <button type="button" key={tab} role="tab" id={`profile-${tab}-tab`} aria-controls={`profile-${tab}-panel`} aria-selected={activeTab === tab} tabIndex={activeTab === tab ? 0 : -1} onClick={() => selectTab(tab)} onKeyDown={handleTabKeys}>{TAB_LABEL[tab]}</button>)}
           </div>
           <div className="profile-account-actions"><Link to={PROFILE_SETTINGS_PATH}>Profile settings</Link><AccountButton className="profile-secondary" /></div>
         </div>
@@ -70,6 +77,9 @@ export default function FanPassPage() {
         </section>
         <section id="profile-knowledge-panel" role="tabpanel" aria-labelledby="profile-knowledge-tab" hidden={activeTab !== "knowledge"}>
           <KnowledgeLevelPage embedded profile={profile} onSaved={setProfile} />
+        </section>
+        <section id="profile-points-panel" role="tabpanel" aria-labelledby="profile-points-tab" hidden={activeTab !== "points"}>
+          <ProfilePointsPanel team={profile.team} signedIn={signedIn} />
         </section>
         <QuestFooter />
       </div>
