@@ -117,6 +117,19 @@ def chronicle_points(placed_right: list[bool]) -> int:
     return points + CHRONICLE_PERFECT_BONUS if all(placed_right) else points
 
 
+# L1: points per right answer in the period quiz; a wrong one earns nothing.
+QUIZ_HIT_POINTS = 10
+
+
+def _quiz_choice(answer: dict[str, Any], question: dict[str, Any]) -> str:
+    choice = answer.get("choice")
+    if set(answer) != {"choice"} or choice not in {option["id"] for option in question["options"]}:
+        raise HTTPException(
+            status_code=422, detail='Answer must be {"choice": "<option id>"} of this question'
+        )
+    return choice
+
+
 def _k1_correct(answer: dict[str, Any], solution: dict[str, Any], level: str) -> bool:
     if level == "expert":
         outcome = answer.get("shot_result")
@@ -191,7 +204,7 @@ def next_round(
     # Visitors who only watch have no fan row; they bring their level and a shuffle seed.
     level: str = Query(default="beginner", pattern="^(beginner|expert)$"),
     seed: str = Query(default="", max_length=64),
-    # L3 in the break: the chronicle of the period that just ended.
+    # L1 and L3 in the break: the quiz or chronicle of the period that just ended.
     period: int | None = Query(default=None, ge=1, le=5),
     fan: dict[str, Any] | None = Depends(optional_fan),
     engine: Engine = Depends(get_engine),
@@ -208,10 +221,13 @@ def next_round(
                       SELECT 1 FROM answers a
                       WHERE a.fan_id = :fan_id AND a.round_id = r.round_id
                   )
-                -- L3 follows the game: the chronicle after period 1 comes before the one
-                -- after period 2. Other games have no order (NULL) and are only shuffled:
-                -- per fan, but a reload keeps the same next scene instead of drawing a new one.
-                ORDER BY CASE WHEN r.game_code = 'L3' THEN r.period END,
+                -- L1 and L3 follow the game: the round after period 1 comes before the one
+                -- after period 2, and L1 asks its questions in their position. Other games
+                -- have no order (NULL) and are only shuffled: per fan, but a reload keeps
+                -- the same next scene instead of drawing a new one.
+                ORDER BY CASE WHEN r.game_code IN ('L1', 'L3') THEN r.period END,
+                         CASE WHEN r.game_code = 'L1'
+                              THEN CAST(r.question ->> 'position' AS INTEGER) END,
                          md5(CAST(r.round_id AS text) || ':' || :order_key)
                 LIMIT 1 OFFSET :skip
             """),
@@ -286,6 +302,9 @@ def submit_answer(
                 ]
                 points = chronicle_points(placed_right)
                 correct = all(placed_right)
+            elif round_row["game_code"] == "L1":
+                correct = _quiz_choice(payload.answer, question) == solution["correct"]
+                points = QUIZ_HIT_POINTS if correct else 0
             elif round_row["game_code"] in ("K1", "L2"):
                 # The fan duel plays K1 scenes with the same answers and points.
                 correct = _k1_correct(payload.answer, solution, round_row["level"])
@@ -404,6 +423,60 @@ def team_top_fans(team: str, engine: Engine = Depends(get_engine)) -> list[dict[
 @app.get("/api/v1/leaderboard/fans/top")
 def overall_top_fans(engine: Engine = Depends(get_engine)) -> list[dict[str, Any]]:
     return _top_fans(engine)
+
+
+@app.get("/api/v1/quiz/periods/{period}/summary")
+def period_quiz_summary(
+    period: int,
+    fan: dict[str, Any] = Depends(registered_fan),
+    engine: Engine = Depends(get_engine),
+) -> dict[str, Any]:
+    """The fan's L1 result for one period, the team's place and how the other fans did.
+
+    A fan who stopped halfway still gets a summary of the questions answered so far.
+    """
+    params = {"period": period, "level": fan["level"], "fan_id": fan["fan_id"]}
+    with engine.connect() as connection:
+        questions = connection.execute(text("""
+            SELECT COUNT(*) FROM rounds
+            WHERE game_code = 'L1' AND period = :period AND level = :level
+        """), params).scalar_one()
+        if not questions:
+            raise HTTPException(status_code=404, detail="No period quiz for this period")
+        # Everyone who answered at least one question of this quiz, on the same level.
+        scores = connection.execute(text("""
+            SELECT a.fan_id, SUM(a.points) AS points, COUNT(*) AS answered,
+                   SUM(CASE WHEN a.points > 0 THEN 1 ELSE 0 END) AS right_answers
+            FROM answers a JOIN rounds r USING (round_id)
+            WHERE r.game_code = 'L1' AND r.period = :period AND r.level = :level
+            GROUP BY a.fan_id
+        """), params).mappings().all()
+    standings = team_leaderboard(engine)
+
+    mine = next((row for row in scores if row["fan_id"] == fan["fan_id"]), None)
+    points = int(mine["points"]) if mine else 0
+    others = [int(row["points"]) for row in scores if row["fan_id"] != fan["fan_id"]]
+    team_place = next(
+        (index for index, row in enumerate(standings, start=1) if row["team"] == fan["team"]), None
+    )
+    return {
+        "period": period,
+        "level": fan["level"],
+        "questions": questions,
+        "answered": int(mine["answered"]) if mine else 0,
+        "right_answers": int(mine["right_answers"]) if mine else 0,
+        "points": points,
+        "max_points": questions * QUIZ_HIT_POINTS,
+        "team": fan["team"],
+        "team_place": team_place,
+        "teams": len(standings),
+        "other_fans": len(others),
+        # None while nobody else has played: there is no one to compare with yet.
+        "others_avg_points": round(statistics.fmean(others), 1) if others else None,
+        "better_than_share": (
+            round(sum(other < points for other in others) / len(others), 2) if others else None
+        ),
+    }
 
 
 def _top_fans(engine: Engine, team: str | None = None) -> list[dict[str, Any]]:

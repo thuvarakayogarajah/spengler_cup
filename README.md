@@ -297,6 +297,20 @@ bis zuletzt, jede Karte genau einmal. Punkte: 2 pro richtig platzierter Karte pl
 die perfekte Reihenfolge (perfekt = 16). Eine bestehende Datenbank
 braucht dafür `backend/migrations/009_game_chronicle.sql`.
 
+L1 „Drittel-Quiz“: `build_l1_rounds(engine)` aus `spengler_pipeline.games.period_quiz`
+baut Multiple-Choice-Fragen aus Schüssen und Strafen in `events` (xG aus `shot_scenes`).
+Jede Frage ist eine eigene Runde: pro beendetem Drittel 8 Fragen für Neulinge (Tore,
+Schüsse, Strafen) und 10 für Experten (zusätzlich xG und Spielstärke). Die API liefert sie
+in Drittel- und Fragenreihenfolge (`question.position`). Wer abbricht, behält die Punkte
+und macht bei der nächsten offenen Frage weiter. Schüsse aufs Tor = Tore plus gehaltene
+Schüsse. Fragen ohne eindeutige Antwort fallen weg (kein Tor, xG nach Rundung gleich,
+Spielstärke unbekannt); Zahlen-Antworten liegen mindestens einen Schritt auseinander.
+Ein Drittel ohne Schuss aufs Tor oder mit weniger als 5 Fragen bekommt kein Quiz.
+Antwort: `{"answer":{"choice":"b"}}`, 10 Punkte pro richtiger Antwort.
+`GET /api/v1/quiz/periods/{period}/summary` gibt die Punkte, den Platz des Teams und den
+Vergleich mit den anderen Fans desselben Niveaus. Keine Migration nötig: `L1` steht schon
+in `games`.
+
 ### Match Replay
 
 Abschnitt 6 von `src/spengler_pipeline/db/schema.sql` enthält die Replay-Tabellen

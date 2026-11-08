@@ -17,6 +17,7 @@ const CUP_MASCOT = "/images/mascots/cup_mascot3.png";
 const GAME_ROUTES: Partial<Record<ChallengeId, string>> = {
   goal: "/challenges/goal-or-not", tempo: "/challenges/tempo-check",
   duel: "/challenges/fan-duel", chronicle: "/challenges/game-chronicle",
+  period: "/challenges/period-quiz",
 };
 const CARD_PHOTOS: Record<ChallengeId, QuestPhotoKind> = {
   goal: "challenges", tempo: "challenges", period: "leaderboard",
