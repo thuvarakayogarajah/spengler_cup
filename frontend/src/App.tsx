@@ -13,6 +13,7 @@ import HomePage from "./pages/fanquest/HomePage";
 import ChallengesPage from "./pages/fanquest/ChallengesPage";
 import FanPassPage from "./pages/fanquest/FanPassPage";
 import RuleFlashPage from "./pages/fanquest/challenges/RuleFlashPage";
+import PredictionsPage from "./pages/fanquest/challenges/PredictionsPage";
 import AboutFanQuestPage from "./pages/fanquest/AboutFanQuestPage";
 import SchedulePage from "./pages/fanquest/SchedulePage";
 import PlayerCardsPage from "./pages/fanquest/PlayerCardsPage";
@@ -59,6 +60,7 @@ function App() {
         <Route path="/challenges/game-chronicle" element={<ChallengeRoute game="game-chronicle" />} />
         <Route path="/challenges/period-quiz" element={<ChallengeRoute game="period-quiz" />} />
         <Route path="/challenges/rule-flash" element={<RuleFlashPage />} />
+        <Route path="/challenges/predictions" element={<PredictionsPage />} />
         <Route path="/challenges/:challengeId" element={<ChallengesPage />} />
       </Routes>
     </BrowserRouter>
