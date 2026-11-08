@@ -1,6 +1,11 @@
 /** Shared existing challenge descriptions and break configuration. */
-export type MatchPhase = "short_break" | "intermission";
-export type ChallengeId = "goal" | "tempo" | "period" | "duel" | "chronicle";
+export type BreakPhase = "short_break" | "intermission";
+// Predictions are made before the game, not in a break, so break mode never shows them.
+export type MatchPhase = "pre_game" | BreakPhase;
+export const PHASE_LABEL: Record<MatchPhase, string> = { pre_game: "Before the game", short_break: "Short break", intermission: "Intermission" };
+export type ChallengeId = "predict" | "goal" | "tempo" | "rules" | "period" | "duel" | "chronicle";
+// Pages without an isolated demo transport; Admin Mode leaves them out.
+export const WITHOUT_PREVIEW: ChallengeId[] = ["predict", "rules"];
 export const CHALLENGES: {
   id: ChallengeId;
   title: string;
@@ -11,6 +16,16 @@ export const CHALLENGES: {
   duration: string;
   detail: string;
 }[] = [
+  {
+    id: "predict",
+    title: "Prediction of the Day",
+    kicker: "DAILY PREDICTION",
+    summary: "Predict the final score of today's games.",
+    unlock: "pre_game",
+    when: "Before each game",
+    duration: "1–2 games a day",
+    detail: "Predict the final score of every Spengler Cup game, overtime and shootout included. Change it as often as you like until puck drop. 10 points for the exact score, 6 for the right goal difference, 3 for the right winner.",
+  },
   {
     id: "goal",
     title: "Goal or Not?",
@@ -32,14 +47,24 @@ export const CHALLENGES: {
     detail: "A shot is shown without its speed. Set your guess on a slider from 60 to 180 km/h, then see the real speed. The closer you are, the more points you earn.",
   },
   {
+    id: "rules",
+    title: "Rule Flash",
+    kicker: "QUICK CHALLENGE",
+    summary: "One quick question about an ice hockey rule.",
+    unlock: "short_break",
+    when: "Short breaks",
+    duration: "1 question",
+    detail: "A rule question with four answers and no clock. Your first tap locks the answer, then a sentence or two explains the rule. Beginners get the basics; experts get finer points like the Coach's Challenge.",
+  },
+  {
     id: "period",
     title: "Period Quiz",
     kicker: "INTERMISSION QUIZ",
     summary: "How well did you follow the last period?",
     unlock: "intermission",
     when: "Intermissions",
-    duration: "5–10 min concept",
-    detail: "Answer questions about the period that just ended. Beginners get straightforward explanations; experts get more analytical context.",
+    duration: "8–10 questions",
+    detail: "Answer questions about the period that just ended. Your first tap locks the answer, and every question shows the solution with a short explanation. Beginners get goals, shots and penalties; experts also get xG and team strength.",
   },
   {
     id: "duel",

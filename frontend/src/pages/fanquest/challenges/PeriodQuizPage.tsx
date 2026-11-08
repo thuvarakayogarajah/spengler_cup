@@ -5,19 +5,14 @@ import { useNavigate } from "react-router";
 import { TOKEN_KEY, errorText, fetchFan, logout, profileFromStorage, request, startWatching, watchParams, type Fan, type TeamStanding } from "../../../lib/fanApi";
 import { readFanProfile } from "../../../lib/fanProfile";
 import { ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
+import { QuizOptions, QuizReveal, type QuizOption, type QuizResolution } from "./QuizParts";
 import "./PeriodQuiz.css";
 
-type Option = { id: string; label: string };
 type Round = {
   round_id: number;
   level: string;
   period: number;
-  question: { position: number; of: number; kind: string; text: string; options: Option[]; home_team: string; away_team: string };
-};
-type Resolution = {
-  points: number;
-  correct: boolean;
-  solution: { correct: string; answer: string; explanation: string };
+  question: { position: number; of: number; kind: string; text: string; options: QuizOption[]; home_team: string; away_team: string };
 };
 type Summary = {
   period: number;
@@ -44,15 +39,6 @@ function periodName(period: number): string {
   return period > 3 ? "Overtime" : `Period ${period}`;
 }
 
-function optionState(option: Option, choice: string | null, resolution: Resolution | null): string | undefined {
-  if (resolution) {
-    if (option.id === resolution.solution.correct) return "right";
-    if (option.id === choice) return "wrong";
-    return "faded";
-  }
-  return option.id === choice ? "chosen" : undefined;
-}
-
 export default function PeriodQuizPage() {
   const navigate = useNavigate();
   const [personalization] = useState(readFanProfile);
@@ -62,7 +48,7 @@ export default function PeriodQuizPage() {
   const [skip, setSkip] = useState(0);
   const [round, setRound] = useState<Round | null>(null);
   const [choice, setChoice] = useState<string | null>(null);
-  const [resolution, setResolution] = useState<Resolution | null>(null);
+  const [resolution, setResolution] = useState<QuizResolution | null>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
   // A fan coming back mid-quiz picks up at the next open question.
   const [resumed, setResumed] = useState(false);
@@ -142,7 +128,7 @@ export default function PeriodQuizPage() {
     }
   }
 
-  async function answer(option: Option) {
+  async function answer(option: QuizOption) {
     if (choice || !round) return;
     // Locked on the tap itself, before the server has replied.
     setChoice(option.id);
@@ -150,7 +136,7 @@ export default function PeriodQuizPage() {
     setBusy(true);
     setError("");
     try {
-      const result = await request<Resolution>(`/api/v1/rounds/${round.round_id}/answers`, {
+      const result = await request<QuizResolution>(`/api/v1/rounds/${round.round_id}/answers`, {
         method: "POST",
         body: JSON.stringify({ answer: { choice: option.id } }),
       });
@@ -262,26 +248,9 @@ export default function PeriodQuizPage() {
               {resumed && question.position > 1 && <p className="mt-3 text-sm text-paper/70">Picking up where you left off. Your earlier answers are saved.</p>}
 
               <h3 id="pq-question" className="display mt-5 text-2xl sm:text-3xl">{question.text}</h3>
-              <ul className="pq-options" aria-labelledby="pq-question">
-                {question.options.map((option) => <li key={option.id}>
-                  <button
-                    type="button"
-                    className="pq-option"
-                    data-state={optionState(option, choice, resolution)}
-                    aria-pressed={option.id === choice}
-                    disabled={choice != null || busy}
-                    onClick={() => void answer(option)}
-                  >
-                    <span className="pq-option-id" aria-hidden="true">{option.id.toUpperCase()}</span>
-                    <span className="min-w-0 [overflow-wrap:anywhere]">{option.label}</span>
-                  </button>
-                </li>)}
-              </ul>
+              <QuizOptions labelledBy="pq-question" options={question.options} choice={choice} resolution={resolution} disabled={busy} onChoose={(option) => void answer(option)} />
 
-              {resolution && <div className="pq-reveal" data-correct={resolution.correct || undefined} aria-live="polite">
-                <p className="font-extrabold">{resolution.correct ? `Right! +${resolution.points} points` : `Not quite. It was ${resolution.solution.answer}.`}</p>
-                <p className="mt-1 text-paper/80">{resolution.solution.explanation}</p>
-              </div>}
+              {resolution && <QuizReveal resolution={resolution} />}
 
               {guest ? <div className="mt-5 rounded-md border border-white/15 bg-white/5 p-5">
                 <p className="font-bold">{choice ? "Want to know if you were right?" : "Know the answer?"}</p>

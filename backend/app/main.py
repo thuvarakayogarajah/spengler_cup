@@ -30,11 +30,15 @@ from .auth import router as auth_router
 from .database import get_engine
 from .email_verification import router as email_verification_router
 from .google_sso import router as google_router
+from .predictions import admin_router as predictions_admin_router
+from .predictions import router as predictions_router
 
 app = FastAPI(title="Hitsch Fan Quest API", version="0.1.0")
 app.include_router(auth_router, prefix="/api/v1")  # → /api/v1/auth/login usw.
 app.include_router(email_verification_router, prefix="/api/v1")
 app.include_router(google_router, prefix="/api/v1")
+app.include_router(predictions_router, prefix="/api/v1")
+app.include_router(predictions_admin_router, prefix="/api/v1")
 
 # Im Deployment-Image liegt hier der Vite-Build (siehe Dockerfile.web).
 STATIC_DIR = Path(__file__).parent / "static"
@@ -117,7 +121,8 @@ def chronicle_points(placed_right: list[bool]) -> int:
     return points + CHRONICLE_PERFECT_BONUS if all(placed_right) else points
 
 
-# L1: points per right answer in the period quiz; a wrong one earns nothing.
+# L1 and K3: points per right answer in the period quiz and the rule flash; a wrong one
+# earns nothing.
 QUIZ_HIT_POINTS = 10
 
 
@@ -302,7 +307,7 @@ def submit_answer(
                 ]
                 points = chronicle_points(placed_right)
                 correct = all(placed_right)
-            elif round_row["game_code"] == "L1":
+            elif round_row["game_code"] in ("L1", "K3"):
                 correct = _quiz_choice(payload.answer, question) == solution["correct"]
                 points = QUIZ_HIT_POINTS if correct else 0
             elif round_row["game_code"] in ("K1", "L2"):

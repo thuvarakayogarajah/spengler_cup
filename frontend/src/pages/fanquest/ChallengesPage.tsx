@@ -1,4 +1,4 @@
-import { CHALLENGES, type ChallengeId, type MatchPhase } from "../../lib/challengeCatalog";
+import { CHALLENGES, PHASE_LABEL, WITHOUT_PREVIEW, type BreakPhase, type ChallengeId } from "../../lib/challengeCatalog";
 import { CHALLENGE_PREVIEW_ENABLED } from "../../lib/challengePreview";
 import QuestPhoto, { type QuestPhotoKind } from "../../components/QuestPhoto";
 import type { ChallengeNotification } from "../../components/FanQuestHeader";
@@ -15,12 +15,14 @@ const CUP_MASCOT = "/images/mascots/cup_mascot3.png";
 
 
 const GAME_ROUTES: Partial<Record<ChallengeId, string>> = {
+  predict: "/challenges/predictions",
   goal: "/challenges/goal-or-not", tempo: "/challenges/tempo-check",
+  rules: "/challenges/rule-flash",
   duel: "/challenges/fan-duel", chronicle: "/challenges/game-chronicle",
   period: "/challenges/period-quiz",
 };
 const CARD_PHOTOS: Record<ChallengeId, QuestPhotoKind> = {
-  goal: "challenges", tempo: "challenges", period: "leaderboard",
+  predict: "match-center", goal: "challenges", tempo: "challenges", rules: "challenges", period: "leaderboard",
   duel: "your-team", chronicle: "match-center",
 };
 const loginPath = (next: string) => `/register?mode=login&next=${encodeURIComponent(next)}`;
@@ -37,7 +39,7 @@ export default function ChallengesPage() {
   const signedIn = useSignedIn();
   const theme = getFanTheme(profile.team);
   const [mode, setMode] = useState<"all" | "break" | "admin">("all");
-  const [phase, setPhase] = useState<MatchPhase>(() => location.state?.demoPhase === "intermission" ? "intermission" : "short_break");
+  const [phase, setPhase] = useState<BreakPhase>(() => location.state?.demoPhase === "intermission" ? "intermission" : "short_break");
   const [notification, setNotification] = useState<ChallengeNotification | null>(null);
   const activeTab = new URLSearchParams(location.search).get("tab") === "leaderboard" ? "leaderboard" : "challenges";
   const selectedChallenge = CHALLENGES.find((item) => item.id === challengeId);
@@ -50,7 +52,7 @@ export default function ChallengesPage() {
     event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next === "challenges" ? 0 : 1]?.focus();
   }
 
-  function selectPhase(next: MatchPhase) {
+  function selectPhase(next: BreakPhase) {
     setPhase(next);
     setNotification((previous) => ({
       sequence: (previous?.sequence ?? 0) + 1,
@@ -100,12 +102,12 @@ export default function ChallengesPage() {
           </div>}
           {mode === "break" && <p className="challenge-break-caption">Pause the game. Start the quest.</p>}
           <section className="challenge-photo-grid" aria-label="Choose a challenge">
-            {CHALLENGES.filter((item) => mode !== "break" || item.unlock === phase).map((challenge) => {
+            {CHALLENGES.filter((item) => (mode !== "break" || item.unlock === phase) && (mode !== "admin" || !WITHOUT_PREVIEW.includes(item.id))).map((challenge) => {
               const route = mode === "admin" ? `${GAME_ROUTES[challenge.id] ?? "/challenges/period-quiz"}?preview=1` : GAME_ROUTES[challenge.id];
               return <article key={challenge.id} className={`challenge-photo-card ${challenge.unlock === "short_break" ? "challenge-photo-card-wide" : ""}`}>
                 <ChallengePhoto team={profile.team} id={challenge.id} />
                 <div className="challenge-photo-content">
-                  <span className="challenge-kicker">{challenge.unlock === "short_break" ? "Short break" : "Intermission"}</span>
+                  <span className="challenge-kicker">{PHASE_LABEL[challenge.unlock]}</span>
                   <h2 className="display">{challenge.title}</h2>
                   <p>{challenge.summary}</p>
                   {route ? <Link className="challenge-play" to={mode === "admin" || signedIn ? route : loginPath(route)} aria-label={`${mode === "admin" ? "Preview" : signedIn ? "Play" : "Log in to play"} ${challenge.title}`}>{mode === "admin" ? "Preview" : signedIn ? "Play" : "Log in to play"}</Link> : <Link className="challenge-coming-soon" to="/challenges/period">Coming soon <span aria-hidden="true">↗</span></Link>}

@@ -44,7 +44,7 @@ export function PlayingFor({ teamId, team, game }: { teamId: string; team: strin
   const duration = /\b(sec|min)\b/.test(challenge.duration) ? challenge.duration : null;
   return <div className="ck-playing-for fan-glass flex items-center gap-2 rounded-md border border-white/15 bg-[var(--surface)] px-3 py-2">
     <img src={`/images/logos/${teamId}_logo.png`} alt="" className="h-9 w-9 shrink-0 object-contain" />
-    <div className="min-w-0"><p className="text-xs text-paper/75">Playing for</p><p className="text-sm font-bold">{team}</p><p className="ck-break-type">{challenge.unlock === "short_break" ? "Short Break" : "Intermission"}{duration && ` · ${duration}`}</p></div>
+    <div className="min-w-0"><p className="text-xs text-paper/75">Playing for</p><p className="text-sm font-bold">{team}</p><p className="ck-break-type">{challenge.unlock === "pre_game" ? "Before the Game" : challenge.unlock === "short_break" ? "Short Break" : "Intermission"}{duration && ` · ${duration}`}</p></div>
   </div>;
 }
 

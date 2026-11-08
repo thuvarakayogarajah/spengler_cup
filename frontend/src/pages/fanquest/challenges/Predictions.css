@@ -1,0 +1,39 @@
+/* Prediction of the Day: match-day tabs, one card per game with score steppers. */
+
+.pd-days { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.pd-day {
+  flex-shrink: 0; min-height: 40px; padding: 0 14px; border: 1px solid #ffffff26; border-radius: 999px;
+  font: 600 13px var(--font-mono); color: color-mix(in srgb, var(--color-paper) 80%, transparent);
+}
+.pd-day:hover { background: #ffffff14; }
+.pd-day[data-selected] { border-color: var(--accent); background: var(--accent); color: var(--color-ink); }
+
+.pd-game { padding: 16px; }
+.pd-state { padding: 3px 9px; border-radius: 999px; background: #ffffff14; }
+.pd-state[data-state="open"] { background: var(--accent); color: var(--color-ink); }
+
+.pd-matchup { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; margin-top: 12px; font-weight: 800; }
+.pd-matchup > .pd-team:last-child { flex-direction: row-reverse; text-align: right; }
+.pd-team { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pd-logo { width: 32px; height: 32px; flex-shrink: 0; border-radius: 6px; background: #fff; padding: 2px; object-fit: contain; }
+.pd-logo-empty { background: #ffffff1a; }
+.pd-vs { font: 600 12px var(--font-mono); color: color-mix(in srgb, var(--color-paper) 60%, transparent); }
+.pd-result { font: 800 24px var(--font-mono); color: var(--accent); }
+
+.pd-predict { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; }
+.pd-stepper { display: flex; align-items: center; gap: 4px; }
+.pd-stepper button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; background: #ffffff14; font-size: 20px; font-weight: 700; }
+.pd-stepper button:hover:not(:disabled) { background: #ffffff26; }
+.pd-stepper button:disabled { opacity: .35; }
+.pd-stepper output { min-width: 36px; text-align: center; font: 800 26px var(--font-mono); }
+.pd-colon { font: 800 22px var(--font-mono); color: color-mix(in srgb, var(--color-paper) 60%, transparent); }
+.pd-save { margin-left: auto; }
+.pd-note { flex-basis: 100%; text-align: center; font-size: 13px; color: color-mix(in srgb, var(--color-paper) 70%, transparent); }
+
+.pd-points { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #ffffff14; font: 700 12px var(--font-mono); }
+.pd-points[data-hit] { background: var(--accent); color: var(--color-ink); }
+
+/* On a phone the save button takes its own row under the score. */
+@media (max-width: 480px) {
+  .pd-save { flex-basis: 100%; margin-left: 0; }
+}
