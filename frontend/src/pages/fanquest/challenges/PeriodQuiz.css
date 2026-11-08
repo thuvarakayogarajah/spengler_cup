@@ -1,0 +1,39 @@
+/* L1 Period Quiz: progress bar, answer buttons that lock on the first tap, reveal and summary. */
+
+.pq-progress { height: 6px; margin-top: 12px; overflow: hidden; border-radius: 999px; background: #ffffff14; }
+.pq-progress span { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width .35s cubic-bezier(.2, .8, .2, 1); }
+
+.pq-options { display: grid; gap: 10px; margin-top: 18px; }
+@media (min-width: 640px) { .pq-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.pq-option {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 12px 14px;
+  border: 1px solid #ffffff26; border-radius: 8px; background: #ffffff0d;
+  text-align: left; font-weight: 700; color: var(--color-paper);
+  transition: background-color .15s ease, border-color .15s ease, opacity .2s ease, transform .1s ease;
+}
+.pq-option:hover:not(:disabled) { border-color: var(--accent-soft); background: #ffffff1a; }
+.pq-option:active:not(:disabled) { transform: scale(.98); }
+.pq-option:disabled { cursor: default; }
+.pq-option-id {
+  display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 6px;
+  background: #ffffff14; font: 700 13px var(--font-mono); color: var(--accent-soft);
+}
+
+.pq-option[data-state="chosen"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.pq-option[data-state="right"] { border-color: #4ade80; background: #4ade8026; }
+.pq-option[data-state="right"] .pq-option-id { background: #4ade80; color: var(--color-ink); }
+.pq-option[data-state="wrong"] { border-color: #f87171; background: #f8717126; }
+.pq-option[data-state="wrong"] .pq-option-id { background: #f87171; color: var(--color-ink); }
+.pq-option[data-state="faded"] { opacity: .5; }
+
+.pq-reveal { margin-top: 16px; padding: 14px 16px; border-left: 3px solid #f87171; border-radius: 6px; background: #ffffff0d; }
+.pq-reveal[data-correct] { border-left-color: #4ade80; }
+
+.pq-summary { display: grid; gap: 10px; margin-top: 20px; }
+.pq-summary li { display: flex; align-items: baseline; gap: 12px; padding: 12px 14px; border-radius: 8px; background: #ffffff0d; }
+.pq-summary-value { flex-shrink: 0; min-width: 72px; font: 800 26px var(--font-mono); color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pq-progress span, .pq-option { transition: none; }
+}

@@ -63,8 +63,8 @@ const CHALLENGES: {
     icon: "brain",
     unlock: "intermission",
     when: "Intermissions",
-    duration: "5–10 min concept",
-    detail: "Answer questions about the period that just ended. Beginners get straightforward explanations; experts get more analytical context.",
+    duration: "8–10 questions",
+    detail: "Answer questions about the period that just ended. Your first tap locks the answer, and every question shows the solution with a short explanation. Beginners get goals, shots and penalties; experts also get xG and team strength.",
   },
   {
     id: "duel",
@@ -94,6 +94,7 @@ const CHALLENGES: {
 const GAME_ROUTES: Partial<Record<ChallengeId, string>> = {
   goal: "/challenges/goal-or-not",
   tempo: "/challenges/tempo-check",
+  period: "/challenges/period-quiz",
   duel: "/challenges/fan-duel",
   chronicle: "/challenges/game-chronicle",
 };
