@@ -34,7 +34,7 @@ export default function AboutFanQuestPage() {
     <div className="fanquest-body about-page">
       <section className="about-hero" aria-labelledby="about-title">
         <div className="about-hero-copy">
-          <h1 id="about-title" className="display">Hockey is<br /><span className="about-outline">more</span> than<br />a <span className="about-team-accent">score.</span></h1>
+          <h1 id="about-title" className="display quest-page-title">Hockey is<br /><span className="about-outline">more</span> than<br />a <span className="about-team-accent">score.</span></h1>
           <p className="about-subheading">Feel the action. Understand the game.</p>
           <p>Predict real moments. Learn the game. Back your team.</p>
           <Link to="/challenges" className="about-cta">Explore challenges</Link>

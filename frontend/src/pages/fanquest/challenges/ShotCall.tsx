@@ -40,7 +40,7 @@ export function ShotCallButtons({ expert, disabled, onAnswer }: {
   onAnswer: (answer: ShotAnswer, label: string) => void;
 }) {
   if (expert) {
-    return <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+    return <div className="ck-shot-answers mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
       {OUTCOMES.map((outcome) => <CallTile
         key={outcome.value}
         label={outcome.value}
@@ -52,7 +52,7 @@ export function ShotCallButtons({ expert, disabled, onAnswer }: {
       />)}
     </div>;
   }
-  return <div className="mt-6 grid grid-cols-2 gap-3">
+  return <div className="ck-shot-answers mt-6 grid grid-cols-2 gap-3">
     <CallTile label="Goal" hint="it goes in" art="G" goal disabled={disabled} onClick={() => onAnswer({ is_goal: true }, "goal")} />
     <CallTile label="No goal" hint="saved, blocked or missed" art="✕" goal={false} disabled={disabled} onClick={() => onAnswer({ is_goal: false }, "no goal")} />
   </div>;

@@ -36,7 +36,7 @@ export default function HomePage() {
     <div className="fanquest-body quest-home">
       <section className="quest-intro" aria-labelledby="quest-heading">
         <div className="quest-intro-copy">
-          <h1 id="quest-heading" className="display">Your team. <span>Your quest.</span></h1>
+          <h1 id="quest-heading" className="display quest-page-title"><span className="quest-heading-group">Your team.</span>{" "}<span className="quest-heading-group quest-heading-accent">Your quest.</span></h1>
           <p>Welcome back, {profile.nickname}.</p>
         </div>
         <Link to={fanProfileDestination(profile)} className="quest-team" aria-label={profile.team ? `View ${theme.name}` : "Choose your team"}>

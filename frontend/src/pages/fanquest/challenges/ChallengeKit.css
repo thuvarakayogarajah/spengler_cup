@@ -86,3 +86,137 @@
 .fanquest-page .ck-bubble > button { border-radius: 0; min-height: 48px; letter-spacing: .05em; text-transform: uppercase; }
 .fanquest-page section.fan-glass:has(> .ck-intro) { border-radius: 0; background: #1b1c1f; border-color: #ecebe650; }
 @media (max-width: 639px) { .fanquest-page .ck-intro-mascot { width: 120px; height: 150px; justify-self: end; } }
+
+/* The same compact shell is used by every rule view and active game. */
+.fanquest-page .ck-game-page { max-width: none; }
+.ck-game-header { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 18px; }
+.ck-game-header > div:first-child { min-width: 0; }
+.ck-game-header .ck-game-title { margin-top: 8px; font-family: var(--font-display); font-size: var(--quest-title-size); font-weight: 900; font-style: normal; letter-spacing: -.02em; text-transform: uppercase; text-wrap: balance; overflow-wrap: normal; }
+.ck-game-header > div > p { font-size: var(--quest-body-size); }
+.ck-game-meta { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; max-width: 100%; }
+.ck-playing-for { max-width: 100%; border-radius: 0; }
+.ck-playing-for .ck-break-type { margin-top: 4px; font: 600 var(--quest-label-size)/1.5 var(--font-mono); color: var(--accent-soft); }
+.ck-game-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.ck-game-layout > * { min-width: 0; }
+.ck-game-layout > .ck-main { padding: clamp(14px, 1.4vw, 22px); border: 1px solid #ecebe650; border-radius: 0; background: #1b1c1f; }
+.ck-game-layout .ck-sidebar { display: grid; gap: 10px; padding: 0; border: 0; background: transparent; }
+.ck-sidebar .ck-panel { border-radius: 0; padding: 12px; box-shadow: none; }
+.ck-sidebar .ck-panel h3 { font-size: clamp(16px, 1.3vw, 20px); line-height: 1.2; }
+.ck-sidebar .ck-panel h3.display { font-size: var(--quest-section-size); }
+.ck-sidebar .ck-panel p, .ck-sidebar .ck-panel li { font-size: var(--quest-label-size); line-height: 1.6; }
+.ck-sidebar .pk-box, .ck-sidebar img, .ck-sidebar .fd-track, .ck-sidebar .fd-bar { border-radius: 0; }
+.ck-sidebar .ck-tiers { margin-top: 10px; }
+.ck-sidebar .ck-tier { padding: 7px 8px; gap: 8px; }
+.ck-sidebar .ck-tier-points { font-size: var(--quest-label-size); white-space: nowrap; }
+.ck-sidebar .ck-mascot { max-width: 80px; height: 95px; margin-bottom: -12px; }
+.ck-sidebar .truncate { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+.fanquest-page .ck-intro { display: grid; grid-template-columns: minmax(150px, 25%) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+.ck-greeting { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; gap: 22px; padding: 20px 12px 0; border: 1px solid #ecebe650; background: #111214; }
+.ck-greeting .ck-greeting-bubble { position: relative; display: inline-grid; width: fit-content; min-width: 0; max-width: 100%; padding: 10px 12px; border-radius: 12px; font: 700 clamp(14px, 1.1vw, 17px)/1.4 var(--font-sans); color: var(--color-ink); background: var(--color-paper); }
+.ck-greeting-bubble::after { content: ""; position: absolute; right: 24px; bottom: -12px; width: 20px; height: 16px; background: var(--color-paper); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.fanquest-page .ck-intro-mascot { display: block; flex: 0 0 auto; width: 100%; height: 220px; max-height: none; object-fit: contain; object-position: center bottom; padding-top: 6px; transform-origin: 50% 90%; animation: ck-mascot-hello 2.2s ease-in-out 2; }
+.fanquest-page .ck-bubble { align-self: stretch; padding: 16px; animation: none; }
+.fanquest-page .ck-bubble > p:first-child { margin-top: 0; }
+.fanquest-page .ck-bubble p, .fanquest-page .ck-steps li { font-size: var(--quest-body-size); line-height: 1.55; }
+.fanquest-page .ck-steps { gap: 10px; margin-top: 14px; }
+.fanquest-page .ck-steps li { grid-template-columns: 28px minmax(0, 1fr); gap: 10px; }
+.fanquest-page .ck-step-number { width: 28px; height: 28px; font-size: var(--quest-label-size); }
+.fanquest-page .ck-bubble > button { margin-top: 16px; min-height: 44px; font-size: var(--quest-body-size); }
+.fanquest-page .ck-main button { border-radius: 0; }
+@media (min-width: 1000px) {
+  .ck-game-layout { grid-template-columns: minmax(0, 1fr) clamp(230px, 20vw, 280px); }
+  .ck-game-layout[data-stage="playing"] { grid-template-columns: minmax(0, 1fr) clamp(220px, 19vw, 265px); }
+  .ck-game-layout.ck-game-finished { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .ck-game-header { align-items: start; }
+  .ck-game-header .ck-game-title { font-size: var(--quest-title-size); }
+  .ck-playing-for { width: 100%; }
+  .ck-game-meta { width: 100%; }
+  .ck-game-meta .ck-playing-for { flex: 1; }
+  .fanquest-page .ck-intro { grid-template-columns: minmax(0, 1fr); }
+  .ck-greeting { flex-direction: row; justify-content: space-between; gap: 18px; padding: 10px 12px 0; }
+  .ck-greeting .ck-greeting-bubble { max-width: 60%; font-size: 14px; padding: 10px 12px; }
+  .ck-greeting-bubble::after { right: -12px; top: 50%; bottom: auto; width: 16px; height: 18px; clip-path: polygon(0 0, 100% 70%, 0 100%); }
+  .fanquest-page .ck-intro-mascot { width: 100px; height: 110px; }
+  .fanquest-page .ck-bubble { padding: 14px; }
+}
+.ck-sidebar .fd-left, .ck-sidebar .fd-right { position: static; order: 0; }
+.ck-sidebar .ck-panel h3.display { font-size: clamp(20px, 1.8vw, 26px); }
+.ck-game-meta > .fan-glass { border-radius: 0; }
+
+/* The balloon follows its text width; the hidden copy prevents typing layout shifts. */
+.ck-greeting-bubble > span { grid-area: 1 / 1; }
+.ck-greeting-measure { visibility: hidden; }
+.ck-greeting-typed { justify-self: start; }
+.ck-greeting-bubble[data-typing] .ck-greeting-typed::after { content: ""; display: inline-block; width: 1px; height: 1em; margin-left: 2px; vertical-align: -.1em; background: currentColor; animation: ck-caret .6s steps(1) infinite; }
+@keyframes ck-caret { 50% { opacity: 0; } }
+@keyframes ck-mascot-hello { 0%, 100% { transform: rotate(0); } 15%, 45% { transform: rotate(-3deg) translateY(-2px); } 30%, 60% { transform: rotate(2deg); } 75% { transform: rotate(-1deg); } }
+
+/* Keep the full scene, question and answer controls inside a laptop viewport. */
+.ck-game-page { --ck-scene-height: clamp(140px, calc(100svh - 600px), 300px); }
+.ck-game-layout[data-stage="playing"] > .ck-main { padding: 14px; }
+.ck-game-layout[data-stage="playing"] .ck-main h3.display { font-size: clamp(20px, 1.7vw, 26px); line-height: 1.15; }
+.ck-game-layout[data-stage="playing"] .ck-main > .mt-5,
+.ck-game-layout[data-stage="playing"] .ck-main > .mt-6,
+.ck-game-layout[data-stage="playing"] .ck-main > .mt-8 { margin-top: 12px; }
+.ck-game-layout[data-stage="playing"] .ck-main > .border-t { padding-top: 10px; }
+.ck-round-clip .ck-clip-media { aspect-ratio: auto; height: var(--ck-scene-height); }
+.ck-rink-preview { padding: 8px; }
+.ck-rink-preview > svg { height: var(--ck-scene-height); object-fit: contain; }
+.ck-shot-answers { margin-top: 12px; }
+.ck-shot-answers .pk-tile { min-height: 76px; padding: 10px 12px; }
+.ck-shot-answers .pk-tile-label { font-size: 18px; }
+.tc-scene-layout { margin-top: 12px; }
+.tc-scene-layout > .mt-8 { margin-top: 12px; }
+@media (min-width: 700px) {
+  .tc-scene-with-clip { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: center; }
+  .tc-scene-with-clip > .ck-round-clip, .tc-scene-with-clip > .mt-8 { margin-top: 0; }
+}
+.ck-main .tc-readout-value { font-size: clamp(34px, 3vw, 46px); }
+.ck-main .tc-play { padding-top: 0; }
+.ck-main .tc-rink { margin-top: 16px; }
+@media (max-width: 600px) {
+  .ck-game-page { --ck-scene-height: clamp(120px, calc(100svh - 660px), 180px); }
+  .ck-game-header { gap: 8px; margin-bottom: 12px; }
+  .ck-game-header > div > p { margin-top: 4px; }
+  .ck-game-layout[data-stage="playing"] > .ck-main { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fanquest-page .ck-intro-mascot, .ck-greeting-typed::after { animation: none; transform: none; }
+}
+.ck-round-clip { position: relative; }
+.ck-round-clip .ck-clip-replay { position: absolute; top: 8px; right: 8px; min-height: 44px; margin: 0; }
+.ck-game-header { margin-bottom: 12px; }
+.ck-game-header .ck-game-title { margin-top: 4px; }
+.ck-game-header > div:first-child > p { margin-top: 4px; }
+@media (min-width: 1000px) {
+  .ck-game-header > div:first-child > button { min-height: 32px; }
+  .ck-game-layout[data-stage="playing"] .ck-main > .mt-6 { margin-top: 8px; }
+  .ck-game-layout[data-stage="playing"] .gc-strip { margin-top: 8px; }
+}
+.ck-greeting-measure { padding-right: 6px; }
+.ck-main .tc-play { --end: 24px; --puck: 30px; }
+.ck-main .tc-readout-label { margin-top: 4px; font-size: 12px; }
+.ck-main .tc-play:not([data-revealed]) .tc-rink { padding-top: 8px; margin-top: 10px; }
+@media (min-width: 700px) {
+  .ck-game-layout[data-stage="playing"] .gc-slots { gap: 6px; }
+  .ck-game-layout[data-stage="playing"] .gc-timeline { grid-template-columns: 16px minmax(0, 1fr); gap: 8px; }
+  .ck-game-layout[data-stage="playing"] .gc-slot { grid-template-columns: 34px minmax(0, 1fr); gap: 8px; }
+  .ck-game-layout[data-stage="playing"] .gc-slots .pk-card { flex-wrap: nowrap; min-height: 52px; padding: 2px 8px; gap: 6px; }
+  .ck-game-layout[data-stage="playing"] .gc-slots .pk-card-id { width: 28px; }
+  .ck-game-layout[data-stage="playing"] .gc-slots .pk-card-number { font-size: 22px; }
+  .ck-game-layout[data-stage="playing"] .gc-slots .pk-card-short { letter-spacing: .04em; }
+  .ck-game-layout[data-stage="playing"] .gc-slots .pk-card-logo { width: 28px; height: 28px; }
+  .ck-game-layout[data-stage="playing"] .gc-slots .pk-card-name { flex: 1; }
+  .ck-game-layout[data-stage="playing"] .gc-slots .pk-card-name strong { font-size: 14px; }
+  .ck-game-layout[data-stage="playing"] .gc-slots .pk-card-name span { font-size: 11px; }
+  .ck-game-layout[data-stage="playing"] .gc-slots .pk-card-stats { flex: 0 1 auto; }
+  .ck-game-layout[data-stage="playing"] .gc-slots .pk-card-stats > span { min-width: 44px; padding: 4px; }
+  .ck-game-layout[data-stage="playing"] .gc-slots .pk-card-label { font-size: 9px; }
+  .ck-game-layout[data-stage="playing"] .gc-slots .pk-card-value { font-size: 13px; }
+  .ck-game-layout[data-stage="playing"] .gc-controls button { width: 44px; height: 44px; min-height: 44px; }
+}
+@media (max-width: 600px) {
+  .ck-game-page { --ck-scene-height: clamp(110px, calc(100svh - 700px), 140px); }
+}

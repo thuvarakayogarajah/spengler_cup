@@ -1,8 +1,9 @@
 /* Shared dark shell, with fan and team standings shown together. */
 .fanquest-page .lb-page { max-width: none; }
-.lb-title { padding-block: 32px; font-size: clamp(36px, 5.5vw, 88px); line-height: 1.05; }
+.lb-title { padding-block: 32px; font-size: var(--quest-title-size); line-height: 1.05; }
 .lb-title span { color: var(--color-volt); }
 .lb-rankings-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 48px); padding-top: 24px; border-top: 1px solid #ecebe680; }
+.challenges-hub .lb-rankings-grid { border-top: 0; }
 .lb-fan-ranking, .lb-team-ranking { min-width: 0; }
 .lb-team-ranking { border-left: 1px solid #ecebe680; padding-left: clamp(24px, 2.4vw, 40px); }
 .lb-ranking-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }

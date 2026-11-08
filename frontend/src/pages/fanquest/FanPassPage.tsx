@@ -46,7 +46,7 @@ export default function FanPassPage() {
   return (
     <FanQuestLayout profile={profile} pageId="fan-pass">
       <div className="fanquest-body profile-page">
-        <header className="profile-heading"><h1 className="display">{activeTab === "knowledge" ? <>Your game. <span>Your level.</span></> : <>Make it <span>your quest.</span></>}</h1></header>
+        <header className="profile-heading"><h1 className="display quest-page-title">{activeTab === "knowledge" ? <><span className="quest-heading-group">Your game.</span>{" "}<span className="quest-heading-group profile-heading-accent">Your level.</span></> : <><span className="quest-heading-group">Make it</span>{" "}<span className="quest-heading-group profile-heading-accent">your quest.</span></>}</h1></header>
         <div className="profile-toolbar">
           <div className="profile-tabs" role="tablist" aria-label="Profile sections">
             {(["team", "knowledge"] as const).map((tab) => <button type="button" key={tab} role="tab" id={`profile-${tab}-tab`} aria-controls={`profile-${tab}-panel`} aria-selected={activeTab === tab} tabIndex={activeTab === tab ? 0 : -1} onClick={() => selectTab(tab)} onKeyDown={handleTabKeys}>{tab === "team" ? "Profile & Team" : "Knowledge Level"}</button>)}

@@ -69,7 +69,7 @@ export default function PlayerCardsPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="tag text-[var(--accent-soft)]">{isDemo ? "PLAYER CARDS · PREVIEW" : "PLAYER CARDS · 2025 REPLAY"}</p>
-              <h1 className="display players-heading">Know the faces <span>on the ice.</span></h1>
+              <h1 className="display players-heading quest-page-title">Know the faces <span>on the ice.</span></h1>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-paper/75">
                 {isDemo
                   ? "A preview of the card design with fictional players. Real cards appear once match data is loaded."

@@ -1,12 +1,11 @@
 import type { PreviewTransport } from "../../../lib/challengePreview";
 import FanQuestLayout from "../../../components/FanQuestLayout";
-import { FillText } from "../../../components/Motion";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { readFanProfile } from "../../../lib/fanProfile";
 import { TOKEN_KEY, errorText, fetchFan as apiFetchFan, guestToken, logout as apiLogout, profileFromStorage, request as apiRequest, startWatching, watchParams, type Fan, type TeamStanding } from "../../../lib/fanApi";
 import RoundClip from "./RoundClip";
-import { ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
+import { ChallengeTitle, ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
 import { RevealLine, ShotCallButtons } from "./ShotCall";
 import { RATINGS, REACTION_POSE, tiersFor, type ShotAnswer, type ShotResolution as Resolution } from "./shotScoring";
 
@@ -175,18 +174,18 @@ export default function ConnectedGoalOrNotPage({ preview }: { preview?: PreviewT
 
   return (
     <FanQuestLayout preview={Boolean(preview)} profile={personalization} pageId="challenges" pageTitle="Goal or Not?">
-      <div className="fanquest-body stagger mx-auto max-w-[1180px]">
-        <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
+      <div className="fanquest-body ck-game-page stagger mx-auto max-w-[1180px]">
+        <div className="ck-game-header">
           <div className="min-w-0">
             <button type="button" onClick={() => navigate("/challenges")} className="text-sm font-semibold text-paper/75 hover:text-paper">← All challenges</button>
-            <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-5xl"><span>Goal</span>{" "}<FillText outline>or Not?</FillText></h2>
+            <ChallengeTitle game="goal" />
             <p className="mt-2 text-base text-paper/75">Watch the attack. Call it before the puck flies.</p>
           </div>
-          <PlayingFor teamId={teamId} team={team} />
+          <PlayingFor teamId={teamId} team={team} game="goal" />
         </div>
 
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(290px,.8fr)]">
-          <section className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
+        <div className="ck-game-layout" data-stage={introOpen ? "rules" : "playing"}>
+          <section className="ck-main fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
             {introOpen ? <ChallengeIntro
               teamId={teamId}
               pose={2}
@@ -223,7 +222,7 @@ export default function ConnectedGoalOrNotPage({ preview }: { preview?: PreviewT
               {round.question.has_clip ? (resolution
                 ? <RoundClip key={`reveal-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/reveal`} token={token} label="Reveal of the scene" withSound />
                 : <RoundClip key={`clip-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/clip?${watchParams()}`} token={token} label="Game scene up to just before the shot" withSound={false} onEnded={() => setWatched(true)} />
-              ) : <div className="mt-5 overflow-hidden rounded-md border border-white/20 bg-paper p-3 sm:p-5">
+              ) : <div className="ck-rink-preview mt-5 overflow-hidden rounded-md border border-white/20 bg-paper p-3 sm:p-5">
                 <svg viewBox="0 0 600 255" role="img" aria-label="Rink with shot and goalie" className="h-auto w-full">
                   <rect x="13" y="13" width="574" height="229" rx="52" fill="#F6FCFE" stroke="#739FB7" strokeWidth="4" />
                   <path d="M300 15v225M153 20v215M447 20v215" stroke="#9ABBC8" strokeWidth="4" />
@@ -267,7 +266,7 @@ export default function ConnectedGoalOrNotPage({ preview }: { preview?: PreviewT
             </div>}
           </section>
 
-          <div className="grid gap-5 lg:sticky lg:top-6">
+          <div className="ck-sidebar">
             <ScoringPanel
               tiers={tiersFor(level)}
               intro="Make the right call and score for your team. Every answer counts."

@@ -2,7 +2,7 @@
 .fanquest-page[data-fan-page="match-center"] .fanquest-content { max-width: 1800px; }
 .fanquest-page .replay-content { width: 100%; max-width: none; --replay-border: #ecebe660; }
 .replay-heading { padding-block: 28px 16px; }
-.replay-heading h1 { font-size: clamp(36px, 5.2vw, 86px); line-height: 1.05; letter-spacing: -.04em; }
+.replay-heading h1 { font-size: var(--quest-title-size); line-height: 1.05; letter-spacing: -.04em; }
 .replay-heading h1 span { color: var(--accent-dark); }
 .replay-heading p { margin-top: 10px; font: 11px/1.6 var(--font-mono); text-transform: uppercase; letter-spacing: .16em; }
 .match-center-stream-notice { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; padding: 14px 18px; margin-bottom: 22px; border: 1px solid var(--replay-border); border-left: 3px solid var(--color-volt); background: #ffffff04; }
@@ -105,7 +105,7 @@ main.fanquest-page .match-center-extras.fan-glass { display: flex; align-items: 
   .replay-score-team h2 { font-size: 20px; }
 }
 @media (max-width: 600px) {
-  .replay-heading h1 { font-size: clamp(34px, 9vw, 54px); }
+  .replay-heading h1 { font-size: var(--quest-title-size); }
   .replay-heading p { font-size: 9px; }
   .match-center-stream-notice { padding: 12px; gap: 10px; }
   .match-center-stream-notice h2 { font-size: 12px; }

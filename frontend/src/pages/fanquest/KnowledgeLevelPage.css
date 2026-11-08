@@ -1,5 +1,5 @@
 .fanquest-page .knowledge-page { max-width: none; }
-.knowledge-title { padding-block: 30px 16px; font-size: clamp(36px, 5vw, 82px); line-height: 1.05; }
+.knowledge-title { padding-block: 30px 16px; font-size: var(--quest-title-size); line-height: 1.05; }
 .knowledge-title span { color: var(--color-volt); }
 .knowledge-intro { margin-bottom: 20px; font: clamp(12px, 1.3vw, 20px)/1.6 var(--font-mono); }
 .knowledge-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -66,3 +66,13 @@
 .knowledge-preview-switch button[aria-pressed="true"] { background: var(--accent); color: #111214; border-color: var(--accent); }
 .knowledge-comparison p { padding: 12px 0; text-transform: none; font-size: 13px; line-height: 1.8; }
 .knowledge-comparison .knowledge-example-note, .knowledge-comparison .knowledge-example-intro { color: #ecebe699; font-size: 11px; }
+
+.knowledge-personal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.knowledge-results, .knowledge-moments { min-width: 0; }
+.knowledge-personal h2 { font-size: var(--quest-section-size); }
+.knowledge-personal p, .knowledge-card-copy .knowledge-level-detail, .knowledge-comparison p { font-size: var(--quest-body-size); }
+.knowledge-comparison { border: 1px solid #ecebe680; border-radius: 0; }
+.knowledge-comparison > :not(h2) { margin-inline: 16px; }
+.knowledge-comparison h2 { padding-inline: 16px; font-size: var(--quest-section-size); }
+.knowledge-comparison p + p { border-left: 0; }
+@media (max-width: 800px) { .knowledge-personal { grid-template-columns: minmax(0, 1fr); } }

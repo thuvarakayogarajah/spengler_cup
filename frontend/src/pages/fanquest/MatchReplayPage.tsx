@@ -192,7 +192,7 @@ export default function MatchReplayPage() {
       <div className="fanquest-body replay-content" style={teamStyles}>
         <header className="replay-heading">
           <div>
-            <h1 className="display">Back on the <span>ice.</span></h1>
+            <h1 className="display quest-page-title">Back on the <span>ice.</span></h1>
             <p>2025 historical replay · Not live</p>
           </div>
         </header>

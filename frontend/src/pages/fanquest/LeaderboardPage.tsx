@@ -43,7 +43,7 @@ export default function LeaderboardPage({ embedded = false }: { embedded?: boole
 
   return <FanQuestLayout profile={profile} pageId="leaderboard" embedded={embedded}>
     <div className="fanquest-body lb-page">
-      {!embedded && <h1 className="display lb-title">Every fan <span>counts.</span></h1>}
+      {!embedded && <h1 className="display lb-title quest-page-title">Every fan <span>counts.</span></h1>}
       <div className="lb-rankings-grid">
         <section className="lb-fan-ranking" aria-labelledby="lb-fan-heading">
           <div className="lb-ranking-heading">

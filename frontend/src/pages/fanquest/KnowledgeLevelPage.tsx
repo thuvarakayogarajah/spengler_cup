@@ -37,7 +37,7 @@ export default function KnowledgeLevelPage({ embedded = false, profile: supplied
 
   return <FanQuestLayout profile={profile} pageId="knowledge-level" embedded={embedded}>
     <div className="fanquest-body knowledge-page">
-      {!embedded && <h1 className="display knowledge-title">Your game. <span>Your level.</span></h1>}
+      {!embedded && <h1 className="display knowledge-title quest-page-title">Your game. <span>Your level.</span></h1>}
       <p className="tag knowledge-current-mode">{profile.level === "beginner" ? "Beginner Mode" : "Expert Mode"}</p>
       <PersonalProgress />
       <p className="knowledge-intro">Same hockey moments. Choose how deep you go.</p>

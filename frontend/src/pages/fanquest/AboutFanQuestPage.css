@@ -1,14 +1,15 @@
 .fanquest-page .about-page { max-width: none; --about-accent: var(--accent-dark); }
-.about-hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(24px, 3vw, 50px); align-items: center; padding-block: 28px; }
+.about-hero { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(16px, 1.6vw, 24px); align-items: center; padding-block: 20px 0; }
 .about-hero-copy { min-width: 0; }
-.about-hero h1 { font-size: clamp(36px, 4.9vw, 84px); line-height: .98; letter-spacing: -.04em; }
+.about-hero h1 { font-size: var(--quest-title-size); line-height: .98; letter-spacing: -.04em; }
 .about-team-accent { color: var(--about-accent); }
 .about-outline { color: var(--color-paper); }
 @supports (-webkit-text-stroke: 1px white) { .about-outline { color: transparent; -webkit-text-stroke: 1px var(--color-paper); } }
 .about-hero-copy > p { margin-block: 18px 24px; font-size: clamp(14px, 1.4vw, 21px); line-height: 1.6; }
 .about-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 14px 26px; background: var(--color-volt); color: var(--color-ink); text-transform: uppercase; text-decoration: none; font-size: clamp(13px, 1.4vw, 20px); font-weight: 800; letter-spacing: .04em; }
-.about-hero-photo { width: 100%; max-width: 420px; aspect-ratio: 3 / 4; justify-self: end; min-width: 0; overflow: hidden; background: #26282c; }
-.about-hero-photo img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; filter: saturate(.7); }
+.about-hero-photo { width: 100%; aspect-ratio: 16 / 9; min-width: 0; overflow: hidden; background: #26282c; }
+.about-hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; filter: saturate(.7); }
+.about-hero-photo img[src*="/quest/usc/"] { object-position: center 14%; }
 .about-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-block: 24px; border-block: 1px solid #ecebe680; }
 .about-step { display: flex; align-items: start; gap: 16px; padding-inline: 24px; min-width: 0; text-decoration: none; }
 .about-step:first-child { padding-left: 0; }
@@ -42,10 +43,9 @@
   .about-step:nth-child(3) { border-left: 0; padding-left: 0; }
 }
 @media (max-width: 600px) {
-  .about-hero { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 24px; }
-  .about-hero h1 { font-size: clamp(42px, 11vw, 65px); }
+  .about-hero { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 20px 0; }
+  .about-hero h1 { font-size: var(--quest-title-size); }
   .about-hero-copy > p { margin-block: 16px 20px; }
-  .about-hero-photo { max-width: 360px; justify-self: center; }
   .about-hero-photo img { height: 100%; }
   .about-step { gap: 10px; padding-inline: 12px; flex-direction: column; }
   .about-step svg { flex-basis: auto; width: 36px; height: 36px; }
@@ -75,3 +75,10 @@
 .about-closing .about-cta { flex-shrink: 0; }
 .about-closing-mascot { max-height: 170px; width: 160px; margin-left: auto; }
 @media (max-width: 650px) { .about-section-grid, .about-scoring-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+
+.about-hero-copy > p:not(.about-subheading) { font: 400 clamp(12px, 1vw, 14px)/1.6 var(--font-mono); color: var(--accent-soft); margin-block: 10px 22px; }
+.about-hero-copy .about-subheading { font: 700 clamp(10px, 2.85vw, 14px)/1.5 var(--font-mono); letter-spacing: -.035em; margin-block: 14px 4px; }
+.about-section > h2, .about-closing h2 { font-size: var(--quest-section-size); }
+.about-section > p:not(.tag), .about-section-grid p, .about-closing p:not(.tag), .about-faq-answer p { font-size: var(--quest-body-size); }
+.about-hero-copy { container-type: inline-size; }
+.about-hero-copy .about-subheading { font-size: clamp(11px, 3cqw, 14px); }
