@@ -21,11 +21,18 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.web
+      args:
+        VITE_CHALLENGE_PREVIEW: ${VITE_CHALLENGE_PREVIEW:-true}
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       PORT: "8000"
       # Local runs are plain http; Safari drops Secure cookies there, so login would not stick.
       COOKIE_SECURE: "false"
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:

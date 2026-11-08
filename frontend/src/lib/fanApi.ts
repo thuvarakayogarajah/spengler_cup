@@ -169,3 +169,22 @@ export async function logout(): Promise<void> {
   localStorage.removeItem(REGISTERED_KEY);
   await request("/api/v1/auth/logout", { method: "POST" }).catch(() => undefined);
 }
+
+/** Save account identity first, then mirror it for the shared page personalization. */
+export async function updateFanProfile(nickname: string, team: string): Promise<Fan> {
+  const fan = await request<Fan>("/api/v1/auth/me", {
+    method: "PATCH", body: JSON.stringify({ nickname, team }),
+  });
+  rememberProfile(fan);
+  return fan;
+}
+
+
+/** Change only the explanation level; team and nickname remain server-owned. */
+export async function updateKnowledgeLevel(level: Fan["level"]): Promise<Fan> {
+  const fan = await request<Fan>("/api/v1/auth/me/level", {
+    method: "PATCH", body: JSON.stringify({ level }),
+  });
+  rememberProfile(fan);
+  return fan;
+}

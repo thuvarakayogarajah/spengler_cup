@@ -1,11 +1,11 @@
+import type { PreviewTransport } from "../../../lib/challengePreview";
 import FanQuestLayout from "../../../components/FanQuestLayout";
-import { FillText } from "../../../components/Motion";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { TOKEN_KEY, errorText, fetchFan, logout, profileFromStorage, request, startWatching, watchParams, type Fan, type TeamStanding } from "../../../lib/fanApi";
+import { TOKEN_KEY, errorText, fetchFan as apiFetchFan, logout as apiLogout, profileFromStorage, request as apiRequest, startWatching, watchParams, type Fan, type TeamStanding } from "../../../lib/fanApi";
 import { readFanProfile } from "../../../lib/fanProfile";
 import { prefersReducedMotion } from "../../../lib/motion";
-import { ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
+import { ChallengeTitle, ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
 import { CountUp, GameTimeline, RevealTimeline, SortableTimeline, type Card, type Moment } from "./ChronicleParts";
 import "./GameChronicle.css";
 
@@ -42,7 +42,10 @@ function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export default function GameChroniclePage() {
+export default function GameChroniclePage({ preview }: { preview?: PreviewTransport } = {}) {
+  const request = preview?.request ?? apiRequest;
+  const fetchFan = preview?.fetchFan ?? apiFetchFan;
+  const logout = preview?.logout ?? apiLogout;
   const navigate = useNavigate();
   const [personalization] = useState(readFanProfile);
   const [profile] = useState(profileFromStorage);
@@ -80,7 +83,7 @@ export default function GameChroniclePage() {
     } catch {
       // The challenge still works if the public leaderboard is temporarily unavailable.
     }
-  }, []);
+  }, [request]);
 
   const loadRound = useCallback(async (offset: number) => {
     setBusy(true);
@@ -101,7 +104,7 @@ export default function GameChroniclePage() {
     } finally {
       setBusy(false);
     }
-  }, []);
+  }, [request]);
 
   useEffect(() => {
     void loadStandings();
@@ -110,12 +113,12 @@ export default function GameChroniclePage() {
       if (!current) localStorage.removeItem(TOKEN_KEY);
       setFan(current);
     });
-  }, [loadStandings]);
+  }, [loadStandings, fetchFan]);
 
   useEffect(() => {
     if (!fan) return;
     void loadRound(player ? 0 : skip);
-  }, [fan, skip, loadRound]);
+  }, [fan, player, skip, loadRound]);
 
   // Reveal one card after the other; with reduced motion everything at once.
   const total = resolution?.solution.events.length ?? 0;
@@ -187,18 +190,18 @@ export default function GameChroniclePage() {
   const periods = upTo > 3 ? "Periods 1–3 + OT" : upTo > 1 ? `Periods 1–${upTo}` : "Period 1";
 
   return (
-    <FanQuestLayout profile={personalization} pageId="challenges" pageTitle="Game Chronicle">
-      <div className="fanquest-body stagger mx-auto max-w-[1180px]">
-        <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
+    <FanQuestLayout preview={Boolean(preview)} profile={personalization} pageId="challenges" pageTitle="Game Chronicle">
+      <div className="fanquest-body ck-game-page stagger mx-auto max-w-[1180px]">
+        <div className="ck-game-header">
           <div className="min-w-0">
             <button type="button" onClick={() => navigate("/challenges")} className="text-sm font-semibold text-paper/75 hover:text-paper">← All challenges</button>
-            <h2 className="fanquest-page-title gc-title display mt-2 text-3xl sm:text-5xl"><span>Game</span>{" "}<FillText outline>Chronicle.</FillText></h2>
+            <ChallengeTitle game="chronicle" />
             <p className="mt-2 text-base text-paper/75">Put the goals and penalties back in the order they happened.</p>
           </div>
-          <PlayingFor teamId={teamId} team={team} />
+          <PlayingFor teamId={teamId} team={team} game="chronicle" />
         </div>
 
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(290px,.8fr)]">
+        <div className="ck-game-layout" data-stage={introOpen ? "rules" : "playing"}>
           <section className="fan-glass min-w-0 rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
             {introOpen ? <ChallengeIntro
               teamId={teamId}
@@ -240,6 +243,13 @@ export default function GameChroniclePage() {
                 {cards.some((card) => card.score) && <li>Score {round.question.home_team} : {round.question.away_team}, after each event</li>}
               </ul>
 
+              {resolution && <div className="mt-6 flex flex-wrap items-center justify-between gap-4" aria-live="polite">
+                  {revealDone && <>
+                    <p className="gc-total"><span className="gc-total-points">+<CountUp value={resolution.points} /></span> points · {resolution.correct ? "every card in the right place" : `${hits} of ${cards.length} in the right place`}</p>
+                    <button type="button" disabled={busy} onClick={() => void loadRound(0)} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">Next chronicle</button>
+                  </>}
+                </div>}
+
               <div className="mt-6">
                 {resolution ? <RevealTimeline cards={cards} moments={resolution.solution.events} fanOrder={order} step={step} />
                   : <SortableTimeline cards={cards} order={order} onChange={setOrder} disabled={busy} locked={locking} upToPeriod={upTo} />}
@@ -262,12 +272,7 @@ export default function GameChroniclePage() {
               </div>
               : !resolution
                 ? <button type="button" disabled={busy} onClick={() => void submitOrder()} className="gc-submit mt-5 min-h-12 w-full rounded-md bg-[var(--accent)] text-base font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-50" data-locking={locking || undefined}>{locking ? "Locking in …" : busy ? "Sending …" : "Lock in my order"}</button>
-                : <div className="mt-6 flex flex-wrap items-center justify-between gap-4" aria-live="polite">
-                  {revealDone && <>
-                    <p className="gc-total"><span className="gc-total-points">+<CountUp value={resolution.points} /></span> points · {resolution.correct ? "every card in the right place" : `${hits} of ${cards.length} in the right place`}</p>
-                    <button type="button" disabled={busy} onClick={() => void loadRound(0)} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">Next chronicle</button>
-                  </>}
-                </div>}
+                : null}
             </> : <div className="py-10">
               <h3 className="display text-2xl">All caught up</h3>
               <p className="mt-3 max-w-md text-paper/75">{error || "You have sorted every chronicle for now."}</p>
@@ -280,7 +285,7 @@ export default function GameChroniclePage() {
             </div>}
           </section>
 
-          <div className="grid gap-5 lg:sticky lg:top-6">
+          <div className="ck-sidebar">
             <ScoringPanel
               tiers={TIERS}
               intro="Every card in its place scores. A perfect order earns a bonus."

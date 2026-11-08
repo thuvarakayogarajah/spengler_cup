@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { TeamStanding } from "../../../lib/fanApi";
+import { CHALLENGES, type ChallengeId } from "../../../lib/challengeCatalog";
 import { isTeamId, TEAM_THEMES } from "../../../lib/fanProfile";
 import "../../../components/InfoQuest.css";
 import "./ChallengeKit.css";
@@ -33,14 +34,46 @@ export function HowToPlayButton({ game, onClick }: { game: string; onClick: () =
   </span>;
 }
 
-export function PlayingFor({ teamId, team }: { teamId: string; team: string }) {
-  return <div className="fan-glass flex items-center gap-2 rounded-md border border-white/15 bg-[var(--surface)] px-3 py-2">
+/** Identical title typography on the rules and playing views of every challenge. */
+export function ChallengeTitle({ game }: { game: ChallengeId }) {
+  return <h1 className="ck-game-title display quest-page-title">{CHALLENGES.find((item) => item.id === game)!.title}</h1>;
+}
+
+export function PlayingFor({ teamId, team, game }: { teamId: string; team: string; game: ChallengeId }) {
+  const challenge = CHALLENGES.find((item) => item.id === game)!;
+  const duration = /\b(sec|min)\b/.test(challenge.duration) ? challenge.duration : null;
+  return <div className="ck-playing-for fan-glass flex items-center gap-2 rounded-md border border-white/15 bg-[var(--surface)] px-3 py-2">
     <img src={`/images/logos/${teamId}_logo.png`} alt="" className="h-9 w-9 shrink-0 object-contain" />
-    <div className="min-w-0"><p className="text-xs text-paper/75">Playing for</p><p className="text-sm font-bold">{team}</p></div>
+    <div className="min-w-0"><p className="text-xs text-paper/75">Playing for</p><p className="text-sm font-bold">{team}</p><p className="ck-break-type">{challenge.unlock === "short_break" ? "Short Break" : "Intermission"}{duration && ` · ${duration}`}</p></div>
   </div>;
 }
 
 export type IntroStep = { title: string; text: string };
+
+const GREETING = "Hoi! I'm Hitsch.";
+
+function GreetingBubble() {
+  const [length, setLength] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? GREETING.length : 0);
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (preference.matches) return;
+    let position = 0;
+    const timer = window.setInterval(() => {
+      position += 1;
+      setLength(Math.min(position, GREETING.length));
+      if (position >= GREETING.length) window.clearInterval(timer);
+    }, 65);
+    const finish = () => {
+      if (preference.matches) { window.clearInterval(timer); setLength(GREETING.length); }
+    };
+    preference.addEventListener("change", finish);
+    return () => { window.clearInterval(timer); preference.removeEventListener("change", finish); };
+  }, []);
+  return <h3 className="ck-greeting-bubble" aria-label={GREETING} data-typing={length < GREETING.length || undefined}>
+    <span className="ck-greeting-measure" aria-hidden="true">{GREETING}</span>
+    <span className="ck-greeting-typed" aria-hidden="true">{GREETING.slice(0, length)}</span>
+  </h3>;
+}
 
 /** Hitsch introduces a challenge before the first round. */
 export function ChallengeIntro({ teamId, pose, poseAlt, lead, steps, note, onStart }: {
@@ -54,9 +87,11 @@ export function ChallengeIntro({ teamId, pose, poseAlt, lead, steps, note, onSta
 }) {
   return (
     <div className="ck-intro">
-      <Mascot teamId={teamId} pose={pose} alt={poseAlt} className="ck-intro-mascot" />
+      <div className="ck-greeting">
+        <GreetingBubble />
+        <Mascot teamId={teamId} pose={pose} alt={poseAlt} className="ck-intro-mascot" />
+      </div>
       <div className="ck-bubble">
-        <h3 className="display text-2xl sm:text-3xl">Hoi! I'm Hitsch.</h3>
         <p className="mt-3 text-base leading-relaxed text-paper/85">{lead}</p>
         <ol className="ck-steps">
           {steps.map((step, index) => <li key={step.title}>

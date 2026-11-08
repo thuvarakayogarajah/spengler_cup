@@ -1,0 +1,91 @@
+/* Shared Quest shell: fixed top bar, desktop tabs, mobile bottom tabs. */
+main.fanquest-page, main.fanquest-page[data-team-theme] { display: block; background: var(--color-ink); background-image: none; }
+.fanquest-page .fanquest-content { max-width: 1800px; padding: 0 clamp(16px, 2.1vw, 40px) 24px; }
+.quest-header-space { height: calc(146px + env(safe-area-inset-top)); }
+.quest-header-space .fanquest-header.event-page-header { position: fixed; inset: 0 0 auto; z-index: 60; width: 100%; margin: 0; padding: env(safe-area-inset-top) clamp(16px, 2.1vw, 40px) 0; background: #111214f5; backdrop-filter: blur(18px); color: var(--color-paper); }
+.quest-header-space .event-brand-header { height: 86px; padding-block: 12px; border-color: #ecebe680; gap: 24px; }
+.quest-header-space .event-brand-lockup { flex-direction: column; align-items: start; gap: 4px; flex-shrink: 0; }
+.quest-header-space .event-brand-mountain { width: 70px; height: 24px; }
+.quest-header-space .event-brand-wordmark { font-size: clamp(15px, 1.5vw, 25px); font-weight: 900; letter-spacing: -.025em; }
+.quest-header-space .event-brand-cup { width: 100px; height: 60px; padding-left: 20px; border-left: 1px solid #ecebe680; }
+.quest-header-space .event-header-second-row { height: 60px; padding-block: 6px; border-color: #ecebe680; flex-wrap: nowrap; gap: 12px; }
+.quest-header-space .event-header-details { color: var(--color-paper); font-size: clamp(9px, .95vw, 15px); letter-spacing: .12em; }
+.quest-header-space .event-header-details > a, .quest-header-space .event-header-divider { display: none; }
+.quest-header-space .event-countdown { margin-right: 20px; gap: 16px; }
+.quest-header-space .event-countdown-intro { display: inline; color: var(--color-paper); }
+.quest-header-space .event-countdown-number { color: var(--color-volt); font-weight: 800; font-size: 22px; }
+.quest-header-space .event-countdown-label { font-size: 13px; }
+.quest-header-space .event-countdown-unit:last-child { display: none; }
+.quest-header-space .fanquest-profile-button { display: none; }
+.quest-header-space .fanquest-notifications, .quest-header-space .back-to-start { border: 1px solid #ecebe680; border-radius: 50%; background: transparent; width: 44px; min-width: 44px; min-height: 44px; height: 44px; padding: 0; }
+.quest-header-space .back-to-start-label { display: none; }
+.quest-header-space .fanquest-desktop-nav { display: flex; align-items: stretch; justify-content: space-evenly; align-self: stretch; flex: 1; gap: 8px; }
+.quest-header-space .fanquest-desktop-nav button { position: relative; display: flex; padding: 8px 6px; min-height: 44px; border: 0; border-radius: 0; background: transparent; color: var(--color-paper); font: 600 clamp(11px, 1.2vw, 18px) var(--font-sans); letter-spacing: .09em; text-transform: uppercase; box-shadow: none; white-space: nowrap; }
+.quest-header-space .fanquest-desktop-nav button svg { display: none; }
+.quest-header-space .fanquest-desktop-nav button[aria-current="page"] { background: transparent; color: var(--color-paper); box-shadow: none; }
+.quest-header-space .fanquest-desktop-nav button[aria-current="page"]::after { position: absolute; content: ""; bottom: 8px; inset-inline: 2px; height: 4px; background: var(--color-volt); }
+.quest-header-space .fanquest-desktop-nav button:hover { background: transparent; color: var(--color-volt); }
+.quest-header-space .fanquest-mobile-nav { display: none; }
+.quest-header-space :is(a, button):focus-visible { outline: 2px solid var(--color-volt); outline-offset: 3px; }
+@media (max-width: 1023px) {
+  .quest-header-space { height: calc(128px + env(safe-area-inset-top)); }
+  .quest-header-space .event-brand-header { height: 70px; }
+  .quest-header-space .event-brand-wordmark { font-size: 19px; }
+  .quest-header-space .event-brand-cup { width: 80px; height: 48px; }
+  .quest-header-space .event-header-second-row { height: 58px; }
+  .quest-header-space .fanquest-desktop-nav { display: none; }
+  .quest-header-space .fanquest-mobile-nav { display: grid; position: fixed; z-index: 60; background: #111214fa; backdrop-filter: blur(18px); border-color: #ecebe640; gap: 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
+  .quest-header-space .fanquest-mobile-nav button { display: flex; flex-direction: column; gap: 5px; padding: 8px 2px; min-height: 54px; border: 0; border-radius: 0; color: #ecebe6a0; background: transparent; box-shadow: none; }
+  .quest-header-space .fanquest-mobile-nav button[aria-current="page"] { color: var(--color-volt); background: var(--accent-tint); box-shadow: inset 0 2px var(--color-volt); }
+  .quest-header-space .fanquest-mobile-nav .fanquest-nav-label { position: static; width: auto; height: auto; margin: 0; clip: auto; overflow: visible; font: 600 9px var(--font-sans); letter-spacing: 0; white-space: nowrap; }
+  .fanquest-page .fanquest-content { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
+  .quest-header-space .event-countdown { margin-right: 4px; gap: 8px; }
+  .quest-header-space .event-countdown-intro { display: none; }
+  .quest-header-space .event-countdown-number { font-size: 18px; }
+  .quest-header-space .event-header-details { max-width: 45%; font-size: 9px; }
+}
+@media (max-width: 400px) {
+  .quest-header-space .event-header-details { font-size: 8px; letter-spacing: .04em; }
+  .quest-header-space .event-countdown-values { gap: 4px; }
+  .quest-header-space .event-countdown-number { font-size: 15px; }
+  .quest-header-space .event-countdown-label { font-size: 10px; }
+  .quest-header-space .fanquest-header-actions { gap: 6px; }
+}
+/* Keep the landing brand bar visible without covering its animated hero. */
+.quest-landing-header-space { height: calc(73px + env(safe-area-inset-top)); }
+.quest-landing-header-space .event-landing-header { position: fixed; inset: 0 0 auto; z-index: 60; padding-top: env(safe-area-inset-top); background: #111214f5; backdrop-filter: blur(18px); }
+.quest-landing-header-space .event-brand-header { min-height: 73px; }
+@media (prefers-reduced-transparency: reduce) {
+  .quest-header-space .fanquest-header.event-page-header,
+  .quest-header-space .fanquest-mobile-nav,
+  .quest-landing-header-space .event-landing-header { background: #111214; backdrop-filter: none; }
+}
+.quest-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-block: 14px; border-top: 1px solid #ecebe685; color: #ecebe699; font: 10px/1.5 var(--font-mono); text-transform: uppercase; letter-spacing: .12em; }
+@media (max-width: 600px) { .quest-footer { font-size: 9px; } }
+.preview-safety-banner { padding: 16px 20px; margin-block: 20px; border: 1px solid var(--accent); background: var(--accent-tint); }
+.preview-safety-banner strong { display: block; font-size: 14px; text-transform: uppercase; }
+.preview-safety-banner p { margin-top: 8px; font-size: 12px; line-height: 1.8; }
+.preview-safety-banner a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 12px; font-weight: 800; }
+.period-preview { padding-top: 24px; }
+.period-preview > h1 { font-size: clamp(32px, 4vw, 60px); margin-bottom: 24px; }
+.period-preview section { padding: 24px; border: 1px solid #ecebe650; }
+.period-preview section h2 { font-size: 24px; font-weight: 800; margin-block: 16px; }
+.period-preview section p { margin-block: 16px; line-height: 1.8; }
+.period-preview button { min-height: 44px; padding: 10px 16px; border: 1px solid var(--accent); margin: 6px; }
+.period-preview button[aria-pressed="true"] { background: var(--accent); color: #111214; }
+.quest-footer-match { color: #ecebe680; }
+
+/* Shared responsive type scales for equivalent Quest content. */
+.fanquest-page {
+  --quest-section-size: clamp(22px, 2.3vw, 34px);
+  --quest-body-size: clamp(13px, 1.05vw, 15px);
+  --quest-label-size: clamp(11px, .85vw, 13px);
+}
+.quest-heading-group { display: inline-block; white-space: nowrap; }
+.quest-footer > span { flex: 0 0 auto; max-width: 100%; }
+.quest-footer-data { margin-right: auto; }
+
+/* One viewport-based scale for every central Quest heading, including Schedule.
+   The desktop cap leaves room for the homepage team badge and MacBook viewport. */
+:root { --quest-title-size: clamp(30px, calc(24px + 2.1vw), 64px); }
+.quest-page-title, .fanquest-page .quest-page-title { font-size: var(--quest-title-size); line-height: 1.05; }

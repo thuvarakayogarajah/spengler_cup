@@ -1,7 +1,7 @@
 import FanQuestLayout from "../../components/FanQuestLayout";
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
-import { CUP_LOGO, NEUTRAL_THEME, readFanProfile } from "../../lib/fanProfile";
+import { CUP_LOGO, NEUTRAL_THEME, TEAM_THEMES, readFanProfile } from "../../lib/fanProfile";
 
 const TEAM_CUP_MASCOT = "/images/mascots/cup_mascot5.png";
 
@@ -38,12 +38,12 @@ type Team = {
 // Same demo themes as the Leaderboard and Challenges pages, including the
 // distinctly blue Mannheim and midnight-red USC variants.
 const TEAMS: Record<TeamId, Team> = {
-  hcd: { id: "hcd", name: "HC Davos", short: "HCD", country: "Switzerland", group: "Cattini", page: "#07162D", sidebar: "#081B33", surface: "#102B4B", surfaceRaised: "#18395B", accent: "#E6B93D", accentSoft: "#4CCDDD" },
-  scl: { id: "scl", name: "SCL Tigers", short: "SCL", country: "Switzerland", group: "Torriani", page: "#20161B", sidebar: "#2B1820", surface: "#40222C", surfaceRaised: "#552C35", accent: "#F5C849", accentSoft: "#FF7886" },
-  man: { id: "man", name: "Adler Mannheim", short: "MAN", country: "Germany", group: "Torriani", page: "#071D38", sidebar: "#0A305A", surface: "#124A78", surfaceRaised: "#1D6090", accent: "#59D3E8", accentSoft: "#F07D86" },
-  usc: { id: "usc", name: "U.S. Collegiate Selects", short: "USC", country: "United States", group: "Cattini", page: "#171528", sidebar: "#241D3A", surface: "#352943", surfaceRaised: "#473556", accent: "#F16A71", accentSoft: "#A8C9FF" },
-  fhc: { id: "fhc", name: "Frölunda HC", short: "FHC", country: "Sweden", group: "Cattini", page: "#10271F", sidebar: "#123227", surface: "#204637", surfaceRaised: "#2A5846", accent: "#F17679", accentSoft: "#9ADEB4" },
-  ilv: { id: "ilv", name: "Ilves Tampere", short: "ILV", country: "Finland", group: "Torriani", page: "#14251F", sidebar: "#193427", surface: "#294835", surfaceRaised: "#345841", accent: "#F0C94C", accentSoft: "#9FE2A5" },
+  hcd: { ...TEAM_THEMES.hcd, id: "hcd", name: "HC Davos", short: "HCD", country: "Switzerland", group: "Cattini" },
+  scl: { ...TEAM_THEMES.scl, id: "scl", name: "SCL Tigers", short: "SCL", country: "Switzerland", group: "Torriani" },
+  man: { ...TEAM_THEMES.man, id: "man", name: "Adler Mannheim", short: "MAN", country: "Germany", group: "Torriani" },
+  usc: { ...TEAM_THEMES.usc, id: "usc", name: "U.S. Collegiate Selects", short: "USC", country: "United States", group: "Cattini" },
+  fhc: { ...TEAM_THEMES.fhc, id: "fhc", name: "Frölunda HC", short: "FHC", country: "Sweden", group: "Cattini" },
+  ilv: { ...TEAM_THEMES.ilv, id: "ilv", name: "Ilves Tampere", short: "ILV", country: "Finland", group: "Torriani" },
 };
 
 const TEAM_ORDER: TeamId[] = ["hcd", "fhc", "usc", "scl", "man", "ilv"];
@@ -141,7 +141,7 @@ export default function MyTeamPage({ embedded = false }: { embedded?: boolean })
               </div>
               <div className="space-y-3">
                 {groupMembers.map((member) => (
-                  <div key={member.id} className={`flex items-center gap-3 rounded-md border p-3 ${member.id === teamId ? "border-[#ff3158] bg-[var(--raised)] shadow-[0_0_6px_#ff3158,0_0_18px_#ff315866]" : "border-white/10 bg-black/10"}`}>
+                  <div key={member.id} className={`flex items-center gap-3 rounded-md border p-3 ${member.id === teamId ? "border-[var(--accent)] bg-[var(--raised)]" : "border-white/10 bg-black/10"}`}>
                     <img src={logo(member.id)} alt="" className="h-13 w-13 h-[52px] w-[52px] shrink-0 rounded-md bg-white p-1 object-contain" />
                     <div className="min-w-0 flex-1">
                       <p className="font-bold leading-snug">{member.name}</p>

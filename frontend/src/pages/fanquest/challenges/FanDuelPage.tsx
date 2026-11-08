@@ -1,11 +1,11 @@
+import type { PreviewTransport } from "../../../lib/challengePreview";
 import FanQuestLayout from "../../../components/FanQuestLayout";
-import { FillText } from "../../../components/Motion";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { CUP_LOGO, TEAM_IDS, TEAM_THEMES, readFanProfile } from "../../../lib/fanProfile";
-import { TOKEN_KEY, errorText, fetchFan, guestToken, profileFromStorage, request, startWatching, watchParams, type Fan } from "../../../lib/fanApi";
+import { TOKEN_KEY, errorText, fetchFan as apiFetchFan, guestToken, profileFromStorage, request as apiRequest, startWatching, watchParams, type Fan } from "../../../lib/fanApi";
 import RoundClip from "./RoundClip";
-import { ChallengeIntro, HowToPlayButton, ScoringPanel } from "./ChallengeKit";
+import { ChallengeTitle, ChallengeIntro, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
 import { RevealLine, ShotCallButtons } from "./ShotCall";
 import { cardStyle, teamLook } from "./playerCardLook";
 import { RATINGS, REACTION_POSE, tiersFor, type ShotAnswer, type ShotResolution } from "./shotScoring";
@@ -137,7 +137,9 @@ function ResultView({ result, nickname }: { result: DuelResult; nickname: string
   </section>;
 }
 
-export default function FanDuelPage() {
+export default function FanDuelPage({ preview }: { preview?: PreviewTransport } = {}) {
+  const request = preview?.request ?? apiRequest;
+  const fetchFan = preview?.fetchFan ?? apiFetchFan;
   const navigate = useNavigate();
   const [personalization] = useState(readFanProfile);
   const [profile] = useState(profileFromStorage);
@@ -179,7 +181,7 @@ export default function FanDuelPage() {
       setDuel(null);
       if ((cause as { status?: number }).status !== 404) setError(errorText(cause, "The Fan Duel could not be loaded."));
     }
-  }, []);
+  }, [request]);
 
   const loadRound = useCallback(async (sessionId: number, offset: number) => {
     setBusy(true);
@@ -198,7 +200,7 @@ export default function FanDuelPage() {
     } finally {
       setBusy(false);
     }
-  }, []);
+  }, [request]);
 
   useEffect(() => {
     void loadDuel();
@@ -206,7 +208,7 @@ export default function FanDuelPage() {
       if (!current) localStorage.removeItem(TOKEN_KEY);
       setFan(current);
     });
-  }, [loadDuel]);
+  }, [loadDuel, fetchFan]);
 
   // The countdown drives the switch from the duel to the result.
   useEffect(() => {
@@ -229,7 +231,7 @@ export default function FanDuelPage() {
     void poll();
     const timer = window.setInterval(poll, POLL_MS);
     return () => { cancelled = true; window.clearInterval(timer); };
-  }, [duel, running]);
+  }, [duel, running, request]);
 
   // After the break: the server only hands out the result once closes_at has passed on its clock.
   useEffect(() => {
@@ -246,7 +248,7 @@ export default function FanDuelPage() {
     };
     void load();
     return () => { cancelled = true; window.clearTimeout(retry); };
-  }, [duel, running, result]);
+  }, [duel, running, result, request]);
 
   useEffect(() => {
     if (!fan || !duel || !running) return;
@@ -392,18 +394,19 @@ export default function FanDuelPage() {
   const finished = Boolean(duel && !running && !introOpen);
 
   return (
-    <FanQuestLayout profile={personalization} pageId="challenges" pageTitle="Fan Duel">
-      <div className="fanquest-body stagger mx-auto max-w-[1280px]">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <FanQuestLayout preview={Boolean(preview)} profile={personalization} pageId="challenges" pageTitle="Fan Duel">
+      <div className="fanquest-body ck-game-page stagger mx-auto max-w-[1280px]">
+        <div className="ck-game-header">
           <div className="min-w-0">
             <button type="button" onClick={() => navigate("/challenges")} className="text-sm font-semibold text-paper/75 hover:text-paper">← All challenges</button>
-            <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-5xl"><span>Fan</span>{" "}<FillText outline>Duel</FillText></h2>
+            <ChallengeTitle game="duel" />
             {duel && <p className="mt-2 text-base text-paper/75">{duel.team_left} vs {duel.team_right}</p>}
           </div>
+          <div className="ck-game-meta"><PlayingFor teamId={teamId} team={team} game="duel" />
           {running && <div className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] px-4 py-2 text-right">
             <p className="text-xs text-paper/70">Break ends in</p>
             <p className="font-mono text-2xl font-semibold tabular-nums" aria-live="off">{clock(remaining)}</p>
-          </div>}
+          </div>}</div>
         </div>
 
         {showTeams && <p className="mb-4 text-sm text-paper/80">
@@ -415,14 +418,12 @@ export default function FanDuelPage() {
           This duel is {duel?.team_left} vs {duel?.team_right}. You can play along; your points count for your own total, not for either team.
         </p>}
 
-        <div className={showTeams ? "fd-layout" : finished ? "grid" : "grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(290px,.8fr)]"}>
-          {showTeams && teams[0] && <div className="fd-left"><TeamPanel standing={teams[0]} minPlayers={standings?.min_players ?? 5} maxPoints={maxPoints} expert={expert} own={teams[0].team === team} /></div>}
-          <section className={`${showTeams ? "fd-scene " : ""}fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7`}>
+        <div className={finished ? "ck-game-layout ck-game-finished" : "ck-game-layout"} data-stage={introOpen ? "rules" : "playing"}>
+          <section className="ck-main fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
             {scenePanel}
             {error && round && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
           </section>
-          {showTeams && teams[1] && <div className="fd-right"><TeamPanel standing={teams[1]} minPlayers={standings?.min_players ?? 5} maxPoints={maxPoints} expert={expert} own={teams[1].team === team} /></div>}
-          {!showTeams && !finished && <div className="grid gap-5 lg:sticky lg:top-6">
+          {!finished && <div className="ck-sidebar">
             <ScoringPanel
               tiers={tiersFor(level)}
               intro="Every scene counts. Your points go into your team's average."
@@ -430,6 +431,7 @@ export default function FanDuelPage() {
               teamId={teamId}
               team={team}
             />
+            {showTeams && teams.map((standing) => <div key={standing.team} className={standing.side === "left" ? "fd-left" : "fd-right"}><TeamPanel standing={standing} minPlayers={standings?.min_players ?? 5} maxPoints={maxPoints} expert={expert} own={standing.team === team} /></div>)}
           </div>}
         </div>
         {error && !round && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}

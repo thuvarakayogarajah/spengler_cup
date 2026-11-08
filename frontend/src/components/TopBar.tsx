@@ -8,5 +8,5 @@ export default function TopBar({ aside, showBack = true }: { aside?: ReactNode; 
   const [profile] = useState(readFanProfile);
   return showBack
     ? <div className="event-standalone-header"><FanQuestHeader profile={profile} /></div>
-    : <header className="event-landing-header"><EventBrandHeader aside={aside} /></header>;
+    : <div className="quest-landing-header-space"><header className="event-landing-header"><EventBrandHeader aside={aside} /></header></div>;
 }
