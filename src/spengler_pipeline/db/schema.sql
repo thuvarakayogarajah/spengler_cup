@@ -59,7 +59,7 @@ CREATE TABLE games (
 INSERT INTO games VALUES
     ('K1', 'Tor oder nicht?',   'short', '{beginner,expert}'),
     ('K2', 'Tempo-Check',       'short', '{beginner,expert}'),
-    ('K3', 'Regel-Blitz',       'short', '{beginner}'),
+    ('K3', 'Regel-Blitz',       'short', '{beginner,expert}'),
     ('L1', 'Drittel-Quiz',      'long',  '{beginner,expert}'),
     ('L2', 'Fan-Duell-Runde',   'long',  '{beginner,expert}'),
     ('L3', 'Spiel-Chronik',     'long',  '{beginner,expert}');

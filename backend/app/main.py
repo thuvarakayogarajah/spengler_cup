@@ -117,7 +117,8 @@ def chronicle_points(placed_right: list[bool]) -> int:
     return points + CHRONICLE_PERFECT_BONUS if all(placed_right) else points
 
 
-# L1: points per right answer in the period quiz; a wrong one earns nothing.
+# L1 and K3: points per right answer in the period quiz and the rule flash; a wrong one
+# earns nothing.
 QUIZ_HIT_POINTS = 10
 
 
@@ -302,7 +303,7 @@ def submit_answer(
                 ]
                 points = chronicle_points(placed_right)
                 correct = all(placed_right)
-            elif round_row["game_code"] == "L1":
+            elif round_row["game_code"] in ("L1", "K3"):
                 correct = _quiz_choice(payload.answer, question) == solution["correct"]
                 points = QUIZ_HIT_POINTS if correct else 0
             elif round_row["game_code"] in ("K1", "L2"):

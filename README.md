@@ -108,6 +108,8 @@ docker exec -i fan_quest_db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
   < backend/migrations/008_fan_duel.sql
 docker exec -i fan_quest_db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
   < backend/migrations/009_game_chronicle.sql
+docker exec -i fan_quest_db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < backend/migrations/010_rule_flash.sql
 ```
 
 ### L2 Fan-Duell anlegen
@@ -286,6 +288,15 @@ Antwort: `{"answer":{"choice":"b"}}`, 10 Punkte pro richtiger Antwort.
 `GET /api/v1/quiz/periods/{period}/summary` gibt die Punkte, den Platz des Teams und den
 Vergleich mit den anderen Fans desselben Niveaus. Keine Migration nötig: `L1` steht schon
 in `games`.
+
+K3 „Regel-Blitz“: `build_k3_rounds(engine)` aus `spengler_pipeline.games.rule_flash`
+schreibt die von Hand verfassten Regelfragen als Runden (liest keine Matchdaten): 4 Grundregeln
+für Neulinge, 4 Feinheiten für Experten, je vier Antworten. Die Fragen stehen in
+`QUESTIONS` in derselben Datei; nach einer Änderung die Funktion erneut ausführen (löscht
+auch die Antworten auf alte K3-Runden). Antwort wie bei L1: `{"answer":{"choice":"b"}}`,
+10 Punkte pro richtiger Antwort; die Auflösung nennt die IIHF-Regel. Eine passende Spielszene
+fehlt noch, weil die Events keine Regelverstösse benennen. Eine bestehende Datenbank braucht
+`backend/migrations/010_rule_flash.sql` (K3 auch für Experten).
 
 ### Match Replay
 
