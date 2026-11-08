@@ -77,3 +77,32 @@ test("profile personalization resolves consistently for every chosen team", () =
     assert.equal(fanMascot(profile.team), `/images/mascots/${team}_mascot1.png`);
   }
 });
+
+function contrast(a, b) {
+  const luminance = (hex) => {
+    const channels = hex.match(/[a-f\d]{2}/gi).map((value) => parseInt(value, 16) / 255)
+      .map((value) => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
+    return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722;
+  };
+  const values = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (values[0] + .05) / (values[1] + .05);
+}
+
+test("USC uses red and blue accents; Ilves uses green and yellow", () => {
+  const usc = fanThemeStyle(getFanTheme("usc"));
+  assert.equal(usc["--accent"], "#85BDFF");
+  assert.equal(usc["--accent-dark"], "#BF334C");
+  assert.equal(usc["--color-volt"], usc["--accent"]);
+  const ilves = fanThemeStyle(getFanTheme("ilv"));
+  assert.equal(ilves["--accent"], "#FFE03C");
+  assert.equal(ilves["--accent-dark"], "#197444");
+});
+
+test("every team's bright accent is readable on anthracite and dark text; dark badges support white text", () => {
+  for (const team of TEAM_IDS) {
+    const theme = getFanTheme(team);
+    assert.ok(contrast(theme.accent, "#111214") >= 4.5, `${team}: bright accent`);
+    assert.ok(contrast(theme.accentSoft, "#111214") >= 4.5, `${team}: secondary text`);
+    assert.ok(contrast(theme.accentDark, "#ffffff") >= 4.5, `${team}: dark badge`);
+  }
+});

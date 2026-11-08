@@ -71,12 +71,12 @@ export default function RoundClip({ path, token, label, withSound, onEnded }: {
     </div>;
   }
 
-  return <div className="mt-5">
-    <div className="aspect-video overflow-hidden rounded-md border border-white/20 bg-black">
+  return <div className="ck-round-clip mt-5">
+    <div className="ck-clip-media aspect-video overflow-hidden rounded-md border border-white/20 bg-black">
       {src
         ? <video ref={videoRef} src={src} controls playsInline muted={!withSound} onEnded={handleEnded} aria-label={label} className="h-full w-full object-contain" />
         : <p className="grid h-full place-items-center text-sm text-paper/75">Loading clip …</p>}
     </div>
-    {ended && <button type="button" onClick={replay} className="mt-3 rounded-md bg-white/10 px-4 py-2 text-sm font-bold hover:bg-white/15">Watch again</button>}
+    {ended && <button type="button" onClick={replay} className="ck-clip-replay rounded-md border border-white/30 bg-ink/90 px-4 py-2 text-sm font-bold text-paper hover:bg-ink">Watch again</button>}
   </div>;
 }

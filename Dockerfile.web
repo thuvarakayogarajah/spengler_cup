@@ -4,6 +4,8 @@ FROM node:24-alpine AS frontend
 WORKDIR /frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
+ARG VITE_CHALLENGE_PREVIEW=false
+ENV VITE_CHALLENGE_PREVIEW=$VITE_CHALLENGE_PREVIEW
 COPY frontend/ ./
 RUN npm run build
 
@@ -20,4 +22,4 @@ COPY --from=frontend /frontend/dist ./backend/app/static
 
 # Render setzt PORT; lokal Standard 8000.
 # Der Render-Proxy liefert die echte Client-IP in X-Forwarded-For (für die Login-Sperre pro IP).
-CMD ["sh", "-c", "uvicorn backend.app.main:app --host 0.0.0.0 --port ${PORT:-8000} --forwarded-allow-ips='*'"]
+CMD ["python", "-m", "backend.app.startup"]

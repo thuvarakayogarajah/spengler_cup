@@ -1,3 +1,4 @@
+import ChallengeRoute from "./pages/fanquest/challenges/ChallengeRoute";
 
 import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 import Preloader from "./components/Preloader";
@@ -10,12 +11,7 @@ import RegistrationPage from "./pages/onboarding/RegistrationPage";
 import VerifyEmailPage from "./pages/onboarding/VerifyEmailPage";
 import HomePage from "./pages/fanquest/HomePage";
 import ChallengesPage from "./pages/fanquest/ChallengesPage";
-import ConnectedGoalOrNotPage from "./pages/fanquest/challenges/ConnectedGoalOrNotPage";
-import TempoCheckPage from "./pages/fanquest/challenges/TempoCheckPage";
 import FanPassPage from "./pages/fanquest/FanPassPage";
-import FanDuelPage from "./pages/fanquest/challenges/FanDuelPage";
-import GameChroniclePage from "./pages/fanquest/challenges/GameChroniclePage";
-import PeriodQuizPage from "./pages/fanquest/challenges/PeriodQuizPage";
 import RuleFlashPage from "./pages/fanquest/challenges/RuleFlashPage";
 import AboutFanQuestPage from "./pages/fanquest/AboutFanQuestPage";
 import SchedulePage from "./pages/fanquest/SchedulePage";
@@ -57,11 +53,11 @@ function App() {
         <Route path="/about" element={<AboutFanQuestPage />} />
         <Route path="/schedule" element={<SchedulePage />} />
         <Route path="/challenges" element={<ChallengesPage />} />
-        <Route path="/challenges/goal-or-not" element={<ConnectedGoalOrNotPage />} />
-        <Route path="/challenges/tempo-check" element={<TempoCheckPage />} />
-        <Route path="/challenges/fan-duel" element={<FanDuelPage />} />
-        <Route path="/challenges/game-chronicle" element={<GameChroniclePage />} />
-        <Route path="/challenges/period-quiz" element={<PeriodQuizPage />} />
+        <Route path="/challenges/goal-or-not" element={<ChallengeRoute game="goal-or-not" />} />
+        <Route path="/challenges/tempo-check" element={<ChallengeRoute game="tempo-check" />} />
+        <Route path="/challenges/fan-duel" element={<ChallengeRoute game="fan-duel" />} />
+        <Route path="/challenges/game-chronicle" element={<ChallengeRoute game="game-chronicle" />} />
+        <Route path="/challenges/period-quiz" element={<ChallengeRoute game="period-quiz" />} />
         <Route path="/challenges/rule-flash" element={<RuleFlashPage />} />
         <Route path="/challenges/:challengeId" element={<ChallengesPage />} />
       </Routes>

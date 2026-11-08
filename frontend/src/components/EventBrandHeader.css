@@ -69,7 +69,7 @@
 
 .event-page-header { z-index: 20; }
 .fanquest-notifications { position: relative; }
-.fanquest-notification-count { position: absolute; top: 0; right: 0; display: grid; place-items: center; min-width: 17px; height: 17px; padding: 0 3px; border-radius: 999px; background: var(--accent, var(--color-volt)); color: var(--color-ink); font-size: 10px; font-weight: 800; }
+.fanquest-notification-dot { position: absolute; top: 0; right: 0; width: 12px; height: 12px; border-radius: 50%; background: #f04452; box-shadow: 0 0 0 2px #111214; pointer-events: none; }
 .challenge-notifications { width: min(360px, calc(100vw - 32px)); max-height: min(65svh, 420px); overflow-y: auto; }
 .challenge-notifications-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .challenge-notifications-heading h2 { font-size: 15px; font-weight: 800; line-height: 1.4; }
@@ -83,3 +83,9 @@
 
 .challenge-notifications.fanquest-header-notice { position: fixed; top: calc(16px + env(safe-area-inset-top)); right: 16px; z-index: 80; max-width: calc(100vw - 32px); background: var(--surface-opaque, #1b1c1f); border-color: var(--accent-soft, var(--color-ice)); }
 .challenge-notifications button:focus-visible, .challenge-notifications a:focus-visible { outline: 2px solid var(--accent-soft, var(--color-ice)); outline-offset: 2px; }
+
+.notification-registration { margin-block: 12px; padding: 12px; border: 1px solid var(--accent-soft); }
+.notification-registration p { margin-top: 8px; font-size: 12px; line-height: 1.7; color: #ecebe6b0; }
+.notification-registration > div { display: flex; gap: 12px; margin-top: 10px; }
+.notification-registration a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 1px solid var(--accent); color: var(--accent); font-size: 12px; font-weight: 800; text-decoration: none; }
+.notification-registration a:first-child { background: var(--accent); color: #111214; }

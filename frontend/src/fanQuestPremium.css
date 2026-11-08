@@ -67,8 +67,8 @@ main.fanquest-page .fan-glass[class~="border-[var(--accent)]"] { border-color: v
   .fanquest-page .fanquest-challenge-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .fanquest-page .fanquest-challenge-card { min-height: 250px; background-color: var(--surface); }
-.fanquest-page [data-podium="1"] { border-color: #f5d66866; background-image: linear-gradient(100deg, #f5d6680c, transparent 70%); }
-.fanquest-page [data-podium="1"] > td:first-child { color: #f5d668; }
+.fanquest-page [data-podium="1"] { border-color: var(--accent-soft); background-image: linear-gradient(100deg, var(--accent-tint), transparent 70%); }
+.fanquest-page [data-podium="1"] > td:first-child { color: var(--accent); }
 .fanquest-page [data-podium="2"] > td:first-child { color: #c9ddeb; }
 .fanquest-page [data-podium="3"] > td:first-child { color: #e5a776; }
 .fanquest-page table th { color: var(--accent-soft); font: 11px var(--font-mono); letter-spacing: .05em; }
@@ -165,7 +165,7 @@ main.fanquest-page .fan-glass[class~="border-[var(--accent)]"] { border-color: v
 .fanquest-page .fanquest-page-title { font-variation-settings: "wdth" 125, "wght" 900; text-wrap: balance; }
 .fanquest-page .fanquest-page-title > span { color: #f5f7ff; }
 .fanquest-page .fanquest-page-title .headline-outline { color: #dbe6ff; }
-.fanquest-page .fanquest-page-title .headline-accent { color: #ff4c69; text-shadow: 0 0 18px #ff4c6926; }
+.fanquest-page .fanquest-page-title .headline-accent { color: var(--accent-dark); text-shadow: none; }
 @supports (-webkit-text-stroke: 1px white) {
   .fanquest-page .fanquest-page-title .headline-outline { color: transparent; -webkit-text-stroke: 1px #dbe6ff; }
 }

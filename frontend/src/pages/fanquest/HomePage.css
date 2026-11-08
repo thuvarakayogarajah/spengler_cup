@@ -1,410 +1,77 @@
-/* Home-only hero and dashboard composition; shell rules live in fanQuestPremium.css. */
-.home-welcome { align-items: flex-end; gap: 14px; margin-bottom: 18px; }
-.home-welcome > div { min-width: 0; }
-.home-page .home-welcome-title { font-size: var(--dashboard-title-size); font-weight: 800; line-height: 1.1; letter-spacing: -.025em; overflow-wrap: anywhere; }
-.home-welcome-copy { margin-top: 8px; max-width: 630px; color: #e0eaf3; font-size: clamp(14px, 1.2vw, 17px); line-height: 1.5; }
-.home-profile-badge { flex-shrink: 0; padding: 8px 13px; border: 1px solid color-mix(in srgb, var(--accent-soft) 48%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--surface-opaque) 55%, transparent); box-shadow: inset 0 1px 0 #ffffff0d; font-size: 10px; color: #e3edf8; letter-spacing: .08em; }
+/* Photo-led quest dashboard, matching the supplied reference. */
+.fanquest-page .quest-home { max-width: none; }
+.quest-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 30%); align-items: center; gap: 32px; padding-block: 34px; }
+.quest-intro-copy { min-width: 0; }
+.quest-intro h1 { font-size: var(--quest-title-size); line-height: 1.03; letter-spacing: -.045em; }
+.quest-intro h1 > span { color: var(--accent-dark); }
+.quest-intro p { margin-top: 12px; font: clamp(12px, 1.3vw, 20px)/1.5 var(--font-mono); }
+.quest-team { display: flex; min-width: 0; max-width: 100%; align-items: center; gap: 20px; padding-left: 28px; border-left: 1px solid #ecebe670; text-decoration: none; }
+.quest-team img { flex-shrink: 0; width: clamp(60px, 7.5vw, 125px); height: clamp(72px, 8vw, 135px); object-fit: contain; }
+.quest-team span { flex: 1; min-width: 0; font-size: clamp(16px, 1.5vw, 25px); line-height: 1.2; overflow-wrap: normal; }
+.quest-card-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1vw, 18px); }
+.quest-card { position: relative; display: flex; align-items: end; isolation: isolate; container-type: inline-size; min-width: 0; aspect-ratio: 3 / 4; overflow: hidden; background: #26282c; color: var(--color-paper); text-decoration: none; animation: quest-reveal .6s both; }
+.quest-card > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: saturate(.65); transition: transform .65s var(--ease-out), filter .65s; z-index: -2; }
+.quest-card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #0003, transparent 35%, #11121444 55%, #111214ed); }
+.quest-card-number { position: absolute; top: 16px; left: 18px; font: 600 20px var(--font-mono); }
+.quest-card-content { width: 100%; padding: clamp(14px, 1.3vw, 24px); }
+.quest-card h2 { font-size: clamp(14px, 8.2cqw, 36px); line-height: 1.05; overflow-wrap: normal; hyphens: manual; word-break: normal; }
+.quest-card-bottom { display: flex; align-items: center; margin-top: 10px; }
+.quest-card-cta { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: fit-content; max-width: 100%; min-height: 28px; padding: 5px 9px; background: var(--color-volt); color: var(--color-ink); font: 700 11px var(--font-mono); letter-spacing: .04em; text-transform: uppercase; }
+.quest-card-arrow { margin-left: auto; font: 400 18px/1 var(--font-sans); transition: transform .25s; }
+.quest-stats { display: grid; grid-template-columns: 1fr 1fr 1.5fr; align-items: center; margin-top: 28px; padding-block: 17px; border-block: 1px solid #ecebe685; }
+.quest-stats > a { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 20px; min-width: 0; padding-inline: 20px; text-decoration: none; }
+.quest-stats > a + a { border-left: 1px solid #ecebe685; }
+.quest-stats > a > span { font: 600 clamp(12px, 1.35vw, 22px) var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+.quest-stats strong { color: var(--color-volt); font: 800 clamp(22px, 2.6vw, 40px)/1.1 var(--font-sans); text-transform: uppercase; }
+.quest-stats > a:last-child strong { font-size: clamp(16px, 1.65vw, 26px); }
+@media (hover: hover) {
+  .quest-card:hover > img { filter: saturate(1); }
+  .quest-card:hover .quest-card-arrow { transform: translateX(5px); }
+  .quest-stats a:hover, .quest-team:hover { color: var(--color-volt); }
+}
+@media (max-width: 1100px) {
+  .quest-intro { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .quest-team { width: 100%; gap: 14px; padding-left: 0; border-left: 0; }
+  .quest-team img { width: 60px; height: 65px; }
+  .quest-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .quest-intro { align-items: start; gap: 22px; padding-block: 24px; }
+  .quest-intro h1 { font-size: var(--quest-title-size); max-width: 520px; }
+  .quest-team { flex-basis: auto; padding-left: 0; border: 0; gap: 14px; }
+  .quest-team img { width: 48px; height: 55px; }
+  .quest-team span { font-size: clamp(16px, 4.6vw, 19px); }
+  .quest-card-number { top: 12px; left: 12px; font-size: 14px; }
+  .quest-card-content { padding: 12px; }
+  .quest-card h2 { font-size: clamp(20px, 12cqw, 28px); }
+  .quest-card-cta { padding: 5px 7px; font-size: 9px; letter-spacing: 0; }
+  .quest-card-arrow { font-size: 16px; }
+  .quest-stats { grid-template-columns: 1fr 1fr; margin-top: 22px; padding-block: 15px; row-gap: 16px; }
+  .quest-stats > a { gap: 10px; padding-inline: 8px; }
+  .quest-stats > a:last-child { grid-column: 1 / -1; border-left: 0; border-top: 1px solid #ecebe630; padding-top: 16px; }
+}
+@keyframes quest-reveal { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .quest-card { animation: none; } .quest-card > img, .quest-card-arrow { transition: none; } }
 
-main.home-page .home-challenge-hero.fan-glass {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  align-items: stretch;
-  min-height: 320px;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--accent-soft) 68%, transparent);
-  border-radius: 18px;
-  background-color: color-mix(in srgb, var(--surface-opaque) 38%, transparent);
-  background-image:
-    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--accent-soft) 24%, transparent), transparent 48%),
-    var(--dashboard-reflection),
-    linear-gradient(135deg, transparent 48%, color-mix(in srgb, var(--glow) 17%, transparent) 55%, transparent 79%);
-  box-shadow: inset 0 1px 1px #ffffff70, inset 0 -1px 1px color-mix(in srgb, var(--accent-soft) 55%, transparent), 0 0 22px color-mix(in srgb, var(--accent-soft) 11%, transparent), 0 18px 44px #00000030;
+/* Keep both headline phrases intact and leave room for team identity. */
+.quest-intro { grid-template-columns: minmax(0, 1fr) minmax(240px, 27%); gap: 20px; padding-block: 20px; }
+.quest-intro h1 { display: flex; flex-wrap: wrap; column-gap: .25em; font-size: var(--quest-title-size); line-height: 1.08; }
+.quest-intro h1 > .quest-heading-group:first-child { color: var(--color-paper); }
+.quest-intro h1 > .quest-heading-accent { color: var(--accent-dark); }
+.quest-intro p { margin-top: 8px; font-size: var(--quest-body-size); }
+.quest-team { gap: 14px; padding-left: 18px; }
+.quest-team img { width: clamp(52px, 5vw, 80px); height: clamp(60px, 5.5vw, 90px); }
+.quest-team span { font-size: clamp(15px, 1.4vw, 22px); }
+.quest-stats { margin-top: 16px; padding-block: 12px; }
+.quest-home .quest-footer { margin-top: 12px; padding-block: 10px; }
+@media (max-width: 1100px) {
+  .quest-intro { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .quest-intro h1 { font-size: var(--quest-title-size); }
+  .quest-team { padding-left: 0; }
+  .quest-team img { width: 46px; height: 50px; }
 }
-.home-challenge-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent-soft) 20%, transparent), transparent 38%), linear-gradient(132deg, transparent 54%, #ffffff06 54.2%, transparent 71%), radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--accent) 25%, transparent), transparent 22%); }
-.home-challenge-hero::after { content: ""; position: absolute; inset: auto 12px 0; height: 2px; pointer-events: none; background: linear-gradient(90deg, var(--accent), transparent 24%, transparent 65%, var(--accent-soft)); opacity: .85; }
-.home-hero-copy { position: relative; z-index: 1; min-width: 0; max-width: 520px; align-self: center; padding: 22px 0 22px clamp(24px, 2.5vw, 36px); }
-.home-challenge-label { display: flex; gap: 10px; align-items: center; color: var(--accent-soft); font-size: 11px; letter-spacing: .12em; }
-.home-challenge-label > span { width: 9px; height: 9px; flex-shrink: 0; border-radius: 50%; background: currentColor; }
-.home-page .home-challenge-hero h2 { font-size: clamp(48px, 3.8vw, 64px); font-weight: 800; line-height: 1; letter-spacing: -.025em; margin: 12px 0 0; }
-.home-challenge-description { margin-top: 12px; max-width: 390px; font-size: clamp(15px, 1.12vw, 17px); line-height: 1.5; color: #e1eaf4; }
-.home-page .home-challenge-cta { display: inline-flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 48px; max-width: 100%; width: 330px; margin-top: 18px; padding: 12px 22px; border: 1px solid #ffffff65; border-radius: 999px; background: var(--accent); color: #111214; font-size: 13px; font-weight: 800; line-height: 1.4; box-shadow: inset 0 1px 0 #ffffff70, 0 6px 24px color-mix(in srgb, var(--accent) 22%, transparent); }
-.home-challenge-cta .arrow { flex-shrink: 0; }
-.home-challenge-cta .arrow svg { width: 24px; height: 24px; }
-.home-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; }
-.home-page .home-hero-actions .home-challenge-cta { flex: 1 1 220px; width: auto; margin-top: 0; padding-inline: 18px; gap: 10px; }
-.home-replay-cta { display: inline-flex; flex: 0 1 190px; align-items: center; justify-content: center; gap: 8px; min-height: 48px; max-width: 100%; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--accent-soft) 70%, transparent); background: color-mix(in srgb, var(--surface-opaque) 28%, transparent); color: var(--accent-soft); text-align: left; cursor: pointer; box-shadow: inset 0 1px 0 #ffffff1f; }
-.home-replay-cta > svg { flex-shrink: 0; }
-.home-replay-title { display: block; font-size: 11px; font-weight: 800; line-height: 1.4; text-transform: uppercase; }
-.home-replay-caption { display: block; margin-top: 2px; color: #d1dfed; font-size: 10px; font-weight: 500; line-height: 1.4; }
-.home-hero-art { display: flex; align-items: flex-end; justify-content: center; position: relative; z-index: 1; min-width: 0; padding: 8px 12px 0 0; }
-.home-mascot { display: block; width: 100%; height: clamp(290px, 23vw, 370px); object-fit: contain; object-position: center bottom; filter: drop-shadow(0 12px 20px #00000038); }
-
-.home-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
-main.home-page .home-dashboard-card.fan-glass { position: relative; display: flex; min-width: 0; min-height: 182px; flex-direction: column; overflow: hidden; padding: 18px 20px; border: 1px solid var(--dashboard-edge); border-radius: var(--dashboard-radius); background-color: var(--dashboard-glass); background-image: var(--dashboard-reflection), linear-gradient(140deg, transparent 75%, color-mix(in srgb, var(--glow) 26%, transparent) 75.2%, transparent 90%); color: #ecebe6; box-shadow: var(--dashboard-shadow); }
-.home-dashboard-card::after { content: ""; position: absolute; bottom: 0; left: 8%; width: 84%; height: 1px; background: linear-gradient(90deg, transparent, var(--accent-soft), transparent); opacity: .6; }
-.home-points-card::after { background: linear-gradient(90deg, transparent, var(--accent), transparent); }
-.home-stat-label { display: flex; align-items: center; gap: 11px; color: #e1ebf7; font-size: 11px; letter-spacing: .11em; line-height: 1.6; }
-.home-stat-label svg { flex-shrink: 0; color: var(--accent-soft); }
-.home-points-value { font-size: 56px; font-weight: 800; margin-top: 12px; line-height: .95; }
-.home-stat-note { margin-top: auto; padding-top: 10px; color: #b9cce0; font-size: 12px; line-height: 1.45; }
-.home-personal-rank { margin-top: 8px; color: #b9cce0; font-size: 11px; line-height: 1.5; }
-.home-page .home-dashboard-destination { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; margin-top: auto; padding: 10px 0 0; color: var(--accent-soft); font-size: 11px; font-weight: 700; line-height: 1.45; letter-spacing: normal; text-transform: none; }
-.home-dashboard-destination svg { flex-shrink: 0; }
-.home-team-summary { display: flex; min-width: 0; align-items: center; gap: 12px; margin-top: 12px; }
-.home-team-summary > div { min-width: 0; }
-.home-team-logo { width: 54px; height: 54px; object-fit: contain; flex-shrink: 0; }
-.home-team-name { font-size: 14px; font-weight: 800; line-height: 1.5; overflow-wrap: anywhere; }
-.home-team-rank { font-size: 11px; margin-top: 5px; color: #b9cce0; line-height: 1.5; }
-.home-break-status { font-size: clamp(20px, 1.8vw, 27px); font-weight: 800; max-width: 220px; line-height: 1.08; margin-top: 14px; }
-.home-page .home-schedule-link { background: transparent; text-decoration: none; }
-.home-page :is(button, a):focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 4px; }
-
-@media (hover: hover) and (pointer: fine) {
-  .home-page .home-challenge-cta:hover { background: var(--accent-hover); transform: translateY(-2px); }
-  .home-replay-cta:hover { border-color: var(--accent-soft); background: color-mix(in srgb, var(--accent-soft) 12%, var(--surface)); }
-  .home-schedule-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .home-profile-button:hover { border-color: var(--accent-soft); }
-}
-@media (min-width: 1200px) and (max-width: 1279px) {
-  .home-page .home-challenge-hero h2 { font-size: 48px; }
-  .home-hero-copy { padding: 22px 0 22px 24px; }
-  .home-page .home-challenge-cta { padding-inline: 20px; font-size: 12px; }
-  main.home-page .home-dashboard-card.fan-glass { padding: 18px; }
-  .home-team-logo { width: 44px; height: 44px; }
-}
-@media (min-width: 1024px) and (max-height: 800px) {
-  .home-welcome { margin-bottom: 16px; }
-  .home-page .home-welcome-title { font-size: clamp(30px, 2.8vw, 38px); }
-  .home-mascot { height: 300px; }
-  main.home-page .home-challenge-hero.fan-glass { min-height: 310px; }
-  .home-summary-grid { margin-top: 14px; gap: 14px; }
-  main.home-page .home-dashboard-card.fan-glass { min-height: 176px; padding: 16px 18px; }
-}
-@media (min-width: 640px) and (max-width: 1199px) {
-  .home-welcome { margin-bottom: 18px; }
-  .home-page .home-challenge-hero h2 { font-size: clamp(40px, 5vw, 54px); }
-  .home-hero-copy { padding: 22px 0 22px 24px; }
-  .home-challenge-description { font-size: 15px; }
-  .home-hero-actions { gap: 8px; margin-top: 16px; }
-  .home-mascot { height: clamp(270px, 31vw, 320px); }
-  .home-team-summary { flex-direction: row; align-items: center; }
-}
-@media (min-width: 640px) and (max-width: 899px) {
-  main.home-page .home-summary-grid .home-dashboard-card.fan-glass { padding: 16px; }
-  .home-team-logo { width: 44px; height: 44px; }
-}
-@media (max-width: 767px) {
-  .home-welcome { gap: 15px; margin-bottom: 24px; }
-  .home-profile-badge { padding: 8px 12px; font-size: 9px; }
-  main.home-page .home-challenge-hero.fan-glass { min-height: 0; border-radius: 17px; }
-  .home-hero-copy { padding: 26px 0 26px 24px; }
-  .home-page .home-challenge-hero h2 { font-size: clamp(36px, 6vw, 48px); margin-top: 16px; }
-  .home-challenge-label { font-size: 9px; gap: 8px; letter-spacing: .08em; }
-  .home-challenge-description { font-size: 14px; margin-top: 18px; line-height: 1.6; }
-  .home-page .home-challenge-cta { min-height: 48px; font-size: 12px; padding: 12px 15px; gap: 8px; margin-top: 22px; }
-  .home-challenge-cta .arrow svg { width: 18px; height: 18px; }
-  .home-hero-art { padding: 16px 6px; }
-  .home-summary-grid { gap: 12px; }
-  main.home-page .home-dashboard-card.fan-glass { padding: 18px; }
-  .home-team-summary { flex-direction: column; align-items: flex-start; }
-  .home-stat-label { font-size: 10px; gap: 8px; }
-  .home-points-value { font-size: 62px; }
-}
-@media (max-width: 639px) {
-  .home-page .home-welcome-title { font-size: clamp(28px, 7vw, 38px); }
-  main.home-page .home-challenge-hero.fan-glass { grid-template-columns: minmax(0, 1fr); }
-  .home-hero-copy { padding: 27px 26px 0; }
-  .home-page .home-challenge-hero h2 { font-size: clamp(40px, 9vw, 48px); }
-  .home-challenge-description { font-size: 15px; max-width: 340px; }
-  .home-page .home-challenge-cta { width: 100%; font-size: 12px; padding: 15px 20px; }
-  .home-page .home-hero-actions .home-challenge-cta { flex-basis: 100%; }
-  .home-challenge-label { font-size: 10px; }
-  .home-hero-art { padding: 16px 18px 8px; }
-  .home-mascot { height: clamp(220px, 48vw, 280px); width: min(100%, 290px); }
-  .home-summary-grid { grid-template-columns: minmax(0, 1fr); margin-top: 18px; gap: 14px; }
-  main.home-page .home-dashboard-card.fan-glass { min-height: 170px; padding: 22px 24px; }
-  .home-stat-label { font-size: 11px; }
-  .home-team-summary { flex-direction: row; align-items: center; margin-top: 20px; }
-  .home-team-logo { width: 70px; height: 70px; }
-  .home-points-value { margin-top: 20px; }
-  .home-break-status { font-size: 26px; max-width: 240px; margin-top: 22px; }
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  main.home-page .home-challenge-hero.fan-glass,
-  main.home-page .home-dashboard-card.fan-glass,
-  .home-profile-badge { background-color: var(--surface-opaque); }
-  .home-replay-cta { background-color: var(--surface-opaque); }
-}
-@media (prefers-reduced-transparency: reduce) {
-  main.home-page .home-challenge-hero.fan-glass,
-  main.home-page .home-dashboard-card.fan-glass,
-  .home-profile-badge { background-color: var(--surface-opaque); background-image: none; }
-  .home-replay-cta { background-color: var(--surface-opaque); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-page .stagger > * { animation: none; }
-  .home-page .home-challenge-cta:hover { transform: none; }
-}
-
-/* Keep the hero actions clear of the rink artwork and use link-style secondary actions. */
-.home-hero-actions { flex-direction: column; align-items: flex-start; }
-main.home-page .home-hero-actions .home-challenge-cta {
-  flex: 0 1 auto;
-  width: auto;
-  max-width: min(100%, 270px);
-}
-.home-page .home-replay-cta {
-  flex: 0 1 auto;
-  min-height: 40px;
-  padding: 4px 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  color: var(--accent-soft);
-  text-align: left;
-}
-.home-page .home-replay-title { font-size: 12px; text-transform: none; }
-.home-page .home-replay-caption { font-size: 10px; }
-.home-hero-rink svg { right: -5%; width: 60%; opacity: .3; }
-.home-page .home-dashboard-destination {
-  width: auto;
-  min-height: 0;
-  justify-content: flex-start;
-  gap: 7px;
-  padding: 8px 0 0;
-  text-shadow: 0 0 10px color-mix(in srgb, var(--accent-soft) 45%, transparent);
-}
-.home-dashboard-destination:hover { text-decoration: underline; text-underline-offset: 4px; }
-
-@media (max-width: 767px) {
-  .home-hero-rink svg { right: -9%; width: 86%; opacity: .2; }
-}
-
-@media (min-width: 1024px) {
-  .home-hero-actions { flex-direction: row; align-items: center; gap: 12px; }
-  main.home-page .home-hero-actions .home-challenge-cta {
-    flex: 0 1 auto;
-    max-width: 205px;
-  }
-  .home-page .home-replay-cta { flex: 0 1 auto; }
-  .home-hero-rink svg { right: -9%; }
-}
-
-/* Leave room for all dashboard actions below the two-row header on short desktops. */
-@media (min-width: 1024px) and (max-height: 850px) {
-  .home-page .fanquest-header.event-page-header { margin-bottom: 12px; }
-  .home-welcome { gap: 8px; margin-bottom: 12px; }
-  .home-page .home-welcome-title { font-size: 30px; }
-  .home-welcome-copy { margin-top: 4px; font-size: 14px; }
-  main.home-page .home-challenge-hero.fan-glass { min-height: 260px; }
-  .home-hero-copy { padding-block: 16px; }
-  .home-page .home-challenge-hero h2 { font-size: 44px; margin-top: 8px; }
-  .home-challenge-description { margin-top: 8px; font-size: 14px; }
-  .home-hero-actions { margin-top: 12px; }
-  .home-mascot { height: 260px; }
-  .home-summary-grid { gap: 12px; margin-top: 12px; }
-  main.home-page .home-dashboard-card.fan-glass { min-height: 160px; padding: 12px 16px; overflow: visible; }
-  .home-points-value { font-size: 44px; margin-top: 8px; }
-  .home-team-summary { gap: 10px; margin-top: 8px; }
-  .home-team-logo { width: 44px; height: 44px; }
-  .home-break-status { margin-top: 8px; font-size: 23px; }
-  .home-page .home-dashboard-destination { min-height: 0; padding-top: 6px; }
-}
-
-/* Landing-page display lettering with the neon treatment from the hero reference. */
-main.home-page .home-challenge-hero.fan-glass {
-  --home-neon: #ff4c69;
-  --home-ice-glow: #8cbcff;
-  border-color: #afcaffb3;
-  box-shadow: inset 0 1px 1px #ffffffb3, inset 0 -2px 16px #ff4c6938, 0 0 12px #8cbcff38, 0 8px 30px #ff4c692b;
-}
-main.home-page .home-challenge-hero::before {
-  background: linear-gradient(142deg, transparent 64%, #ff4c6900 75%, #ff4c6970 75.2%, #ffc4cdcc 75.3%, #ff4c6900 75.7%), radial-gradient(ellipse at 0% 100%, #ff4c6966, transparent 44%), radial-gradient(ellipse at 100% 0%, #8cbcff33, transparent 55%);
-}
-main.home-page .home-challenge-hero h2 {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .08em .2em;
-  font-family: var(--font-display);
-  font-stretch: 125%;
-  font-weight: 900;
-  font-style: italic;
-  font-size: clamp(32px, 3.4vw, 56px);
-  letter-spacing: -.02em;
-  line-height: 1.05;
-  overflow: visible;
-}
-.home-goal-word { color: #f5f7ff; text-shadow: 0 0 20px #8cbcff33; }
-.home-or-word { color: #dbe6ff; }
-@supports (-webkit-text-stroke: 1px white) {
-  .home-or-word { color: transparent; -webkit-text-stroke: 1px #dbe6ff; }
-}
-.home-not-word { color: var(--home-neon); text-shadow: 0 0 20px #ff4c694d; }
-.home-challenge-label > span { background: #ffe45e; box-shadow: 0 0 6px #ffe45e, 0 0 16px #ffe45e80; }
-main.home-page .home-hero-actions .home-challenge-cta {
-  background: var(--home-neon);
-  color: #111214;
-  border-color: #ffe9a6;
-  box-shadow: inset 0 0 7px #ffffff66, 0 0 7px #ffe45e99, 0 0 22px #ff4c6970;
-}
-main.home-page .home-replay-cta { border-color: #b6d0ff; color: #f0f5ff; box-shadow: inset 0 0 12px #8cbcff1f, 0 0 12px #8cbcff40; }
-@media (hover: hover) and (pointer: fine) {
-  main.home-page .home-hero-actions .home-challenge-cta:hover { background: #ff6b83; box-shadow: inset 0 0 7px #ffffff80, 0 0 10px #ffe45eb3, 0 0 28px #ff4c6980; }
-}
-@media (prefers-reduced-transparency: reduce) {
-  main.home-page .home-challenge-hero::before { background: none; }
-}
-
-/* The neon scene derives its surfaces and lighting from the selected team. */
-main.home-page .home-challenge-hero.fan-glass {
-  --home-neon: var(--accent);
-  overflow: visible;
-  isolation: isolate;
-  background-color: var(--dashboard-glass);
-  background-image: radial-gradient(ellipse at 95% 10%, color-mix(in srgb, var(--accent-soft) 20%, transparent), transparent 52%), radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 44%), linear-gradient(120deg, var(--surface-opaque), var(--page));
-  border-color: color-mix(in srgb, var(--accent-soft) 65%, white);
-  box-shadow: var(--dashboard-shadow), -3px 5px 16px color-mix(in srgb, var(--accent) 28%, transparent), 3px -2px 18px color-mix(in srgb, var(--accent-soft) 25%, transparent);
-}
-main.home-page .home-challenge-hero::before { clip-path: inset(0 round 18px); background: linear-gradient(142deg, transparent 74%, color-mix(in srgb, var(--accent) 55%, transparent) 75.2%, #ffffffa6 75.3%, transparent 75.7%), radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 44%); }
-main.home-page .home-challenge-hero::after { background: linear-gradient(90deg, var(--accent), var(--accent-soft) 65%, #ffffff80); box-shadow: 0 0 7px color-mix(in srgb, var(--accent) 50%, transparent); }
-.home-hero-rink { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: 0; }
-.home-hero-rink svg { position: absolute; right: 0; bottom: -12%; width: 72%; height: 110%; stroke: var(--accent-soft); stroke-width: 1.2; opacity: .48; filter: drop-shadow(0 0 4px var(--glow)); }
-.home-hero-rink .home-rink-grid { stroke-width: .5; opacity: .38; }
-.home-hero-copy { z-index: 2; }
-main.home-page .home-dashboard-card.fan-glass { background-color: var(--dashboard-glass); border-color: var(--dashboard-edge); box-shadow: var(--dashboard-shadow), 0 0 12px color-mix(in srgb, var(--accent-soft) 18%, transparent); background-image: linear-gradient(140deg, transparent 72%, color-mix(in srgb, var(--accent-soft) 22%, transparent) 72.2%, color-mix(in srgb, var(--accent) 12%, transparent) 84%, transparent 84.2%), var(--dashboard-reflection); }
-main.home-page .home-summary-grid > :nth-child(odd) { box-shadow: var(--dashboard-shadow), 2px -2px 12px color-mix(in srgb, var(--accent) 18%, transparent); }
-.home-profile-badge { border-color: var(--dashboard-edge); box-shadow: inset 0 0 10px color-mix(in srgb, var(--accent-soft) 10%, transparent), 0 0 8px color-mix(in srgb, var(--accent-soft) 18%, transparent); }
-@media (min-width: 768px) {
-  .home-welcome { margin-bottom: 28px; }
-  .home-hero-art { position: relative; align-self: stretch; padding: 0; z-index: 3; pointer-events: none; }
-  .home-hero-art .home-mascot { position: absolute; bottom: 0; right: 0; width: 100%; height: calc(100% + 32px); max-height: none; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 0 3px #c5e0ff55) drop-shadow(0 10px 18px #00000055); }
-}
-@media (max-width: 767px) {
-  .home-hero-rink svg { width: 100%; opacity: .3; }
-}
-@media (prefers-reduced-transparency: reduce) {
-  main.home-page .home-challenge-hero.fan-glass, main.home-page .home-dashboard-card.fan-glass { background-color: var(--surface-opaque); background-image: none; }
-  .home-hero-rink { opacity: .45; }
-}
-
-/* A shared type scale makes the three summary cards read as one group. */
-.home-summary-grid { --summary-value-size: clamp(20px, 1.8vw, 26px); }
-.home-summary-grid :is(.home-points-value, .home-team-name, .home-break-status) { font-family: var(--font-display); font-size: var(--summary-value-size); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; }
-.home-summary-grid .home-team-logo { width: 68px; height: 68px; }
-.home-summary-grid .home-team-summary { gap: 12px; }
-.home-summary-grid :is(.home-personal-rank, .home-team-rank, .home-stat-note) { font-size: 12px; line-height: 1.5; }
-.home-page .home-summary-grid .home-dashboard-destination { font-size: 12px; }
-.home-summary-grid .home-stat-label { font-size: 11px; }
-@media (min-width: 1024px) and (max-height: 850px) {
-  .home-summary-grid { --summary-value-size: 22px; }
-  .home-summary-grid .home-team-logo { width: 60px; height: 60px; }
-}
-@media (max-width: 639px) {
-  .home-summary-grid { --summary-value-size: 26px; }
-  .home-summary-grid .home-team-logo { width: 72px; height: 72px; }
-}
-
-/* A narrow neon ribbon links the challenge hero to the dashboard cards. */
-.home-fan-ticker { display: flex; align-items: stretch; position: relative; margin-top: 12px; overflow: hidden; border: 1px solid var(--dashboard-edge); border-radius: 8px; background: color-mix(in srgb, var(--surface-opaque) 34%, transparent); color: var(--color-paper); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 #ffffff26, 0 0 12px color-mix(in srgb, var(--accent) 10%, transparent); }
-.home-fan-ticker-window { min-height: 44px; flex: 1; min-width: 0; overflow: hidden; display: flex; align-items: center; }
-.home-fan-ticker-track { display: flex; flex: 0 0 auto; width: max-content; animation: home-fan-ticker-scroll 36s linear infinite; }
-.home-fan-ticker-group { display: flex; flex-shrink: 0; align-items: center; }
-.home-fan-ticker-group > span { display: inline-flex; align-items: center; gap: 24px; padding-right: 24px; white-space: nowrap; font-family: var(--font-display); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-.home-fan-ticker-star { font-size: 15px; color: var(--accent-soft); }
-.home-fan-ticker + .home-summary-grid { margin-top: 12px; }
-@keyframes home-fan-ticker-scroll { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) {
-  .home-fan-ticker-track { animation: none; }
-  .home-fan-ticker-window { overflow-x: auto; min-height: 44px; }
-}
-
-main.home-page .home-challenge-hero h2 { font-variation-settings: "wdth" 125, "wght" 900; }
-
-.home-page .home-summary-grid .home-dashboard-destination {
-  margin-top: auto;
-  padding: 8px 0 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--accent-soft);
-  text-decoration: none;
-  text-shadow: 0 0 10px color-mix(in srgb, var(--accent-soft) 45%, transparent);
-  box-shadow: none;
-}
-.home-summary-grid .home-personal-rank, .home-summary-grid .home-stat-note:not(.home-dashboard-destination) { flex: 1; }
-@media (hover: hover) and (pointer: fine) {
-  .home-page .home-summary-grid .home-dashboard-destination:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .home-hero-art .home-mascot { transition: transform 300ms ease; transform-origin: center bottom; }
-  .home-challenge-hero:hover .home-mascot { transform: translateY(-4px) scale(1.035); }
-  main.home-page .home-hero-actions .home-challenge-cta:hover { background: var(--accent-hover); box-shadow: var(--dashboard-shadow), 0 0 22px color-mix(in srgb, var(--accent) 35%, transparent); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-hero-art .home-mascot { transition: none; }
-  .home-challenge-hero:hover .home-mascot { transform: none; }
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .home-fan-ticker { background: var(--surface-opaque); }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .home-fan-ticker { background: var(--surface-opaque); backdrop-filter: none; -webkit-backdrop-filter: none; }
-}
-
-.home-summary-grid .home-team-summary { margin-bottom: 12px; }
-
-main.home-page .home-challenge-hero .home-quest-heading { display: block; margin-top: 0; font-size: clamp(28px, 3.2vw, 48px); line-height: 1.02; color: var(--color-paper); }
-.home-quest-line { display: block; }
-.home-quest-accent { color: var(--accent); text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 25%, transparent); }
-.home-next-challenge { margin-top: 10px; font-size: 10px; letter-spacing: .06em; line-height: 1.5; }
-
-/* Compact summary cards for laptop windows, without shrinking action targets. */
-@media (min-width: 1024px) and (max-height: 900px) {
-  .home-summary-grid { --summary-value-size: 18px; gap: 10px; }
-  main.home-page .home-summary-grid .home-dashboard-card.fan-glass { min-height: 136px; padding: 10px 12px; }
-  .home-summary-grid .home-stat-label { gap: 7px; font-size: 10px; }
-  .home-summary-grid .home-stat-label svg { width: 18px; height: 18px; }
-  .home-summary-grid .home-team-logo { width: 42px; height: 42px; }
-  .home-summary-grid .home-team-summary { gap: 8px; margin-top: 7px; margin-bottom: 8px; }
-  .home-summary-grid :is(.home-personal-rank, .home-team-rank, .home-stat-note) { font-size: 11px; line-height: 1.35; }
-  .home-summary-grid .home-points-value, .home-summary-grid .home-break-status { margin-top: 7px; }
-  .home-summary-grid .home-personal-rank { margin-top: 5px; padding-bottom: 6px; }
-  .home-summary-grid .home-team-rank { margin-top: 3px; }
-  .home-summary-grid .home-stat-note:not(.home-dashboard-destination) { padding-top: 6px; padding-bottom: 6px; }
-  .home-page .home-summary-grid .home-dashboard-destination { min-height: 0; padding: 8px 0 0; font-size: 11px; }
-}
-@media (min-width: 1024px) and (max-height: 760px) {
-  main.home-page .home-summary-grid .home-dashboard-card.fan-glass { min-height: 128px; padding-block: 8px; }
-  .home-summary-grid .home-team-summary { margin-bottom: 4px; }
-  .home-fan-ticker, .home-fan-ticker + .home-summary-grid { margin-top: 6px; }
-}
-
-main.home-page { --home-link-color: var(--accent-soft); }
-main.home-page[data-team-theme="scl"] { --home-link-color: var(--accent); }
-.home-page .home-summary-grid .home-dashboard-destination {
-  width: fit-content;
-  min-height: 30px;
-  gap: 8px;
-  padding: 3px 11px;
-  border: 1px solid color-mix(in srgb, var(--home-link-color) 75%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--home-link-color) 7%, transparent);
-  color: var(--home-link-color);
-  font-family: var(--font-display);
-  font-size: 11px;
-  font-stretch: 125%;
-  font-weight: 750;
-  font-variation-settings: "wdth" 115, "wght" 750;
-  letter-spacing: .025em;
-  text-shadow: 0 0 9px color-mix(in srgb, var(--home-link-color) 55%, transparent);
-  box-shadow: inset 0 0 8px color-mix(in srgb, var(--home-link-color) 8%, transparent), 0 0 8px color-mix(in srgb, var(--home-link-color) 20%, transparent);
-  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
-}
-.home-page .home-summary-grid .home-dashboard-destination svg { color: var(--home-link-color); }
-.home-page .home-summary-grid .home-dashboard-destination:is(:hover, :focus-visible, :active) {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  box-shadow: inset 0 0 10px color-mix(in srgb, var(--accent) 12%, transparent), 0 0 6px color-mix(in srgb, var(--accent) 65%, transparent), 0 0 16px color-mix(in srgb, var(--accent) 38%, transparent);
-}
-.home-page .home-summary-grid .home-dashboard-destination:is(:hover, :focus-visible, :active) svg {
-  color: var(--accent);
+@media (max-width: 600px) {
+  .quest-intro { padding-block: 20px; gap: 14px; }
+  .quest-intro h1 { font-size: var(--quest-title-size); }
+  .quest-stats { margin-top: 18px; }
 }

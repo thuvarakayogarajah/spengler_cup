@@ -1,0 +1,128 @@
+.fanquest-page .profile-page { max-width: none; --profile-accent: var(--accent-dark); }
+.profile-heading { padding-block: 30px 16px; }
+.profile-heading h1 { font-size: var(--quest-title-size); line-height: 1.05; letter-spacing: -.04em; }
+.profile-heading h1 span { color: var(--profile-accent); }
+.profile-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 24px; border-bottom: 1px solid #ecebe680; }
+.profile-tabs { display: flex; gap: 10px; padding-bottom: 12px; }
+.profile-page .profile-tabs button { min-height: 52px; padding: 12px 16px; border-radius: 0; border: 1px solid #ecebe650; font-size: clamp(13px, 1.4vw, 21px); font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+.profile-tabs button[aria-selected="true"] { border-color: var(--accent); background: var(--accent); color: var(--color-ink); }
+.profile-account-actions { display: flex; align-items: center; gap: 18px; margin-bottom: 8px; }
+.profile-account-actions > a { font-size: 11px; text-underline-offset: 4px; }
+.profile-page .profile-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 24px; border: 1px solid #ecebe680; border-radius: 0; background: transparent; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+.profile-team-layout { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 30px; padding-block: 8px 16px; }
+.profile-pass-column { min-width: 0; }
+.profile-fanpass { position: relative; isolation: isolate; container-type: inline-size; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto; grid-template-areas: "identity identity" "name mascot" "stats stats"; column-gap: 8px; min-height: 470px; padding: 28px 24px 0; border: 1px solid #ecebe680; border-top: 12px solid var(--profile-accent); background: #1b1c1f; }
+.profile-pass-background { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.2) saturate(.5); z-index: -2; }
+.profile-pass-identity { grid-area: identity; min-width: 0; display: flex; align-items: center; gap: 18px; position: relative; z-index: 1; }
+.profile-pass-identity img { width: 65px; height: 75px; object-fit: contain; }
+.profile-pass-identity span { font: 700 14px var(--font-mono); letter-spacing: .18em; text-transform: uppercase; }
+.profile-pass-name { grid-area: name; min-width: 0; position: relative; z-index: 1; width: auto; margin-top: 26px; padding-top: 20px; border-top: 1px solid #ecebe680; }
+.profile-pass-name h2 { font-size: clamp(24px, 9cqw, 52px); line-height: 1.05; overflow-wrap: anywhere; }
+.profile-pass-name p { margin-top: 14px; font: 10px/1.7 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+.profile-pass-mascot { grid-area: mascot; position: relative; align-self: end; width: 100%; max-width: 100%; height: clamp(200px, 60cqw, 340px); object-fit: contain; object-position: center bottom; z-index: 1; }
+.profile-pass-stats { grid-area: stats; position: relative; display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 0; margin-top: auto; padding-block: 20px; border-top: 1px solid #ecebe680; background: #111214dc; }
+.profile-pass-stats > div { min-width: 0; padding-inline: 12px; }
+.profile-pass-stats > div:first-child { padding-left: 0; }
+.profile-pass-stats > div + div { border-left: 1px solid #ecebe680; }
+.profile-pass-stats dt { font: 9px var(--font-mono); text-transform: uppercase; letter-spacing: .03em; }
+.profile-pass-stats dd { margin-top: 10px; font-size: 36px; font-weight: 900; line-height: 1; }
+.profile-pass-stats .profile-pass-level { font-size: clamp(14px, 1.6vw, 26px); overflow-wrap: anywhere; text-transform: uppercase; }
+.profile-pass-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.profile-pass-actions a { display: inline-flex; align-items: center; min-height: 44px; gap: 10px; font-size: 12px; color: #ecebe6b0; }
+.profile-pass-note { margin-top: 14px; font: 10px/1.6 var(--font-mono); color: #ecebe680; }
+.profile-edit-form { min-width: 0; border-left: 1px solid #ecebe680; padding-left: 30px; }
+.profile-nickname-section h2.display, .profile-team-fieldset legend { font-size: clamp(24px, 2.5vw, 40px); line-height: 1.1; }
+.profile-nickname-section { grid-column: 1 / -1; padding-bottom: 24px; border-bottom: 1px solid #ecebe680; }
+.profile-nickname-section label { display: block; margin-top: 16px; font: 11px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+.profile-nickname-field { position: relative; margin-top: 10px; }
+.profile-nickname-field input { width: 100%; min-height: 48px; padding: 10px 48px 10px 16px; background: transparent; color: var(--color-paper); border: 1px solid #ecebe680; border-radius: 0; font-size: 18px; font-weight: 700; }
+.profile-nickname-field svg { position: absolute; right: 16px; top: 14px; pointer-events: none; }
+.profile-team-fieldset { margin: 22px 0 0; padding: 0; border: 0; min-width: 0; }
+.profile-team-fieldset legend { margin-bottom: 16px; }
+.profile-selected-team { display: flex; align-items: center; gap: 18px; padding: 14px 18px; border: 1px solid #ecebe680; }
+.profile-selected-team img { width: 55px; height: 60px; flex-shrink: 0; object-fit: contain; }
+.profile-selected-team h3 { flex: 1; font-size: clamp(16px, 1.7vw, 27px); font-weight: 900; line-height: 1.2; text-transform: uppercase; overflow-wrap: anywhere; }
+.profile-selected-team > span { padding: 5px 10px; background: var(--profile-accent); color: var(--accent-dark-ink); font: 10px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.profile-team-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.profile-team-option { position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 86px; padding: 12px; border: 1px solid #ecebe680; cursor: pointer; }
+.profile-team-option:has(input:checked) { border-color: var(--profile-accent); box-shadow: inset 0 0 0 2px var(--profile-accent); }
+.profile-team-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.profile-team-option:has(input:focus-visible) { outline: 2px solid var(--color-volt); outline-offset: 3px; }
+.profile-team-option img { width: 42px; height: 50px; flex-shrink: 0; object-fit: contain; }
+.profile-team-option span { min-width: 0; font-size: 11px; font-weight: 800; line-height: 1.4; text-transform: uppercase; overflow-wrap: anywhere; }
+.profile-save-note { margin-top: 20px; color: #ecebe699; font: 9px/1.7 var(--font-mono); text-transform: uppercase; letter-spacing: .04em; }
+.profile-team-info { display: flex; align-items: flex-start; gap: 8px; }
+.profile-team-info > svg { flex-shrink: 0; color: var(--accent); }
+.profile-save-row { display: flex; justify-content: end; margin-top: 16px; }
+.profile-page .profile-save { min-height: 48px; padding: 12px 30px; background: var(--color-volt); color: var(--color-ink); border-radius: 0; font-size: 16px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
+.profile-page button:disabled { opacity: .45; cursor: default; }
+.profile-feedback { margin-top: 16px; font-size: 13px; line-height: 1.6; }
+.profile-error { color: #ff9ba8; }
+.profile-account-notice { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; padding: 16px; margin-bottom: 22px; border: 1px solid #ecebe650; }
+.profile-avatar-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.profile-avatar-options button { min-height: 90px; padding: 8px; border: 1px solid #ecebe650; }
+.profile-avatar-options button[aria-pressed="true"] { outline: 2px solid var(--color-volt); outline-offset: -2px; }
+.profile-avatar-options img { width: 100%; height: 90px; object-fit: contain; }
+@media (max-width: 1200px) { .profile-team-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .profile-team-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .profile-fanpass { max-width: 620px; }
+  .profile-edit-form { padding-left: 0; border-left: 0; padding-top: 24px; border-top: 1px solid #ecebe680; }
+  .profile-team-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .profile-heading { padding-top: 24px; }
+  .profile-heading h1 { font-size: var(--quest-title-size); }
+  .profile-tabs { gap: 8px; }
+  .profile-page .profile-tabs button { font-size: 12px; padding-inline: 10px; }
+  .profile-toolbar { gap: 10px; }
+  .profile-account-actions { width: 100%; justify-content: space-between; }
+  .profile-fanpass { min-height: 410px; padding: 20px 16px 0; }
+  .profile-pass-identity img { width: 48px; height: 58px; }
+  .profile-pass-stats dt { font-size: 8px; }
+  .profile-pass-stats > div { padding-inline: 8px; }
+  .profile-pass-stats .profile-pass-level { font-size: 16px; }
+  .profile-team-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .profile-team-option { padding: 10px; gap: 8px; }
+  .profile-team-option img { width: 36px; height: 42px; }
+  .profile-selected-team { gap: 12px; padding: 12px; flex-wrap: wrap; }
+  .profile-selected-team img { width: 40px; height: 48px; }
+  .profile-selected-team > span { margin-left: auto; }
+  .profile-save-row .profile-save { width: 100%; }
+}
+
+.profile-team-option:has(input:disabled) { cursor: default; }
+.profile-team-option:has(input:disabled:not(:checked)) { opacity: .5; }
+/* A narrow pass gets its own layout, including beside the form in split-screen. */
+@container (max-width: 420px) {
+  .profile-pass-name { grid-area: 2 / 1 / 3 / -1; margin-top: 18px; }
+  .profile-pass-mascot { grid-area: 3 / 1 / 4 / -1; width: 70%; height: 210px; justify-self: end; }
+  .profile-pass-stats { grid-area: 4 / 1 / 5 / -1; }
+}
+.profile-fanpass { aspect-ratio: 2 / 3; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto; }
+.profile-pass-column { container-type: inline-size; }
+.profile-pass-name { align-self: start; }
+.profile-pass-name p { font-size: clamp(14px, 4cqw, 20px); line-height: 1.5; letter-spacing: .035em; font-weight: 700; }
+.profile-pass-mascot { min-height: 0; height: 100%; max-height: 100%; }
+.profile-pass-background { object-position: center; }
+.profile-team-group { margin-top: 20px; }
+.profile-team-group h4 { color: var(--accent-soft); font: 700 12px var(--font-mono); text-transform: uppercase; letter-spacing: .06em; }
+.profile-team-group .profile-team-options { margin-top: 12px; }
+@container (max-width: 420px) {
+  .profile-fanpass { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .profile-pass-name { margin-top: 10px; padding-top: 10px; }
+  .profile-pass-mascot { height: 100%; width: 100%; }
+  .profile-pass-stats { padding-block: 14px; }
+}
+@media (max-width: 600px) { .profile-fanpass { min-height: 0; } }
+
+.profile-heading h1 { display: flex; flex-wrap: wrap; column-gap: .25em; font-size: var(--quest-title-size); line-height: 1.1; }
+.profile-heading h1 > .quest-heading-group:first-child { color: var(--color-paper); }
+.profile-heading h1 > .profile-heading-accent { color: var(--profile-accent, var(--accent-dark)); }
+.profile-team-group .profile-team-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 600px) {
+  .profile-heading h1 { font-size: var(--quest-title-size); }
+  .profile-team-group .profile-team-options { gap: 7px; }
+  .profile-team-group .profile-team-option { flex-direction: column; align-items: center; justify-content: start; text-align: center; padding: 10px 5px; gap: 8px; }
+  .profile-team-group .profile-team-option span { font-size: 10px; line-height: 1.45; overflow-wrap: normal; hyphens: auto; }
+}

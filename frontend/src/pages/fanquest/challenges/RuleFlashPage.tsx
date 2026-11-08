@@ -152,7 +152,7 @@ export default function RuleFlashPage() {
             <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-5xl"><span>Rule</span>{" "}<FillText outline>Flash.</FillText></h2>
             <p className="mt-2 text-base text-paper/75">One quick question about the rules of ice hockey.</p>
           </div>
-          <PlayingFor teamId={teamId} team={team} />
+          <PlayingFor teamId={teamId} team={team} game="rules" />
         </div>
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(290px,.8fr)]">

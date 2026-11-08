@@ -1,197 +1,75 @@
-import { FillText } from "../../components/Motion";
+import PersonalProgress from "../../components/PersonalProgress";
+import QuestPhoto from "../../components/QuestPhoto";
+import { useEffect, useState } from "react";
 import FanQuestLayout from "../../components/FanQuestLayout";
-import KnowledgeModeRing from "../../components/KnowledgeModeRing";
-import { useState, type ReactNode } from "react";
-import { useNavigate } from "react-router";
-import { getFanTheme, readFanProfile, type KnowledgeLevel as Level } from "../../lib/fanProfile";
+import QuestFooter from "../../components/QuestFooter";
+import { getFanTheme, readFanProfile, type FanProfile, type KnowledgeLevel } from "../../lib/fanProfile";
+import { isSignedIn, updateKnowledgeLevel } from "../../lib/fanApi";
+import "./KnowledgeLevelPage.css";
 
-const LEVEL_CUP_MASCOT = "/images/mascots/cup_mascot2.png";
+const LEVELS = [
+  { id: "beginner", name: "Beginner", lines: ["Learn as you play", "Clear explanations", "Hockey essentials"], photo: "leaderboard" },
+  { id: "expert", name: "Expert", lines: ["Go deeper into the game", "Statistics when available", "More detailed explanations"], photo: "match-center" },
+] as const;
 
-/**
- * Hitsch Fan Quest — Knowledge Level overview (frontend demo).
- *
- * - Uses the same team themes and sidebar as MyTeamPage / LeaderboardPage.
- * - Reads the selected knowledge level from existing onboarding localStorage.
- * - Both levels are freely selectable without a points requirement.
- * - Both levels see the same game situations and use the same scoring rules.
- */
+type Props = { embedded?: boolean; profile?: FanProfile; onSaved?: (profile: FanProfile) => void };
+export default function KnowledgeLevelPage({ embedded = false, profile: suppliedProfile, onSaved }: Props) {
+  const [localProfile, setLocalProfile] = useState(readFanProfile);
+  const profile = suppliedProfile ?? localProfile;
+  const [level, setLevel] = useState<KnowledgeLevel>(profile.level);
+  const [explanation, setExplanation] = useState<KnowledgeLevel>(profile.level);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  useEffect(() => { setLevel(profile.level); }, [profile.level]);
 
-type IconName =
-  | "home" | "trophy" | "chart" | "users" | "brain" | "info"
-  | "arrow" | "check" | "sparkles" | "target" | "shield" | "book";
-
-const STORAGE_KEY = "hitsch-fan-quest.level";
-
-function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
-  const paths: Record<IconName, ReactNode> = {
-    home: <><path d="m3 11 9-8 9 8"/><path d="M5 10v11h14V10M9 21v-7h6v7"/></>,
-    trophy: <><path d="M8 4h8v7a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4v3a4 4 0 0 0 4 4M16 6h4v3a4 4 0 0 1-4 4M12 15v5M8 22h8"/></>,
-    chart: <><path d="M4 20v-7h3v7M10 20V9h3v11M16 20V4h3v16"/></>,
-    users: <><circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v2"/></>,
-    brain: <><path d="M12 18V5a3 3 0 0 0-5.7-1.3A4 4 0 0 0 4 10a4 4 0 0 0 1 7.6A3.5 3.5 0 0 0 12 18ZM12 18V5a3 3 0 0 1 5.7-1.3A4 4 0 0 1 20 10a4 4 0 0 1-1 7.6A3.5 3.5 0 0 1 12 18Z"/></>,
-    info: <><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></>,
-    arrow: <path d="M4 12h16m-6-6 6 6-6 6"/>,
-    check: <path d="m5 12 4 4L19 6"/>,
-    sparkles: <><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/></>,
-    target: <><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></>,
-    shield: <><path d="M12 2 4 5v6c0 5 3.5 8.5 8 11 4.5-2.5 8-6 8-11V5l-8-3Z"/><path d="m8 12 3 3 5-6"/></>,
-    book: <><path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Z"/><path d="M12 5v15"/></>,
-  };
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {paths[name]}
-    </svg>
-  );
-}
-
-const beginnerFeatures = [
-  "Plain-language hockey explanations",
-  "Simple, easy-to-read game visuals",
-  "Key events, rules and player roles",
-  "Hitsch explains why each moment matters",
-];
-const expertFeatures = [
-  "More detailed hockey terminology",
-  "Context such as power plays and formations",
-  "Advanced metrics when data is available",
-  "Additional comparisons and tactical insights",
-];
-
-export default function KnowledgeLevelPage({ embedded = false }: { embedded?: boolean }) {
-  const navigate = useNavigate();
-  const [profile] = useState(readFanProfile);
-  const [level, setLevel] = useState<Level>(profile.level);
-  const [preview, setPreview] = useState<Level>(profile.level);
-  const [feedback, setFeedback] = useState("");
-
-  const teamId = profile.team;
-  const team = getFanTheme(teamId);
-
-  function selectLevel(next: Level) {
-    localStorage.setItem(STORAGE_KEY, next);
-    setLevel(next);
-    setPreview(next);
-    setFeedback(`${next === "beginner" ? "Beginner" : "Expert"} mode selected for this browser demo.`);
+  async function save() {
+    setBusy(true); setMessage(""); setError("");
+    try {
+      if (isSignedIn()) await updateKnowledgeLevel(level);
+      else localStorage.setItem("hitsch-fan-quest.level", level);
+      const next = { ...profile, level };
+      setLocalProfile(next); onSaved?.(next);
+      setMessage(`${level === "beginner" ? "Beginner" : "Expert"} level saved${isSignedIn() ? " to your account" : " on this device"}.`);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Your level could not be saved. Please try again."); }
+    finally { setBusy(false); }
   }
 
-  return (
-    <FanQuestLayout profile={{...profile, level}} pageId="knowledge-level" pageTitle="Knowledge Level" embedded={embedded}>
-        <div className="fanquest-body stagger mx-auto max-w-[1180px] space-y-5">
-          {!embedded && (
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <p className="tag text-[var(--accent-soft)]">LEARN MORE · PLAY SMARTER</p>
-                <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-4xl"><span>Your</span>{" "}<FillText outline>game.</FillText>{" "}<span className="headline-accent">Your level.</span></h2>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/75">Understand every moment at your own pace. Choose how much detail Hitsch shows you.</p>
-              </div>
-              <span className="rounded-full border border-white/20 bg-[var(--surface)] px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-[var(--accent)]">{level} mode</span>
-            </div>
-          )}
-
-          {/* Hero: text and Hitsch remain side by side on narrow viewports */}
-          <section className="fan-glass grid min-h-[210px] grid-cols-[minmax(0,1fr)_minmax(100px,36%)] items-center overflow-hidden rounded-md border border-white/15 bg-[var(--surface)] sm:min-h-[260px] sm:grid-cols-[minmax(0,1fr)_minmax(180px,38%)]">
-            <div className="min-w-0 px-4 py-6 sm:px-7 lg:px-9">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-extrabold text-[var(--accent-soft)]"><Icon name="brain" size={15}/> CURRENT MODE</span>
-              <KnowledgeModeRing level={level} />
-              <p className="mt-3 max-w-lg text-sm leading-relaxed text-paper/75">{level === "expert" ? "Explore detailed game analysis, advanced metrics and tactical context." : "Learn the essentials with clear explanations, key moments and friendly guidance."}</p>
-              <p className="mt-4 text-sm font-semibold text-[var(--accent)]">Same game. Same challenge. Same points.</p>
-            </div>
-            <div className="fanquest-mascot-stage">
-              <img
-                src={teamId ? `/images/mascots/${teamId}_mascot2.png` : LEVEL_CUP_MASCOT}
-                alt={teamId ? `Hitsch wearing ${team.name} colours` : "Hitsch, the neutral Spengler Cup mascot"}
-                onError={(event) => {
-                  const picture = event.currentTarget;
-                  if (!picture.src.endsWith(LEVEL_CUP_MASCOT)) picture.src = LEVEL_CUP_MASCOT;
-                }}
-                className={teamId ? "" : "mix-blend-lighten"}
-              />
-            </div>
-          </section>
-
-          {/* Both levels are available without progression requirements. */}
-          <section className="fan-glass rounded-md border border-white/10 bg-[var(--surface)] p-5 text-paper sm:p-7">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p className="tag text-paper/70">YOUR CHOICE</p>
-                <h3 className="mt-2 text-xl font-black sm:text-2xl">Both modes are available</h3>
-                <p className="mt-2 text-sm leading-relaxed text-paper/70">Choose Beginner or Expert from the start and switch whenever you like. No minimum score is required.</p>
-              </div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-[var(--surface)] px-3 py-2 text-xs font-bold text-paper/70">
-                <Icon name="check" size={16} />Available
-              </span>
-            </div>
-          </section>
-
-          {/* Two modes: same situation and points, different explanation depth */}
-          <section className="fanquest-mode-comparison grid grid-cols-2 gap-2 sm:gap-4" aria-label="Compare knowledge levels">
-            <article className={`fan-glass flex min-w-0 flex-col rounded-md border p-3 [overflow-wrap:anywhere] sm:rounded-md sm:p-6 ${level === "beginner" ? "border-[var(--accent)] bg-[var(--surface)]" : "border-white/15 bg-[var(--surface)]"}`}>
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="flex h-10 w-10 shrink-0 items-center sm:h-12 sm:w-12 justify-center rounded-md bg-white/10 text-[var(--accent-soft)]"><Icon name="book" size={27}/></div>
-                {level === "beginner" && <span className="rounded-full bg-[var(--accent)] px-2 py-1.5 text-xs sm:px-3 font-extrabold text-ink">ACTIVE</span>}
-              </div>
-              <h3 className="mt-4 text-xl sm:mt-5 sm:text-2xl font-black">Beginner</h3>
-              <p className="mt-1 text-sm text-paper/75">Learn as you play.</p>
-              <ul className="mt-4 flex-1 space-y-3 sm:mt-5 sm:space-y-4">
-                {beginnerFeatures.map((item) => <li key={item} className="flex items-start gap-1.5 text-sm sm:gap-3 text-paper"><span className="mt-0.5 shrink-0 text-[var(--accent-soft)]"><Icon name="check" size={18}/></span>{item}</li>)}
-              </ul>
-              <button type="button" disabled={level === "beginner"} onClick={() => selectLevel("beginner")} className="mt-7 min-h-12 rounded-md border border-white/20 bg-white/10 px-2 py-3 text-sm sm:px-5 font-extrabold text-paper enabled:hover:bg-white/20 disabled:cursor-default disabled:opacity-65">
-                {level === "beginner" ? "Current level" : "Switch to Beginner"}
-              </button>
-            </article>
-
-            <article className={`fan-glass flex min-w-0 flex-col rounded-md border p-3 [overflow-wrap:anywhere] sm:rounded-md sm:p-6 ${level === "expert" ? "border-[var(--accent)] bg-[var(--surface)]" : "border-white/15 bg-[var(--surface)]"}`}>
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="flex h-10 w-10 shrink-0 items-center sm:h-12 sm:w-12 justify-center rounded-md bg-white/10 text-[var(--accent-soft)]"><Icon name="chart" size={27}/></div>
-                <span className={`inline-flex items-center gap-2 rounded-full px-2 py-1.5 text-xs sm:px-3 font-extrabold ${level === "expert" ? "bg-[var(--accent)] text-ink" : "bg-white/10 text-paper/75"}`}>
-                  {level === "expert" ? "ACTIVE" : "AVAILABLE"}
-                </span>
-              </div>
-              <h3 className="mt-4 text-xl sm:mt-5 sm:text-2xl font-black">Expert</h3>
-              <p className="mt-1 text-sm text-paper/75">Go deeper into the game.</p>
-              <ul className="mt-4 flex-1 space-y-3 sm:mt-5 sm:space-y-4">
-                {expertFeatures.map((item) => <li key={item} className="flex items-start gap-1.5 text-sm sm:gap-3 text-paper"><span className="mt-0.5 shrink-0 text-[var(--accent-soft)]"><Icon name="check" size={18}/></span>{item}</li>)}
-              </ul>
-              <button type="button" disabled={level === "expert"} onClick={() => selectLevel("expert")} className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-2 py-3 text-sm sm:px-5 font-extrabold text-ink enabled:hover:brightness-110 disabled:cursor-default disabled:opacity-55">
-                {level === "expert" ? "Current level" : "Switch to Expert"}
-              </button>
-            </article>
-          </section>
-          {feedback && <p role="status" className="rounded-md border border-white/15 bg-[var(--surface)] p-4 text-sm font-semibold text-[var(--accent-soft)]">{feedback}</p>}
-
-          {/* Explanation preview does not change the selected level. */}
-          <section className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div>
-                <p className="tag text-[var(--accent-soft)]">SAME EVENT · DIFFERENT EXPLANATION</p>
-                <h3 className="mt-2 text-xl font-extrabold sm:text-2xl">See the difference.</h3>
-                <p className="mt-2 text-sm text-paper/75">Example: HC Davos power play, 2025 final replay.</p>
-              </div>
-              <div className="flex gap-1 rounded-md border border-white/15 bg-black/10 p-1" role="group" aria-label="Preview explanation style">
-                {(["beginner", "expert"] as const).map((option) => (
-                  <button key={option} type="button" onClick={() => setPreview(option)} aria-pressed={preview === option} className={`min-h-10 rounded-md px-4 py-2 text-xs font-bold sm:text-sm ${preview === option ? "bg-[var(--accent)] text-ink" : "text-paper/75 hover:bg-white/10"}`}>{option === "beginner" ? "Beginner" : "Expert"}</button>
-                ))}
-              </div>
-            </div>
-            <div className="mt-5 rounded-md border border-white/15 bg-[var(--raised)] p-4 sm:p-5">
-              <div className="flex items-center gap-2 text-sm font-extrabold text-[var(--accent-soft)]"><Icon name={preview === "beginner" ? "book" : "chart"} size={20}/>{preview === "beginner" ? "Hitsch explains · Beginner" : "Hitsch explains · Expert"}</div>
-              {preview === "beginner" ? (
-                <p className="mt-3 max-w-3xl text-sm leading-relaxed text-paper sm:text-base">One Selects player has to sit out for a penalty. Davos now has one extra player on the ice, making it easier to attack. A few seconds later, Davos scores!</p>
-              ) : (
-                <p className="mt-3 max-w-3xl text-sm leading-relaxed text-paper sm:text-base">At 11:12 of the first period, a slashing penalty against Aiden Fink creates a 5-on-4 power play. Rasmus Asplund scores at 11:15. In Expert Mode, additional verified shot information and advanced metrics can accompany this play.</p>
-              )}
-              <p className="mt-4 text-xs leading-relaxed text-paper/75">Illustrative explanation based on the 31 Dec 2025 final, not a live Spengler Cup 2026 event. This preview does not change your selected mode.</p>
-            </div>
-          </section>
-
-          <section className="fan-glass flex flex-wrap items-center justify-between gap-4 rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-6">
-            <div>
-              <h3 className="text-lg font-extrabold">Ready for the next challenge?</h3>
-              <p className="mt-1 text-sm leading-relaxed text-paper/75">Both modes answer the same questions for the same points. The difference is how Hitsch explains the game.</p>
-            </div>
-            <button type="button" onClick={() => navigate("/challenges")} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-[var(--accent)] px-6 py-3 text-sm font-extrabold text-ink hover:brightness-110">Explore challenges <Icon name="arrow" size={18}/></button>
-          </section>
+  return <FanQuestLayout profile={profile} pageId="knowledge-level" embedded={embedded}>
+    <div className="fanquest-body knowledge-page">
+      {!embedded && <h1 className="display knowledge-title quest-page-title">Your game. <span>Your level.</span></h1>}
+      <p className="tag knowledge-current-mode">{profile.level === "beginner" ? "Beginner Mode" : "Expert Mode"}</p>
+      <PersonalProgress />
+      <p className="knowledge-intro">Same hockey moments. Choose how deep you go.</p>
+      <fieldset className="knowledge-choices" disabled={busy}>
+        <legend className="sr-only">Choose your knowledge level</legend>
+        {LEVELS.map((option) => <label className="knowledge-card" key={option.id}>
+          <input type="radio" name="knowledge-level" value={option.id} checked={level === option.id} onChange={() => { setLevel(option.id); setMessage(""); setError(""); }} />
+          <div className="knowledge-card-photo"><QuestPhoto team={profile.team} kind={option.photo} alt="" /></div>
+          <div className="knowledge-card-copy">
+            <div className="knowledge-card-heading"><h2 className="display">{option.name}</h2><span className={`knowledge-selection ${level === option.id ? "is-selected" : ""}`} aria-hidden="true">{level === option.id ? "✓ Selected" : "○"}</span></div>
+            <ul>{option.lines.map((line) => <li key={line}>{line}</li>)}</ul>
+            <p className="knowledge-level-detail">{option.id === "beginner" ? "Plain-language explanations cover key events, rules and player roles. Hitsch helps you understand why a moment matters, with simple choices and clear game visuals." : "Explore hockey terminology, power plays, formations and tactical context. Verified advanced metrics and comparisons are added when available."}</p>
+          </div>
+        </label>)}
+      </fieldset>
+      <section className="knowledge-comparison" aria-labelledby="knowledge-comparison-heading">
+        <h2 id="knowledge-comparison-heading" className="display">See the difference.</h2>
+        <p className="knowledge-example-intro">Same event. Different explanation. · HC Davos power play, 2025 final replay.</p>
+        <div className="knowledge-preview-switch" role="group" aria-label="Preview explanation style">
+          {(["beginner", "expert"] as const).map((value) => <button type="button" key={value} aria-pressed={explanation === value} onClick={() => setExplanation(value)}>{value === "beginner" ? "Beginner" : "Expert"}</button>)}
         </div>
-    </FanQuestLayout>
-  );
+        <p className="knowledge-example" aria-live="polite">{explanation === "beginner" ? "One Selects player has to sit out for a penalty. Davos now has one extra player on the ice, making it easier to attack. A few seconds later, Davos scores!" : "At 11:12 of the first period, a slashing penalty against Aiden Fink creates a 5-on-4 power play. Rasmus Asplund scores at 11:15. Expert explanations can add verified shot information and advanced metrics."}</p>
+        <p className="knowledge-example-note">Illustrative explanation from the 2025 final. This comparison does not change your saved level.</p>
+      </section>
+      <div className="knowledge-save-bar">
+        <img src={`/images/mascots/${profile.team ?? "cup"}_mascot2.png`} alt={`Hitsch wearing ${getFanTheme(profile.team).name} colours`} onError={(event) => { const fallback = "/images/mascots/cup_mascot2.png"; if (!event.currentTarget.src.endsWith(fallback)) event.currentTarget.src = fallback; }} />
+        <div><p>Switch levels whenever you like.</p><small>{level !== profile.level ? "Your selection will apply after saving." : `Saved level: ${profile.level === "beginner" ? "Beginner" : "Expert"}`}</small></div>
+        <button type="button" className="knowledge-save" onClick={() => void save()} disabled={busy || level === profile.level}>{busy ? "Saving…" : "Save level"}</button>
+      </div>
+      {message && <p className="knowledge-feedback" role="status">{message}</p>}
+      {error && <p className="knowledge-feedback knowledge-error" role="alert">{error}</p>}
+      {!embedded && <QuestFooter />}
+    </div>
+  </FanQuestLayout>;
 }

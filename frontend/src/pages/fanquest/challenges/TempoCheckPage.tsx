@@ -1,12 +1,12 @@
+import type { PreviewTransport } from "../../../lib/challengePreview";
 import FanQuestLayout from "../../../components/FanQuestLayout";
-import { FillText } from "../../../components/Motion";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { TOKEN_KEY, errorText, fetchFan, guestToken, logout, profileFromStorage, request, startWatching, watchParams, type Fan, type TeamStanding } from "../../../lib/fanApi";
+import { TOKEN_KEY, errorText, fetchFan as apiFetchFan, guestToken, logout as apiLogout, profileFromStorage, request as apiRequest, startWatching, watchParams, type Fan, type TeamStanding } from "../../../lib/fanApi";
 import { readFanProfile } from "../../../lib/fanProfile";
 import RoundClip from "./RoundClip";
 import PuckTrack from "./PuckTrack";
-import { ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
+import { ChallengeTitle, ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
 import { formatKmh } from "./tempoFormat";
 import { ShooterCard } from "./PlayerCardKit";
 
@@ -53,7 +53,10 @@ function scaleStart({ min, max, step }: Scale): number {
   return snap(min + (max - min) / 2, step);
 }
 
-export default function TempoCheckPage() {
+export default function TempoCheckPage({ preview }: { preview?: PreviewTransport } = {}) {
+  const request = preview?.request ?? apiRequest;
+  const fetchFan = preview?.fetchFan ?? apiFetchFan;
+  const logout = preview?.logout ?? apiLogout;
   const navigate = useNavigate();
   const [personalization] = useState(readFanProfile);
   const [profile] = useState(profileFromStorage);
@@ -90,7 +93,7 @@ export default function TempoCheckPage() {
     } catch {
       // The challenge still works if the public leaderboard is temporarily unavailable.
     }
-  }, []);
+  }, [request]);
 
   const loadRound = useCallback(async (offset: number) => {
     setBusy(true);
@@ -110,7 +113,7 @@ export default function TempoCheckPage() {
     } finally {
       setBusy(false);
     }
-  }, []);
+  }, [request]);
 
   useEffect(() => {
     void loadStandings();
@@ -119,12 +122,12 @@ export default function TempoCheckPage() {
       if (!current) localStorage.removeItem(TOKEN_KEY);
       setFan(current);
     });
-  }, [loadStandings]);
+  }, [loadStandings, fetchFan]);
 
   useEffect(() => {
     if (!fan) return;
     void loadRound(player ? 0 : skip);
-  }, [fan, skip, loadRound]);
+  }, [fan, player, skip, loadRound]);
 
   async function watchAsGuest() {
     setBusy(true);
@@ -183,19 +186,19 @@ export default function TempoCheckPage() {
   const locked = Boolean(round?.question.has_clip && !watched && !resolution);
 
   return (
-    <FanQuestLayout profile={personalization} pageId="challenges" pageTitle="Tempo Check">
-      <div className="fanquest-body stagger mx-auto max-w-[1180px]">
-        <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
+    <FanQuestLayout preview={Boolean(preview)} profile={personalization} pageId="challenges" pageTitle="Tempo Check">
+      <div className="fanquest-body ck-game-page stagger mx-auto max-w-[1180px]">
+        <div className="ck-game-header">
           <div className="min-w-0">
             <button type="button" onClick={() => navigate("/challenges")} className="text-sm font-semibold text-paper/75 hover:text-paper">← All challenges</button>
-            <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-5xl"><span>Tempo</span>{" "}<FillText outline>Check.</FillText></h2>
+            <ChallengeTitle game="tempo" />
             <p className="mt-2 text-base text-paper/75">Watch the shot. Slide the puck to your guess.</p>
           </div>
-          <PlayingFor teamId={teamId} team={team} />
+          <PlayingFor teamId={teamId} team={team} game="tempo" />
         </div>
 
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(290px,.8fr)]">
-          <section className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
+        <div className="ck-game-layout" data-stage={introOpen ? "rules" : "playing"}>
+          <section className="ck-main fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
             {introOpen ? <ChallengeIntro
               teamId={teamId}
               pose={4}
@@ -229,6 +232,7 @@ export default function TempoCheckPage() {
                 <HowToPlayButton game="Tempo Check" onClick={() => setIntroOpen(true)} />
               </div>
               <p className="mt-2 text-sm text-paper/70">{[round.period ? `Period ${round.period}` : null, round.question.shooting_team ? `${round.question.shooting_team} shooting` : null, level === "expert" ? "Expert · 0.1 km/h steps" : "Beginner · 10 km/h steps"].filter(Boolean).join(" · ")}</p>
+              <div className={`tc-scene-layout ${round.question.has_clip ? "tc-scene-with-clip" : ""}`}>
               {round.question.has_clip && <RoundClip key={`clip-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/clip?${watchParams()}`} token={token} label="Game scene with the shot, without its speed" withSound={false} onEnded={() => setWatched(true)} />}
 
               <div className="mt-8">
@@ -241,6 +245,7 @@ export default function TempoCheckPage() {
                   actual={resolution?.solution.shot_speed_kmh}
                   markers={fastest ? [{ value: fastest.speed_kmh, label: `Fastest ${fastest.speed_kmh}` }] : []}
                 />
+              </div>
               </div>
               {!resolution && round.question.hint && <p className="mt-4 text-center text-sm text-paper/75">{round.question.hint}</p>}
 
@@ -284,7 +289,7 @@ export default function TempoCheckPage() {
             </div>}
           </section>
 
-          <div className="grid gap-5 lg:sticky lg:top-6">
+          <div className="ck-sidebar">
             <ScoringPanel
               tiers={TIERS}
               intro="The closer your guess, the more you score for your team."
