@@ -109,7 +109,9 @@ docker exec -i fan_quest_db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
 docker exec -i fan_quest_db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
   < backend/migrations/009_game_chronicle.sql
 docker exec -i fan_quest_db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
-  < backend/migrations/010_rule_flash.sql
+  < backend/migrations/011_rule_flash.sql
+docker exec -i fan_quest_db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < backend/migrations/012_predictions.sql
 ```
 
 ### L2 Fan-Duell anlegen
@@ -320,7 +322,32 @@ für Neulinge, 4 Feinheiten für Experten, je vier Antworten. Die Fragen stehen 
 auch die Antworten auf alte K3-Runden). Antwort wie bei L1: `{"answer":{"choice":"b"}}`,
 10 Punkte pro richtiger Antwort; die Auflösung nennt die IIHF-Regel. Eine passende Spielszene
 fehlt noch, weil die Events keine Regelverstösse benennen. Eine bestehende Datenbank braucht
-`backend/migrations/010_rule_flash.sql` (K3 auch für Experten).
+`backend/migrations/011_rule_flash.sql` (K3 auch für Experten).
+
+### Prediction of the Day (Tippspiel)
+
+Fans tippen das Endresultat jedes Spengler-Cup-Spiels (inkl. Verlängerung und Penaltyschiessen,
+also nie unentschieden) und können den Tipp bis zum Anpfiff ändern. Punkte: exaktes Resultat 10,
+richtige Tordifferenz 6, richtiger Sieger 3. Die Punkte zählen nur in der eigenen Tipp-Rangliste,
+nicht im Fan-Duell. `backend/migrations/012_predictions.sql` legt die Tabellen `matches` und
+`predictions` an und trägt die 11 Spiele ein; K.-o.-Spiele zeigen Platzhalter
+(„Loser Game 1“), bis beide Teams gesetzt sind.
+
+Teams und Resultate trägt ein Admin über die API ein. Dafür `ADMIN_API_KEY` setzen (in `.env`
+bzw. im Render-Dashboard); ohne Schlüssel ist der Endpunkt aus.
+
+```bash
+# Team eines K.-o.-Spiels setzen (nur solange noch niemand getippt hat)
+curl -X PATCH http://127.0.0.1:8000/api/v1/admin/matches/3 \
+  -H "X-Admin-Key: $ADMIN_API_KEY" -H "Content-Type: application/json" \
+  -d '{"away_team": "SCL Tigers"}'
+# Endresultat eintragen: wertet alle Tipps dieses Spiels; erneut senden korrigiert
+curl -X PATCH http://127.0.0.1:8000/api/v1/admin/matches/3 \
+  -H "X-Admin-Key: $ADMIN_API_KEY" -H "Content-Type: application/json" \
+  -d '{"result": {"home_score": 3, "away_score": 2}}'
+```
+
+Die `3` ist die `match_id` (= Spielnummer bei frisch angelegter Tabelle).
 
 ### Match Replay
 

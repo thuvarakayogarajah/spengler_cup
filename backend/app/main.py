@@ -30,11 +30,15 @@ from .auth import router as auth_router
 from .database import get_engine
 from .email_verification import router as email_verification_router
 from .google_sso import router as google_router
+from .predictions import admin_router as predictions_admin_router
+from .predictions import router as predictions_router
 
 app = FastAPI(title="Hitsch Fan Quest API", version="0.1.0")
 app.include_router(auth_router, prefix="/api/v1")  # → /api/v1/auth/login usw.
 app.include_router(email_verification_router, prefix="/api/v1")
 app.include_router(google_router, prefix="/api/v1")
+app.include_router(predictions_router, prefix="/api/v1")
+app.include_router(predictions_admin_router, prefix="/api/v1")
 
 # Im Deployment-Image liegt hier der Vite-Build (siehe Dockerfile.web).
 STATIC_DIR = Path(__file__).parent / "static"
