@@ -15,6 +15,7 @@ import TempoCheckPage from "./pages/fanquest/challenges/TempoCheckPage";
 import FanPassPage from "./pages/fanquest/FanPassPage";
 import FanDuelPage from "./pages/fanquest/challenges/FanDuelPage";
 import GameChroniclePage from "./pages/fanquest/challenges/GameChroniclePage";
+import PeriodQuizPage from "./pages/fanquest/challenges/PeriodQuizPage";
 import AboutFanQuestPage from "./pages/fanquest/AboutFanQuestPage";
 import SchedulePage from "./pages/fanquest/SchedulePage";
 import PlayerCardsPage from "./pages/fanquest/PlayerCardsPage";
@@ -59,6 +60,7 @@ function App() {
         <Route path="/challenges/tempo-check" element={<TempoCheckPage />} />
         <Route path="/challenges/fan-duel" element={<FanDuelPage />} />
         <Route path="/challenges/game-chronicle" element={<GameChroniclePage />} />
+        <Route path="/challenges/period-quiz" element={<PeriodQuizPage />} />
         <Route path="/challenges/:challengeId" element={<ChallengesPage />} />
       </Routes>
     </BrowserRouter>
