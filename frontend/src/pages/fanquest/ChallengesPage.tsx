@@ -11,7 +11,6 @@ import { getFanTheme, readFanProfile, type TeamId } from "../../lib/fanProfile";
 import { useSignedIn } from "../../lib/useSignedIn";
 import "./ChallengesPage.css";
 
-const CUP_MASCOT = "/images/mascots/cup_mascot3.png";
 
 
 const GAME_ROUTES: Partial<Record<ChallengeId, string>> = {
@@ -22,8 +21,8 @@ const GAME_ROUTES: Partial<Record<ChallengeId, string>> = {
   period: "/challenges/period-quiz",
 };
 const CARD_PHOTOS: Record<ChallengeId, QuestPhotoKind> = {
-  predict: "match-center", goal: "challenges", tempo: "challenges", rules: "challenges", period: "leaderboard",
-  duel: "your-team", chronicle: "match-center",
+  predict: "prediction", goal: "goal-or-not", tempo: "tempo-check", rules: "rule-flash", period: "period-quiz",
+  duel: "fan-duel", chronicle: "game-chronicle",
 };
 const loginPath = (next: string) => `/register?mode=login&next=${encodeURIComponent(next)}`;
 
@@ -43,6 +42,9 @@ export default function ChallengesPage() {
   const [notification, setNotification] = useState<ChallengeNotification | null>(null);
   const activeTab = new URLSearchParams(location.search).get("tab") === "leaderboard" ? "leaderboard" : "challenges";
   const selectedChallenge = CHALLENGES.find((item) => item.id === challengeId);
+  const headerPose = activeTab === "leaderboard" ? 6 : 3;
+  const headerFallback = `/images/mascots/cup_mascot${headerPose}.png`;
+  const visibleChallenges = CHALLENGES.filter((item) => (mode !== "break" || item.unlock === phase) && (mode !== "admin" || !WITHOUT_PREVIEW.includes(item.id)));
 
   function handleTabKeys(event: KeyboardEvent<HTMLButtonElement>) {
     if (!["Home", "End", "ArrowRight", "ArrowLeft"].includes(event.key)) return;
@@ -70,7 +72,7 @@ export default function ChallengesPage() {
     <div className="fanquest-body challenges-hub">
       <div className={`challenges-heading ${activeTab === "leaderboard" ? "challenges-heading-leaderboard" : ""}`}>
         <h1 className="display quest-page-title">{activeTab === "leaderboard" ? <>Every fan <span>counts.</span></> : <>Play. <span>Predict.</span> Earn.</>}</h1>
-        {activeTab === "challenges" && <img src={profile.team ? `/images/mascots/${profile.team}_mascot3.png` : CUP_MASCOT} alt={`Hitsch, ${profile.team ? theme.name : "Spengler Cup"} mascot`} onError={(event) => { if (!event.currentTarget.src.endsWith(CUP_MASCOT)) event.currentTarget.src = CUP_MASCOT; }} />}
+        <img src={`/images/mascots/${profile.team ?? "cup"}_mascot${headerPose}.png`} alt={`Hitsch, ${profile.team ? theme.name : "Spengler Cup"} mascot`} onError={(event) => { if (!event.currentTarget.src.endsWith(headerFallback)) event.currentTarget.src = headerFallback; }} />
       </div>
       <div className="challenge-tabs" role="tablist" aria-label="Challenge sections">
         {(["challenges", "leaderboard"] as const).map((tab) => <button type="button" key={tab} role="tab" id={`${tab}-tab`} aria-controls={`${tab}-panel`} aria-selected={activeTab === tab} tabIndex={activeTab === tab ? 0 : -1} onClick={() => navigate(tab === "challenges" ? "/challenges" : "/challenges?tab=leaderboard")} onKeyDown={handleTabKeys}>{tab}</button>)}
@@ -102,9 +104,9 @@ export default function ChallengesPage() {
           </div>}
           {mode === "break" && <p className="challenge-break-caption">Pause the game. Start the quest.</p>}
           <section className="challenge-photo-grid" aria-label="Choose a challenge">
-            {CHALLENGES.filter((item) => (mode !== "break" || item.unlock === phase) && (mode !== "admin" || !WITHOUT_PREVIEW.includes(item.id))).map((challenge) => {
+            {visibleChallenges.map((challenge, index) => {
               const route = mode === "admin" ? `${GAME_ROUTES[challenge.id] ?? "/challenges/period-quiz"}?preview=1` : GAME_ROUTES[challenge.id];
-              return <article key={challenge.id} className={`challenge-photo-card ${challenge.unlock === "short_break" ? "challenge-photo-card-wide" : ""}`}>
+              return <article key={challenge.id} data-challenge={challenge.id} data-phase={challenge.unlock} data-phase-count={visibleChallenges.filter((item) => item.unlock === challenge.unlock).length} data-phase-start={index === 0 || visibleChallenges[index - 1].unlock !== challenge.unlock || undefined} className={`challenge-photo-card ${challenge.unlock === "short_break" ? "challenge-photo-card-wide" : ""}`}>
                 <ChallengePhoto team={profile.team} id={challenge.id} />
                 <div className="challenge-photo-content">
                   <span className="challenge-kicker">{PHASE_LABEL[challenge.unlock]}</span>

@@ -76,3 +76,5 @@
 .knowledge-comparison h2 { padding-inline: 16px; font-size: var(--quest-section-size); }
 .knowledge-comparison p + p { border-left: 0; }
 @media (max-width: 800px) { .knowledge-personal { grid-template-columns: minmax(0, 1fr); } }
+
+.knowledge-card, .knowledge-card-photo, .knowledge-preview-switch button { border-radius: 0; }

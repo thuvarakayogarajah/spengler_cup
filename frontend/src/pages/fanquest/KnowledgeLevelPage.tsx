@@ -8,8 +8,8 @@ import { isSignedIn, updateKnowledgeLevel } from "../../lib/fanApi";
 import "./KnowledgeLevelPage.css";
 
 const LEVELS = [
-  { id: "beginner", name: "Beginner", lines: ["Learn as you play", "Clear explanations", "Hockey essentials"], photo: "leaderboard" },
-  { id: "expert", name: "Expert", lines: ["Go deeper into the game", "Statistics when available", "More detailed explanations"], photo: "match-center" },
+  { id: "beginner", name: "Beginner", lines: ["Learn as you play", "Clear explanations", "Hockey essentials"], photo: "beginner" },
+  { id: "expert", name: "Expert", lines: ["Go deeper into the game", "Statistics when available", "More detailed explanations"], photo: "expert" },
 ] as const;
 
 type Props = { embedded?: boolean; profile?: FanProfile; onSaved?: (profile: FanProfile) => void };
@@ -63,7 +63,7 @@ export default function KnowledgeLevelPage({ embedded = false, profile: supplied
         <p className="knowledge-example-note">Illustrative explanation from the 2025 final. This comparison does not change your saved level.</p>
       </section>
       <div className="knowledge-save-bar">
-        <img src={`/images/mascots/${profile.team ?? "cup"}_mascot2.png`} alt={`Hitsch wearing ${getFanTheme(profile.team).name} colours`} onError={(event) => { const fallback = "/images/mascots/cup_mascot2.png"; if (!event.currentTarget.src.endsWith(fallback)) event.currentTarget.src = fallback; }} />
+        <img src={`/images/mascots/${profile.team ?? "cup"}_mascot1.png`} alt={`Hitsch wearing ${getFanTheme(profile.team).name} colours`} onError={(event) => { const fallback = "/images/mascots/cup_mascot1.png"; if (!event.currentTarget.src.endsWith(fallback)) event.currentTarget.src = fallback; }} />
         <div><p>Switch levels whenever you like.</p><small>{level !== profile.level ? "Your selection will apply after saving." : `Saved level: ${profile.level === "beginner" ? "Beginner" : "Expert"}`}</small></div>
         <button type="button" className="knowledge-save" onClick={() => void save()} disabled={busy || level === profile.level}>{busy ? "Saving…" : "Save level"}</button>
       </div>

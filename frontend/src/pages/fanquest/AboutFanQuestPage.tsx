@@ -1,5 +1,4 @@
 import AboutDetails from "./AboutDetails";
-import QuestPhoto from "../../components/QuestPhoto";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import FanQuestLayout from "../../components/FanQuestLayout";
@@ -34,12 +33,12 @@ export default function AboutFanQuestPage() {
     <div className="fanquest-body about-page">
       <section className="about-hero" aria-labelledby="about-title">
         <div className="about-hero-copy">
-          <h1 id="about-title" className="display quest-page-title">Hockey is<br /><span className="about-outline">more</span> than<br />a <span className="about-team-accent">score.</span></h1>
+          <h1 id="about-title" className="display quest-page-title"><span className="about-headline-line">Hockey is <span className="about-outline">more</span></span>{" "}<span className="about-headline-line">than <span className="about-closing-phrase">a <span className="about-team-accent">score.</span></span></span></h1>
           <p className="about-subheading">Feel the action. Understand the game.</p>
           <p>Predict real moments. Learn the game. Back your team.</p>
           <Link to="/challenges" className="about-cta">Explore challenges</Link>
         </div>
-        <div className="about-hero-photo"><QuestPhoto team={profile.team} kind="match-center" alt="Spengler Cup hockey atmosphere" /></div>
+        <div className="about-hero-mascot"><img className="about-mascot about-hero-mascot-image" src={profile.team ? `/images/mascots/${profile.team}_mascot4.png` : CUP_MASCOT} alt={`Hitsch wearing ${theme.name} colours`} onError={(event) => { if (!event.currentTarget.src.endsWith(CUP_MASCOT)) event.currentTarget.src = CUP_MASCOT; }} /></div>
       </section>
 
       <section className="about-steps" aria-label="How Fan Quest works">
@@ -50,7 +49,6 @@ export default function AboutFanQuestPage() {
       </section>
 
       <AboutDetails />
-      <img className="about-mascot about-closing-mascot" src={profile.team ? `/images/mascots/${profile.team}_mascot4.png` : CUP_MASCOT} alt={`Hitsch wearing ${theme.name} colours`} onError={(event) => { if (!event.currentTarget.src.endsWith(CUP_MASCOT)) event.currentTarget.src = CUP_MASCOT; }} />
       <QuestFooter />
     </div>
   </FanQuestLayout>;
