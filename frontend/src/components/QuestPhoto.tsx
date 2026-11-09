@@ -1,19 +1,13 @@
 import { useState, type ImgHTMLAttributes } from "react";
 import type { TeamId } from "../lib/fanProfile";
-
-export type QuestPhotoKind = "challenges" | "match-center" | "your-team" | "leaderboard";
-const PHOTOS: Record<QuestPhotoKind, { filename: string; fallback: string }> = {
-  challenges: { filename: "challenges.jpg", fallback: "/images/landing/cards/quiz.jpg" },
-  "match-center": { filename: "match-center.jpg", fallback: "/images/landing/cards/stats.jpg" },
-  "your-team": { filename: "your_team.jpg", fallback: "/images/landing/cards/team.jpg" },
-  leaderboard: { filename: "leaderboard.jpg", fallback: "/images/landing/cards/points.jpg" },
-};
+import { questPhotoSources, type QuestPhotoKind } from "../lib/questPhotos";
+export type { QuestPhotoKind } from "../lib/questPhotos";
 
 type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "onError"> & { team: TeamId | null; kind: QuestPhotoKind };
-/** Reuse the four uploaded team photos throughout the Quest; guests keep the landing photos. */
+/** Shared image selection for homepage, challenges, levels and team views. */
 export default function QuestPhoto({ team, kind, ...props }: Props) {
-  const photo = PHOTOS[kind];
-  const source = team ? `/images/quest/${team}/${photo.filename}` : photo.fallback;
-  const [failedSource, setFailedSource] = useState<string | null>(null);
-  return <img {...props} src={failedSource === source ? photo.fallback : source} onError={() => setFailedSource(source)} />;
+  const sources = questPhotoSources(team, kind);
+  const [failedSources, setFailedSources] = useState<Set<string>>(() => new Set());
+  const source = sources.find((candidate) => !failedSources.has(candidate)) ?? sources[sources.length - 1];
+  return <img {...props} src={source} onError={failedSources.has(source) ? undefined : () => setFailedSources((previous) => new Set([...previous, source]))} />;
 }

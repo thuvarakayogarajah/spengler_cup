@@ -79,3 +79,24 @@
 }
 .challenges-heading h1 { font-size: var(--quest-title-size); }
 @media (max-width: 600px) { .challenges-heading h1 { font-size: var(--quest-title-size); } }
+
+.challenges-heading.challenges-heading-leaderboard h1 { max-width: calc(100% - 130px); }
+.challenges-heading-leaderboard > img { width: 110px; height: 110px; }
+@media (max-width: 600px) {
+  .challenges-heading.challenges-heading-leaderboard h1 { max-width: calc(100% - 86px); }
+  .challenges-heading-leaderboard > img { width: 80px; height: 80px; }
+}
+/* Keep the existing split-screen and phone layouts; group complete breaks on desktop. */
+@media (min-width: 1101px) {
+  .challenge-photo-card-wide { grid-column: span 2; min-height: 235px; }
+  .challenge-photo-card-wide h2 { font-size: clamp(23px, 2.4vw, 40px); }
+  .challenge-photo-card[data-phase-start="true"] { grid-column: 1 / span 2; }
+  .challenge-photo-card[data-phase-count="2"] { grid-column: span 3; }
+  .challenge-photo-card[data-phase-count="2"][data-phase-start="true"] { grid-column: 1 / span 3; }
+  .challenge-photo-card[data-phase="pre_game"] { grid-column: 1 / -1; min-height: 150px; }
+  .challenge-photo-card[data-phase="pre_game"] .challenge-photo-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; grid-template-areas: "tag summary action" "title summary action"; align-content: center; align-items: center; gap: 8px 24px; padding: 20px 24px; }
+  .challenge-photo-card[data-phase="pre_game"] .challenge-kicker { grid-area: tag; }
+  .challenge-photo-card[data-phase="pre_game"] h2 { grid-area: title; margin: 0; }
+  .challenge-photo-card[data-phase="pre_game"] p { grid-area: summary; margin: 0; }
+  .challenge-photo-card[data-phase="pre_game"] .challenge-play { grid-area: action; margin: 0; }
+}

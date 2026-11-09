@@ -10,7 +10,7 @@
 .quest-team span { flex: 1; min-width: 0; font-size: clamp(16px, 1.5vw, 25px); line-height: 1.2; overflow-wrap: normal; }
 .quest-card-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1vw, 18px); }
 .quest-card { position: relative; display: flex; align-items: end; isolation: isolate; container-type: inline-size; min-width: 0; aspect-ratio: 3 / 4; overflow: hidden; background: #26282c; color: var(--color-paper); text-decoration: none; animation: quest-reveal .6s both; }
-.quest-card > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: saturate(.65); transition: transform .65s var(--ease-out), filter .65s; z-index: -2; }
+.quest-card > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; filter: saturate(.65); transition: transform .65s var(--ease-out), filter .65s; z-index: -2; }
 .quest-card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #0003, transparent 35%, #11121444 55%, #111214ed); }
 .quest-card-number { position: absolute; top: 16px; left: 18px; font: 600 20px var(--font-mono); }
 .quest-card-content { width: 100%; padding: clamp(14px, 1.3vw, 24px); }

@@ -85,7 +85,7 @@ export default function LeaderboardPage({ embedded = false }: { embedded?: boole
         </section>
       </div>
       <section className="lb-banner" aria-label="Join the challenges">
-        <QuestPhoto team={profile.team} kind="leaderboard" alt="" />
+        <QuestPhoto team={profile.team} kind="leaderboard-banner" alt="" />
         <div><h2 className="display">Your calls. Your team.</h2><Link to="/challenges" className="lb-banner-cta">Play a challenge</Link></div>
       </section>
       {!embedded && <QuestFooter />}
