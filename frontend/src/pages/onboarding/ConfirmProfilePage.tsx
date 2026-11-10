@@ -4,6 +4,7 @@ import OnboardingCard from "../../components/OnboardingCard";
 import TopBar from "../../components/TopBar";
 import { useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
+import RinkBackdrop from "../../components/RinkBackdrop";
 
 
 const teams = [
@@ -167,6 +168,7 @@ function ConfirmProfileForm() {
 
   return (
     <main className="grain min-h-svh bg-ink text-paper">
+      <RinkBackdrop />
       <div className="flex min-h-svh flex-col">
 
         {/* Header */}

@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { errorText, fetchFan, resendCode, verifyEmail } from "../../lib/fanApi";
 import { LOGIN_PATH } from "../../lib/fanProfileNavigation";
+import RinkBackdrop from "../../components/RinkBackdrop";
 
 const CODE_LENGTH = 6;
 
@@ -70,6 +71,7 @@ export default function VerifyEmailPage() {
 
   return (
     <main className="grain min-h-svh bg-ink text-paper">
+      <RinkBackdrop />
       <div className="flex min-h-svh flex-col">
         <TopBar />
         <OnboardingCard>

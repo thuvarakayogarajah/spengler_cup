@@ -1,0 +1,168 @@
+/* ---------------------------------------------------------------------------
+   Apple-style layer for every page. Loaded after all page styles (see main.tsx)
+   so equal-specificity selectors here win. Continuous corners, capsule actions,
+   translucent materials, critically damped motion, size-specific tracking.
+   --------------------------------------------------------------------------- */
+:root {
+  --apple-spring: cubic-bezier(0.32, 0.72, 0, 1); /* close to a damping 1.0 spring */
+  --apple-radius-sm: 12px;
+  --apple-radius: 20px;
+  --apple-radius-lg: 26px;
+  --apple-hairline: color-mix(in srgb, var(--color-paper) 14%, transparent);
+  --apple-edge: color-mix(in srgb, var(--color-paper) 22%, transparent);
+  --apple-material: color-mix(in srgb, var(--color-ink-2) 62%, transparent);
+  --apple-blur: blur(24px) saturate(170%);
+  /* Tailwind's rounded-md / -lg / -xl (used ~190 times) get softer, larger corners. */
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+}
+
+/* ---- Typography --------------------------------------------------------- */
+h1, h2, h3 { text-wrap: balance; font-optical-sizing: auto; }
+p { text-wrap: pretty; }
+
+/* ---- Press feedback: instant on press, spring back on release ----------- */
+button:not(:disabled),
+a.arrow-link {
+  transition:
+    transform 380ms var(--apple-spring),
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    filter 160ms ease,
+    opacity 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+button:not(:disabled):active,
+a.arrow-link:active { transition-duration: 80ms, 200ms, 200ms, 200ms, 160ms, 200ms; }
+
+a:is(.fan-glass, .player-card, .fanquest-challenge-card) {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 380ms var(--apple-spring), box-shadow 380ms var(--apple-spring);
+}
+a:is(.fan-glass, .player-card, .fanquest-challenge-card):active { scale: 0.98; }
+
+/* ---- Materials ---------------------------------------------------------- */
+main.fanquest-page .fan-glass {
+  border-radius: var(--apple-radius);
+  corner-shape: squircle;
+}
+.quest-landing-header-space .event-landing-header {
+  background: color-mix(in srgb, var(--color-ink) 72%, transparent);
+  -webkit-backdrop-filter: var(--apple-blur);
+  backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 -1px 0 var(--apple-hairline);
+}
+.fanquest-header-notice { border-radius: var(--apple-radius-sm); }
+
+/* ---- Panels: square editorial boxes become rounded surfaces ------------- */
+.onboarding-card { border-radius: var(--apple-radius-lg); corner-shape: squircle; }
+.knowledge-comparison,
+.fanquest-page .ck-bubble,
+.fanquest-page section.fan-glass:has(> .ck-intro),
+.ck-game-layout > .ck-main,
+.ck-sidebar .ck-panel,
+.ck-game-meta > .fan-glass {
+  border-radius: var(--apple-radius);
+  corner-shape: squircle;
+}
+.ck-sidebar .pk-box, .ck-sidebar img, .ck-sidebar .fd-track, .ck-sidebar .fd-bar { border-radius: var(--apple-radius-sm); }
+.fanquest-page .ck-step-number { border-radius: 10px; }
+.ck-playing-for { border-radius: 999px; }
+
+/* ---- Controls ----------------------------------------------------------- */
+/* Primary and secondary actions: capsules. */
+.profile-page .profile-save,
+.fanquest-page .knowledge-save,
+.fanquest-page .ck-bubble > button,
+.profile-page .profile-secondary,
+.challenges-hub .challenge-mode-buttons button,
+.challenges-hub .challenge-phase-buttons button {
+  border-radius: 999px;
+}
+/* Tabs, filters, pickers and in-game choices: rounded rects. */
+.challenges-hub .challenge-tabs button,
+.profile-page .profile-tabs button,
+.fanquest-page .lb-team-filter button,
+.fanquest-page .players-team-filter button,
+.replay-content .replay-period-picker button,
+.replay-content .replay-team-list button,
+.fanquest-page .ck-main button {
+  border-radius: var(--apple-radius-sm);
+}
+/* Text fields */
+.onboarding-card input,
+.profile-nickname-field input,
+.fanquest-page input:not([type="range"]):not([type="checkbox"]):not([type="radio"]) {
+  border-radius: var(--apple-radius-sm);
+}
+.onboarding-card button { border-radius: 999px; }
+
+/* ---- Challenges hub ----------------------------------------------------- */
+/* Tabs: an iOS-style segmented control on a glass track. */
+.challenges-hub .challenge-tabs {
+  width: fit-content; gap: 4px; padding: 4px; border: 1px solid var(--apple-hairline); border-radius: 999px;
+  background: var(--apple-material); -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 1px 0 var(--apple-edge);
+}
+.challenges-hub .challenge-tabs button { min-height: 42px; padding-inline: clamp(12px, 1.6vw, 22px); border-color: transparent; border-radius: 999px; letter-spacing: .02em; }
+.challenges-hub .challenge-tabs button[aria-selected="true"] { box-shadow: 0 4px 14px #0005, inset 0 1px 0 #ffffff55; }
+
+/* Login band and preview: rounded glass panels. */
+.challenge-auth-band, .challenge-preview {
+  border-color: var(--apple-hairline); border-radius: var(--apple-radius); corner-shape: squircle;
+  background: var(--apple-material); -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 1px 0 var(--apple-edge), 0 16px 40px -22px #000a;
+}
+.challenge-auth-band p { border-left-width: 3px; border-radius: 2px; }
+
+/* Photo cards: continuous corners, a light rim, lift on hover, press to shrink. */
+.challenge-photo-card {
+  border-color: var(--apple-hairline); border-radius: var(--apple-radius-lg); corner-shape: squircle;
+  box-shadow: inset 0 1px 0 var(--apple-edge), 0 18px 40px -18px #000a;
+  transition: transform 450ms var(--apple-spring), box-shadow 450ms var(--apple-spring);
+}
+.challenge-photo-card > img { transition: transform 700ms var(--apple-spring), filter 500ms ease; }
+.challenge-photo-card:active { scale: 0.985; transition-duration: 90ms; }
+.challenge-kicker {
+  padding: 5px 12px; border-radius: 999px; letter-spacing: .03em;
+  box-shadow: inset 0 1px 0 #ffffff40;
+}
+.challenge-play { border-radius: 999px; padding-inline: 26px; transition: transform 380ms var(--apple-spring), background-color 200ms ease; }
+.challenge-play:active { scale: 0.96; transition-duration: 80ms; }
+@media (hover: hover) and (pointer: fine) {
+  .challenge-photo-card:hover { transform: translateY(-4px); box-shadow: inset 0 1px 0 var(--apple-edge), 0 28px 50px -20px #000c; }
+  .challenge-photo-card:hover > img { filter: saturate(1); }
+}
+@media (max-width: 560px) {
+  .challenges-hub .challenge-tabs { width: 100%; }
+  .challenges-hub .challenge-tabs button { flex: 1; }
+}
+
+/* ---- Challenge games ---------------------------------------------------- */
+.qz-option { border-radius: 14px; corner-shape: squircle; }
+.qz-option-id { border-radius: 999px; }
+.qz-reveal, .pq-summary li, .ck-tier, .gc-game { border-radius: var(--apple-radius-sm); }
+.gc-handle { border-radius: 999px; }
+.pd-stepper button { border-radius: 50%; }
+.pk-box { border-radius: 10px; }
+.ck-greeting { border-radius: var(--apple-radius); corner-shape: squircle; }
+.ck-bubble { border-radius: var(--apple-radius); }
+
+/* ---- Accessibility ------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled), a.arrow-link,
+  a:is(.fan-glass, .player-card, .fanquest-challenge-card) { transition: opacity 200ms ease, color 200ms ease, background-color 200ms ease; }
+  button:not(:disabled):active, a.arrow-link:active,
+  a:is(.fan-glass, .player-card, .fanquest-challenge-card):active { transform: none; scale: none; }
+  .challenge-photo-card, .challenge-photo-card > img, .challenge-play { transition: opacity 200ms ease, background-color 200ms ease; }
+  .challenge-photo-card:hover, .challenge-photo-card:active, .challenge-play:active { transform: none; scale: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .quest-landing-header-space .event-landing-header { background: var(--color-ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .challenges-hub .challenge-tabs, .challenge-auth-band, .challenge-preview { background: var(--color-ink-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  :root { --apple-hairline: color-mix(in srgb, var(--color-paper) 55%, transparent); }
+}
