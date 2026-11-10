@@ -1,5 +1,5 @@
 .fanquest-page .about-page { max-width: none; --about-accent: var(--accent-dark); }
-.about-hero { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(16px, 1.6vw, 24px); align-items: center; padding-block: 20px 0; }
+.about-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(16px, 1.6vw, 24px); align-items: center; padding-block: 20px 0; }
 .about-hero-copy { min-width: 0; }
 .about-hero h1 { font-size: var(--quest-title-size); line-height: .98; letter-spacing: -.04em; }
 .about-team-accent { color: var(--about-accent); }
@@ -7,9 +7,6 @@
 @supports (-webkit-text-stroke: 1px white) { .about-outline { color: transparent; -webkit-text-stroke: 1px var(--color-paper); } }
 .about-hero-copy > p { margin-block: 18px 24px; font-size: clamp(14px, 1.4vw, 21px); line-height: 1.6; }
 .about-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 14px 26px; background: var(--color-volt); color: var(--color-ink); text-transform: uppercase; text-decoration: none; font-size: clamp(13px, 1.4vw, 20px); font-weight: 800; letter-spacing: .04em; }
-.about-hero-photo { width: 100%; aspect-ratio: 16 / 9; min-width: 0; overflow: hidden; background: #26282c; }
-.about-hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; filter: saturate(.7); }
-.about-hero-photo img[src*="/quest/usc/"] { object-position: center 14%; }
 .about-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-block: 24px; border-block: 1px solid #ecebe680; }
 .about-step { display: flex; align-items: start; gap: 16px; padding-inline: 24px; min-width: 0; text-decoration: none; }
 .about-step:first-child { padding-left: 0; }
@@ -46,7 +43,6 @@
   .about-hero { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 20px 0; }
   .about-hero h1 { font-size: var(--quest-title-size); }
   .about-hero-copy > p { margin-block: 16px 20px; }
-  .about-hero-photo img { height: 100%; }
   .about-step { gap: 10px; padding-inline: 12px; flex-direction: column; }
   .about-step svg { flex-basis: auto; width: 36px; height: 36px; }
   .about-step h2 { font-size: 14px; }
@@ -73,7 +69,6 @@
 .about-section.about-faq summary h3 { font-size: 15px; font-weight: 800; }
 .about-closing { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px; }
 .about-closing .about-cta { flex-shrink: 0; }
-.about-closing-mascot { max-height: 170px; width: 160px; margin-left: auto; }
 @media (max-width: 650px) { .about-section-grid, .about-scoring-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
 
 .about-hero-copy > p:not(.about-subheading) { font: 400 clamp(12px, 1vw, 14px)/1.6 var(--font-mono); color: var(--accent-soft); margin-block: 10px 22px; }
@@ -82,3 +77,27 @@
 .about-section > p:not(.tag), .about-section-grid p, .about-closing p:not(.tag), .about-faq-answer p { font-size: var(--quest-body-size); }
 .about-hero-copy { container-type: inline-size; }
 .about-hero-copy .about-subheading { font-size: clamp(11px, 3cqw, 14px); }
+
+.about-hero-mascot { display: flex; align-items: end; justify-content: center; align-self: stretch; min-width: 0; }
+.about-hero-mascot .about-hero-mascot-image { width: 100%; max-width: 360px; height: clamp(220px, 24vw, 340px); max-height: none; object-fit: contain; object-position: center bottom; }
+@media (max-width: 600px) {
+  .about-hero-mascot { justify-content: end; }
+  .about-hero-mascot .about-hero-mascot-image { width: 180px; height: 160px; }
+}
+
+.about-headline-line { display: block; }
+.about-hero-mascot { justify-content: start; }
+.about-hero-mascot .about-hero-mascot-image { max-width: 320px; height: clamp(220px, 22vw, 290px); }
+@media (min-width: 1101px) {
+  .about-hero { grid-template-columns: minmax(0, 760px) minmax(0, 320px); justify-content: start; }
+  .about-headline-line { white-space: nowrap; }
+}
+@media (max-width: 600px) {
+  .about-hero-mascot { justify-content: end; }
+  .about-hero-mascot .about-hero-mascot-image { height: 160px; }
+}
+@media (min-width: 601px) and (max-width: 1100px) {
+  .about-hero { grid-template-columns: minmax(0, 1fr) minmax(140px, 24%); }
+}
+.about-closing-phrase { display: inline-block; white-space: nowrap; }
+@media (max-width: 360px) { .about-headline-line { display: inline; } }
