@@ -61,7 +61,7 @@
 .about-section > p:not(.tag), .about-closing p:not(.tag) { margin-top: 12px; max-width: 800px; font-size: 13px; line-height: 1.8; color: #ecebe6b0; }
 .about-section-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 20px; }
 .about-scoring-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.about-section-grid article { padding: 18px; border: 1px solid #ecebe630; min-width: 0; }
+.about-section-grid article { padding: 18px; border: 1px solid #ecebe640; background: color-mix(in srgb, var(--color-paper) 6%, transparent); min-width: 0; }
 .about-section-grid h3 { font-size: 16px; font-weight: 800; }
 .about-section-grid p { margin-top: 10px; color: #ecebe6b0; font-size: 13px; line-height: 1.8; }
 .about-section > a:not(.about-cta) { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; font-size: 13px; font-weight: 700; color: var(--accent); }
@@ -101,3 +101,76 @@
 }
 .about-closing-phrase { display: inline-block; white-space: nowrap; }
 @media (max-width: 360px) { .about-headline-line { display: inline; } }
+
+/* ---------------------------------------------------------------------------
+   Design pass: shares the landing page's backdrop (FanQuestLayout), reads at
+   body size in the text face, and separates surfaces by a tone step instead of
+   hairlines and outlined boxes.
+   --------------------------------------------------------------------------- */
+.about-page {
+  --about-surface: color-mix(in srgb, var(--color-paper) 7%, var(--color-ink));
+  --about-surface-hover: color-mix(in srgb, var(--color-paper) 11%, var(--color-ink));
+  --about-body: color-mix(in srgb, var(--color-paper) 82%, transparent);
+}
+
+/* Hero: one plain lead under the headline, in the text face. */
+.about-hero-copy .about-subheading,
+.about-hero-copy > p:not(.about-subheading) {
+  font: 400 clamp(16px, 1.3vw, 20px)/1.5 var(--font-sans); letter-spacing: 0; color: var(--about-body);
+}
+.about-hero-copy .about-subheading { margin-block: 20px 2px; font-weight: 600; color: var(--color-paper); }
+.about-hero-copy > p:not(.about-subheading) { margin-block: 0 28px; }
+
+/* Steps: one filled band, the four steps split by gaps, not rules. */
+.about-steps { gap: 4px; margin-top: clamp(24px, 3vw, 40px); padding: 0; border: 0; }
+.about-step, .about-step:first-child { padding: clamp(18px, 1.6vw, 26px); background: var(--about-surface); transition: background-color 200ms ease; }
+.about-step + .about-step { border-left: 0; }
+.about-step p { font: 400 15px/1.5 var(--font-sans); color: var(--about-body); }
+
+/* Sections: space between them, not lines. */
+.about-details { margin-top: 0; }
+.about-section { padding-block: clamp(48px, 6vw, 96px) 0; border-bottom: 0; }
+.about-section > p:not(.tag), .about-closing p:not(.tag) { max-width: 62ch; font-size: clamp(16px, 1.15vw, 18px); line-height: 1.6; color: var(--about-body); }
+.about-section-grid { gap: 4px; margin-top: 24px; }
+.about-section-grid article { padding: clamp(20px, 1.8vw, 28px); border: 0; background: var(--about-surface); }
+.about-section-grid h3 { font-size: clamp(17px, 1.3vw, 20px); }
+.about-section-grid p { font-size: 16px; line-height: 1.6; color: var(--about-body); }
+.about-section-grid strong { color: var(--color-paper); }
+.about-section > a:not(.about-cta) { font-size: 16px; }
+
+/* FAQ: heading on the left, the questions on the right, so the width is used. */
+.about-section.about-faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 24px clamp(24px, 4vw, 64px); align-items: start; }
+.about-section.about-faq > h2 { margin-bottom: 0; }
+.about-faq-list { display: grid; gap: 4px; }
+.about-faq details, .about-faq details:first-child { border: 0; background: var(--about-surface); transition: background-color 200ms ease; }
+.about-faq summary { padding: 18px clamp(18px, 1.6vw, 24px); }
+.about-section.about-faq summary h3 { font-size: clamp(16px, 1.2vw, 18px); }
+.about-faq-answer { padding: 0 clamp(18px, 1.6vw, 24px) 20px; }
+.about-faq-answer p, .about-faq-answer a { font-size: 16px; line-height: 1.6; }
+.about-faq-answer p { color: var(--about-body); }
+
+/* Closing: a filled band, the last screen's one action. */
+.about-closing { margin-top: clamp(48px, 6vw, 96px); padding: clamp(28px, 3vw, 48px); background: var(--about-surface); }
+.about-page .quest-footer { margin-top: 24px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .about-step:hover, .about-faq details:hover { background: var(--about-surface-hover); }
+}
+@media (max-width: 1100px) {
+  .about-steps { gap: 4px; }
+  .about-step:nth-child(3) { padding-left: clamp(18px, 1.6vw, 26px); }
+  .about-section.about-faq { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .about-step, .about-step:first-child, .about-step:nth-child(3) { padding: 16px; }
+  .about-step p { font-size: 14px; }
+  .about-closing { padding: 24px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .about-step, .about-faq details { transition: none; } }
+
+/* Steps read as one band with four parts, not four icon cards. */
+.about-steps { gap: 0; background: var(--about-surface); }
+.about-step, .about-step:first-child { background: transparent; }
+.about-step + .about-step { border-left: 1px solid color-mix(in srgb, var(--color-paper) 10%, transparent); }
+@media (max-width: 1100px) { .about-step:nth-child(3) { border-left: 0; } }
+.about-faq-answer { max-width: 68ch; }

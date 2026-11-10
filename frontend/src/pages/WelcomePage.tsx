@@ -187,7 +187,7 @@ function HeroVideo() {
           type="button"
           onClick={togglePause}
           aria-label={paused ? "Play background video" : "Pause background video"}
-          className="absolute top-4 right-4 z-30 flex items-center gap-2 border border-white/25 bg-ink/60 px-3 py-2 font-mono text-[11px] tracking-[0.08em] text-paper/80 uppercase hover:text-volt sm:right-10 lg:right-14"
+          className="absolute top-4 right-4 z-30 flex items-center gap-2 rounded-full border border-white/25 bg-ink/60 px-4 backdrop-blur-xl py-2 font-mono text-[11px] tracking-[0.08em] text-paper/80 uppercase hover:text-volt sm:right-10 lg:right-14"
         >
           <span aria-hidden="true">{paused ? "▶" : "❚❚"}</span>
           {paused ? "Play" : "Pause"}
@@ -215,7 +215,7 @@ function Trailer() {
       </h2>
 
       <Reveal className="mt-12">
-        <div className="relative aspect-video overflow-hidden bg-ink-2">
+        <div className="relative aspect-video overflow-hidden rounded-[1.6rem] bg-ink-2">
           {playing ? (
             <iframe
               src={`https://www.youtube-nocookie.com/embed/${TRAILER_ID}?autoplay=1&rel=0`}
@@ -245,8 +245,8 @@ function Trailer() {
               </span>
               <span aria-hidden="true" className="absolute inset-0 bg-ink/30" />
               <span className="absolute bottom-4 left-4 flex items-stretch gap-[3px] sm:bottom-8 sm:left-8">
-                <span className={`flex h-12 items-center bg-volt px-4 text-ink sm:h-14 ${MONO}`}>Play trailer</span>
-                <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center bg-volt text-ink sm:h-14 sm:w-14">
+                <span className={`flex h-12 items-center rounded-full bg-volt px-5 text-ink sm:h-14 ${MONO}`}>Play trailer</span>
+                <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full bg-volt text-ink sm:h-14 sm:w-14">
                   <svg viewBox="0 0 24 24" className="h-5 w-5 transition-transform duration-300 group-hover:scale-125" fill="currentColor">
                     <path d="M7 4.5v15l13-7.5-13-7.5Z" />
                   </svg>

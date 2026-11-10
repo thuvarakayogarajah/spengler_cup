@@ -71,10 +71,10 @@ export function SquareAction({ label, to, onClick, ghost = false }: { label: str
     : "bg-volt text-ink group-hover:bg-paper";
   const inner = (
     <>
-      <span className={`flex h-12 items-center px-4 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors ${box}`}>
+      <span className={`flex h-12 items-center rounded-full px-5 font-mono text-[11px] tracking-[0.08em] uppercase transition-colors ${box}`}>
         <ScrambleText text={label} active={hover} />
       </span>
-      <span aria-hidden="true" className={`motion-arrow relative flex h-12 w-12 items-center justify-center overflow-hidden transition-colors ${box}`}>
+      <span aria-hidden="true" className={`motion-arrow relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-full transition-colors ${box}`}>
         <span>→</span>
         <span>→</span>
       </span>

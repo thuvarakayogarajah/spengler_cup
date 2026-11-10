@@ -44,7 +44,7 @@ export default function AboutFanQuestPage() {
       <section className="about-steps" aria-label="How Fan Quest works">
         {STEPS.map((step, index) => <Link key={step.title} to={steps[index].to} className="about-step">
           <StepIcon>{step.icon}</StepIcon>
-          <div><span className="about-step-number">{String(index + 1).padStart(2, "0")}</span><h2>{step.title}</h2><p>{steps[index].text}</p></div>
+          <div><h2>{step.title}</h2><p>{steps[index].text}</p></div>
         </Link>)}
       </section>
 

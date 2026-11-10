@@ -3,6 +3,7 @@ import OnboardingCard from "../../components/OnboardingCard";
 import TopBar from "../../components/TopBar";
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
+import RinkBackdrop from "../../components/RinkBackdrop";
 
 const MAX_LENGTH = 15;
 const STORAGE_KEY = "hitsch-fan-quest.nickname";
@@ -37,6 +38,7 @@ export default function NicknamePage() {
 
   return (
     <main className="grain min-h-svh bg-ink text-paper">
+      <RinkBackdrop />
 
       <div className="flex min-h-svh flex-col">
 

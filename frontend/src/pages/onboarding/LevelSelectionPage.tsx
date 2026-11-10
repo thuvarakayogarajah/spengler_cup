@@ -4,6 +4,7 @@ import TopBar from "../../components/TopBar";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { readFanProfile, type KnowledgeLevel } from "../../lib/fanProfile";
+import RinkBackdrop from "../../components/RinkBackdrop";
 
 const STORAGE_KEY = "hitsch-fan-quest.level";
 
@@ -95,6 +96,7 @@ export default function LevelSelectionPage() {
 
   return (
     <main className="grain min-h-svh bg-ink text-paper">
+      <RinkBackdrop />
       <div className="flex min-h-svh flex-col">
 
         {/* Header */}

@@ -4,6 +4,7 @@ import TopBar from "../../components/TopBar";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { isTeamId, type TeamId } from "../../lib/fanProfile";
+import RinkBackdrop from "../../components/RinkBackdrop";
 
 const STORAGE_KEY = "hitsch-fan-quest.team";
 
@@ -66,6 +67,7 @@ export default function TeamSelectionPage() {
 
   return (
     <main className="grain min-h-svh bg-ink text-paper">
+      <RinkBackdrop />
       <div className="flex min-h-svh flex-col">
 
         {/* Header */}

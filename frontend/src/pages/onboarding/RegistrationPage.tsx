@@ -6,6 +6,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { googleEnabled, googleSignInUrl, login, logout, register, startWatching } from "../../lib/fanApi";
 import { readFanProfile } from "../../lib/fanProfile";
 import { useSignedIn } from "../../lib/useSignedIn";
+import RinkBackdrop from "../../components/RinkBackdrop";
 
 // Matches MIN_PASSWORD_LENGTH in backend/app/auth.py.
 const MIN_PASSWORD_LENGTH = 10;
@@ -205,6 +206,7 @@ export default function RegistrationPage() {
 
   return (
     <main className="grain min-h-svh bg-ink text-paper">
+      <RinkBackdrop />
 
       <div className="flex min-h-svh flex-col">
 

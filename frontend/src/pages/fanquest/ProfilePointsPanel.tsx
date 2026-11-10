@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import QuestPhoto from "../../components/QuestPhoto";
-import { CHALLENGES, PHASE_LABEL, type ChallengeId } from "../../lib/challengeCatalog";
+import { CHALLENGES, MAX_POINTS, PHASE_LABEL, type ChallengeId } from "../../lib/challengeCatalog";
 import type { TeamId } from "../../lib/fanProfile";
 import "./ProfilePointsPanel.css";
 
@@ -15,8 +15,6 @@ const LEVELS = [
   { name: "Legend", from: 2500, unlocks: ["Black frame on your fan pass", "Legend badge in every ranking"] },
 ] as const;
 
-// The most points one round of each game can bring (scoring in backend/app/main.py and predictions.py).
-const MAX_POINTS: Record<ChallengeId, number> = { predict: 10, goal: 10, tempo: 10, rules: 10, period: 100, duel: 50, chronicle: 16 };
 const ROUTES: Record<ChallengeId, string> = {
   predict: "/challenges/predictions", goal: "/challenges/goal-or-not", tempo: "/challenges/tempo-check",
   rules: "/challenges/rule-flash", period: "/challenges/period-quiz", duel: "/challenges/fan-duel", chronicle: "/challenges/game-chronicle",
