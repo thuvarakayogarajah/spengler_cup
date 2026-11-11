@@ -35,6 +35,9 @@ services:
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
       # Prediction of the Day: key for entering teams and results. Empty = admin endpoint off.
       ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      # Fan chatbot (Apertus via Hugging Face Inference Providers). Empty = chat answers 503.
+      HF_TOKEN: ${HF_TOKEN:-}
+      CHAT_MODEL: ${CHAT_MODEL:-swiss-ai/Apertus-v1.5-70B:publicai}
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
