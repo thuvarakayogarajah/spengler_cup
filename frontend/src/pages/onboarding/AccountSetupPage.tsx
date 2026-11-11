@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import OnboardingCard from "../../components/OnboardingCard";
 import RinkBackdrop from "../../components/RinkBackdrop";
 import TopBar from "../../components/TopBar";
+import WelcomeModal from "../../components/WelcomeModal";
 import { fetchFan, updateFanProfile } from "../../lib/fanApi";
-import { TEAM_IDS, TEAM_THEMES, type TeamId } from "../../lib/fanProfile";
+import { isTeamId, TEAM_IDS, TEAM_THEMES, type TeamId } from "../../lib/fanProfile";
 
 /**
  * First stop for a new Google account (the backend sends it here after sign-in): the fan picks
- * a team, then a nickname. Saving fixes the team to the account, like a registration does.
+ * a team, then a nickname. Saving fixes the team to the account, like a registration does, and
+ * opens a welcome window with the team's fan badge before the home page.
  * Accounts that already chose their team are sent on to the home page.
  */
 const MAX_LENGTH = 40;
@@ -22,9 +24,16 @@ export default function AccountSetupPage() {
   const [nickname, setNickname] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Set once the profile is saved: the welcome window shows this nickname and team.
+  const [welcome, setWelcome] = useState<{ nickname: string; team: TeamId } | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
+  // Dev server only: /welcome?demo=hcd shows the welcome window straight away (any team id),
+  // so it can be checked without a fresh Google account. Not part of the production build.
+  const [searchParams] = useSearchParams();
+  const demoTeam = import.meta.env.DEV ? searchParams.get("demo") : null;
   useEffect(() => {
+    if (demoTeam !== null) return;
     let active = true;
     void fetchFan().then((fan) => {
       if (!active) return;
@@ -35,7 +44,7 @@ export default function AccountSetupPage() {
       setReady(true);
     });
     return () => { active = false; };
-  }, [navigate]);
+  }, [navigate, demoTeam]);
 
   // Each step moves focus to its heading, so screen readers announce the new question.
   useEffect(() => { if (ready) headingRef.current?.focus(); }, [step, ready]);
@@ -53,12 +62,19 @@ export default function AccountSetupPage() {
     if (!clean) { setError("Please enter a nickname to continue."); return; }
     setBusy(true); setError("");
     try {
-      await updateFanProfile(clean, TEAM_THEMES[team].name);
-      navigate("/home", { replace: true });
+      const saved = await updateFanProfile(clean, TEAM_THEMES[team].name);
+      setWelcome({ nickname: saved.nickname, team });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Your profile could not be saved. Please try again.");
       setBusy(false);
     }
+  }
+
+  if (demoTeam !== null) {
+    return <main className="grain min-h-svh bg-ink text-paper">
+      <RinkBackdrop />
+      <WelcomeModal nickname="Thuvaraka" team={isTeamId(demoTeam) ? demoTeam : "hcd"} onContinue={() => navigate("/home")} />
+    </main>;
   }
 
   return <main className="grain min-h-svh bg-ink text-paper">
@@ -124,5 +140,6 @@ export default function AccountSetupPage() {
         </>}
       </OnboardingCard>
     </div>
+    {welcome && <WelcomeModal nickname={welcome.nickname} team={welcome.team} onContinue={() => navigate("/home", { replace: true })} />}
   </main>;
 }
