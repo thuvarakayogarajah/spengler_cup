@@ -1,0 +1,11 @@
+.ibex { position: relative; display: block; aspect-ratio: 1; }
+.ibex-mascot { position: absolute; top: 10.49%; left: 16.34%; width: 67.32%; height: 79.51%; animation: ibex-idle 4s ease-in-out infinite; }
+.ibex-layer { position: absolute; display: block; max-width: none; }
+.ibex-jersey { top: 73.25%; left: 10.08%; width: 79.84%; height: 27.9%; }
+.ibex-head { top: -1.18%; left: -1.39%; width: 102.79%; height: 87.81%; }
+.ibex-eyes { top: 43.42%; left: 26.33%; width: 47.35%; height: 15.33%; animation: ibex-blink 4s ease-in-out infinite; }
+.ibex-muzzle { top: 56.35%; left: 30.88%; width: 38.22%; height: 20.07%; }
+.ibex-headset { top: 36.92%; left: 63.69%; width: 30.87%; height: 40.48%; }
+@keyframes ibex-idle { 0%, 100% { transform: translateY(0) rotate(1.5deg); } 50% { transform: translateY(-2%) rotate(-1.5deg); } }
+@keyframes ibex-blink { 0%, 41.25%, 47%, 100% { transform: scaleY(1); } 43.75% { transform: scaleY(.06); } }
+@media (prefers-reduced-motion: reduce) { .ibex-mascot, .ibex-eyes { animation: none; } }

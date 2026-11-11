@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import type { ReactNode } from "react";
 import { fanThemeStyle, getFanTheme, NEUTRAL_THEME, type FanProfile } from "../lib/fanProfile";
 import FanQuestHeader, { type ChallengeNotification } from "./FanQuestHeader";
+import HitschChat from "./HitschChat";
 import RinkBackdrop from "./RinkBackdrop";
 
 type Props = { profile: FanProfile; pageId: string; pageTitle?: string; notification?: ChallengeNotification | null; embedded?: boolean; preview?: boolean; children: ReactNode };
@@ -19,5 +20,7 @@ export default function FanQuestLayout({ profile, pageId, pageTitle, notificatio
       {preview && <aside className="preview-safety-banner" role="note"><strong>Admin Mode · Isolated preview</strong><p>Synthetic examples only. No admin rights, account changes, saved answers, points or rankings. Any points shown below are simulated in memory.</p><Link to="/challenges">Exit preview</Link></aside>}
       {children}
     </div>
+    {/* Hitsch chat button; hides itself while a challenge game is open. */}
+    <HitschChat />
   </main>;
 }
