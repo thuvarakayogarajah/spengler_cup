@@ -40,7 +40,8 @@ def engine(monkeypatch: pytest.MonkeyPatch) -> Iterator[Engine]:
             CREATE TABLE fans (
                 fan_id INTEGER PRIMARY KEY, nickname TEXT, team TEXT, level TEXT,
                 session_token_hash TEXT, email_normalized TEXT UNIQUE, password_hash TEXT,
-                email_verified_at TEXT, google_sub TEXT UNIQUE
+                email_verified_at TEXT, google_sub TEXT UNIQUE,
+                team_chosen BOOLEAN NOT NULL DEFAULT 1
             )
         """))
         connection.execute(text("""
@@ -205,7 +206,7 @@ def _accounts(engine: Engine) -> list[dict[str, Any]]:
     with engine.connect() as connection:
         rows = connection.execute(text("""
             SELECT fan_id, nickname, team, level, email_normalized, password_hash,
-                   google_sub, email_verified_at
+                   google_sub, email_verified_at, team_chosen
             FROM fans WHERE email_normalized IS NOT NULL
         """)).mappings()
         return [dict(row) for row in rows]
@@ -235,13 +236,35 @@ def test_google_creates_a_verified_account_with_the_profile(
     response = _sign_in_with_google(
         monkeypatch, _id_token(), nickname="Gianna", team="SCL Tigers", level="expert"
     )
-    assert response.status_code == 303 and response.headers["location"] == "/challenges"
+    assert response.status_code == 303
+    assert response.headers["location"] == "/signed-in?next=%2Fchallenges"
     [account] = _accounts(engine)
     assert account["email_normalized"] == "fan@gmail.com"
     assert (account["nickname"], account["team"], account["level"]) == (
         "Gianna", "SCL Tigers", "expert"
     )
     assert account["password_hash"] is None and account["email_verified_at"] is not None
+
+
+def test_google_without_a_profile_asks_for_nickname_and_team(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Straight from the login page: no onboarding profile rides along.
+    response = _sign_in_with_google(monkeypatch, _id_token())
+    assert response.headers["location"] == "/signed-in?next=%2Fwelcome"
+    [account] = _accounts(engine)
+    assert account["team"] == google_sso.DEFAULT_TEAM and not account["team_chosen"]
+    # Signing in again before choosing still leads to the profile.
+    again = _sign_in_with_google(monkeypatch, _id_token())
+    assert again.headers["location"] == "/signed-in?next=%2Fwelcome"
+
+
+def test_google_with_a_profile_counts_the_team_as_chosen(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _sign_in_with_google(monkeypatch, _id_token(), nickname="Gianna", team="SCL Tigers")
+    [account] = _accounts(engine)
+    assert account["team_chosen"]
 
 
 def test_google_picks_a_free_nickname(engine: Engine, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -15,7 +15,8 @@ class ProfileUpdateTests(unittest.TestCase):
         self.engine = create_engine("sqlite://")
         with self.engine.begin() as connection:
             connection.execute(text("""CREATE TABLE fans (
-                fan_id INTEGER PRIMARY KEY, nickname TEXT, team TEXT, email_normalized TEXT, level TEXT DEFAULT 'beginner'
+                fan_id INTEGER PRIMARY KEY, nickname TEXT, team TEXT, email_normalized TEXT, level TEXT DEFAULT 'beginner',
+                team_chosen BOOLEAN NOT NULL DEFAULT 1
             )"""))
             connection.execute(text("CREATE TABLE answers (fan_id INTEGER)"))
             connection.execute(text("""INSERT INTO fans (fan_id, nickname, team, email_normalized) VALUES
@@ -76,6 +77,27 @@ class ProfileUpdateTests(unittest.TestCase):
         self.assertEqual(caught.exception.status_code, 409)
         # Nickname edits with the same team are still allowed.
         self.assertEqual(self.update()["nickname"], "Changed")
+
+    def test_google_account_without_a_chosen_team_picks_it_once(self):
+        with self.engine.begin() as connection:
+            connection.execute(text("UPDATE fans SET team_chosen = 0 WHERE fan_id = 1"))
+        result = self.update("Picked", team="SCL Tigers")
+        self.assertEqual((result["team"], result["team_chosen"]), ("SCL Tigers", True))
+        with self.engine.connect() as connection:
+            saved = connection.execute(
+                text("SELECT nickname, team, team_chosen FROM fans WHERE fan_id = 1")).one()
+        self.assertEqual(tuple(saved), ("Picked", "SCL Tigers", 1))
+        # From now on the team is fixed like after any registration.
+        with self.assertRaises(HTTPException) as caught:
+            self.update("Picked", team="HC Davos")
+        self.assertEqual(caught.exception.status_code, 409)
+
+    def test_confirming_the_placeholder_team_also_fixes_it(self):
+        with self.engine.begin() as connection:
+            connection.execute(text("UPDATE fans SET team_chosen = 0 WHERE fan_id = 1"))
+        self.update("First", team="HC Davos")
+        with self.assertRaises(HTTPException):
+            self.update("First", team="SCL Tigers")
 
     def test_guest_cannot_edit_an_account(self):
         self.fan["registered"] = False

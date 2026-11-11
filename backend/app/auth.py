@@ -326,8 +326,17 @@ def logout(
 
 
 @router.get("/me")
-def me(fan: dict[str, Any] = Depends(current_fan)) -> dict[str, Any]:
-    return fan
+def me(
+    fan: dict[str, Any] = Depends(current_fan), engine: Engine = Depends(get_engine)
+) -> dict[str, Any]:
+    if not fan.get("registered"):
+        return fan
+    # False only for a Google account that has not picked its team yet (see google_sso).
+    with engine.connect() as connection:
+        chosen = connection.execute(
+            text("SELECT team_chosen FROM fans WHERE fan_id = :id"), {"id": fan["fan_id"]}
+        ).scalar()
+    return {**fan, "team_chosen": chosen is None or bool(chosen)}
 
 
 class ProfileUpdate(BaseModel):
@@ -341,7 +350,11 @@ def update_profile(
     fan: dict[str, Any] = Depends(current_fan),
     engine: Engine = Depends(get_engine),
 ) -> dict[str, Any]:
-    """Update account identity without changing the team fixed at registration."""
+    """Update account identity without changing the team fixed at registration.
+
+    The one exception is a Google account that has not chosen its team yet: it may pick one
+    here once, which then fixes the team like a registration does.
+    """
     if not fan.get("registered"):
         raise HTTPException(status_code=403, detail="Log in to save your account profile")
     nickname = payload.nickname.strip()
@@ -350,9 +363,10 @@ def update_profile(
     try:
         with engine.begin() as connection:
             current = connection.execute(
-                text("SELECT team FROM fans WHERE fan_id = :id"), {"id": fan["fan_id"]}
+                text("SELECT team, team_chosen FROM fans WHERE fan_id = :id"),
+                {"id": fan["fan_id"]},
             ).mappings().one()
-            if current["team"] != payload.team:
+            if current["team"] != payload.team and current["team_chosen"]:
                 raise HTTPException(
                     status_code=409,
                     detail="Your team is fixed after registration and cannot be changed",
@@ -365,12 +379,13 @@ def update_profile(
             if duplicate:
                 raise HTTPException(status_code=409, detail="This nickname is already taken")
             connection.execute(
-                text("UPDATE fans SET nickname = :nickname WHERE fan_id = :id"),
-                {"nickname": nickname, "id": fan["fan_id"]},
+                text("""UPDATE fans SET nickname = :nickname, team = :team, team_chosen = TRUE
+                        WHERE fan_id = :id"""),
+                {"nickname": nickname, "team": payload.team, "id": fan["fan_id"]},
             )
     except IntegrityError as exc:
         raise HTTPException(status_code=409, detail="This nickname is already taken") from exc
-    return {**fan, "nickname": nickname, "team": current["team"]}
+    return {**fan, "nickname": nickname, "team": payload.team, "team_chosen": True}
 
 
 class KnowledgeLevelUpdate(BaseModel):

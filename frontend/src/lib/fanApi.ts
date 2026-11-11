@@ -20,6 +20,8 @@ export type Fan = {
   registered: boolean;
   // Accounts verify their email with a code before they may answer.
   email_verified: boolean;
+  // False only for a Google account that still has to pick its team (once, in the profile).
+  team_chosen?: boolean;
 };
 export type TeamStanding = { team: string; participants: number; avg_points: number };
 
@@ -84,8 +86,9 @@ export async function fetchFan(): Promise<Fan | null> {
     const fan = await request<Fan>("/api/v1/auth/me");
     if (fan.registered) localStorage.setItem(REGISTERED_KEY, "true");
     else localStorage.removeItem(REGISTERED_KEY);
-    // After Google sign-in the app reloads without a local profile; take the account's.
-    if (fan.registered && !readFanProfile().hasProfile) rememberProfile(fan);
+    // An account's profile lives on the server; it replaces whatever this browser kept,
+    // such as an older guest profile, so a signed-in fan never shows up as "Guest fan".
+    if (fan.registered) rememberProfile(fan);
     return fan;
   } catch (cause) {
     // The session expired or the account is gone, so the flag and the account's profile are stale.
@@ -118,6 +121,16 @@ function rememberProfile(fan: Fan): void {
   localStorage.setItem(nicknameKey, fan.nickname);
   if (team) localStorage.setItem(teamKey, team);
   localStorage.setItem(levelKey, fan.level);
+}
+
+/** After a sign-in that happened outside the app (Google): guest leftovers go, the account's profile stays. */
+export async function finishExternalSignIn(): Promise<Fan | null> {
+  const fan = await fetchFan();
+  if (fan?.registered) {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(WATCH_SEED_KEY);
+  }
+  return fan;
 }
 
 /** Logs in and returns the account, so the caller can ask for the email code if still needed. */

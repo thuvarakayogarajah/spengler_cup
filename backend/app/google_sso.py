@@ -35,6 +35,9 @@ ISSUERS = {"accounts.google.com", "https://accounts.google.com"}
 STATE_COOKIE = "google_oauth_state"
 STATE_TTL_SECONDS = 10 * 60
 DEFAULT_TEAM = "HC Davos"
+# Two-step window (team, then nickname) where a new Google account sets up its profile once.
+TEAM_SETUP_PATH = "/welcome"
+SIGNED_IN_PATH = "/signed-in"
 LEVELS = {"beginner", "expert"}
 
 
@@ -191,13 +194,15 @@ def _account_for(connection: Connection, claims: dict[str, Any], saved: dict[str
     return int(connection.execute(
         text("""
             INSERT INTO fans (nickname, team, level, session_token_hash,
-                              email_normalized, google_sub, email_verified_at)
-            VALUES (:nickname, :team, :level, :token_hash, :email, :sub, :now)
+                              email_normalized, google_sub, email_verified_at, team_chosen)
+            VALUES (:nickname, :team, :level, :token_hash, :email, :sub, :now, :team_chosen)
             RETURNING fan_id
         """),
         {
             "nickname": _unique_nickname(connection, wanted),
             "team": saved.get("team") or DEFAULT_TEAM,
+            # Without a team from onboarding, the default is only a placeholder the fan replaces.
+            "team_chosen": bool(saved.get("team")),
             "level": saved.get("level") or "beginner",
             # Account fans use the session cookie; the guest token is never handed out.
             "token_hash": _hash_token(secrets.token_urlsafe(32)),
@@ -233,9 +238,18 @@ def callback(
         logger.warning("Google sign-in failed: %s", exc)
         return failed
 
-    response = RedirectResponse(_same_site_path(saved.get("next")), status_code=303)
     with engine.begin() as connection:
         fan_id = _account_for(connection, claims, saved)
+        team_chosen = connection.execute(
+            text("SELECT team_chosen FROM fans WHERE fan_id = :fan_id"), {"fan_id": fan_id}
+        ).scalar()
+        # A fan who came straight from the login page picks nickname and team before playing.
+        target = _same_site_path(saved.get("next")) if team_chosen else TEAM_SETUP_PATH
+        # The app's /signed-in page loads the account's profile before showing the target,
+        # so the first page after Google shows the fan, not the guest profile of this browser.
+        response = RedirectResponse(
+            f"{SIGNED_IN_PATH}?{urllib.parse.urlencode({'next': target})}", status_code=303
+        )
         _start_session(connection, response, fan_id)
     response.delete_cookie(STATE_COOKIE, path="/api/v1/auth/google")
     return response

@@ -21,6 +21,8 @@ const TAB_LABEL: Record<ProfileTab, string> = { team: "Profile & Team", knowledg
 /** Combined profile entry for the fan identity, team and knowledge overview. */
 export default function FanPassPage() {
   const [profile, setProfile] = useState(readFanProfile);
+  // False for a new Google account: it picks nickname and team once before the team is fixed.
+  const [teamChosen, setTeamChosen] = useState(true);
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const signedIn = useSignedIn();
@@ -31,6 +33,7 @@ export default function FanPassPage() {
     let active = true;
     void fetchFan().then((fan) => {
       if (!active || !fan?.registered) return;
+      setTeamChosen(fan.team_chosen !== false);
       const team = TEAM_IDS.find((id) => TEAM_THEMES[id].name === fan.team);
       if (team) setProfile({ nickname: fan.nickname, team, level: fan.level, hasProfile: true });
     });
@@ -74,7 +77,16 @@ export default function FanPassPage() {
               </button>
             </aside>
           )}
-          <ProfileTeamPanel profile={profile} onSaved={setProfile} teamLocked={signedIn} />
+          {signedIn && !teamChosen && (
+            <aside className="profile-account-notice profile-welcome" role="note">
+              <div>
+                <p className="tag text-[var(--accent-soft)]">WELCOME TO FAN QUEST</p>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/75">Choose your nickname and the team you play for, then confirm. You pick your team once: after confirming, it is fixed to your account.</p>
+              </div>
+            </aside>
+          )}
+          <ProfileTeamPanel profile={profile} teamLocked={signedIn && teamChosen} confirmTeam={signedIn && !teamChosen}
+            onSaved={(next) => { setProfile(next); if (signedIn) setTeamChosen(true); }} />
         </section>
         <section id="profile-knowledge-panel" role="tabpanel" aria-labelledby="profile-knowledge-tab" hidden={activeTab !== "knowledge"}>
           <KnowledgeLevelPage embedded profile={profile} onSaved={setProfile} />
