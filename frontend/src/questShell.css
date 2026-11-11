@@ -89,3 +89,5 @@ main.fanquest-page, main.fanquest-page[data-team-theme] { display: block; backgr
    The desktop cap leaves room for the homepage team badge and MacBook viewport. */
 :root { --quest-title-size: clamp(30px, calc(24px + 2.1vw), 64px); }
 .quest-page-title, .fanquest-page .quest-page-title { font-size: var(--quest-title-size); line-height: 1.05; }
+.quest-footer-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.quest-footer-link:hover { color: var(--color-volt); }

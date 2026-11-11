@@ -429,21 +429,18 @@ export default function RegistrationPage() {
                       Terms of Use
                     </button>
 
-                    {" "}and{" "}
+                    {" "}(placeholder for this demo) and the{" "}
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setLegalNotice(
-                          "Privacy Policy is not yet available in this frontend demo."
-                        )
-                      }
+                    {/* New tab, so the half-filled registration form stays as it is. */}
+                    <a
+                      href="/privacy"
+                      target="_blank"
+                      rel="noopener"
                       className="font-semibold text-blue underline underline-offset-2 hover:text-blue"
                     >
-                      Privacy Policy
-                    </button>
-
-                    {" "}placeholders for this demo.
+                      Privacy Notice
+                    </a>
+                    .
                   </label>
                 </div>}
 
