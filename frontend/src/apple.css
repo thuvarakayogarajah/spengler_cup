@@ -150,6 +150,64 @@ main.fanquest-page .fan-glass {
 .ck-greeting { border-radius: var(--apple-radius); corner-shape: squircle; }
 .ck-bubble { border-radius: var(--apple-radius); }
 
+/* ---- Home --------------------------------------------------------------- */
+/* Team identity: a glass capsule instead of a hard divider line. */
+.fanquest-page .quest-team {
+  width: fit-content; padding: 10px 22px 10px 12px; border: 1px solid var(--apple-hairline); border-radius: 999px;
+  background: var(--apple-material); -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 1px 0 var(--apple-edge), 0 12px 30px -18px #000a;
+  -webkit-tap-highlight-color: transparent; transition: scale 380ms var(--apple-spring), border-color 200ms ease;
+}
+.fanquest-page .quest-team img { width: clamp(40px, 3.6vw, 56px); height: clamp(40px, 3.6vw, 56px); }
+.fanquest-page .quest-team:active { scale: 0.97; transition-duration: 80ms; }
+
+/* Photo cards: continuous corners, a light rim, lift on hover, press to shrink. The entry animation
+   owns `transform`, so hover and press use the separate `translate` and `scale` properties. */
+.quest-card {
+  border-radius: var(--apple-radius-lg); corner-shape: squircle;
+  box-shadow: inset 0 0 0 1px var(--apple-hairline), 0 18px 40px -18px #000a;
+  -webkit-tap-highlight-color: transparent;
+  transition: translate 450ms var(--apple-spring), scale 450ms var(--apple-spring), box-shadow 450ms var(--apple-spring);
+}
+.quest-card > img { transition: scale 700ms var(--apple-spring), filter 500ms ease; }
+.quest-card:active { scale: 0.985; transition-duration: 90ms; }
+/* Card number: a small glass chip over the photo. */
+.quest-card-number {
+  padding: 4px 10px; border-radius: 999px; font-size: 13px; letter-spacing: .04em;
+  background: color-mix(in srgb, var(--color-ink) 45%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(160%); backdrop-filter: blur(12px) saturate(160%);
+  box-shadow: inset 0 1px 0 #ffffff30;
+}
+.quest-card-cta { gap: 10px; padding: 7px 14px; border-radius: 999px; letter-spacing: .03em; box-shadow: inset 0 1px 0 #ffffff55, 0 6px 16px -8px #0009; }
+.quest-card-arrow { transition: translate 380ms var(--apple-spring); }
+
+/* At-a-glance stats: one glass bar with hairline dividers instead of two rules. */
+.quest-stats {
+  padding: 6px; border: 1px solid var(--apple-hairline); border-radius: var(--apple-radius); corner-shape: squircle;
+  background: var(--apple-material); -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 1px 0 var(--apple-edge), 0 16px 40px -22px #000a;
+}
+.quest-stats > a { min-height: 64px; border-radius: 14px; -webkit-tap-highlight-color: transparent; transition: background-color 200ms ease, scale 380ms var(--apple-spring); }
+/* Dividers as short straight hairlines; a border would curve with the rounded hover area. */
+.quest-stats > a + a { position: relative; border-left: 0; }
+.quest-stats > a + a::before { content: ""; position: absolute; left: -1px; top: 22%; bottom: 22%; width: 1px; background: var(--apple-hairline); }
+.quest-stats > a:active { scale: 0.98; transition-duration: 80ms; }
+.quest-stats > a > span { letter-spacing: .06em; }
+@media (hover: hover) and (pointer: fine) {
+  .quest-card:hover { translate: 0 -4px; box-shadow: inset 0 0 0 1px var(--apple-edge), 0 28px 50px -20px #000c; }
+  .quest-card:hover > img { scale: 1.03; }
+  .quest-card:hover .quest-card-arrow { transform: none; translate: 4px 0; }
+  .quest-stats > a:hover { background: #ecebe60f; }
+  .fanquest-page .quest-team:hover { border-color: var(--apple-edge); }
+}
+@media (max-width: 600px) {
+  .quest-card-number { padding: 3px 8px; font-size: 11px; }
+  .quest-card-cta { padding: 6px 11px; }
+  .quest-stats > a { min-height: 56px; }
+  .quest-stats > a:last-child { border-top: 0; }
+  .quest-stats > a:last-child::before { left: 12%; right: 12%; top: -8px; bottom: auto; width: auto; height: 1px; }
+}
+
 /* ---- Accessibility ------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
   button:not(:disabled), a.arrow-link,
@@ -158,10 +216,13 @@ main.fanquest-page .fan-glass {
   a:is(.fan-glass, .player-card, .fanquest-challenge-card):active { transform: none; scale: none; }
   .challenge-photo-card, .challenge-photo-card > img, .challenge-play { transition: opacity 200ms ease, background-color 200ms ease; }
   .challenge-photo-card:hover, .challenge-photo-card:active, .challenge-play:active { transform: none; scale: none; }
+  .quest-card, .quest-card > img, .quest-card-arrow, .quest-stats > a, .fanquest-page .quest-team { transition: opacity 200ms ease, background-color 200ms ease; }
+  .quest-card:hover, .quest-card:active, .quest-card:hover > img, .quest-stats > a:active, .fanquest-page .quest-team:active { translate: none; scale: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .quest-landing-header-space .event-landing-header { background: var(--color-ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .challenges-hub .challenge-tabs, .challenge-auth-band, .challenge-preview { background: var(--color-ink-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .fanquest-page .quest-team, .quest-stats, .quest-card-number { background: var(--color-ink-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-contrast: more) {
   :root { --apple-hairline: color-mix(in srgb, var(--color-paper) 55%, transparent); }
