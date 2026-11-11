@@ -18,6 +18,7 @@ import AboutFanQuestPage from "./pages/fanquest/AboutFanQuestPage";
 import SchedulePage from "./pages/fanquest/SchedulePage";
 import PlayerCardsPage from "./pages/fanquest/PlayerCardsPage";
 import MatchReplayPage from "./pages/fanquest/MatchReplayPage";
+import PrivacyPage from "./pages/fanquest/PrivacyPage";
 
 function App() {
   return (
@@ -52,6 +53,7 @@ function App() {
         <Route path="/replay" element={<Navigate to="/match-center" replace />} />
         <Route path="/knowledge-level" element={<Navigate to="/profile?tab=knowledge" replace />} />
         <Route path="/about" element={<AboutFanQuestPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/schedule" element={<SchedulePage />} />
         <Route path="/challenges" element={<ChallengesPage />} />
         <Route path="/challenges/goal-or-not" element={<ChallengeRoute game="goal-or-not" />} />
