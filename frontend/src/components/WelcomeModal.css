@@ -1,0 +1,67 @@
+/* Welcome window after team and nickname: dark card, yellow rink lines, team badge top right.
+   Entry order: backdrop → card → lines draw (0.15s) → badge pops (0.45s) → title lines (0.6s+)
+   → text (0.9s) → button (1.05s). */
+.wm-backdrop {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px;
+  background: #0a0b0dcc; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  animation: wm-fade 300ms ease-out both;
+}
+.wm {
+  --wm-line: color-mix(in srgb, var(--color-volt) 55%, transparent);
+  position: relative; display: flex; flex-direction: column; width: min(380px, 100%); min-height: min(560px, calc(100svh - 32px));
+  padding: 26px 22px 22px; overflow: hidden; border: 1px solid #ecebe61f; border-radius: 28px; corner-shape: squircle;
+  background: radial-gradient(120% 70% at 85% 0%, #2a2410, transparent 60%), linear-gradient(180deg, #121316, #0b0c0e);
+  color: var(--color-paper); box-shadow: 0 40px 90px #000c;
+  animation: wm-rise 600ms cubic-bezier(.32, .72, 0, 1) both;
+}
+
+/* Lines: stroke-dashoffset from 1 to 0 draws each path (pathLength="1"). */
+.wm-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wm-lines path { fill: none; stroke: var(--wm-line); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: wm-draw 900ms cubic-bezier(.65, 0, .35, 1) forwards; }
+.wm-lines path:nth-child(1) { animation-delay: 150ms; }
+.wm-lines path:nth-child(2) { animation-delay: 250ms; }
+.wm-lines path:nth-child(3) { animation-delay: 350ms; }
+.wm-lines path:nth-child(4) { animation-delay: 500ms; }
+.wm-lines path:nth-child(5) { animation-delay: 600ms; }
+
+/* Badge top right, with its caption below. */
+.wm-badge { position: relative; z-index: 1; display: grid; justify-items: center; gap: 6px; align-self: flex-end; width: 120px; margin: 0; animation: wm-pop 650ms cubic-bezier(.34, 1.56, .64, 1) 450ms both; }
+.wm-badge > img { width: 112px; height: 112px; object-fit: contain; filter: drop-shadow(0 8px 18px #0009) drop-shadow(0 0 22px color-mix(in srgb, var(--color-volt) 35%, transparent)); }
+.wm-badge-ring { display: grid; place-items: center; width: 104px; height: 104px; border: 3px solid var(--color-volt); border-radius: 50%; background: #ecebe6; box-shadow: 0 0 0 5px #121316, 0 0 0 6px var(--wm-line), 0 10px 24px #0009; }
+.wm-badge-ring img { width: 70%; height: 70%; object-fit: contain; }
+.wm-badge figcaption { text-align: center; font: 600 11px/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--color-volt); }
+.wm-badge figcaption b { color: var(--color-paper); }
+
+/* Title: three lines rising one after another. */
+.wm-title { position: relative; z-index: 1; display: grid; margin-top: 18px; font: 900 clamp(34px, 10vw, 44px)/1 var(--font-display); letter-spacing: -.02em; }
+.wm-title > span { display: block; animation: wm-line 600ms cubic-bezier(.32, .72, 0, 1) both; }
+.wm-title > span:nth-child(1) { animation-delay: 600ms; }
+.wm-title > span:nth-child(2) { animation-delay: 700ms; }
+.wm-title > span:nth-child(3) { animation-delay: 800ms; }
+.wm-name { color: var(--color-volt); overflow-wrap: anywhere; }
+.wm-text { position: relative; z-index: 1; margin-top: 16px; font-size: 16px; line-height: 1.5; color: #ecebe6cc; animation: wm-line 600ms cubic-bezier(.32, .72, 0, 1) 900ms both; }
+.wm-text b { color: var(--color-paper); }
+
+.wm-button {
+  position: relative; z-index: 1; margin-top: auto; min-height: 54px; border-radius: 999px; background: var(--color-paper); color: var(--color-ink);
+  font: 800 17px var(--font-sans); animation: wm-line 500ms ease-out 1050ms both;
+  transition: scale 380ms cubic-bezier(.32, .72, 0, 1), background-color 200ms ease;
+}
+.wm-button:hover { background: #fff; }
+.wm-button:active { scale: .97; transition-duration: 80ms; }
+.wm-button:focus-visible { outline: 3px solid var(--color-volt); outline-offset: 3px; }
+
+@keyframes wm-fade { from { opacity: 0; } }
+@keyframes wm-rise { from { opacity: 0; transform: translateY(24px) scale(.97); } }
+@keyframes wm-draw { to { stroke-dashoffset: 0; } }
+@keyframes wm-pop { 0% { opacity: 0; transform: scale(.4) rotate(-12deg); } 100% { opacity: 1; transform: none; } }
+@keyframes wm-line { from { opacity: 0; transform: translateY(14px); } }
+
+/* Reduced motion: no movement, the window and its content simply fade in. */
+@media (prefers-reduced-motion: reduce) {
+  .wm, .wm-badge, .wm-title > span, .wm-text, .wm-button { animation: wm-fade 250ms ease-out both; }
+  .wm-lines path { animation: none; stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .wm-backdrop { background: #0a0b0d; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
