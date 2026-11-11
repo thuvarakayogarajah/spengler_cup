@@ -268,7 +268,7 @@ export default function RegistrationPage() {
                 {googleReady
                   ? <a
                     href={googleSignInUrl(safeNext || "/home")}
-                    className="flex min-h-11 w-full items-center justify-center gap-3 rounded-md border-2 border-ink/10 bg-white px-6 py-2.5 text-base font-bold text-ink transition-colors hover:border-ink/25"
+                    className="google-button flex min-h-11 w-full items-center justify-center gap-3 rounded-full border-2 border-ink/10 bg-white px-6 py-2.5 text-base font-bold text-ink transition-colors hover:border-ink/25"
                   >
                     <GoogleIcon />
                     Continue with Google
@@ -276,7 +276,7 @@ export default function RegistrationPage() {
                   : <button
                     type="button"
                     onClick={() => setGoogleNotice("Google sign-in is a placeholder in this prototype. Please use your email for now.")}
-                    className="flex min-h-11 w-full items-center justify-center gap-3 rounded-md border-2 border-ink/10 bg-white px-6 py-2.5 text-base font-bold text-ink transition-colors hover:border-ink/25"
+                    className="google-button flex min-h-11 w-full items-center justify-center gap-3 rounded-full border-2 border-ink/10 bg-white px-6 py-2.5 text-base font-bold text-ink transition-colors hover:border-ink/25"
                   >
                     <GoogleIcon />
                     Continue with Google

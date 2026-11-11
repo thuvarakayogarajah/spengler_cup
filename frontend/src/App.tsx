@@ -19,6 +19,8 @@ import SchedulePage from "./pages/fanquest/SchedulePage";
 import PlayerCardsPage from "./pages/fanquest/PlayerCardsPage";
 import MatchReplayPage from "./pages/fanquest/MatchReplayPage";
 import PrivacyPage from "./pages/fanquest/PrivacyPage";
+import SignedInPage from "./pages/onboarding/SignedInPage";
+import AccountSetupPage from "./pages/onboarding/AccountSetupPage";
 
 function App() {
   return (
@@ -44,6 +46,8 @@ function App() {
         />
         <Route path="/register" element={<RegistrationPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="/signed-in" element={<SignedInPage />} />
+        <Route path="/welcome" element={<AccountSetupPage />} />
         <Route path="/home" element={<HomePage />} />
         <Route path="/leaderboard" element={<Navigate to="/challenges?tab=leaderboard" replace />} />
         <Route path="/profile" element={<FanPassPage />} />

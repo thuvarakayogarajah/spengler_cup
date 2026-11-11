@@ -4,7 +4,8 @@ import { Link } from "react-router";
 import { CUP_LOGO, TEAM_GROUPS, TEAM_THEMES, getFanTheme, type FanProfile, type TeamId } from "../../lib/fanProfile";
 import { isSignedIn, updateFanProfile } from "../../lib/fanApi";
 
-export default function ProfileTeamPanel({ profile, onSaved, teamLocked }: { profile: FanProfile; teamLocked: boolean; onSaved: (next: FanProfile) => void }) {
+/** confirmTeam: a new Google account confirms nickname and team once, even when it keeps the defaults. */
+export default function ProfileTeamPanel({ profile, onSaved, teamLocked, confirmTeam = false }: { profile: FanProfile; teamLocked: boolean; confirmTeam?: boolean; onSaved: (next: FanProfile) => void }) {
   const [nickname, setNickname] = useState(profile.nickname);
   const [team, setTeam] = useState<TeamId>(profile.team ?? "hcd");
   const [pose, setPose] = useState(() => {
@@ -17,7 +18,7 @@ export default function ProfileTeamPanel({ profile, onSaved, teamLocked }: { pro
   const [failedMascot, setFailedMascot] = useState<string | null>(null);
   const theme = getFanTheme(team);
   const mascot = `/images/mascots/${team}_mascot${pose}.png`;
-  const dirty = nickname.trim() !== profile.nickname || team !== profile.team;
+  const dirty = confirmTeam || nickname.trim() !== profile.nickname || team !== profile.team;
 
   useEffect(() => { setNickname(profile.nickname); setTeam(profile.team ?? "hcd"); }, [profile.nickname, profile.team]);
 
@@ -36,7 +37,7 @@ export default function ProfileTeamPanel({ profile, onSaved, teamLocked }: { pro
       }
       setNickname(clean);
       onSaved({ ...profile, nickname: clean, team, hasProfile: true });
-      setMessage(isSignedIn() ? "Your profile has been saved." : "Your profile has been saved on this device.");
+      setMessage(confirmTeam ? "You are in! Your nickname and team are saved." : isSignedIn() ? "Your profile has been saved." : "Your profile has been saved on this device.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Changes could not be saved. Please try again.");
     } finally { setBusy(false); }
@@ -83,9 +84,9 @@ export default function ProfileTeamPanel({ profile, onSaved, teamLocked }: { pro
       </fieldset>
       <p id="profile-team-lock-note" className="profile-save-note profile-team-info" role="note">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7h.01" /></svg>
-        <span>{teamLocked ? "Your team is fixed after registration and cannot be changed." : "Choose your team before registering. It will be fixed to your account after registration."}</span>
+        <span>{teamLocked ? "Your team is fixed after registration and cannot be changed." : confirmTeam ? "Choose your team now. After you confirm, it is fixed to your account." : "Choose your team before registering. It will be fixed to your account after registration."}</span>
       </p>
-      <div className="profile-save-row"><button type="submit" className="profile-save" disabled={busy || !dirty}>{busy ? "Saving…" : "Save changes"}</button></div>
+      <div className="profile-save-row"><button type="submit" className="profile-save" disabled={busy || !dirty}>{busy ? "Saving…" : confirmTeam ? "Confirm and start" : "Save changes"}</button></div>
       {message && <p className="profile-feedback" role="status">{message}</p>}
       {error && <p className="profile-feedback profile-error" role="alert">{error}</p>}
     </form>

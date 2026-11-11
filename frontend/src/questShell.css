@@ -15,7 +15,6 @@ main.fanquest-page, main.fanquest-page[data-team-theme] { display: block; backgr
 .quest-header-space .event-countdown-intro { display: inline; color: var(--color-paper); }
 .quest-header-space .event-countdown-number { color: var(--color-volt); font-weight: 800; font-size: 22px; }
 .quest-header-space .event-countdown-label { font-size: 13px; }
-.quest-header-space .event-countdown-unit:last-child { display: none; }
 .quest-header-space .fanquest-profile-button { display: none; }
 .quest-header-space .fanquest-notifications, .quest-header-space .back-to-start { border: 1px solid #ecebe680; border-radius: 50%; background: transparent; width: 44px; min-width: 44px; min-height: 44px; height: 44px; padding: 0; }
 .quest-header-space .back-to-start-label { display: none; }

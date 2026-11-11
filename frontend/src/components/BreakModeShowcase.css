@@ -107,68 +107,16 @@
 .bm-phone-screen {
   display: flex;
   flex-direction: column;
-  gap: .9em;
   height: 100%;
-  padding: 1.1em 1.2em;
   overflow: hidden;
   border-radius: 2.6em;
-  background: linear-gradient(170deg, #12365f, #071b37 60%);
+  background: var(--color-ink);
   color: var(--color-paper);
 }
-.bm-status { display: flex; align-items: center; justify-content: space-between; font: 600 .95em var(--font-mono); color: #ffffffb3; }
+.bm-status { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; padding: 1em 1.8em .4em; background: #111214; font: 600 .95em var(--font-mono); color: #ffffffb3; }
 .bm-island { width: 7em; height: 2em; border-radius: 1em; background: #000; }
-.bm-app-title { margin-top: .4em; font: 900 2em / 1 var(--font-display); font-stretch: 115%; text-transform: uppercase; font-style: italic; }
-.bm-app-sub { margin-top: -.4em; font: 500 1em var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: #78bae6; }
-
-/* Goal or Not */
-.bm-rink { width: 100%; border-radius: .8em; background: #ecebe6; padding: .4em; }
-.bm-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: .6em; }
-.bm-tile { display: flex; flex-direction: column; gap: .3em; padding: .9em; border-radius: .9em; border: .2em solid #ffffff40; background: linear-gradient(160deg, #204875, #071b37); font: 900 1.5em var(--font-display); text-transform: uppercase; }
-.bm-tile small { font: 500 .55em var(--font-mono); letter-spacing: .04em; text-transform: none; color: #ffffffa6; }
-.bm-tile[data-goal] { border-color: var(--color-volt); color: var(--color-volt); }
-.bm-countdown { margin-top: auto; padding: .8em; border-radius: .8em; background: #00000059; text-align: center; font: 600 1.1em var(--font-mono); color: var(--color-volt); }
-
-/* Fan pass, in the player-card look */
-.bm-pass {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: 1.2em;
-  overflow: hidden;
-  border-radius: 1.2em;
-  border: .2em solid #ffd633;
-  background: linear-gradient(160deg, #204875, #071b37 70%);
-}
-.bm-pass-art { position: absolute; right: -.1em; top: .4em; font: 900 9em / 1 var(--font-display); color: transparent; -webkit-text-stroke: .02em #53b7ff; opacity: .35; }
-.bm-pass-head { position: relative; display: flex; justify-content: space-between; align-items: flex-start; }
-.bm-pass-number { font: 900 3.4em / 1 var(--font-display); color: #ffd633; }
-.bm-pass-logo { width: 3.8em; height: 3.8em; padding: .35em; border-radius: .7em; background: #fff; object-fit: contain; }
-.bm-pass-short { position: relative; font: 500 .9em var(--font-mono); letter-spacing: .14em; color: #ffffffb3; }
-.bm-pass-name { position: relative; margin-top: 3.2em; font: 900 2em var(--font-display); text-transform: uppercase; }
-.bm-pass-stats { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: .4em; margin-top: .6em; }
-.bm-pass-stats > span { display: flex; flex-direction: column; align-items: center; padding: .4em 0; border-radius: .5em; background: #00000040; font: 900 1.5em var(--font-display); }
-.bm-pass-stats small { font: 500 .45em var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: #ffffffa6; }
-.bm-feed { display: grid; gap: .5em; }
-.bm-feed > span { padding: .7em .9em; border-radius: .7em; background: #00000040; font-size: 1.15em; }
-.bm-feed b { margin-right: .4em; font-family: var(--font-mono); color: #5ce08b; }
-
-/* Leaderboard */
-.bm-board { display: grid; gap: .5em; }
-.bm-row { display: grid; grid-template-columns: 1.6em 2.4em 1fr auto; align-items: center; gap: .6em; padding: .7em .8em; border-radius: .8em; background: #00000040; font-size: 1.15em; }
-.bm-row img { width: 2.4em; height: 2.4em; padding: .2em; border-radius: .5em; background: #fff; object-fit: contain; }
-.bm-row-rank { font: 700 1em var(--font-mono); color: #ffd633; }
-.bm-row-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bm-row-points { font: 700 1em var(--font-mono); color: #5ce08b; }
-.bm-row[data-me] { box-shadow: inset 0 0 0 .15em #ffd633; }
-
-/* Game Chronicle */
-.bm-chronicle { display: grid; gap: .55em; }
-.bm-ccard { display: grid; grid-template-columns: 1.6em 2.4em 1fr auto auto; align-items: center; gap: .5em; padding: .7em; border-radius: .9em; border: .18em solid var(--c); background: linear-gradient(160deg, #26304f, #0b1430); }
-.bm-ccard-slot { font: 700 1em var(--font-mono); color: #ffd633; }
-.bm-ccard-number { font: 900 1.7em / 1 var(--font-display); color: var(--c); }
-.bm-ccard-team { font: 500 .9em var(--font-mono); letter-spacing: .1em; color: #ffffffb3; }
-.bm-ccard-box { padding: .35em .5em; border-radius: .45em; background: #00000059; font: 800 .95em var(--font-display); }
-.bm-lock { margin-top: auto; padding: .9em; border-radius: .8em; background: var(--color-volt); text-align: center; font: 800 1.2em var(--font-display); color: var(--color-ink); }
+/* The screen is a real screenshot of the app, top-aligned under the status bar. */
+.bm-screenshot { display: block; flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: top; user-select: none; }
 
 /* Point tickers */
 .bm-tickers { position: relative; z-index: 3; display: grid; gap: 1.1rem; margin-top: 2.5rem; }
