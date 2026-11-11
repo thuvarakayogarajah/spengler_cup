@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import PlayerCard, { type CardTheme, type PlayerStats } from "../../components/PlayerCard";
 import { DEMO_PLAYERS } from "./demoPlayers";
+import CollectedCards from "./CollectedCards";
 import { CUP_LOGO, NEUTRAL_THEME, TEAM_IDS, TEAM_THEMES, readFanProfile } from "../../lib/fanProfile";
 import { fanProfileDestination } from "../../lib/fanProfileNavigation";
 
@@ -124,6 +125,7 @@ export default function PlayerCardsPage() {
             {isDemo && "Data note: All names and numbers on this page are invented for the design preview. "}
             {!isDemo && "Data note: "}G = goals, A = assists, PTS = points, SOG = shots on goal, SHOTS = all shot attempts, xG = expected goals. {!isDemo && "Only players with at least one shot or assist in the 2025 replay match have a card."}
           </p>
+          <CollectedCards />
           <Link to={fanProfileDestination(profile)} className="players-back-link">Back to Profile <span aria-hidden="true">→</span></Link>
           <QuestFooter />
         </div>
