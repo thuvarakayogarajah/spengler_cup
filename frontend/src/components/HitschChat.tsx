@@ -2,10 +2,23 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation } from "react-router";
 import { askHitsch, ChatError, type ChatMessage } from "../lib/chatApi";
 import { useSignedIn } from "../lib/useSignedIn";
-import IbexMascot from "./IbexMascot";
+import { readFanProfile } from "../lib/fanProfile";
 import "./HitschChat.css";
 
-const SUGGESTIONS = ["Wann ist der Final?", "How do points work?", "Was ist das Fan Duel?"];
+const SUGGESTIONS = ["When is the final?", "How do points work?", "What is Fan Duel?"];
+
+function HitschWelcome() {
+  const { team } = readFanProfile();
+  return <div className="hc-welcome">
+    <p>Hoi! I'm Hitsch. Ask me about the games, the challenges or the rules.</p>
+    <img className="hc-welcome-mascot" src={`/images/mascots/${team ?? "cup"}_mascot2.png`}
+      alt="Hitsch waving hello" width={160} height={180}
+      onError={(event) => {
+        const fallback = "/images/mascots/cup_mascot2.png";
+        if (!event.currentTarget.src.endsWith(fallback)) event.currentTarget.src = fallback;
+      }} />
+  </div>;
+}
 
 function errorMessage(cause: unknown): string {
   if (cause instanceof ChatError) {
@@ -61,18 +74,19 @@ export default function HitschChat() {
   return <div className="hc" onKeyDown={(event) => { if (event.key === "Escape" && open) close(); }}>
     {open && <section id="hitsch-chat" className="hc-panel" role="dialog" aria-labelledby="hc-title">
       <header className="hc-head">
-        <IbexMascot className="hc-head-ibex" />
+        <img className="hc-head-ibex" src="/images/mascots/chatbot.png" alt="" width={44} height={44} />
         <div><h2 id="hc-title">Ask Hitsch</h2><p>Schedule, challenges, points and hockey rules</p></div>
         <button type="button" className="hc-close" onClick={close} aria-label="Close chat">×</button>
       </header>
 
       {!signedIn ? <div className="hc-empty">
+        <HitschWelcome />
         <p>Log in to chat with Hitsch.</p>
         <Link className="hc-login" to={`/register?mode=login&next=${encodeURIComponent(pathname)}`}>Log in</Link>
       </div> : <>
         <ol ref={listRef} className="hc-messages" aria-live="polite" aria-busy={busy}>
           {messages.length === 0 && <li className="hc-empty">
-            <p>Hoi! I'm Hitsch. Ask me about the games, the challenges or the rules.</p>
+            <HitschWelcome />
             <div className="hc-suggestions">{SUGGESTIONS.map((s) => <button type="button" key={s} onClick={() => void send(s)}>{s}</button>)}</div>
           </li>}
           {messages.map((message, index) => <li key={index} className="hc-msg" data-role={message.role}>
@@ -94,7 +108,7 @@ export default function HitschChat() {
 
     <button ref={toggleRef} type="button" className="hc-toggle" aria-expanded={open} aria-controls="hitsch-chat"
       aria-label={open ? "Close chat with Hitsch" : "Chat with Hitsch"} onClick={() => (open ? close() : setOpen(true))}>
-      <IbexMascot />
+      <img className="hc-toggle-icon" src="/images/mascots/chatbot.png" alt="" width={60} height={60} />
     </button>
   </div>;
 }
