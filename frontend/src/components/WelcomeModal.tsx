@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
+import { Link } from "react-router";
 import { TEAM_THEMES, type TeamId } from "../lib/fanProfile";
+import { registrationStamp } from "../lib/fanStamps";
 import "./WelcomeModal.css";
 
 // Team fan badges with their own artwork (the same ones the fan pass counts for that team).
@@ -11,8 +13,8 @@ const TEAM_BADGE: Partial<Record<TeamId, string>> = {
 
 /**
  * Shown once after a new fan picks team and nickname: thanks them, welcomes them and shows the
- * team's fan badge as unlocked. Rink-style lines draw in, the badge pops, the text rises line by
- * line; with reduced motion everything simply fades in.
+ * team's fan badge as unlocked. Rink-style lines draw in, the badge is pressed on like a stamp in the
+ * pass (and the pass presses it in again on the first visit), the text rises line by line; with reduced motion everything simply fades in.
  */
 export default function WelcomeModal({ nickname, team, onContinue }: { nickname: string; team: TeamId; onContinue: () => void }) {
   const button = useRef<HTMLButtonElement>(null);
@@ -57,6 +59,8 @@ export default function WelcomeModal({ nickname, team, onContinue }: { nickname:
       </p>
 
       <button ref={button} type="button" className="wm-button" onClick={onContinue}>Let&apos;s go</button>
+      {/* Opens the pass on the badge's page, where it is stamped in. */}
+      <Link to={`/profile?tab=pass&stamp=${registrationStamp(team)}`} className="wm-pass">See it in my pass <span aria-hidden="true">→</span></Link>
     </section>
   </div>;
 }

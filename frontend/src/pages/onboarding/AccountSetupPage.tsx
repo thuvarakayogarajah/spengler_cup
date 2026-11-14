@@ -4,6 +4,7 @@ import OnboardingCard from "../../components/OnboardingCard";
 import RinkBackdrop from "../../components/RinkBackdrop";
 import TopBar from "../../components/TopBar";
 import WelcomeModal from "../../components/WelcomeModal";
+import { unlockRegistrationStamps } from "../../lib/fanStamps";
 import { fetchFan, updateFanProfile } from "../../lib/fanApi";
 import { isTeamId, TEAM_IDS, TEAM_THEMES, type TeamId } from "../../lib/fanProfile";
 
@@ -63,6 +64,7 @@ export default function AccountSetupPage() {
     setBusy(true); setError("");
     try {
       const saved = await updateFanProfile(clean, TEAM_THEMES[team].name);
+      unlockRegistrationStamps(team, TEAM_THEMES[team].name);
       setWelcome({ nickname: saved.nickname, team });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Your profile could not be saved. Please try again.");

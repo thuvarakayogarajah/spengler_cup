@@ -1,0 +1,15 @@
+/* Celebration window after a game or a daily check-in. The card itself is the welcome window (.wm in
+   WelcomeModal.css), so both always look alike; this file adds the dialog stage and the confetti.
+   The dialog fills the screen and stays untransformed, so the confetti canvas can cover everything. */
+.tw { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 16px; border: 0; overflow: auto; background: none; color: var(--color-paper); }
+.tw[open] { display: grid; place-items: center; }
+.tw::backdrop { background: #0a0b0dcc; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: tw-fade 300ms ease-out; }
+@keyframes tw-fade { from { opacity: 0; } }
+.tw-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* The stamp sits where the welcome window has the team badge. */
+.tw-card .wm-badge { --stamp-size: 108px; }
+.tw-card .wm-badge::before { width: 108px; height: 108px; margin-left: -54px; }
+.tw-card .wm-badge[data-quiet]::before { display: none; }
+.tw-note { position: relative; z-index: 1; text-align: center; color: #ecebe680; font: 500 12px var(--font-sans); }
+@media (prefers-reduced-transparency: reduce) { .tw::backdrop { background: #0a0b0d; -webkit-backdrop-filter: none; backdrop-filter: none; } }

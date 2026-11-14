@@ -25,7 +25,9 @@
 .wm-lines path:nth-child(5) { animation-delay: 600ms; }
 
 /* Badge top right, with its caption below. */
-.wm-badge { position: relative; z-index: 1; display: grid; justify-items: center; gap: 6px; align-self: flex-end; width: 120px; margin: 0; animation: wm-pop 650ms cubic-bezier(.34, 1.56, .64, 1) 450ms both; }
+.wm-badge { position: relative; z-index: 1; display: grid; justify-items: center; gap: 6px; align-self: flex-end; width: 120px; margin: 0; animation: wm-pop 640ms cubic-bezier(.2, .8, .2, 1) 450ms both; }
+/* Ink ring where the badge lands, as on a fresh stamp in the pass. */
+.wm-badge::before { content: ""; position: absolute; top: 0; left: 50%; width: 112px; height: 112px; margin-left: -56px; border: 2px solid var(--color-volt); border-radius: 50%; pointer-events: none; animation: wm-ring 760ms ease-out 770ms both; }
 .wm-badge > img { width: 112px; height: 112px; object-fit: contain; filter: drop-shadow(0 8px 18px #0009) drop-shadow(0 0 22px color-mix(in srgb, var(--color-volt) 35%, transparent)); }
 .wm-badge-ring { display: grid; place-items: center; width: 104px; height: 104px; border: 3px solid var(--color-volt); border-radius: 50%; background: #ecebe6; box-shadow: 0 0 0 5px #121316, 0 0 0 6px var(--wm-line), 0 10px 24px #0009; }
 .wm-badge-ring img { width: 70%; height: 70%; object-fit: contain; }
@@ -48,18 +50,25 @@
   transition: scale 380ms cubic-bezier(.32, .72, 0, 1), background-color 200ms ease;
 }
 .wm-button:hover { background: #fff; }
+.wm-pass { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 4px; color: var(--color-volt); font: 600 15px var(--font-sans); text-decoration: none; animation: wm-line 500ms ease-out 1150ms both; }
+.wm-pass span { transition: translate 380ms cubic-bezier(.32, .72, 0, 1); }
+@media (hover: hover) and (pointer: fine) { .wm-pass:hover span { translate: 4px 0; } }
 .wm-button:active { scale: .97; transition-duration: 80ms; }
 .wm-button:focus-visible { outline: 3px solid var(--color-volt); outline-offset: 3px; }
 
 @keyframes wm-fade { from { opacity: 0; } }
 @keyframes wm-rise { from { opacity: 0; transform: translateY(24px) scale(.97); } }
 @keyframes wm-draw { to { stroke-dashoffset: 0; } }
-@keyframes wm-pop { 0% { opacity: 0; transform: scale(.4) rotate(-12deg); } 100% { opacity: 1; transform: none; } }
+/* Same press as a fresh stamp in the pass (ps-stamp-press): drops in large, lands with a small bounce. */
+@keyframes wm-pop { 0% { opacity: 0; transform: scale(2.6) rotate(-12deg); } 50% { opacity: 1; transform: scale(.86) rotate(0); } 74% { transform: scale(1.06); } 100% { opacity: 1; transform: none; } }
+@keyframes wm-ring { from { opacity: .75; scale: 1; } to { opacity: 0; scale: 1.8; } }
 @keyframes wm-line { from { opacity: 0; transform: translateY(14px); } }
 
 /* Reduced motion: no movement, the window and its content simply fade in. */
 @media (prefers-reduced-motion: reduce) {
-  .wm, .wm-badge, .wm-title > span, .wm-text, .wm-button { animation: wm-fade 250ms ease-out both; }
+  .wm, .wm-badge, .wm-title > span, .wm-text, .wm-button, .wm-pass { animation: wm-fade 250ms ease-out both; }
+  .wm-badge::before { animation: none; opacity: 0; }
+  .wm-pass span { transition: none; }
   .wm-lines path { animation: none; stroke-dashoffset: 0; }
 }
 @media (prefers-reduced-transparency: reduce) {

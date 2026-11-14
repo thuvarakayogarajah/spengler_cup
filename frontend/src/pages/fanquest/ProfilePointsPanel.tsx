@@ -1,28 +1,25 @@
+import { useState, type CSSProperties } from "react";
 import { Link } from "react-router";
-import QuestPhoto from "../../components/QuestPhoto";
-import { CHALLENGES, MAX_POINTS, PHASE_LABEL, type ChallengeId } from "../../lib/challengeCatalog";
-import type { TeamId } from "../../lib/fanProfile";
+import ThanksWindow, { type ThanksContent } from "../../components/ThanksWindow";
+import { STREAK_GOAL, checkInToday, pointsForDay, useCheckIns } from "../../lib/fanCheckIn";
+import { unlockStamp } from "../../lib/fanStamps";
+import { findStamp, toneOf } from "../../lib/passStamps";
 import "./ProfilePointsPanel.css";
 
-// Points tab of the profile. The points, levels and check-in streak are example numbers for display
-// only: nothing is read from or saved to the server yet.
+// Points summary and levels on the Profile & Team tab. The base points and the levels are example
+// numbers; the daily check-in is real on this device (fanCheckIn.ts) and its points count on top.
 const EXAMPLE_POINTS = 420;
 
 const LEVELS = [
   { name: "Rookie", from: 0, unlocks: ["All break games", "Prediction of the Day"] },
-  { name: "Regular", from: 250, unlocks: ["Steel frame on your fan pass", "Your name in the team top 20"] },
-  { name: "Superfan", from: 1000, unlocks: ["Gold frame on your fan pass", "Hitsch celebration pose"] },
-  { name: "Legend", from: 2500, unlocks: ["Black frame on your fan pass", "Legend badge in every ranking"] },
+  { name: "Playmaker", from: 250, unlocks: ["Steel frame on your fan pass", "Your name in the team top 20"] },
+  { name: "Sniper", from: 1000, unlocks: ["Gold frame on your fan pass", "Hitsch celebration pose"] },
+  { name: "Captain", from: 2500, unlocks: ["Black frame with the captain's C", "Captain badge in every ranking"] },
 ] as const;
 
-const ROUTES: Record<ChallengeId, string> = {
-  predict: "/challenges/predictions", goal: "/challenges/goal-or-not", tempo: "/challenges/tempo-check",
-  rules: "/challenges/rule-flash", period: "/challenges/period-quiz", duel: "/challenges/fan-duel", chronicle: "/challenges/game-chronicle",
-};
-
-// Seven days around today: three checked in, today checked in, three still to come.
-const CHECK_IN_POINTS = [5, 10, 15, 20, 25, 25, 25];
-const TODAY = 3;
+// The check-in row shows seven days; today sits at most in the fourth place, earlier days of the streak before it.
+const TODAY_SLOT = 3;
+const RING_RADIUS = 52;
 
 const loginPath = (next: string) => `/register?mode=login&next=${encodeURIComponent(next)}`;
 
@@ -38,103 +35,139 @@ function dayLabel(offset: number) {
   return day.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 }
 
-function LevelCard({ points }: { points: number }) {
+/** Level and points in one card: a ring shows the progress to the next level. */
+function LevelSummary({ points, signedIn, idPrefix }: { points: number; signedIn: boolean; idPrefix: string }) {
   const { index, level, next } = levelFor(points);
   const progress = next ? (points - level.from) / (next.from - level.from) : 1;
-  return <section className="pp-panel pp-level" aria-labelledby="pp-level-heading">
-    <span className="pp-level-badge" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-    <div className="pp-level-copy">
-      <p className="pp-label" id="pp-level-heading">My level</p>
-      <p className="display pp-level-name">{level.name}</p>
-      <p className="pp-muted">{next ? `${next.from - points} pts to ${next.name}` : "Top level reached"}</p>
+  const circumference = 2 * Math.PI * RING_RADIUS;
+  const ring = { "--ring-c": circumference, "--ring-offset": circumference * (1 - progress) } as CSSProperties;
+  return <section className="pp-panel pp-summary" aria-labelledby={`${idPrefix}-level-heading`}>
+    <div className="pp-ring" role="progressbar" aria-label={`Progress to ${next?.name ?? level.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle className="pp-ring-track" cx="60" cy="60" r={RING_RADIUS} />
+        <circle className="pp-ring-fill" cx="60" cy="60" r={RING_RADIUS} style={ring} />
+      </svg>
+      <span className="pp-ring-label" aria-hidden="true"><small>Level</small>{String(index + 1).padStart(2, "0")}</span>
     </div>
-    <div className="pp-level-bar" role="progressbar" aria-label={`Progress to ${next?.name ?? level.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
-      <span style={{ width: `${Math.max(progress * 100, 3)}%` }} />
+    <div className="pp-summary-level">
+      <p className="pp-label" id={`${idPrefix}-level-heading`}>My level</p>
+      <p className="pp-level-name">{level.name}</p>
+      <p className="pp-muted">{next ? <><b>{next.from - points} pts</b> to {next.name}</> : "Top level reached"}</p>
+      <a href={`#${idPrefix}-levels`} className="pp-link">All levels <span aria-hidden="true">→</span></a>
     </div>
-    <a href="#pp-levels" className="pp-link">All levels <span aria-hidden="true">→</span></a>
+    <div className="pp-summary-points">
+      <p className="pp-label" id={`${idPrefix}-points-heading`}>Fan Quest points</p>
+      <p className="pp-points-value" aria-describedby={`${idPrefix}-points-heading`}>{points}<small>pts</small></p>
+      <Link to={signedIn ? "/challenges" : loginPath("/challenges")} className="pp-link">Earn more <span aria-hidden="true">→</span></Link>
+    </div>
   </section>;
 }
 
-function PointsCard({ points, signedIn }: { points: number; signedIn: boolean }) {
-  return <section className="pp-panel pp-points" aria-labelledby="pp-points-heading">
-    <p className="pp-label" id="pp-points-heading">My Fan Quest points</p>
-    <p className="pp-points-value">{points}<small>pts</small></p>
-    <Link to={signedIn ? "/challenges" : loginPath("/challenges")} className="pp-link">Earn more <span aria-hidden="true">→</span></Link>
-  </section>;
+/** What the window says after a check-in: a streak ring instead of a stamp, streak dots, confetti that rains. */
+function checkInThanks(streakDay: number, points: number, unlocked: boolean): ThanksContent {
+  const stamp = findStamp("streak");
+  const inCycle = ((streakDay - 1) % STREAK_GOAL) + 1;
+  const toGo = STREAK_GOAL - inCycle;
+  const circumference = 2 * Math.PI * 44;
+  return {
+    key: `check-in-${streakDay}-${Date.now()}`,
+    lines: [`Day ${streakDay}`, "checked in."],
+    headline: `+${points} points!`,
+    text: unlocked ? <>Seven days in a row. You unlocked the <b>7-day streak</b> stamp in your pass.</>
+      : <>Come back tomorrow for <b>+{pointsForDay(streakDay + 1)} points</b>{toGo > 0 && streakDay < STREAK_GOAL ? <> and keep going: {toGo} more {toGo === 1 ? "day" : "days"} to the <b>7-day streak</b> stamp.</> : "."}</>,
+    stamp: unlocked && stamp ? { stamp, tone: toneOf("streak"), collected: true } : undefined,
+    badge: unlocked ? undefined : <div className="pp-streak-ring">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="44" />
+        <circle cx="50" cy="50" r="44" style={{ "--ring-c": circumference, "--ring-offset": circumference * (1 - inCycle / STREAK_GOAL) } as CSSProperties} />
+      </svg>
+      <span><small>Day</small>{streakDay}</span>
+    </div>,
+    caption: unlocked ? <><b>Stamp</b><br />unlocked</> : <><b>{streakDay}</b>-day<br />streak</>,
+    extra: <ol className="pp-streak-dots" aria-label={`Day ${inCycle} of ${STREAK_GOAL}`}>
+      {Array.from({ length: STREAK_GOAL }, (_, index) => <li key={index} data-done={index < inCycle || undefined} data-now={index === inCycle - 1 || undefined} />)}
+    </ol>,
+    confetti: "rain",
+    passTo: unlocked ? "/profile?tab=pass&stamp=streak" : "/profile?tab=pass",
+    passLabel: unlocked ? "See it in my pass" : "View my pass",
+    continueLabel: "Done",
+  };
 }
 
-function CheckInStreak() {
-  return <section className="pp-panel" aria-labelledby="pp-streak-heading">
+function CheckInStreak({ idPrefix }: { idPrefix: string }) {
+  const { checkedToday, streakBefore } = useCheckIns();
+  const [thanks, setThanks] = useState<ThanksContent | null>(null);
+  const todaySlot = Math.min(streakBefore, TODAY_SLOT);
+  const todayPoints = pointsForDay(streakBefore + 1);
+
+  function checkIn() {
+    const done = checkInToday();
+    if (!done) return;
+    const unlocked = done.streakDay >= STREAK_GOAL && unlockStamp("streak", "You checked in on Fan Quest seven days in a row.");
+    setThanks(checkInThanks(done.streakDay, done.points, unlocked));
+  }
+
+  return <section className="pp-panel" aria-labelledby={`${idPrefix}-streak-heading`}>
     <div className="pp-head">
-      <h2 id="pp-streak-heading" className="pp-heading">Daily check-in</h2>
-      <p className="pp-muted">Open Fan Quest every day. The longer your streak, the more points.</p>
+      <div>
+        <h2 id={`${idPrefix}-streak-heading`} className="pp-heading">Daily check-in</h2>
+        <p className="pp-muted">Check in every day. The longer your streak, the more points.</p>
+      </div>
+      {checkedToday ? <p className="pp-checked" role="status"><span aria-hidden="true">✓</span> Checked in today</p>
+        : <button type="button" className="pp-checkin" onClick={checkIn}>Check in <span>+{todayPoints} pts</span></button>}
     </div>
     <ol className="pp-days">
-      {CHECK_IN_POINTS.map((points, index) => {
-        const state = index < TODAY ? "done" : index === TODAY ? "today" : "upcoming";
+      {Array.from({ length: 7 }, (_, index) => {
+        const state = index < todaySlot ? "done" : index > todaySlot ? "upcoming" : checkedToday ? "today" : "due";
         return <li key={index} className="pp-day" data-state={state}>
-          <span className="pp-day-points">{points} pts</span>
-          <span className="pp-day-mark" aria-hidden="true">{state === "upcoming" ? "+" : "✓"}</span>
-          <span className="pp-day-date">{dayLabel(index - TODAY)}</span>
-          <span className="sr-only">{state === "upcoming" ? "Not yet" : "Checked in"}</span>
+          <span className="pp-day-points">{pointsForDay(streakBefore + 1 + index - todaySlot)} pts</span>
+          <span className="pp-day-mark" aria-hidden="true">{state === "done" || state === "today" ? "✓" : "+"}</span>
+          <span className="pp-day-date">{dayLabel(index - todaySlot)}</span>
+          <span className="sr-only">{state === "done" || state === "today" ? "Checked in" : state === "due" ? "Not checked in yet" : "Not yet"}</span>
         </li>;
+      })}
+    </ol>
+    <ThanksWindow content={thanks} />
+  </section>;
+}
+
+function LevelsOverview({ points, idPrefix }: { points: number; idPrefix: string }) {
+  const { index: current, next } = levelFor(points);
+  return <section id={`${idPrefix}-levels`} className="pp-section" aria-labelledby={`${idPrefix}-levels-heading`}>
+    <div className="pp-head">
+      <h2 id={`${idPrefix}-levels-heading`} className="pp-heading">Discover the levels</h2>
+      <p className="pp-muted">You have <b>{points}</b> points. {next ? `Collect ${next.from - points} more to reach ${next.name}.` : "You reached the top level."}</p>
+    </div>
+    <ol className="pp-level-grid">
+      {LEVELS.map((level, index) => {
+        const locked = index > current;
+        return <li key={level.name} className="pp-level-tile" data-current={index === current || undefined} data-reached={index < current || undefined} data-locked={locked || undefined}>
+        {index === current && <span className="pp-level-current">Your level</span>}
+        {locked && <span className="pp-level-lock"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>Locked</span>}
+        <span className="pp-level-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+        <strong className="display">{level.name}</strong>
+        <span className="pp-level-from">{locked ? `Unlocks at ${level.from.toLocaleString("en-GB")} pts` : level.from ? `${level.from.toLocaleString("en-GB")} pts` : "New fan"}</span>
+        <ul>{level.unlocks.map((unlock) => <li key={unlock}>{unlock}</li>)}</ul>
+      </li>;
       })}
     </ol>
   </section>;
 }
 
-function EarnList({ team, signedIn }: { team: TeamId | null; signedIn: boolean }) {
-  return <section className="pp-section" aria-labelledby="pp-earn-heading">
-    <div className="pp-head">
-      <h2 id="pp-earn-heading" className="pp-heading">Earn points</h2>
-      <Link to="/challenges" className="pp-link">All challenges <span aria-hidden="true">→</span></Link>
-    </div>
-    <ul className="pp-earn-grid">
-      {CHALLENGES.map((challenge) => <li key={challenge.id}>
-        <Link to={signedIn ? ROUTES[challenge.id] : loginPath(ROUTES[challenge.id])} className="pp-earn">
-          <span className="pp-earn-photo"><QuestPhoto team={team} kind={challenge.unlock === "pre_game" ? "match-center" : challenge.unlock === "short_break" ? "challenges" : "leaderboard"} alt="" /></span>
-          <span className="pp-earn-copy">
-            <span className="pp-earn-phase">{PHASE_LABEL[challenge.unlock]}</span>
-            <strong>{challenge.title}</strong>
-            <span className="pp-muted">{challenge.summary}</span>
-          </span>
-          <span className="pp-earn-points" aria-label={`Up to ${MAX_POINTS[challenge.id]} points`}>+{MAX_POINTS[challenge.id]}</span>
-        </Link>
-      </li>)}
-    </ul>
-  </section>;
-}
-
-function LevelsOverview({ points }: { points: number }) {
-  const { index: current, next } = levelFor(points);
-  return <section id="pp-levels" className="pp-section" aria-labelledby="pp-levels-heading">
-    <div className="pp-head">
-      <h2 id="pp-levels-heading" className="pp-heading">Discover the levels</h2>
-      <p className="pp-muted">You have <b>{points}</b> points. {next ? `Collect ${next.from - points} more to reach ${next.name}.` : "You reached the top level."}</p>
-    </div>
-    <ol className="pp-level-grid">
-      {LEVELS.map((level, index) => <li key={level.name} className="pp-level-tile" data-current={index === current || undefined} data-reached={index < current || undefined}>
-        {index === current && <span className="pp-level-current">Your level</span>}
-        <span className="pp-level-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-        <strong className="display">{level.name}</strong>
-        <span className="pp-level-from">{level.from ? `${level.from.toLocaleString("en-GB")} pts` : "New fan"}</span>
-        <ul>{level.unlocks.map((unlock) => <li key={unlock}>{unlock}</li>)}</ul>
-      </li>)}
-    </ol>
-  </section>;
-}
-
-export default function ProfilePointsPanel({ team, signedIn }: { team: TeamId | null; signedIn: boolean }) {
+/** Level, points and daily check-in. */
+export default function ProfilePointsPanel({ signedIn, idPrefix = "pp" }: { signedIn: boolean; idPrefix?: string }) {
+  const points = EXAMPLE_POINTS + useCheckIns().points;
   return <div className="pp">
-    <div className="pp-overview">
-      <LevelCard points={EXAMPLE_POINTS} />
-      <div className="pp-overview-side">
-        <PointsCard points={EXAMPLE_POINTS} signedIn={signedIn} />
-        <CheckInStreak />
-      </div>
-    </div>
-    <EarnList team={team} signedIn={signedIn} />
-    <LevelsOverview points={EXAMPLE_POINTS} />
-    <p className="pp-note">Example points and levels · Saved progress coming soon</p>
+    <LevelSummary points={points} signedIn={signedIn} idPrefix={idPrefix} />
+    <CheckInStreak idPrefix={idPrefix} />
+  </div>;
+}
+
+/** All levels with what each one unlocks; the level card links here with the same idPrefix. */
+export function ProfileLevels({ idPrefix = "pp" }: { idPrefix?: string }) {
+  const points = EXAMPLE_POINTS + useCheckIns().points;
+  return <div className="pp">
+    <LevelsOverview points={points} idPrefix={idPrefix} />
+    <p className="pp-note">Example base points and levels · Check-ins are saved on this device</p>
   </div>;
 }

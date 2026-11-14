@@ -6,6 +6,7 @@ import { readFanProfile } from "../../../lib/fanProfile";
 import { TOKEN_KEY, errorText, fetchFan as apiFetchFan, guestToken, logout as apiLogout, profileFromStorage, request as apiRequest, startWatching, watchParams, type Fan, type TeamStanding } from "../../../lib/fanApi";
 import RoundClip from "./RoundClip";
 import { ChallengeTitle, ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
+import GameThanks from "./GameThanks";
 import { RevealLine, ShotCallButtons } from "./ShotCall";
 import { RATINGS, REACTION_POSE, tiersFor, type ShotAnswer, type ShotResolution as Resolution } from "./shotScoring";
 
@@ -279,6 +280,7 @@ export default function ConnectedGoalOrNotPage({ preview }: { preview?: PreviewT
         </div>
         {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
       </div>
+      <GameThanks play={resolution && round ? { key: round.round_id, game: "goal", points: resolution.points } : null} team={team} teamId={teamId} preview={Boolean(preview)} />
     </FanQuestLayout>
   );
 }
