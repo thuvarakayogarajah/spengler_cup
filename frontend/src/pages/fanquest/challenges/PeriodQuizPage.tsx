@@ -5,6 +5,7 @@ import { useNavigate } from "react-router";
 import { TOKEN_KEY, errorText, fetchFan, logout, profileFromStorage, request, startWatching, watchParams, type Fan, type TeamStanding } from "../../../lib/fanApi";
 import { readFanProfile } from "../../../lib/fanProfile";
 import { ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
+import GameThanks from "./GameThanks";
 import { QuizOptions, QuizReveal, type QuizOption, type QuizResolution } from "./QuizParts";
 import "./PeriodQuiz.css";
 
@@ -294,6 +295,7 @@ export default function PeriodQuizPage() {
         </div>
         {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
       </div>
+      <GameThanks play={summary ? { key: `period-${summary.period}`, game: "period", points: summary.points, maxPoints: summary.max_points } : null} team={team} teamId={teamId} delay={900} />
     </FanQuestLayout>
   );
 }

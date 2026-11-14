@@ -5,6 +5,7 @@ import { useNavigate } from "react-router";
 import { TOKEN_KEY, errorText, fetchFan, logout, profileFromStorage, request, startWatching, type Fan } from "../../../lib/fanApi";
 import { readFanProfile } from "../../../lib/fanProfile";
 import { ChallengeIntro, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
+import GameThanks, { type FinishedGame } from "./GameThanks";
 import { cardStyle, teamLook } from "./playerCardLook";
 import "./PlayerCardKit.css";
 import "./Predictions.css";
@@ -71,6 +72,7 @@ export default function PredictionsPage() {
   const [saving, setSaving] = useState<number | null>(null);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const [thanks, setThanks] = useState<FinishedGame | null>(null);
   // Accounts play once their email is verified; until then they watch like guests.
   const player = Boolean(fan?.registered && fan.email_verified);
   const unverified = Boolean(fan?.registered && !fan.email_verified);
@@ -147,6 +149,7 @@ export default function PredictionsPage() {
       await request(`/api/v1/predictions/${game.match_id}`, { method: "PUT", body: JSON.stringify(score) });
       setDrafts(({ [game.match_id]: _saved, ...rest }) => rest);
       setStatus(`Prediction saved: ${game.home_team} ${score.home_score}:${score.away_score} ${game.away_team}.`);
+      setThanks({ key: `${game.match_id}-${score.home_score}-${score.away_score}`, game: "predict", points: 0, message: "Your prediction is in. Points follow after the final whistle.", detail: `You predicted ${score.home_score}:${score.away_score} for ${game.home_team} vs. ${game.away_team}.` });
       await load();
     } catch (cause) {
       setError(errorText(cause, "Your prediction could not be saved.", {
@@ -293,6 +296,7 @@ export default function PredictionsPage() {
         </div>
         {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
       </div>
+      <GameThanks play={thanks} team={team} teamId={teamId} delay={500} />
     </FanQuestLayout>
   );
 }

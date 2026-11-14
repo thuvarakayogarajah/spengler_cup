@@ -6,6 +6,7 @@ import { TOKEN_KEY, errorText, fetchFan as apiFetchFan, logout as apiLogout, pro
 import { readFanProfile } from "../../../lib/fanProfile";
 import { prefersReducedMotion } from "../../../lib/motion";
 import { ChallengeTitle, ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
+import GameThanks from "./GameThanks";
 import { CountUp, GameTimeline, RevealTimeline, SortableTimeline, type Card, type Moment } from "./ChronicleParts";
 import "./GameChronicle.css";
 
@@ -299,6 +300,7 @@ export default function GameChroniclePage({ preview }: { preview?: PreviewTransp
         </div>
         {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
       </div>
+      <GameThanks play={revealDone && resolution && round ? { key: round.round_id, game: "chronicle", points: resolution.points } : null} team={team} teamId={teamId} preview={Boolean(preview)} delay={1200} />
     </FanQuestLayout>
   );
 }

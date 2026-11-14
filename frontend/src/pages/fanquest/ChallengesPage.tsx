@@ -87,7 +87,7 @@ export default function ChallengesPage() {
           <h1 className="display quest-page-title">{activeTab === "leaderboard" ? "Leaderboard" : "Challenges"}</h1>
           <p className="ch-lead">{activeTab === "leaderboard" ? "Every fan counts. Teams are ranked by average points per participating fan." : `Play in the breaks. Correct calls add points to ${profile.team ? `your ${theme.name} fan rank` : "your fan rank"}.`}</p>
         </div>
-        <Link to="/profile?tab=points" className="ch-progress">
+        <Link to="/profile?tab=team" className="ch-progress">
           <span><small>Challenges</small><strong>{CHALLENGES.length}</strong></span>
           <span><small>Your points</small><strong aria-label="Points not available yet">—</strong></span>
         </Link>

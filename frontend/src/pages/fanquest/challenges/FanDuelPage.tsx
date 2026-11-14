@@ -6,6 +6,7 @@ import { CUP_LOGO, TEAM_IDS, TEAM_THEMES, readFanProfile } from "../../../lib/fa
 import { TOKEN_KEY, errorText, fetchFan as apiFetchFan, guestToken, profileFromStorage, request as apiRequest, startWatching, watchParams, type Fan } from "../../../lib/fanApi";
 import RoundClip from "./RoundClip";
 import { ChallengeTitle, ChallengeIntro, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
+import GameThanks from "./GameThanks";
 import { RevealLine, ShotCallButtons } from "./ShotCall";
 import { cardStyle, teamLook } from "./playerCardLook";
 import { RATINGS, REACTION_POSE, tiersFor, type ShotAnswer, type ShotResolution } from "./shotScoring";
@@ -436,6 +437,7 @@ export default function FanDuelPage({ preview }: { preview?: PreviewTransport } 
         </div>
         {error && !round && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
       </div>
+      <GameThanks play={result && duel && (duel.answered > 0 || roundsDone) ? { key: duel.session_id, game: "duel", points: 0, won: result.winner === team, message: result.draw ? "The Fan Duel ended in a draw." : result.winner === team ? `${team} won the Fan Duel!` : "Your team did not win this one. The next duel is yours." } : null} team={team} teamId={teamId} preview={Boolean(preview)} delay={900} />
     </FanQuestLayout>
   );
 }

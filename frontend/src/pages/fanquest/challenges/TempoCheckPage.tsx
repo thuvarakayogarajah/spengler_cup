@@ -7,6 +7,7 @@ import { readFanProfile } from "../../../lib/fanProfile";
 import RoundClip from "./RoundClip";
 import PuckTrack from "./PuckTrack";
 import { ChallengeTitle, ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
+import GameThanks from "./GameThanks";
 import { formatKmh } from "./tempoFormat";
 import { ShooterCard } from "./PlayerCardKit";
 
@@ -306,6 +307,7 @@ export default function TempoCheckPage({ preview }: { preview?: PreviewTransport
         </div>
         {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
       </div>
+      <GameThanks play={resolution && round ? { key: round.round_id, game: "tempo", points: resolution.points } : null} team={team} teamId={teamId} preview={Boolean(preview)} />
     </FanQuestLayout>
   );
 }

@@ -92,3 +92,101 @@
   .ps-stamp-main { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .ps-book-inner, .ps-toggle span, .ps-page-dots > span { transition: none; } .ps-stamps, .ps-badge-art > *, .ps-badge-shine { animation: none; } }
+
+/* Link to the collectible player cards: three cards fanned out in a glass row. */
+.ps-cards-link {
+  display: flex; align-items: center; gap: 18px; width: 100%; max-width: 460px; margin-top: 8px; padding: 12px 20px 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--color-paper) 14%, transparent); border-radius: 20px; corner-shape: squircle;
+  background: color-mix(in srgb, var(--color-ink-2) 62%, transparent); -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-paper) 22%, transparent), 0 16px 40px -22px #000a;
+  color: var(--color-paper); text-decoration: none; -webkit-tap-highlight-color: transparent;
+  transition: scale 380ms cubic-bezier(.32, .72, 0, 1), border-color 200ms ease;
+}
+.ps-cards-link:active { scale: .98; transition-duration: 80ms; }
+.ps-cards-fan { position: relative; flex-shrink: 0; width: 84px; height: 64px; }
+.ps-cards-fan img {
+  position: absolute; top: 2px; left: 26px; width: 42px; height: 58px; object-fit: cover; border-radius: 5px;
+  box-shadow: 0 6px 14px -6px #000c; transition: rotate 450ms cubic-bezier(.32, .72, 0, 1), translate 450ms cubic-bezier(.32, .72, 0, 1);
+}
+.ps-cards-fan img:nth-child(1) { rotate: -14deg; translate: -18px 3px; }
+.ps-cards-fan img:nth-child(2) { rotate: 0deg; z-index: 1; }
+.ps-cards-fan img:nth-child(3) { rotate: 14deg; translate: 18px 3px; z-index: 2; }
+.ps-cards-copy { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.ps-cards-copy small { color: #ecebe699; font: 600 13px var(--font-sans); }
+.ps-cards-copy strong { font: 700 17px/1.25 var(--font-sans); letter-spacing: -.01em; }
+.ps-cards-arrow { color: var(--color-volt); font-size: 18px; transition: translate 380ms cubic-bezier(.32, .72, 0, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .ps-cards-link:hover { border-color: color-mix(in srgb, var(--color-paper) 30%, transparent); }
+  .ps-cards-link:hover .ps-cards-fan img:nth-child(1) { rotate: -20deg; translate: -24px 4px; }
+  .ps-cards-link:hover .ps-cards-fan img:nth-child(3) { rotate: 20deg; translate: 24px 4px; }
+  .ps-cards-link:hover .ps-cards-arrow { translate: 4px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-cards-link, .ps-cards-fan img, .ps-cards-arrow { transition: border-color 200ms ease; }
+  .ps-cards-link:active { scale: none; }
+}
+@media (prefers-reduced-transparency: reduce) { .ps-cards-link { background: var(--color-ink-2); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* ---- Stamp details ------------------------------------------------------ */
+/* Every stamp is a button: it lifts on hover and presses in, then opens the detail sheet. */
+.ps-stamp { position: relative; transition: scale 380ms cubic-bezier(.32, .72, 0, 1); }
+.ps-stamp-hit { position: absolute; inset: -4%; z-index: 3; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ps-stamp-hit:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.ps-stamp:has(> .ps-stamp-hit:active) { scale: .92; transition-duration: 80ms; }
+@media (hover: hover) and (pointer: fine) { .ps-stamp:has(> .ps-stamp-hit:hover) { scale: 1.06; } }
+
+/* A stamp earned since the last visit is pressed onto the page once the booklet is open: it drops in
+   large, lands with a small bounce (a physical impact, so the overshoot is earned) and leaves an ink ring. */
+.ps-book:not([data-open]) .ps-stamp[data-fresh] { opacity: 0; }
+.ps-book[data-open] .ps-stamp[data-fresh] { animation: ps-stamp-press 640ms cubic-bezier(.2, .8, .2, 1) .95s both; }
+.ps-book[data-open] .ps-stamp[data-fresh]::after { content: ""; position: absolute; inset: -3%; border: 2px solid currentColor; border-radius: 50%; pointer-events: none; animation: ps-stamp-ring 760ms ease-out 1.27s both; }
+.ps-book[data-open] .ps-stamp.ps-badge-art[data-fresh]::after { border-color: #a8740a; border-radius: 26%; }
+@keyframes ps-stamp-press { 0% { opacity: 0; scale: 2.6; } 50% { opacity: 1; scale: .86; } 74% { scale: 1.06; } 100% { opacity: 1; scale: 1; } }
+@keyframes ps-stamp-ring { from { opacity: .75; scale: 1; } to { opacity: 0; scale: 1.8; } }
+@keyframes ps-stamp-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ps-book[data-open] .ps-stamp[data-fresh] { animation: ps-stamp-fade 300ms ease .3s both; }
+  .ps-book[data-open] .ps-stamp[data-fresh]::after { animation: none; opacity: 0; }
+}
+
+/* Detail card: the tapped stamp flies out of the booklet and turns over; its back holds the details.
+   The dialog is only the stage, the card inside is what moves (driven from ProfilePassPanel.tsx). */
+.ps-stamp[data-lifted] { visibility: hidden; }
+.ps-detail { width: min(380px, calc(100vw - 32px)); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; overflow: visible; background: none; color: var(--color-paper); perspective: 1400px; }
+.ps-detail::backdrop { background: #0a0b0d99; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: ps-detail-fade 320ms ease; transition: opacity 420ms ease; }
+.ps-detail[data-closing]::backdrop { opacity: 0; }
+@keyframes ps-detail-fade { from { opacity: 0; } }
+.ps-flip { display: grid; transform-style: preserve-3d; transform: rotateY(180deg); will-change: transform; }
+.ps-flip-face { grid-area: 1 / 1; min-width: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.ps-flip-front { display: grid; place-items: center; }
+.ps-flip-back {
+  display: grid; justify-items: center; align-content: center; gap: 4px; max-height: calc(100dvh - 32px); padding: 28px 24px 20px; overflow: auto; text-align: center; transform: rotateY(180deg);
+  border: 1px solid color-mix(in srgb, var(--color-paper) 16%, transparent); border-radius: 28px; corner-shape: squircle;
+  background: color-mix(in srgb, var(--color-ink-2) 92%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-paper) 22%, transparent), 0 40px 80px -30px #000;
+}
+
+.ps-detail-status { padding: 4px 12px; border-radius: 999px; background: #ecebe614; color: #ecebe6b3; font: 600 13px var(--font-sans); }
+.ps-detail-status[data-collected] { background: color-mix(in srgb, var(--color-volt) 18%, transparent); color: var(--color-volt); }
+.ps-detail-title { margin-top: 10px; font: 800 26px/1.15 var(--font-display); letter-spacing: -.02em; text-wrap: balance; }
+.ps-detail-block { width: 100%; margin-top: 14px; padding: 14px 16px; border-radius: 16px; background: #ecebe60d; text-align: left; }
+.ps-detail-block h4 { color: #ecebe699; font: 600 13px var(--font-sans); }
+.ps-detail-block p { margin-top: 4px; font: 500 16px/1.45 var(--font-sans); text-wrap: pretty; }
+.ps-detail-earned { margin-top: 8px; background: color-mix(in srgb, var(--color-volt) 10%, transparent); }
+.ps-detail-earned h4 { color: var(--color-volt); }
+.ps-detail-done {
+  width: 100%; min-height: 50px; margin-top: 18px; border-radius: 999px; background: var(--color-volt); color: var(--color-ink);
+  font: 800 16px var(--font-sans); transition: scale 380ms cubic-bezier(.32, .72, 0, 1);
+}
+.ps-detail-done:active { scale: .97; transition-duration: 80ms; }
+.ps-detail-note { margin-top: 10px; color: #ecebe680; font: 500 12px var(--font-sans); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-stamp { transition: none; }
+  .ps-stamp:has(> .ps-stamp-hit:active), .ps-stamp:has(> .ps-stamp-hit:hover) { scale: none; }
+  .ps-detail-done { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ps-flip-back { background: var(--color-ink-2); }
+  .ps-detail::backdrop { background: #0a0b0de6; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

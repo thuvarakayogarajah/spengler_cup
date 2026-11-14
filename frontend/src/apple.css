@@ -244,6 +244,187 @@ main.fanquest-page .fan-glass {
   .quest-stats > a:last-child::before { left: 12%; right: 12%; top: -8px; bottom: auto; width: auto; height: 1px; }
 }
 
+/* ---- Profile ------------------------------------------------------------ */
+/* Tabs: the same segmented control as the challenges hub. */
+.profile-page .profile-toolbar { border-bottom: 0; margin-bottom: clamp(20px, 2.4vw, 32px); }
+.profile-page .profile-tabs {
+  gap: 4px; padding: 4px; border: 1px solid var(--apple-hairline); border-radius: 999px;
+  background: var(--apple-material); -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 1px 0 var(--apple-edge);
+}
+.profile-page .profile-tabs button { min-height: 42px; padding: 8px clamp(14px, 1.6vw, 22px); border-color: transparent; border-radius: 999px; font-size: 14px; font-weight: 700; letter-spacing: .01em; text-transform: none; }
+.profile-page .profile-tabs button[aria-selected="true"] { box-shadow: 0 4px 14px #0005, inset 0 1px 0 #ffffff55; }
+
+/* Surfaces: one glass material with continuous corners, no hard accent bars. */
+.profile-page .profile-account-notice,
+.profile-page .profile-team-layout > .profile-nickname-section,
+.profile-page .pp-panel,
+.profile-page .pp-level-tile {
+  border: 1px solid var(--apple-hairline); border-radius: var(--apple-radius); corner-shape: squircle;
+  background: var(--apple-material); -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 1px 0 var(--apple-edge), 0 16px 40px -22px #000a;
+}
+.profile-page .profile-account-notice { padding: 16px 20px; }
+
+/* Labels: quiet sentence-case captions instead of mono capitals. */
+.profile-page :is(.profile-identity-label, .pp-label) { font: 600 13px/1.3 var(--font-sans); letter-spacing: 0; text-transform: none; color: #ecebe699; }
+.profile-page .pp-muted { font-size: 14px; color: #ecebe6a6; }
+
+/* Headings: large-title style, tight tracking, no shouting. */
+.profile-page :is(.profile-team-points-heading h2, .pp-heading) { font: 800 clamp(22px, 2vw, 30px)/1.1 var(--font-display); font-stretch: 100%; letter-spacing: -.02em; text-transform: none; }
+.profile-page .pp-panel .pp-heading { font-size: clamp(18px, 1.5vw, 22px); }
+
+/* Identity: name in title case, team as a glass capsule. */
+.profile-page .profile-team-layout > .profile-nickname-section { padding: clamp(18px, 2vw, 24px) clamp(20px, 2.2vw, 28px); }
+.profile-page .profile-nickname-value { margin-top: 4px; font: 800 clamp(26px, 2.6vw, 38px)/1.1 var(--font-display); font-stretch: 100%; letter-spacing: -.025em; text-transform: none; }
+
+/* Fan pass: a rounded card with a light rim; the stats bar becomes frosted glass. */
+.profile-page .profile-fanpass {
+  border: 0; border-radius: var(--apple-radius-lg); corner-shape: squircle;
+  box-shadow: inset 0 0 0 1px var(--apple-edge), 0 28px 60px -24px #000c;
+}
+.profile-page .profile-pass-stats {
+  margin-inline: -24px; padding-inline: 24px; border-top: 0;
+  background: color-mix(in srgb, var(--color-ink) 55%, transparent);
+  -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 1px 0 var(--apple-hairline);
+}
+.profile-page .profile-pass-stats dt { font: 600 12px var(--font-sans); letter-spacing: 0; text-transform: none; color: #ecebe6a6; }
+.profile-page .profile-pass-actions a { font-weight: 600; }
+.profile-page .profile-secondary { padding-inline: 20px; border-color: var(--apple-edge); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+.profile-page .profile-avatar-options button { border-color: var(--apple-hairline); border-radius: var(--apple-radius-sm); }
+
+/* Links: accent text with a sliding arrow, sentence case. */
+.profile-page .pp-link { font: 600 14px var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--color-volt); }
+
+/* Level and points. */
+.profile-page .pp-points-value { font-stretch: 100%; letter-spacing: -.03em; }
+.profile-page .pp-points-value small { font: 600 .26em var(--font-sans); letter-spacing: 0; text-transform: none; }
+
+/* Check-in: rounded day tiles; done days tinted, today filled. */
+.profile-page .pp-day { gap: 6px; padding: 12px 4px; border-color: var(--apple-hairline); border-radius: 14px; corner-shape: squircle; }
+.profile-page .pp-day[data-state="due"] { border-color: var(--color-volt); }
+.profile-page .pp-day[data-state="done"] { border-color: transparent; background: color-mix(in srgb, var(--color-volt) 14%, transparent); }
+.profile-page .pp-day[data-state="today"] { box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--color-volt) 70%, transparent), inset 0 1px 0 #ffffff60; }
+.profile-page :is(.pp-day-points, .pp-day-date) { font-family: var(--font-sans); font-weight: 600; }
+.profile-page .pp-day[data-state="today"] .pp-day-date { text-transform: none; }
+
+/* Levels: glass tiles, the current one ringed in the accent with a capsule badge. */
+.profile-page .profile-team-levels { border-top: 0; padding-top: 0; }
+.profile-page .pp-level-tile { padding: 22px 20px; }
+.profile-page .pp-level-tile[data-reached] { border-color: color-mix(in srgb, var(--color-volt) 35%, transparent); }
+.profile-page .pp-level-tile[data-current] { border: 1px solid var(--color-volt); box-shadow: inset 0 0 0 1px var(--color-volt), 0 18px 44px -22px color-mix(in srgb, var(--color-volt) 55%, transparent); }
+.profile-page .pp-level-current { top: 14px; right: 14px; padding: 4px 10px; border-radius: 999px; font: 700 12px var(--font-sans); letter-spacing: 0; text-transform: none; }
+/* Levels not reached yet: dimmed, grey bullets, a lock capsule where the current level has its badge. */
+.profile-page .pp-level-lock {
+  position: absolute; top: 14px; right: 14px; display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px 4px 8px; border: 1px solid var(--apple-hairline); border-radius: 999px;
+  background: #ecebe60d; color: #ecebe6b3; font: 600 12px var(--font-sans);
+}
+.profile-page .pp-level-tile[data-locked] { background: color-mix(in srgb, var(--color-ink) 55%, transparent); box-shadow: inset 0 1px 0 var(--apple-hairline); }
+.profile-page .pp-level-tile[data-locked] :is(strong, .pp-level-number, ul) { opacity: .45; }
+.profile-page .pp-level-tile[data-locked] .pp-level-number { color: var(--color-paper); }
+.profile-page .pp-level-tile[data-locked] ul li::before { background: #ecebe6; }
+.profile-page .pp-level-tile strong { font-stretch: 100%; font-weight: 800; letter-spacing: -.025em; text-transform: none; }
+.profile-page :is(.pp-level-number, .pp-level-from) { font-family: var(--font-sans); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.profile-page .pp-level-tile ul { border-top-color: var(--apple-hairline); }
+.profile-page .pp-level-tile ul li { background: none; padding-left: 0; display: flex; gap: 10px; }
+.profile-page .pp-level-tile ul li::before { content: ""; flex-shrink: 0; width: 6px; height: 6px; margin-top: .5em; border-radius: 50%; background: var(--color-volt); }
+.profile-page .pp-note { font: 500 13px var(--font-sans); letter-spacing: 0; text-transform: none; }
+@media (max-width: 600px) {
+  .profile-page .profile-tabs { width: 100%; }
+  .profile-page .profile-tabs button { flex: 1; padding-inline: 8px; font-size: 13px; }
+  .profile-page .profile-pass-stats { margin-inline: -16px; padding-inline: 16px; }
+  .profile-page .pp-day { padding: 9px 2px; border-radius: 10px; }
+}
+
+/* ---- Knowledge level ---------------------------------------------------- */
+/* Same language as the profile: glass panels, sentence-case text, a segmented preview switch. */
+.knowledge-page :is(.knowledge-results, .knowledge-moments, .knowledge-comparison, .knowledge-save-bar) {
+  border: 1px solid var(--apple-hairline); border-radius: var(--apple-radius); corner-shape: squircle;
+  background: var(--apple-material); -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 1px 0 var(--apple-edge), 0 16px 40px -22px #000a;
+}
+.knowledge-page :is(.knowledge-results, .knowledge-moments) { padding: clamp(20px, 2vw, 28px); }
+.knowledge-page :is(.knowledge-personal h2, .knowledge-comparison h2, .knowledge-card h2) { font-family: var(--font-display); font-stretch: 100%; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; text-transform: none; }
+.knowledge-page .knowledge-personal h2 { font-size: clamp(22px, 2vw, 30px); }
+
+/* Mode: a capsule instead of a mono caption. */
+.knowledge-page .knowledge-current-mode {
+  width: fit-content; margin-bottom: 18px; padding: 6px 14px; border: 1px solid var(--apple-hairline); border-radius: 999px;
+  background: #ecebe60d; color: var(--color-volt); font: 600 13px var(--font-sans); letter-spacing: 0; text-transform: none;
+}
+
+/* Personal points. */
+.knowledge-page .knowledge-results > .tag { margin-bottom: 6px; color: #ecebe699; font: 600 13px var(--font-sans); letter-spacing: 0; text-transform: none; }
+.knowledge-page .knowledge-results dl { gap: 12px; margin-block: 18px; }
+.knowledge-page .knowledge-results dl > div { padding: 14px 16px; border-radius: 14px; background: #ecebe60a; }
+.knowledge-page .knowledge-results dt { font: 600 13px var(--font-sans); color: #ecebe699; }
+.knowledge-page .knowledge-results dd { margin-top: 4px; color: var(--color-volt); font: 800 clamp(28px, 2.6vw, 38px)/1 var(--font-display); letter-spacing: -.03em; }
+.knowledge-page :is(.knowledge-personal p, .knowledge-personal small) { color: #ecebe6a6; }
+.knowledge-page .knowledge-moments li { border-bottom-color: var(--apple-hairline); font-size: 14px; }
+.knowledge-page .knowledge-moments li time { font: 500 12px var(--font-sans); }
+.knowledge-page .knowledge-moments a { font-weight: 600; color: var(--color-volt); }
+
+/* Level choice: two large selectable cards. */
+.knowledge-page .knowledge-intro { margin-block: 8px 18px; color: #ecebe6cc; font: 500 clamp(16px, 1.4vw, 19px)/1.5 var(--font-sans); letter-spacing: -.01em; }
+.knowledge-page .knowledge-choices { gap: clamp(14px, 1.6vw, 22px); }
+.knowledge-page .knowledge-card {
+  border: 1px solid var(--apple-hairline); border-radius: var(--apple-radius-lg); corner-shape: squircle; overflow: hidden;
+  background: var(--apple-material); -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 1px 0 var(--apple-edge), 0 18px 40px -22px #000a;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 380ms var(--apple-spring), border-color 200ms ease, box-shadow 380ms var(--apple-spring);
+}
+.knowledge-page .knowledge-card:active { scale: .985; transition-duration: 80ms; }
+.knowledge-page .knowledge-card:has(input:checked) {
+  border-color: var(--color-volt);
+  box-shadow: inset 0 0 0 1px var(--color-volt), 0 20px 48px -22px color-mix(in srgb, var(--color-volt) 50%, transparent);
+}
+.knowledge-page .knowledge-card:has(input:focus-visible) { outline-offset: 4px; border-radius: var(--apple-radius-lg); }
+.knowledge-page .knowledge-card-photo { margin: 8px 8px 0; border-radius: calc(var(--apple-radius-lg) - 8px); corner-shape: squircle; }
+.knowledge-page .knowledge-card-copy { padding: 18px 22px 22px; }
+.knowledge-page .knowledge-card h2 { font-size: clamp(28px, 2.8vw, 42px); }
+/* Selection: an empty radio ring, or a filled capsule when chosen. */
+.knowledge-page .knowledge-selection { display: grid; place-items: center; width: 26px; height: 26px; border: 1.5px solid var(--apple-edge); border-radius: 50%; color: transparent; font-size: 0; }
+.knowledge-page .knowledge-selection.is-selected { width: auto; height: auto; padding: 5px 12px; border: 0; border-radius: 999px; background: var(--color-volt); color: var(--color-ink); font: 700 13px/1.2 var(--font-sans); letter-spacing: 0; text-transform: none; }
+.knowledge-page .knowledge-card ul { display: grid; gap: 6px; margin-top: 14px; font: 500 15px/1.4 var(--font-sans); letter-spacing: 0; text-transform: none; }
+.knowledge-page .knowledge-card ul li { display: flex; gap: 10px; }
+.knowledge-page .knowledge-card ul li::before { content: ""; flex-shrink: 0; width: 6px; height: 6px; margin-top: .5em; border-radius: 50%; background: var(--color-volt); }
+.knowledge-page .knowledge-card-copy .knowledge-level-detail { border-top-color: var(--apple-hairline); color: #ecebe6a6; line-height: 1.6; }
+
+/* See the difference. */
+.knowledge-page .knowledge-comparison { margin-top: clamp(20px, 2.4vw, 32px); padding: clamp(20px, 2vw, 28px); }
+.knowledge-page .knowledge-comparison h2 { padding: 0; border-bottom: 0; font-size: clamp(22px, 2vw, 30px); }
+.knowledge-page .knowledge-comparison > :not(h2) { margin-inline: 0; }
+.knowledge-page .knowledge-comparison .knowledge-example-intro { padding: 6px 0 0; color: #ecebe699; font: 500 14px/1.5 var(--font-sans); }
+.knowledge-page .knowledge-comparison .knowledge-preview-switch {
+  display: inline-flex; gap: 4px; margin-top: 16px; padding: 4px; border: 1px solid var(--apple-hairline); border-radius: 999px; background: #ecebe60a;
+}
+.knowledge-page .knowledge-preview-switch button { min-height: 38px; padding: 6px 18px; border: 0; border-radius: 999px; font: 700 14px var(--font-sans); letter-spacing: 0; text-transform: none; }
+.knowledge-page .knowledge-preview-switch button[aria-pressed="true"] { box-shadow: 0 4px 14px #0005, inset 0 1px 0 #ffffff55; }
+.knowledge-page .knowledge-comparison .knowledge-example {
+  margin-top: 16px; padding: 18px 20px; border-radius: 16px; background: #ecebe60a;
+  font: 500 clamp(16px, 1.3vw, 18px)/1.6 var(--font-sans); letter-spacing: -.005em; text-transform: none;
+}
+.knowledge-page .knowledge-comparison .knowledge-example-note { padding: 12px 0 0; color: #ecebe680; font: 500 13px/1.5 var(--font-sans); }
+
+/* Save bar: one glass panel with Hitsch, the hint and a capsule button. */
+.knowledge-page .knowledge-save-bar { margin-top: 16px; padding: 10px clamp(16px, 2vw, 24px) 0 clamp(12px, 1.6vw, 20px); }
+.knowledge-page .knowledge-save-bar > img { width: 110px; height: 110px; }
+.knowledge-page .knowledge-save-bar > div { border-left: 0; padding: 0 0 10px; }
+.knowledge-page .knowledge-save-bar p { font: 700 clamp(16px, 1.4vw, 20px)/1.3 var(--font-sans); letter-spacing: -.01em; text-transform: none; }
+.knowledge-page .knowledge-save-bar small { margin-top: 4px; color: #ecebe699; font: 500 13px/1.5 var(--font-sans); }
+.knowledge-page .knowledge-save { align-self: center; margin-bottom: 10px; padding: 12px 28px; font-size: 16px; font-weight: 800; letter-spacing: 0; text-transform: none; }
+.knowledge-page .knowledge-save:disabled { background: #ecebe61f; color: #ecebe680; opacity: 1; }
+@media (max-width: 600px) {
+  .knowledge-page .knowledge-save-bar { padding-bottom: 14px; }
+  .knowledge-page .knowledge-save-bar > img { width: 72px; height: 80px; }
+  .knowledge-page .knowledge-save { margin-bottom: 0; }
+  .knowledge-page .knowledge-comparison .knowledge-preview-switch { display: flex; }
+  .knowledge-page .knowledge-preview-switch button { flex: 1; }
+}
+
 /* ---- Accessibility ------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
   button:not(:disabled), a.arrow-link,
@@ -253,12 +434,16 @@ main.fanquest-page .fan-glass {
   .challenge-photo-card, .challenge-photo-card > img, .challenge-play { transition: opacity 200ms ease, background-color 200ms ease; }
   .challenge-photo-card:hover, .challenge-photo-card:active, .challenge-play:active { transform: none; scale: none; }
   .quest-card, .quest-card > img, .quest-card-arrow, .quest-stats > a, .fanquest-page .quest-team { transition: opacity 200ms ease, background-color 200ms ease; }
+  .knowledge-page .knowledge-card { transition: border-color 200ms ease; }
+  .knowledge-page .knowledge-card:active { scale: none; }
   .quest-card:hover, .quest-card:active, .quest-card:hover > img, .quest-stats > a:active, .fanquest-page .quest-team:active { translate: none; scale: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .quest-landing-header-space .event-landing-header { background: var(--color-ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .challenges-hub .challenge-tabs, .challenge-auth-band, .challenge-preview { background: var(--color-ink-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .fanquest-page .quest-team, .quest-stats, .quest-card-number { background: var(--color-ink-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .profile-page :is(.profile-tabs, .profile-account-notice, .profile-nickname-section, .pp-panel, .pp-level-tile, .profile-pass-stats) { background: var(--color-ink-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .knowledge-page :is(.knowledge-results, .knowledge-moments, .knowledge-comparison, .knowledge-save-bar, .knowledge-card) { background: var(--color-ink-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .quest-header-space .fanquest-header.event-page-header, .quest-header-space .fanquest-mobile-nav { background: var(--color-ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-contrast: more) {
