@@ -1,5 +1,5 @@
 import { useEffect, useState, type KeyboardEvent } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import AccountButton from "../../components/AccountButton";
 import FanQuestLayout from "../../components/FanQuestLayout";
 import { PROFILE_SETTINGS_PATH } from "../../lib/fanProfileNavigation";
@@ -24,7 +24,6 @@ export default function FanPassPage() {
   // False for a new Google account: it picks nickname and team once before the team is fixed.
   const [teamChosen, setTeamChosen] = useState(true);
   const [searchParams, setSearchParams] = useSearchParams();
-  const navigate = useNavigate();
   const signedIn = useSignedIn();
   const requested = searchParams.get("tab");
   const activeTab: ProfileTab = TABS.find((tab) => tab === requested) ?? "team";
@@ -65,18 +64,23 @@ export default function FanPassPage() {
           <div className="profile-account-actions"><Link to={PROFILE_SETTINGS_PATH}>Profile settings</Link><AccountButton className="profile-secondary" /></div>
         </div>
 
+        {!signedIn && (
+          <aside className="profile-account-notice">
+            <div>
+              <p className="tag text-[var(--accent-soft)]">NOT SIGNED IN · ONLY ON THIS DEVICE</p>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/75">Create an account to keep your profile and answer challenges.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link to="/register?next=%2Fprofile" className="arrow-link min-h-11 rounded-full bg-[var(--accent)] px-4 py-2 text-sm text-ink hover:bg-[var(--accent-hover)]">
+                Sign up <span aria-hidden="true">→</span>
+              </Link>
+              <Link to="/register?mode=login&next=%2Fprofile" className="arrow-link min-h-11 rounded-full border border-white/30 px-4 py-2 text-sm text-paper hover:bg-white/10">
+                Log in <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </aside>
+        )}
         <section id="profile-team-panel" role="tabpanel" aria-labelledby="profile-team-tab" hidden={activeTab !== "team"}>
-          {!signedIn && (
-            <aside className="profile-account-notice">
-              <div>
-                <p className="tag text-[var(--accent-soft)]">NOT SIGNED IN · ONLY ON THIS DEVICE</p>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/75">Create an account to keep your profile and answer challenges.</p>
-              </div>
-              <button type="button" onClick={() => navigate("/register?next=%2Fprofile")} className="arrow-link min-h-11 rounded-full bg-[var(--accent)] px-4 py-2 text-sm text-ink hover:bg-[var(--accent-hover)]">
-                Create account <span aria-hidden="true">→</span>
-              </button>
-            </aside>
-          )}
           {signedIn && !teamChosen && (
             <aside className="profile-account-notice profile-welcome" role="note">
               <div>

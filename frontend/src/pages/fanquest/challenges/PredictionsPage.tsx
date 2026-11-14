@@ -86,6 +86,7 @@ export default function PredictionsPage() {
   const verify = () => navigate(`/verify-email?next=${encodeURIComponent("/challenges/predictions")}`);
 
   const load = useCallback(async () => {
+    setError("");
     try {
       const [games, leaders] = await Promise.all([
         request<Match[]>("/api/v1/predictions/matches"),
@@ -188,8 +189,8 @@ export default function PredictionsPage() {
           <PlayingFor teamId={teamId} team={team} game="predict" />
         </div>
 
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(290px,.8fr)]">
-          <section className="fan-glass min-w-0 rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
+        <div className="ck-game-layout pd-layout" data-stage={introOpen ? "rules" : "playing"}>
+          <section className="ck-main fan-glass min-w-0 rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
             {introOpen ? <ChallengeIntro
               teamId={teamId}
               pose={2}
@@ -214,7 +215,10 @@ export default function PredictionsPage() {
                 <HowToPlayButton game="Prediction of the Day" onClick={() => setIntroOpen(true)} />
               </div>
 
-              {!games.length && <p className="py-10 text-paper/75">{error || "No games scheduled yet."}</p>}
+              {!games.length && <div className="py-10 text-paper/75">
+                <p role={error ? "alert" : undefined}>{error || "No games scheduled yet."}</p>
+                {error && <button type="button" className="mt-4 min-h-11 rounded-md border border-white/25 px-5 font-bold hover:bg-white/10" onClick={() => void load()}>Try again</button>}
+              </div>}
               <ul className="mt-5 grid gap-4">
                 {games.map((game) => {
                   const score = scoreOf(game);
@@ -275,7 +279,7 @@ export default function PredictionsPage() {
             </div>}
           </section>
 
-          <div className="grid gap-5 lg:sticky lg:top-6">
+          <div className="ck-sidebar">
             <ScoringPanel
               tiers={TIERS}
               intro="Points come once an admin enters the final score, overtime and shootout included."

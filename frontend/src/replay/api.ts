@@ -63,7 +63,7 @@ type Page<T> = { items: T[]; next_cursor: ReplayCursor | null };
 
 async function request<T>(path: string, signal: AbortSignal): Promise<T> {
   const response = await fetch(path, { signal });
-  if (!response.ok) throw new Error(`Replay request failed (${response.status})`);
+  if (!response.ok) throw new Error(`Replay request failed: ${path} (${response.status})`);
   return response.json() as Promise<T>;
 }
 
@@ -117,6 +117,14 @@ export async function loadReplay(
     throw new Error("Replay timeline is incomplete");
   }
   return { frames: frames.sort(compareReplayOrder), events: events.sort(compareReplayOrder) };
+}
+
+/** A deployment without the historic import has no replay, rather than a broken player. */
+export async function loadReplayData(signal: AbortSignal, onProgress: (count: number) => void = () => {}) {
+  const match = await loadMatch(signal);
+  if (!match) return { match: null, players: [], frames: [], events: [] };
+  const [players, replay] = await Promise.all([loadPlayers(signal), loadReplay(signal, onProgress)]);
+  return { match, players, ...replay };
 }
 
 export function rinkPosition(x: number, y: number) {

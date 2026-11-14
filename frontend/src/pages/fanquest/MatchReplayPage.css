@@ -126,3 +126,13 @@ main.fanquest-page .match-center-extras.fan-glass { display: flex; align-items: 
   .replay-team-columns { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .replay-ice-wrap { scroll-margin-top: 150px; }
 }
+
+/* Use the same rounded surfaces as Home and Challenges. */
+.replay-content { --replay-radius: clamp(12px, 1vw, 16px); }
+.replay-scoreboard, .match-center-stream-notice, .replay-notice,
+.replay-overlay, .replay-badge { border-radius: var(--replay-radius); }
+main.fanquest-page .replay-layout :is(.replay-viewer, .replay-timeline-panel).fan-glass {
+  padding: 16px; border: 1px solid var(--replay-border); border-radius: var(--replay-radius); background: #ffffff04;
+}
+.replay-content :is(.replay-play, .replay-restart, .replay-period-picker button, .replay-team-list button, .replay-speed select, .replay-notice button) { border-radius: 8px; }
+.replay-timeline-panel .event-timeline-list { border-radius: var(--replay-radius); overflow: hidden; }

@@ -1,10 +1,7 @@
 import type { Fan } from "./fanApi";
 import { getFanTheme, type FanProfile } from "./fanProfile.ts";
 
-// The only preview switch. Production builds default to disabled; local Vite defaults to enabled.
-const previewEnvironment = import.meta.env ?? {};
-export const CHALLENGE_PREVIEW_ENABLED = previewEnvironment.VITE_CHALLENGE_PREVIEW === "true" ||
-  (previewEnvironment.DEV && previewEnvironment.VITE_CHALLENGE_PREVIEW !== "false");
+// Synthetic transport retained for isolated automated tests; no app route enables it.
 export type PreviewGame = "goal-or-not" | "tempo-check" | "fan-duel" | "game-chronicle" | "period-quiz";
 export type PreviewTransport = { fetchFan: () => Promise<Fan>; request: <T>(path: string, init?: RequestInit) => Promise<T>; logout: () => Promise<void> };
 

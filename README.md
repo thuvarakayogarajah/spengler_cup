@@ -217,26 +217,23 @@ Nach Codeänderungen erneut `docker compose up -d --build` ausführen.
 Diese lokale Variante benötigt kein Render-Deployment und kann vollständig
 auf dem aktuellen Feature-Branch verwendet werden.
 
-#### Isolierte Challenge-Vorschau
+#### Freischaltung der Challenges
 
-`Admin Mode` ist eine Vorschau ohne Admin-Rechte: Beispielszenen und ihre
-Ergebnisse leben nur im Arbeitsspeicher. Die Vorschau schreibt weder Antworten
-noch Punkte, Ranglisten oder Profile. Der reguläre Spielmodus behält seine
-Login- und Verifikationsregeln. Period Quiz ist weiterhin ein Konzept; nur
-die Vorschau enthält drei spielbare Beispielfragen.
+Der frühere Admin Mode wurde entfernt, einschließlich direkter `?preview=1`-Zugänge.
+Auch ein Build-Flag kann diesen Zugang nicht mehr aktivieren. Synthetische
+Beispieldaten werden ausschließlich noch von isolierten automatisierten Tests verwendet.
 
-Ein einziger Schalter steuert die komplette Vorschau:
-`VITE_CHALLENGE_PREVIEW`. Lokal mit Vite und im lokalen Docker-Compose ist
-sie standardmäßig aktiv. Zum Entfernen aus dem Docker-Build:
+Zum Antworten und Punkten sind ein registriertes Konto und eine bestätigte
+E-Mail-Adresse erforderlich. Gäste können vorhandene Situationen ansehen.
+„Short breaks“ und „Intermissions“ filtern die Übersicht und simulieren eine
+Benachrichtigung; sie sind noch nicht an einen Live-Spielstatus gekoppelt.
 
-```bash
-VITE_CHALLENGE_PREVIEW=false docker compose up -d --build app
-```
-
-Direkte Produktions-Builds und Render deaktivieren die Vorschau standardmäßig.
-Nur eine ausdrücklich als Demo vorgesehene Umgebung sollte beim Build
-`VITE_CHALLENGE_PREVIEW=true` setzen. Mit deaktiviertem Schalter verschwinden
-der Mode-Button und der Zugang über `?preview=1`.
+- Prediction of the Day: beide Teams bekannt, noch kein Spielbeginn und kein Ergebnis.
+- Goal or Not?, Tempo Check, Rule Flash, Period Quiz und Game Chronicle:
+  passende Datenbankrunde für das Wissenslevel, noch nicht beantwortet und
+  ohne abgelaufene `closes_at`-Frist. Eine echte Pausenerkennung gibt es noch nicht.
+- Fan Duel: eine angelegte Session mit erreichtem `opens_at` und künftigem
+  `closes_at`; pro Fan die noch nicht beantworteten Szenen dieser Session.
 
 ### Frontend und Backend separat zur Entwicklung starten
 
@@ -330,8 +327,18 @@ Fans tippen das Endresultat jedes Spengler-Cup-Spiels (inkl. Verlängerung und P
 also nie unentschieden) und können den Tipp bis zum Anpfiff ändern. Punkte: exaktes Resultat 10,
 richtige Tordifferenz 6, richtiger Sieger 3. Die Punkte zählen nur in der eigenen Tipp-Rangliste,
 nicht im Fan-Duell. `backend/migrations/012_predictions.sql` legt die Tabellen `matches` und
-`predictions` an und trägt die 11 Spiele ein; K.-o.-Spiele zeigen Platzhalter
+`predictions` an und trägt die 11 Spiele ein. Sie wird beim App-Start einmalig
+automatisch ausgeführt, auch für bestehende Docker- und Render-Datenbanken.
+Vorhandene Spielzuordnungen, Ergebnisse und Tipps bleiben erhalten.
+SCL Tigers–Adler Mannheim und Frölunda HC–U.S. Collegiate Selects sind bereits
+gesetzt und bis zum jeweiligen Spielbeginn tippbar. Weitere Spiele zeigen Platzhalter
 („Loser Game 1“), bis beide Teams gesetzt sind.
+
+Falls Render auf `/api/v1/predictions/matches` und `/api/v1/predictions/leaderboard`
+mit `500` antwortet, prüfen, ob diese Startup-Migration im deployten Stand enthalten
+ist. Bei weiterhin auftretenden Fehlern ist der Server-Traceback zu diesen Requests
+nötig, insbesondere eine Meldung wie `UndefinedTable: relation "matches" does not
+exist` oder die entsprechende Meldung für `predictions`.
 
 Teams und Resultate trägt ein Admin über die API ein. Dafür `ADMIN_API_KEY` setzen (in `.env`
 bzw. im Render-Dashboard); ohne Schlüssel ist der Endpunkt aus.
@@ -350,6 +357,16 @@ curl -X PATCH http://127.0.0.1:8000/api/v1/admin/matches/3 \
 Die `3` ist die `match_id` (= Spielnummer bei frisch angelegter Tabelle).
 
 ### Match Replay
+
+**Render: Match Center ohne Daten.** Wenn `/health` mit `200` antwortet,
+aber `GET /api/v1/replay/match` mit `404` und
+`{"detail":"No replay match imported yet"}`, ist die API erreichbar; der
+Match-Datensatz fehlt jedoch in der angebundenen PostgreSQL-Datenbank.
+Die App zeigt dafür einen Verfügbarkeitshinweis mit erneuter Prüfung.
+Ein Frontend-Rebuild importiert keine Matchdaten. Vor einer Wiederherstellung
+die Zuordnung von `DATABASE_URL` zur vorgesehenen Render-Datenbank prüfen;
+anschließend den unten beschriebenen bestehenden Replay-Import beziehungsweise
+ein vorhandenes Datenbank-Backup verwenden. Die Datenbank dafür nicht löschen.
 
 Abschnitt 6 von `src/spengler_pipeline/db/schema.sql` enthält die Replay-Tabellen
 und die View `replay_timeline`. Bei einer bestehenden Datenbank mit bereits

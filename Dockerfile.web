@@ -4,8 +4,6 @@ FROM node:24-alpine AS frontend
 WORKDIR /frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
-ARG VITE_CHALLENGE_PREVIEW=false
-ENV VITE_CHALLENGE_PREVIEW=$VITE_CHALLENGE_PREVIEW
 COPY frontend/ ./
 RUN npm run build
 

@@ -174,7 +174,7 @@ export default function ConnectedGoalOrNotPage({ preview }: { preview?: PreviewT
   ].filter(Boolean).join(" · ") : "";
 
   return (
-    <FanQuestLayout preview={Boolean(preview)} profile={personalization} pageId="challenges" pageTitle="Goal or Not?">
+    <FanQuestLayout profile={personalization} pageId="challenges" pageTitle="Goal or Not?">
       <div className="fanquest-body ck-game-page stagger mx-auto max-w-[1180px]">
         <div className="ck-game-header">
           <div className="min-w-0">
@@ -280,7 +280,7 @@ export default function ConnectedGoalOrNotPage({ preview }: { preview?: PreviewT
         </div>
         {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
       </div>
-      <GameThanks play={resolution && round ? { key: round.round_id, game: "goal", points: resolution.points } : null} team={team} teamId={teamId} preview={Boolean(preview)} />
+      <GameThanks play={resolution && round ? { key: round.round_id, game: "goal", points: resolution.points } : null} team={team} teamId={teamId} />
     </FanQuestLayout>
   );
 }

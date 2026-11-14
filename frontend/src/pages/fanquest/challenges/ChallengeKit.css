@@ -96,7 +96,7 @@
 .ck-game-meta { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; max-width: 100%; }
 .ck-playing-for { max-width: 100%; border-radius: 0; }
 .ck-playing-for .ck-break-type { margin-top: 4px; font: 600 var(--quest-label-size)/1.5 var(--font-mono); color: var(--accent-soft); }
-.ck-game-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.ck-game-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: stretch; }
 .ck-game-layout > * { min-width: 0; }
 .ck-game-layout > .ck-main { padding: clamp(14px, 1.4vw, 22px); border: 1px solid #ecebe650; border-radius: 0; background: #1b1c1f; }
 .ck-game-layout .ck-sidebar { display: grid; gap: 10px; padding: 0; border: 0; background: transparent; }
@@ -125,6 +125,8 @@
 .fanquest-page .ck-main button { border-radius: 0; }
 @media (min-width: 1000px) {
   .ck-game-layout { grid-template-columns: minmax(0, 1fr) clamp(230px, 20vw, 280px); }
+  /* All rule and game views share aligned outer edges without fixed heights. */
+  .ck-game-layout > .ck-sidebar { align-self: stretch; grid-auto-rows: 1fr; }
   .ck-game-layout[data-stage="playing"] { grid-template-columns: minmax(0, 1fr) clamp(220px, 19vw, 265px); }
   .ck-game-layout.ck-game-finished { grid-template-columns: minmax(0, 1fr); }
 }
@@ -220,5 +222,22 @@
 @media (max-width: 600px) {
   .ck-game-page { --ck-scene-height: clamp(110px, calc(100svh - 700px), 140px); }
 }
-/* Independent info cards are square in every challenge, including Predictions. */
-.fanquest-page .ck-panel, .fanquest-page .ck-panel .pk-box { border-radius: 0; }
+/* Shared card geometry for rules, live rounds and Predictions. */
+.fanquest-page .ck-game-layout { --ck-radius: clamp(12px, 1vw, 16px); }
+.fanquest-page .ck-game-layout > .ck-main,
+.fanquest-page .ck-panel,
+.fanquest-page .ck-greeting,
+.fanquest-page .ck-bubble,
+.fanquest-page .pd-game { border-radius: var(--ck-radius, 16px); }
+.fanquest-page .ck-panel .pk-box,
+.fanquest-page .ck-main button,
+.fanquest-page .ck-game-meta > .fan-glass,
+.fanquest-page .ck-playing-for { border-radius: 8px; }
+.fanquest-page .ck-sidebar .ck-panel p,
+.fanquest-page .ck-sidebar .ck-panel li,
+.fanquest-page .ck-sidebar .ck-tier-points { font-size: var(--quest-body-size); line-height: 1.55; }
+@media (min-width: 1000px) {
+  .ck-game-layout[data-stage="rules"] { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  .ck-game-layout[data-stage="rules"] > .ck-main { display: flex; }
+  .ck-game-layout[data-stage="rules"] > .ck-main > .ck-intro { flex: 1; min-width: 0; grid-template-columns: minmax(110px, 25%) minmax(0, 1fr); }
+}
