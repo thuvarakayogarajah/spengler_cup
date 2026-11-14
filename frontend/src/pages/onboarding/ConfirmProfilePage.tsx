@@ -3,7 +3,8 @@ import OnboardingProgress from "../../components/OnboardingProgress";
 import OnboardingCard from "../../components/OnboardingCard";
 import TopBar from "../../components/TopBar";
 import { useState } from "react";
-import { Navigate, useNavigate, useSearchParams } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
+import { useOnboardingNavigate } from "../../lib/useOnboardingNavigate";
 import RinkBackdrop from "../../components/RinkBackdrop";
 
 
@@ -120,7 +121,7 @@ export default function ConfirmProfilePage() {
 }
 
 function ConfirmProfileForm() {
-  const navigate = useNavigate();
+  const navigate = useOnboardingNavigate();
   const [notice, setNotice] = useState("");
 
   // Read information from previous onboarding pages.

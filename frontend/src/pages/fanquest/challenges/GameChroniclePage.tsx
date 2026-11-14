@@ -191,7 +191,7 @@ export default function GameChroniclePage({ preview }: { preview?: PreviewTransp
   const periods = upTo > 3 ? "Periods 1–3 + OT" : upTo > 1 ? `Periods 1–${upTo}` : "Period 1";
 
   return (
-    <FanQuestLayout preview={Boolean(preview)} profile={personalization} pageId="challenges" pageTitle="Game Chronicle">
+    <FanQuestLayout profile={personalization} pageId="challenges" pageTitle="Game Chronicle">
       <div className="fanquest-body ck-game-page stagger mx-auto max-w-[1180px]">
         <div className="ck-game-header">
           <div className="min-w-0">
@@ -203,7 +203,7 @@ export default function GameChroniclePage({ preview }: { preview?: PreviewTransp
         </div>
 
         <div className="ck-game-layout" data-stage={introOpen ? "rules" : "playing"}>
-          <section className="fan-glass min-w-0 rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
+          <section className="ck-main fan-glass min-w-0 rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
             {introOpen ? <ChallengeIntro
               teamId={teamId}
               pose={2}
@@ -300,7 +300,7 @@ export default function GameChroniclePage({ preview }: { preview?: PreviewTransp
         </div>
         {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
       </div>
-      <GameThanks play={revealDone && resolution && round ? { key: round.round_id, game: "chronicle", points: resolution.points } : null} team={team} teamId={teamId} preview={Boolean(preview)} delay={1200} />
+      <GameThanks play={revealDone && resolution && round ? { key: round.round_id, game: "chronicle", points: resolution.points } : null} team={team} teamId={teamId} delay={1200} />
     </FanQuestLayout>
   );
 }

@@ -174,3 +174,8 @@
 .about-step + .about-step { border-left: 1px solid color-mix(in srgb, var(--color-paper) 10%, transparent); }
 @media (max-width: 1100px) { .about-step:nth-child(3) { border-left: 0; } }
 .about-faq-answer { max-width: 68ch; }
+
+/* Rounded surfaces follow the shared Quest cards. */
+.about-page { --about-radius: clamp(12px, 1vw, 16px); }
+.about-steps { border-radius: var(--about-radius); overflow: hidden; }
+.about-section-grid article, .about-faq details, .about-closing { border-radius: var(--about-radius); }

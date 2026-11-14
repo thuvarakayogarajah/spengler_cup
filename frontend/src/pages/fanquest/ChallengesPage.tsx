@@ -1,5 +1,4 @@
-import { CHALLENGES, MAX_POINTS, PHASE_LABEL, WITHOUT_PREVIEW, type BreakPhase, type ChallengeId, type MatchPhase } from "../../lib/challengeCatalog";
-import { CHALLENGE_PREVIEW_ENABLED } from "../../lib/challengePreview";
+import { CHALLENGES, MAX_POINTS, PHASE_LABEL, type BreakPhase, type ChallengeId, type MatchPhase } from "../../lib/challengeCatalog";
 import QuestPhoto, { type QuestPhotoKind } from "../../components/QuestPhoto";
 import type { ChallengeNotification } from "../../components/FanQuestHeader";
 import FanQuestLayout from "../../components/FanQuestLayout";
@@ -24,7 +23,7 @@ const CARD_PHOTOS: Record<ChallengeId, QuestPhotoKind> = {
 };
 const loginPath = (next: string) => `/register?mode=login&next=${encodeURIComponent(next)}`;
 
-type Filter = "all" | MatchPhase | "admin";
+type Filter = "all" | MatchPhase;
 const FILTERS: { id: Filter; label: string }[] = [
   { id: "all", label: "All" },
   { id: "pre_game", label: "Before the game" },
@@ -43,8 +42,7 @@ export default function ChallengesPage() {
   const [notification, setNotification] = useState<ChallengeNotification | null>(null);
   const activeTab = new URLSearchParams(location.search).get("tab") === "leaderboard" ? "leaderboard" : "challenges";
   const selectedChallenge = CHALLENGES.find((item) => item.id === challengeId);
-  const preview = filter === "admin";
-  const visible = CHALLENGES.filter((item) => preview ? !WITHOUT_PREVIEW.includes(item.id) : filter === "all" || item.unlock === filter);
+  const visible = CHALLENGES.filter((item) => filter === "all" || item.unlock === filter);
   const [featured, ...more] = visible;
 
   function handleTabKeys(event: KeyboardEvent<HTMLButtonElement>) {
@@ -71,9 +69,9 @@ export default function ChallengesPage() {
   }
 
   function action(id: ChallengeId) {
-    const route = preview ? `${GAME_ROUTES[id] ?? "/challenges/period-quiz"}?preview=1` : GAME_ROUTES[id];
+    const route = GAME_ROUTES[id];
     if (!route) return null;
-    return { to: preview || signedIn ? route : loginPath(route), label: preview ? "Preview" : signedIn ? "Play challenge" : "Log in to play" };
+    return { to: signedIn ? route : loginPath(route), label: signedIn ? "Play challenge" : "Log in to play" };
   }
 
   if (challengeId && !selectedChallenge) return <Navigate to="/challenges" replace />;
@@ -100,7 +98,7 @@ export default function ChallengesPage() {
       {!selectedChallenge && <div id="leaderboard-panel" role="tabpanel" aria-labelledby="leaderboard-tab" hidden={activeTab !== "leaderboard"}><LeaderboardPage embedded /></div>}
 
       <div id="challenges-panel" role="tabpanel" aria-labelledby="challenges-tab" hidden={activeTab !== "challenges"}>
-        {!signedIn && !preview && <section className="ch-auth" aria-label="Sign in to play">
+        {!signedIn && <section className="ch-auth" aria-label="Sign in to play">
           <p>Log in to play, earn points and support your team.</p>
           <div><Link className="ch-button" to={loginPath("/challenges")}>Log in</Link><Link className="ch-text-link" to="/register?next=%2Fchallenges">Sign up</Link></div>
         </section>}
@@ -115,12 +113,10 @@ export default function ChallengesPage() {
           <div className="ch-filters">
             <div className="ch-pills" role="group" aria-label="Show challenges">
               {FILTERS.map((item) => <button type="button" key={item.id} aria-pressed={filter === item.id} onClick={() => selectFilter(item.id)}>{item.label}</button>)}
-              {CHALLENGE_PREVIEW_ENABLED && <button type="button" aria-pressed={preview} onClick={() => selectFilter("admin")}>Admin</button>}
             </div>
             <Link to="/profile?tab=knowledge" className="ch-level">Level · <strong>{profile.level}</strong></Link>
           </div>
           {(filter === "short_break" || filter === "intermission") && <p className="ch-demo-note">Simulated {filter === "short_break" ? "short break" : "intermission"} · Demo. The bell shows what opens now.</p>}
-          {preview && <p className="ch-demo-note">Isolated preview · No login, saved answers or rankings.</p>}
 
           {featured && <article className="ch-featured" aria-labelledby="featured-title">
             <div className="ch-featured-photo">

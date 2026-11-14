@@ -2,7 +2,7 @@ import OnboardingProgress from "../../components/OnboardingProgress";
 import OnboardingCard from "../../components/OnboardingCard";
 import TopBar from "../../components/TopBar";
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useOnboardingNavigate } from "../../lib/useOnboardingNavigate";
 import { readFanProfile, type KnowledgeLevel } from "../../lib/fanProfile";
 import RinkBackdrop from "../../components/RinkBackdrop";
 
@@ -79,7 +79,7 @@ function CheckIcon() {
 }
 
 export default function LevelSelectionPage() {
-  const navigate = useNavigate();
+  const navigate = useOnboardingNavigate();
 
   const [selectedLevel, setSelectedLevel] =
     useState<KnowledgeLevel>(() => readFanProfile().level);

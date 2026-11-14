@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { changeClock, clockPosition, frameIndexAt, puckPosition, recordedPoint, replayTime, shotTrace } from "../src/replay/playback.ts";
-import { loadReplay } from "../src/replay/api.ts";
+import { loadReplay, loadReplayData } from "../src/replay/api.ts";
 
 const clock = { positionMs: 0, anchorMs: 100, rate: 1, playing: true };
 const frame = (id = 1, timestamp = 1000) => ({
@@ -127,4 +127,34 @@ test("aborted loading cannot publish a partial recording", async (t) => {
   const controller = new AbortController();
   controller.abort();
   await assert.rejects(loadReplay(controller.signal), { name: "AbortError" });
+});
+
+test("an absent match import shows an empty replay without requesting dependent tables", async (t) => {
+  const paths = [];
+  t.mock.method(globalThis, "fetch", async (path) => {
+    paths.push(path);
+    return new Response("", { status: 404 });
+  });
+  assert.deepEqual(await loadReplayData(new AbortController().signal), {
+    match: null, players: [], frames: [], events: [],
+  });
+  assert.deepEqual(paths, ["/api/v1/replay/match"]);
+});
+
+test("a server failure is not treated as an absent match", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => new Response("", { status: 503 }));
+  await assert.rejects(loadReplayData(new AbortController().signal), /503/);
+});
+
+test("a present match loads its players and recorded moments", async (t) => {
+  const match = { match_id: 1, home_team_name: "Home", away_team_name: "Away", match_date: null };
+  t.mock.method(globalThis, "fetch", async (path) => {
+    if (path.endsWith("/match")) return Response.json(match);
+    if (path.endsWith("/players")) return Response.json([]);
+    return Response.json({ items: path.includes("/frames") ? [frame()] : [event()], next_cursor: null });
+  });
+  const replay = await loadReplayData(new AbortController().signal);
+  assert.deepEqual(replay.match, match);
+  assert.equal(replay.frames.length, 1);
+  assert.equal(replay.events.length, 1);
 });

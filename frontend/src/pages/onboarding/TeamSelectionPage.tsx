@@ -2,7 +2,7 @@ import OnboardingProgress from "../../components/OnboardingProgress";
 import OnboardingCard from "../../components/OnboardingCard";
 import TopBar from "../../components/TopBar";
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useOnboardingNavigate } from "../../lib/useOnboardingNavigate";
 import { isTeamId, type TeamId } from "../../lib/fanProfile";
 import RinkBackdrop from "../../components/RinkBackdrop";
 
@@ -43,7 +43,7 @@ const teams = [
 
 
 export default function TeamSelectionPage() {
-  const navigate = useNavigate();
+  const navigate = useOnboardingNavigate();
 
   const [selectedTeam, setSelectedTeam] = useState<TeamId | null>(() => {
     const saved = localStorage.getItem(STORAGE_KEY);

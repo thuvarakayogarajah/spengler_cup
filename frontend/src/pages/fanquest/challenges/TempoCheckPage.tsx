@@ -187,7 +187,7 @@ export default function TempoCheckPage({ preview }: { preview?: PreviewTransport
   const locked = Boolean(round?.question.has_clip && !watched && !resolution);
 
   return (
-    <FanQuestLayout preview={Boolean(preview)} profile={personalization} pageId="challenges" pageTitle="Tempo Check">
+    <FanQuestLayout profile={personalization} pageId="challenges" pageTitle="Tempo Check">
       <div className="fanquest-body ck-game-page stagger mx-auto max-w-[1180px]">
         <div className="ck-game-header">
           <div className="min-w-0">
@@ -307,7 +307,7 @@ export default function TempoCheckPage({ preview }: { preview?: PreviewTransport
         </div>
         {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
       </div>
-      <GameThanks play={resolution && round ? { key: round.round_id, game: "tempo", points: resolution.points } : null} team={team} teamId={teamId} preview={Boolean(preview)} />
+      <GameThanks play={resolution && round ? { key: round.round_id, game: "tempo", points: resolution.points } : null} team={team} teamId={teamId} />
     </FanQuestLayout>
   );
 }

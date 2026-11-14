@@ -9,7 +9,7 @@ import InfoQuest from "../../components/InfoQuest";
 import ReplayPlayersPanel from "../../components/ReplayPlayersPanel";
 import { eventTitle, planEventSeek, timelineEntries } from "../../replay/timeline";
 import {
-  eventClock, loadMatch, loadPlayers, loadReplay,
+  eventClock, loadReplayData,
   type ReplayEvent, type ReplayFrame, type ReplayMatch, type ReplayPlayer,
 } from "../../replay/api";
 import {
@@ -62,11 +62,8 @@ export default function MatchReplayPage() {
     setSelectedId(null);
     setSelectedEventId(null);
     setExactSnapshotId(null);
-    Promise.all([
-      loadMatch(controller.signal), loadPlayers(controller.signal),
-      loadReplay(controller.signal, (count) => { if (active) setLoadedCount(count); }),
-    ]).then(([match, players, replay]) => {
-      if (active) setData({ match, players, ...replay });
+    loadReplayData(controller.signal, (count) => { if (active) setLoadedCount(count); }).then((replay) => {
+      if (active) setData(replay);
     }).catch(() => {
       controller.abort();
       if (active) setError(true);
@@ -208,6 +205,11 @@ export default function MatchReplayPage() {
             <button type="button" onClick={() => setAttempt((value) => value + 1)}>Try again</button>
           </div>
         )}
+
+        {!loading && !error && data?.match === null && <div role="status" className="replay-notice">
+          <p>The recorded 2025 final is not available yet. Please check back later.</p>
+          <button type="button" onClick={() => setAttempt((value) => value + 1)}>Check again</button>
+        </div>}
 
         <div className="replay-layout">
           <section className="replay-scoreboard" aria-label="Match score at selected event">

@@ -4,8 +4,6 @@ export type BreakPhase = "short_break" | "intermission";
 export type MatchPhase = "pre_game" | BreakPhase;
 export const PHASE_LABEL: Record<MatchPhase, string> = { pre_game: "Before the game", short_break: "Short break", intermission: "Intermission" };
 export type ChallengeId = "predict" | "goal" | "tempo" | "rules" | "period" | "duel" | "chronicle";
-// Pages without an isolated demo transport; Admin Mode leaves them out.
-export const WITHOUT_PREVIEW: ChallengeId[] = ["predict", "rules"];
 // The most points one round of each game can bring (scoring in backend/app/main.py and predictions.py).
 export const MAX_POINTS: Record<ChallengeId, number> = { predict: 10, goal: 10, tempo: 10, rules: 10, period: 100, duel: 50, chronicle: 16 };
 export const CHALLENGES: {

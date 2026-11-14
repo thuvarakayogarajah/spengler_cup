@@ -395,7 +395,7 @@ export default function FanDuelPage({ preview }: { preview?: PreviewTransport } 
   const finished = Boolean(duel && !running && !introOpen);
 
   return (
-    <FanQuestLayout preview={Boolean(preview)} profile={personalization} pageId="challenges" pageTitle="Fan Duel">
+    <FanQuestLayout profile={personalization} pageId="challenges" pageTitle="Fan Duel">
       <div className="fanquest-body ck-game-page stagger mx-auto max-w-[1280px]">
         <div className="ck-game-header">
           <div className="min-w-0">
@@ -437,7 +437,7 @@ export default function FanDuelPage({ preview }: { preview?: PreviewTransport } 
         </div>
         {error && !round && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
       </div>
-      <GameThanks play={result && duel && (duel.answered > 0 || roundsDone) ? { key: duel.session_id, game: "duel", points: 0, won: result.winner === team, message: result.draw ? "The Fan Duel ended in a draw." : result.winner === team ? `${team} won the Fan Duel!` : "Your team did not win this one. The next duel is yours." } : null} team={team} teamId={teamId} preview={Boolean(preview)} delay={900} />
+      <GameThanks play={result && duel && (duel.answered > 0 || roundsDone) ? { key: duel.session_id, game: "duel", points: 0, won: result.winner === team, message: result.draw ? "The Fan Duel ended in a draw." : result.winner === team ? `${team} won the Fan Duel!` : "Your team did not win this one. The next duel is yours." } : null} team={team} teamId={teamId} delay={900} />
     </FanQuestLayout>
   );
 }

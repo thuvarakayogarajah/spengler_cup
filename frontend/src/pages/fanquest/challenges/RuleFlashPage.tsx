@@ -156,8 +156,8 @@ export default function RuleFlashPage() {
           <PlayingFor teamId={teamId} team={team} game="rules" />
         </div>
 
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(290px,.8fr)]">
-          <section className="fan-glass min-w-0 rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
+        <div className="ck-game-layout" data-stage={introOpen ? "rules" : "playing"}>
+          <section className="ck-main fan-glass min-w-0 rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
             {introOpen ? <ChallengeIntro
               teamId={teamId}
               pose={2}
@@ -222,7 +222,7 @@ export default function RuleFlashPage() {
             </div>}
           </section>
 
-          <div className="grid gap-5 lg:sticky lg:top-6">
+          <div className="ck-sidebar">
             <ScoringPanel
               tiers={TIERS}
               intro="Every right answer scores for your team. Wrong answers cost nothing."

@@ -1,4 +1,4 @@
-"""Apply only additive auth schema repairs to existing local/deployed databases."""
+"""Apply additive startup migrations to existing local/deployed databases."""
 from pathlib import Path
 
 from sqlalchemy import text
@@ -7,8 +7,9 @@ from sqlalchemy.engine import Engine
 from .database import get_engine
 
 # Applied automatically on startup, in order, each at most once. Only additive changes belong
-# here: the SQL has no data-file reads and never changes match or answer rows.
-AUTO_MIGRATIONS = ("010_auth_bootstrap", "013_team_choice")
+# here: no data-file imports or changes to existing answers, matches or predictions.
+# 012 creates the prediction tables and inserts missing 2026 fixtures only.
+AUTO_MIGRATIONS = ("010_auth_bootstrap", "012_predictions", "013_team_choice")
 MIGRATIONS_DIR = Path(__file__).resolve().parents[1] / "migrations"
 
 

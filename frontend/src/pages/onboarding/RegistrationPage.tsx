@@ -2,11 +2,12 @@ import OnboardingCard from "../../components/OnboardingCard";
 import OnboardingProgress from "../../components/OnboardingProgress";
 import TopBar from "../../components/TopBar";
 import { useEffect, useState, type FormEvent } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { googleEnabled, googleSignInUrl, login, logout, register, startWatching } from "../../lib/fanApi";
 import { readFanProfile } from "../../lib/fanProfile";
 import { useSignedIn } from "../../lib/useSignedIn";
 import RinkBackdrop from "../../components/RinkBackdrop";
+import { onboardingDestination, onboardingPath } from "../../lib/onboardingNavigation";
 
 // Matches MIN_PASSWORD_LENGTH in backend/app/auth.py.
 const MIN_PASSWORD_LENGTH = 10;
@@ -106,13 +107,11 @@ export default function RegistrationPage() {
   const nextParam = searchParams.get("next") ?? "";
   // "?mode=login" opens the login form directly, e.g. from the Log in button on Home.
   const initialMode = searchParams.get("mode") === "login" ? "login" : "register";
-  // Opened from Home or a challenge rather than as the last onboarding step.
-  const outsideOnboarding = initialMode === "login" || Boolean(nextParam);
-  const fallbackNext = outsideOnboarding ? "/home" : "/onboarding/confirm";
-  const safeNext = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "";
-  const next = safeNext || fallbackNext;
+  const safeNext = onboardingDestination(nextParam);
 
   const [mode, setMode] = useState<"register" | "login">(initialMode);
+  const outsideOnboarding = mode === "login";
+  const next = outsideOnboarding ? safeNext : onboardingPath("/onboarding/confirm", nextParam);
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
   // Fans who skipped onboarding pick a nickname here; it doubles as their login name.
@@ -124,9 +123,7 @@ export default function RegistrationPage() {
 
   const [error, setError] = useState(() =>
     searchParams.get("google") === "failed" ? "Google sign-in didn't work. Please try again or use your email." : "");
-  // A prototype without a Google OAuth client still shows the button, with a note instead.
-  const [googleReady, setGoogleReady] = useState(false);
-  const [googleNotice, setGoogleNotice] = useState("");
+  const [googleReady, setGoogleReady] = useState<boolean | null>(null);
   // The progress bar reaches this step after logging in too; then there is nothing to fill in.
   const signedIn = useSignedIn();
   useEffect(() => {
@@ -201,7 +198,12 @@ export default function RegistrationPage() {
 
   function handleSkip() {
     localStorage.setItem("hitsch-fan-quest.registration-choice", "skipped");
-    navigate("/onboarding/confirm");
+    navigate(onboardingPath("/onboarding/confirm", nextParam));
+  }
+
+  // Every sign-up entry uses the same setup order; returning fans can log in directly.
+  if (mode === "register" && !signedIn && !readFanProfile().hasProfile) {
+    return <Navigate to={onboardingPath("/onboarding/nickname", nextParam)} replace />;
   }
 
   return (
@@ -267,7 +269,7 @@ export default function RegistrationPage() {
               <>
                 {googleReady
                   ? <a
-                    href={googleSignInUrl(safeNext || "/home")}
+                    href={googleSignInUrl(next)}
                     className="google-button flex min-h-11 w-full items-center justify-center gap-3 rounded-full border-2 border-ink/10 bg-white px-6 py-2.5 text-base font-bold text-ink transition-colors hover:border-ink/25"
                   >
                     <GoogleIcon />
@@ -275,13 +277,13 @@ export default function RegistrationPage() {
                   </a>
                   : <button
                     type="button"
-                    onClick={() => setGoogleNotice("Google sign-in is a placeholder in this prototype. Please use your email for now.")}
+                    disabled
                     className="google-button flex min-h-11 w-full items-center justify-center gap-3 rounded-full border-2 border-ink/10 bg-white px-6 py-2.5 text-base font-bold text-ink transition-colors hover:border-ink/25"
                   >
                     <GoogleIcon />
-                    Continue with Google
+                    {googleReady === null ? "Checking Google sign-in…" : "Google sign-in unavailable"}
                   </button>}
-                {googleNotice && <p role="status" className="mt-3 rounded-md bg-paper p-3 text-sm text-ink/60">{googleNotice}</p>}
+                {googleReady === false && <p role="status" className="mt-3 rounded-md bg-paper p-3 text-sm text-ink/60">Google sign-in is unavailable in this environment. Please use your email.</p>}
                 <p className="my-3 flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-ink/45" aria-hidden="true">
                   <span className="h-px flex-1 bg-ink/10" />or<span className="h-px flex-1 bg-ink/10" />
                 </p>
@@ -502,7 +504,7 @@ export default function RegistrationPage() {
             <div className="onboarding-navigation flex items-center justify-between gap-4">
               <button
                 type="button"
-                onClick={() => outsideOnboarding ? navigate(-1) : navigate("/onboarding/level")}
+                onClick={() => outsideOnboarding ? navigate(-1) : navigate(onboardingPath("/onboarding/level", nextParam))}
                 className="flex min-h-11 items-center gap-2 rounded-md px-3 font-semibold hover:bg-paper"
               >
                 <span aria-hidden="true">←</span>
