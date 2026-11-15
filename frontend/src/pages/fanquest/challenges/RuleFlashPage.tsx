@@ -1,10 +1,9 @@
 import FanQuestLayout from "../../../components/FanQuestLayout";
-import { FillText } from "../../../components/Motion";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { TOKEN_KEY, errorText, fetchFan, logout, profileFromStorage, request, startWatching, watchParams, type Fan, type TeamStanding } from "../../../lib/fanApi";
 import { readFanProfile } from "../../../lib/fanProfile";
-import { ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
+import { ChallengeIntro, ChallengeTitle, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
 import GameThanks from "./GameThanks";
 import { QuizOptions, QuizReveal, type QuizOption, type QuizResolution } from "./QuizParts";
 
@@ -34,6 +33,8 @@ export default function RuleFlashPage() {
   const [introOpen, setIntroOpen] = useState(true);
   const [standings, setStandings] = useState<TeamStanding[]>([]);
   const [busy, setBusy] = useState(false);
+  // Every round is played: the moment for the thank-you window.
+  const [finished, setFinished] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   // Accounts play once their email is verified; until then they watch like guests.
@@ -59,6 +60,7 @@ export default function RuleFlashPage() {
 
   const loadRound = useCallback(async (offset: number) => {
     setBusy(true);
+    setFinished(false);
     setError("");
     setChoice(null);
     setResolution(null);
@@ -67,6 +69,7 @@ export default function RuleFlashPage() {
       setRound(await request<Round>(`/api/v1/rounds/next?game_code=K3&skip=${offset}&${watchParams()}`));
     } catch (cause) {
       setRound(null);
+      setFinished((cause as { status?: number } | null)?.status === 404);
       setError(errorText(cause, "The question could not be loaded.", {
         // A 404 means this fan has answered every rule question there is.
         404: "You have answered every rule question. Well played!",
@@ -146,11 +149,11 @@ export default function RuleFlashPage() {
 
   return (
     <FanQuestLayout profile={personalization} pageId="challenges" pageTitle="Rule Flash">
-      <div className="fanquest-body stagger mx-auto max-w-[1180px]">
-        <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
+      <div className="fanquest-body ck-game-page rf-page stagger mx-auto max-w-[1180px]">
+        <div className="ck-game-header">
           <div className="min-w-0">
             <button type="button" onClick={() => navigate("/challenges")} className="text-sm font-semibold text-paper/75 hover:text-paper">← All challenges</button>
-            <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-5xl"><span>Rule</span>{" "}<FillText outline>Flash.</FillText></h2>
+            <ChallengeTitle game="rules" />
             <p className="mt-2 text-base text-paper/75">One quick question about the rules of ice hockey.</p>
           </div>
           <PlayingFor teamId={teamId} team={team} game="rules" />
@@ -181,7 +184,7 @@ export default function RuleFlashPage() {
               </div>
               <p className="mt-3 max-w-md text-paper/75">Sign up or log in to answer and score for {team} in the Fan Duel. Or just have a look at the questions first.</p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
+                <button type="button" onClick={signUp} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
                 <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
                 <button type="button" onClick={() => void watchAsGuest()} disabled={busy} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10 disabled:opacity-60">{busy ? "Connecting …" : "Just watch"}</button>
               </div>
@@ -200,15 +203,15 @@ export default function RuleFlashPage() {
                 <p className="font-bold">{choice ? "Want to know if you were right?" : "Know the answer?"}</p>
                 <p className="mt-1 text-sm text-paper/75">{unverified ? "Verify your email address to answer" : "Sign up or log in to answer"}, score for {team} and see the rule explained.</p>
                 <div className="mt-4 flex flex-wrap gap-3">
-                  {unverified ? <button type="button" onClick={verify} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Verify email</button> : <>
-                    <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
+                  {unverified ? <button type="button" onClick={verify} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Verify email</button> : <>
+                    <button type="button" onClick={signUp} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
                     <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
                   </>}
                   <button type="button" disabled={busy} onClick={() => setSkip((value) => value + 1)} className="min-h-12 rounded-md bg-white/10 px-5 font-bold hover:bg-white/15 disabled:opacity-60">Next rule</button>
                 </div>
               </div>
               : resolution && <div className="mt-6 flex justify-end">
-                <button type="button" disabled={busy} onClick={() => void loadRound(0)} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">Next rule</button>
+                <button type="button" disabled={busy} onClick={() => void loadRound(0)} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">Next rule</button>
               </div>}
             </> : <div className="py-10">
               <h3 className="display text-2xl">All caught up</h3>
@@ -236,7 +239,7 @@ export default function RuleFlashPage() {
         </div>
         {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
       </div>
-      <GameThanks play={resolution && round ? { key: round.round_id, game: "rules", points: resolution.points } : null} team={team} teamId={teamId} />
+      <GameThanks play={resolution && round ? { key: round.round_id, game: "rules", points: resolution.points } : null} finished={finished} team={team} teamId={teamId} />
     </FanQuestLayout>
   );
 }

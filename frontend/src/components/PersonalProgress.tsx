@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { request } from "../lib/fanApi";
+import { useFanProgress, type FanProgress } from "../lib/fanPoints";
 import { useSignedIn } from "../lib/useSignedIn";
 
-type Progress = { total_points: number; answered_challenges: number; moments: { round_id: number; game_code: string; period: number | null; points: number; answered_at: string }[] };
+type Progress = FanProgress;
 const GAMES: Record<string, { name: string; to: string }> = {
   K1: { name: "Goal or Not?", to: "/challenges/goal-or-not" }, K2: { name: "Tempo Check", to: "/challenges/tempo-check" }, L1: { name: "Period Quiz", to: "/challenges/period" }, L2: { name: "Fan Duel", to: "/challenges/fan-duel" }, L3: { name: "Game Chronicle", to: "/challenges/game-chronicle" },
 };
@@ -12,13 +11,7 @@ export default function PersonalProgress() {
   return signedIn ? <AccountProgress /> : <ProgressDisplay progress={null} loading={false} signedIn={false} />;
 }
 function AccountProgress() {
-  const [progress, setProgress] = useState<Progress | null>(null);
-  const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    let active = true;
-    void request<Progress>("/api/v1/auth/me/progress").then((next) => { if (active) setProgress(next); }).catch(() => { if (active) setProgress(null); }).finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, []);
+  const { progress, loading } = useFanProgress();
   return <ProgressDisplay progress={progress} loading={loading} signedIn />;
 }
 function ProgressDisplay({ progress, loading, signedIn }: { progress: Progress | null; loading: boolean; signedIn: boolean }) {

@@ -8,6 +8,7 @@ import { useState, type KeyboardEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { getFanTheme, readFanProfile } from "../../lib/fanProfile";
 import { useSignedIn } from "../../lib/useSignedIn";
+import { useFanProgress } from "../../lib/fanPoints";
 import "./ChallengesPage.css";
 
 const GAME_ROUTES: Partial<Record<ChallengeId, string>> = {
@@ -37,6 +38,7 @@ export default function ChallengesPage() {
   const { challengeId } = useParams<{ challengeId: string }>();
   const [profile] = useState(readFanProfile);
   const signedIn = useSignedIn();
+  const { progress } = useFanProgress();
   const theme = getFanTheme(profile.team);
   const [filter, setFilter] = useState<Filter>(() => location.state?.demoPhase === "intermission" ? "intermission" : "all");
   const [notification, setNotification] = useState<ChallengeNotification | null>(null);
@@ -87,7 +89,7 @@ export default function ChallengesPage() {
         </div>
         <Link to="/profile?tab=team" className="ch-progress">
           <span><small>Challenges</small><strong>{CHALLENGES.length}</strong></span>
-          <span><small>Your points</small><strong aria-label="Points not available yet">—</strong></span>
+          <span><small>Your points</small>{signedIn && progress ? <strong>{progress.total_points}</strong> : <strong aria-label={signedIn ? "Loading your points" : "Log in to see your points"}>—</strong>}</span>
         </Link>
       </header>
 
