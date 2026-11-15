@@ -339,8 +339,9 @@ database as the replay import. From the repository root, in another terminal:
 # First-time setup in your Python environment:
 pip install -e .
 
-# Use the password originally set for your Docker database:
-export DATABASE_URL='postgresql+psycopg://fan_quest:lokales-passwort@127.0.0.1:5432/fan_quest'
+# Credentials come from .env (the password originally set for your Docker database):
+set -a; source .env; set +a
+export DATABASE_URL="postgresql+psycopg://$POSTGRES_USER:$POSTGRES_PASSWORD@127.0.0.1:5432/$POSTGRES_DB"
 uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
