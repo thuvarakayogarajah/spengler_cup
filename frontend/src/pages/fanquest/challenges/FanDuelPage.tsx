@@ -126,7 +126,7 @@ function ResultView({ result, nickname }: { result: DuelResult; nickname: string
     {result.top_player && <p className="mt-4 text-paper/85">Top player: <strong className="text-paper">{result.top_player.nickname}</strong> ({result.top_player.team}) with <span className="font-mono">{result.top_player.points}</span> points.</p>}
     <div className="mt-6 grid gap-6 sm:grid-cols-2">
       {result.teams.map((standing) => <div key={standing.team} className={`fd-side-${standing.side}`}>
-        <h4 className="fd-list-heading font-extrabold">Top {standing.top_fans?.length ?? 0} · {standing.team}</h4>
+        <h4 className="fd-list-heading font-extrabold"><span className="fd-list-dot" aria-hidden="true" />Top {standing.top_fans?.length ?? 0} · {standing.team}</h4>
         {standing.top_fans?.length ? <ol className="mt-2 space-y-0.5">
           {standing.top_fans.map((entry) => <li key={entry.rank} className={`flex items-center justify-between gap-3 rounded-md px-3 py-1.5 text-sm odd:bg-white/5 ${entry.nickname === nickname ? "ring-1 ring-[var(--accent)]" : ""}`}>
             <span className="min-w-0 truncate"><span className="mr-2 inline-block w-6 font-mono text-paper/60">{entry.rank}</span>{entry.nickname}</span>
@@ -332,7 +332,7 @@ export default function FanDuelPage({ preview }: { preview?: PreviewTransport } 
       </div>
       <p className="mt-3 max-w-md text-paper/75">Sign up or log in to call the scenes and score for {team}. Or just watch the scenes.</p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <button type="button" onClick={() => navigate(`/register?next=${next}`)} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
+        <button type="button" onClick={() => navigate(`/register?next=${next}`)} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
         <button type="button" onClick={() => navigate(`/register?mode=login&next=${next}`)} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
         <button type="button" onClick={() => void watchAsGuest()} disabled={busy} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10 disabled:opacity-60">{busy ? "Connecting …" : "Just watch"}</button>
       </div>
@@ -363,8 +363,8 @@ export default function FanDuelPage({ preview }: { preview?: PreviewTransport } 
         <p className="font-bold">{unverified ? "Verify your email address to make your call." : "Sign up or log in to make your call and score for your team."}</p>
         <div className="mt-4 flex flex-wrap gap-3">
           {unverified
-            ? <button type="button" onClick={() => navigate(`/verify-email?next=${next}`)} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Verify email</button>
-            : <button type="button" onClick={() => navigate(`/register?next=${next}`)} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>}
+            ? <button type="button" onClick={() => navigate(`/verify-email?next=${next}`)} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Verify email</button>
+            : <button type="button" onClick={() => navigate(`/register?next=${next}`)} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>}
           <button type="button" disabled={busy} onClick={() => setSkip((value) => value + 1)} className="min-h-12 rounded-md bg-white/10 px-5 font-bold hover:bg-white/15 disabled:opacity-60">Next scene</button>
         </div>
       </div>
@@ -377,7 +377,7 @@ export default function FanDuelPage({ preview }: { preview?: PreviewTransport } 
           <p className="font-mono text-sm text-[var(--accent)]">{RATINGS[resolution.points] ?? "Answered"} · +{resolution.points} points · {duel.points} in total</p>
           <div className="mt-1 grid gap-3"><RevealLine resolution={resolution} choice={choice} expert={expert} team={round.question.shooting_team} /></div>
         </div>
-        <button type="button" disabled={busy} onClick={() => void loadRound(duel.session_id, 0)} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">{duel.answered >= scenes ? "See my score" : "Next scene"}</button>
+        <button type="button" disabled={busy} onClick={() => void loadRound(duel.session_id, 0)} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">{duel.answered >= scenes ? "See my score" : "Next scene"}</button>
       </div>}
     </>
     : <div className="py-10">
@@ -396,7 +396,7 @@ export default function FanDuelPage({ preview }: { preview?: PreviewTransport } 
 
   return (
     <FanQuestLayout profile={personalization} pageId="challenges" pageTitle="Fan Duel">
-      <div className="fanquest-body ck-game-page stagger mx-auto max-w-[1280px]">
+      <div className="fanquest-body ck-game-page fd-page stagger mx-auto max-w-[1280px]">
         <div className="ck-game-header">
           <div className="min-w-0">
             <button type="button" onClick={() => navigate("/challenges")} className="text-sm font-semibold text-paper/75 hover:text-paper">← All challenges</button>
