@@ -9,7 +9,7 @@ import "./PlayerCardKit.css";
 export type CardStat = { label: string; value: ReactNode; title?: string; highlight?: boolean };
 
 /** One player as a card row: number and team, logo, name, then stat boxes. */
-export function PlayerRowCard({ team, jersey, name, sub, stats, event, className = "", children }: {
+export function PlayerRowCard({ team, jersey, name, sub, stats, event, media, className = "", children }: {
   team: string;
   jersey: number | null;
   name: string | null;
@@ -18,6 +18,8 @@ export function PlayerRowCard({ team, jersey, name, sub, stats, event, className
   stats: CardStat[];
   // Lets a game style goals and penalties differently.
   event?: string;
+  // Shown in place of the team logo, e.g. the player's card.
+  media?: ReactNode;
   className?: string;
   children?: ReactNode;
 }) {
@@ -30,7 +32,7 @@ export function PlayerRowCard({ team, jersey, name, sub, stats, event, className
       <span className="pk-card-number">{number}</span>
       <span className="pk-card-short">{look.short}</span>
     </span>
-    {look.logo && <img src={look.logo} alt="" className="pk-card-logo" />}
+    {media ?? (look.logo && <img src={look.logo} alt="" className="pk-card-logo" />)}
     <span className="pk-card-name">
       <strong>{name ?? team}</strong>
       <span>{sub ?? team}</span>
