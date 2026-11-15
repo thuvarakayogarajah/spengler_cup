@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router";
 import PlayerCard, { type CardTheme, type PlayerStats } from "../../../components/PlayerCard";
-import { collectCards, designedCardImage, samePlayerName } from "../../../lib/collectedCards";
+import { collectCards, designedCardImage, markCardImageMissing, samePlayerName, useMissingCardImages } from "../../../lib/collectedCards";
 import { CUP_LOGO } from "../../../lib/fanProfile";
 import type { Card } from "./ChronicleParts";
 import { teamLook } from "./playerCardLook";
@@ -50,6 +50,7 @@ function usePlayers(): PlayerStats[] {
  */
 export function CardPeek({ card }: { card: Card }) {
   const players = usePlayers();
+  const isMissing = useMissingCardImages();
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -59,13 +60,14 @@ export function CardPeek({ card }: { card: Card }) {
   const look = teamLook(card.team);
   const logo = look.logo ? <img src={look.logo} alt="" className="pk-card-logo" /> : null;
   if (!card.player) return logo;
-  const image = designedCardImage(card.team, card.player);
+  const drawn = designedCardImage(card.team, card.player);
+  const image = isMissing(drawn) ? null : drawn;
   // Without the stats there is no true card to open for a player without drawn art.
   if (!image && !players.length) return logo;
 
   return <>
     <button type="button" className="gc-thumb" data-photo={image ? true : undefined} aria-haspopup="dialog" aria-label={`Show the player card of ${card.player}`} title="Show player card" onClick={() => setOpen(true)}>
-      {image ? <img src={image} alt="" className="gc-thumb-photo" draggable={false} /> : logo}
+      {image ? <img src={image} alt="" className="gc-thumb-photo" draggable={false} onError={() => markCardImageMissing(image)} /> : logo}
     </button>
     {open && createPortal(<dialog ref={dialog} className="gc-peek" aria-label={`Player card of ${card.player}`} onClose={() => setOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div className="gc-peek-body">
@@ -96,6 +98,7 @@ function namedPlayers(cards: Card[]): Named[] {
 /** collect: the round is finished and counts, so its players go into the collection. */
 export default function ChroniclePlayers({ cards, collect }: { cards: Card[]; collect: boolean }) {
   const players = usePlayers();
+  const isMissing = useMissingCardImages();
   const [added, setAdded] = useState(0);
   const named = namedPlayers(cards);
   const roundKey = named.map((item) => `${item.team}|${item.name}`).join(",");
@@ -109,7 +112,8 @@ export default function ChroniclePlayers({ cards, collect }: { cards: Card[]; co
   }, [collect, roundKey]);
 
   const shown = named.flatMap((item): (Named & { image: string | null; stats: PlayerStats | null })[] => {
-    const image = designedCardImage(item.team, item.name);
+    const drawn = designedCardImage(item.team, item.name);
+    const image = isMissing(drawn) ? null : drawn;
     if (image) return [{ ...item, image, stats: null }];
     // Without the API there is nothing true to print on a stats card.
     if (!players.length) return [];
@@ -130,7 +134,7 @@ export default function ChroniclePlayers({ cards, collect }: { cards: Card[]; co
       {shown.map((item) => <li key={`${item.team}|${item.name}`}>
         {item.image
           ? <figure className="gc-designed-card">
-            <img src={item.image} alt={`${item.name}, ${item.team} card`} width="1064" height="1478" loading="lazy" decoding="async" draggable={false} />
+            <img src={item.image} alt={`${item.name}, ${item.team} card`} width="1064" height="1478" loading="lazy" decoding="async" draggable={false} onError={() => markCardImageMissing(item.image!)} />
             <figcaption>{item.events.join(" + ")}</figcaption>
           </figure>
           : <PlayerCard player={item.stats!} theme={cardTheme(item.team)} badge={item.events.join(" + ")} />}

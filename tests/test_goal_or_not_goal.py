@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pandas as pd
+import pytest
 
 from spengler_pipeline.games.goal_or_not_goal import (
     CLIPS_DIR,
@@ -66,6 +67,8 @@ def test_question_reveals_nothing_about_the_outcome() -> None:
     assert build_solution(row, team_avg_xg=0.1)["clip_scene"] == "p1_0674_goal"
 
 
+@pytest.mark.skipif(not (CLIPS_DIR / "manifest.json").is_file(),
+                    reason="The match clips are not part of this copy")
 def test_every_manifest_clip_has_question_and_reveal_file() -> None:
     for scene in load_clips_manifest()["scene"]:
         assert (CLIPS_DIR / f"{scene}_frage.mp4").is_file()
