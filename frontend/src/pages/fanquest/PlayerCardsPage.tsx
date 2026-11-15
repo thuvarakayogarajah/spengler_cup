@@ -122,7 +122,7 @@ export default function PlayerCardsPage() {
               Data note: G = goals, A = assists, PTS = points, SOG = shots on goal, SHOTS = all shot attempts, xG = expected goals. Only players with at least one shot or assist in the 2025 replay match have a card.
             </p>
           )}
-          <CollectedCards />
+          <CollectedCards players={players} themeFor={(name) => teamByName(name) ?? fallbackCardTheme} />
           <Link to={fanProfileDestination(profile)} className="players-back-link">Back to Profile <span aria-hidden="true">→</span></Link>
           <QuestFooter />
         </div>

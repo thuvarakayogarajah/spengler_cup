@@ -1,7 +1,7 @@
 """Integrationstests der kompletten Pipeline.
 
 1. Mit In-Memory-Datenquellen (laeuft immer, auch in CI ohne Daten).
-2. Mit dem echten Wisehockey-Export, falls er lokal in data/tier1_data liegt.
+2. Mit dem echten Wisehockey-Export, falls er lokal in data/raw liegt.
    Die Ergebnisse werden gegen die offizielle Wisehockey-Spielerstatistik
    geprueft – so faellt sofort auf, wenn das Einlesen etwas verfaelscht.
 """
@@ -23,7 +23,7 @@ from spengler_pipeline.pipeline import run_pipeline
 
 from .conftest import MAPPING_PATH, REPO_ROOT
 
-DATA_DIR = REPO_ROOT / "data" / "tier1_data"
+DATA_DIR = REPO_ROOT / "data" / "raw"
 _PREFIX = "U.S. Collegiate Selects_HC Davos_Wisehockey_Match"
 EVENTS_FILE = DATA_DIR / f"{_PREFIX}_Events_31_12_2025.csv"
 STATS_FILE = DATA_DIR / f"{_PREFIX}_Statistics_31_12_2025 All.csv"

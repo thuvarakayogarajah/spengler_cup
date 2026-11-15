@@ -1,7 +1,7 @@
 """CLI-Einstiegspunkt. Aus dem Repo-Ordner aufrufen:
 
     spengler-pipeline
-    spengler-pipeline --events-path "data/tier1_data/<datei>.csv"
+    spengler-pipeline --events-path "data/raw/<datei>.csv"
     spengler-pipeline --save-to-db   # Spielerstatistik zusaetzlich nach $DATABASE_URL
 
 Oder ohne Installation:
@@ -30,7 +30,7 @@ from spengler_pipeline.pipeline import run_pipeline
 
 # Pfade relativ zum aktuellen Ordner (= Repo-Root bzw. /app im Docker-Container)
 DEFAULT_EVENTS = Path(
-    "data/tier1_data/U.S. Collegiate Selects_HC Davos_Wisehockey_Match_Events_31_12_2025.csv"
+    "data/raw/U.S. Collegiate Selects_HC Davos_Wisehockey_Match_Events_31_12_2025.csv"
 )
 
 

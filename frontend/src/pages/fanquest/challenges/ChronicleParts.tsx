@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
+import { CardPeek } from "./ChroniclePlayers";
 import { PlayerRowCard, type CardStat } from "./PlayerCardKit";
 import { teamLook } from "./playerCardLook";
 import { prefersReducedMotion } from "../../../lib/motion";
@@ -99,7 +100,7 @@ export function EventCard({ card, moment, children }: { card: Card; moment?: Mom
       ? { label: `${shortPeriod(moment.period)} · ${moment.minute}'`, value: moment.clock, title: `${periodLabel(moment.period)}, ${minuteLabel(moment.minute)}`, highlight: true }
       : { label: "Time", value: "??:??", title: "Hidden until you lock in" },
   ];
-  return <PlayerRowCard team={card.team} jersey={card.jersey_number} name={card.player} stats={stats} event={card.event}>
+  return <PlayerRowCard team={card.team} jersey={card.jersey_number} name={card.player} stats={stats} event={card.event} media={<CardPeek card={card} />}>
     {children}
   </PlayerRowCard>;
 }
@@ -333,10 +334,10 @@ export function GameTimeline({ cards, moments, upToPeriod, homeTeam, awayTeam, s
         </g>;
       })}
       {withScore && <>
-        <path d={steps("home")} fill="none" stroke={homeColor} strokeWidth="4" opacity={step >= moments.length ? 1 : 0.25} className="gc-game-line" />
-        <path d={steps("away")} fill="none" stroke={awayColor} strokeWidth="4" strokeDasharray="9 6" opacity={step >= moments.length ? 1 : 0.25} className="gc-game-line" />
-        <text x={x(total) - 4} y={y(scores.at(-1)?.home ?? 0) - 8} textAnchor="end" fill={homeColor} fontSize="24" fontWeight="700">{homeTeam}</text>
-        <text x={x(total) - 4} y={y(scores.at(-1)?.away ?? 0) + 30} textAnchor="end" fill={awayColor} fontSize="24" fontWeight="700">{awayTeam}</text>
+        <path d={steps("home")} fill="none" stroke={homeColor} strokeWidth="4" opacity={step >= moments.length ? 1 : 0.25} className="gc-game-line gc-home" />
+        <path d={steps("away")} fill="none" stroke={awayColor} strokeWidth="4" strokeDasharray="9 6" opacity={step >= moments.length ? 1 : 0.25} className="gc-game-line gc-away" />
+        <text x={x(total) - 4} y={y(scores.at(-1)?.home ?? 0) - 8} textAnchor="end" fill={homeColor} className="gc-home" fontSize="24" fontWeight="700">{homeTeam}</text>
+        <text x={x(total) - 4} y={y(scores.at(-1)?.away ?? 0) + 30} textAnchor="end" fill={awayColor} className="gc-away" fontSize="24" fontWeight="700">{awayTeam}</text>
       </>}
       {markers.map(({ moment, index, at, row }) => {
         const card = byId.get(moment.card_id)!;

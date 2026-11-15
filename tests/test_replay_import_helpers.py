@@ -58,7 +58,7 @@ def test_import_pipeline_and_k1_use_same_confirmed_team_names(monkeypatch, confi
     monkeypatch.setattr(sys, "argv", ["replay_players.py", "--verify-db"])
     replay_players.main()
     args = captured[0]
-    assert args.home_team == config.match.home_team == TEAM_NAMES["Home"] == "HC Davos"
     assert (
-        args.away_team == config.match.away_team == TEAM_NAMES["Away"] == "U.S. Collegiate Selects"
+        args.home_team == config.match.home_team == TEAM_NAMES["Home"] == "U.S. Collegiate Selects"
     )
+    assert args.away_team == config.match.away_team == TEAM_NAMES["Away"] == "HC Davos"

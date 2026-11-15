@@ -106,7 +106,8 @@ def test_player_number_and_name_are_split() -> None:
     cards = [card for r in _rounds() for card in r["question"]["cards"]]
     card = next(card for card in cards if card["player"] == "Example B")
     assert card["jersey_number"] == 12
-    assert card["team"] == "HC Davos"
+    # Example B is on the "Home" side, which is U.S. Collegiate Selects in this match.
+    assert card["team"] == "U.S. Collegiate Selects"
 
 
 def test_events_in_the_same_second_are_never_combined() -> None:
