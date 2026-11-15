@@ -18,7 +18,8 @@ from __future__ import annotations
 import json
 import random
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
+from typing import cast
 
 import pandas as pd
 from sqlalchemy import text
@@ -344,7 +345,7 @@ TEMPLATES: dict[str, list[Template]] = {
 
 def build_round(draft: Draft, period: int, level: str, position: int, total: int) -> dict:
     """Option ids follow the shown order, so an id never tells which answer is right."""
-    labels = list(draft["options"])  # type: ignore[arg-type]
+    labels = list(cast(Iterable[str], draft["options"]))
     options = [{"id": chr(ord("a") + index), "label": label} for index, label in enumerate(labels)]
     correct = next(option["id"] for option in options if option["label"] == draft["correct"])
     question = {
