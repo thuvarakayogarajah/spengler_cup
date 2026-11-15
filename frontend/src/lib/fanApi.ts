@@ -35,6 +35,9 @@ export function profileFromStorage(): Pick<Fan, "nickname" | "team" | "level"> {
   return { nickname: saved.nickname, team: saved.team ? getFanTheme(saved.team).name : DEFAULT_TEAM, level: saved.level };
 }
 
+/** Fired on window after an answer or prediction was saved, so every points display reloads. */
+export const POINTS_CHANGED = "hitsch-fan-quest:points-changed";
+
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const token = guestToken();
   const response = await fetch(path, {
@@ -51,6 +54,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
     error.status = response.status;
     throw error;
   }
+  if (init?.method && init.method !== "GET" && /\/(answers|predictions)\b/.test(path)) window.dispatchEvent(new Event(POINTS_CHANGED));
   return payload as T;
 }
 
@@ -84,11 +88,14 @@ export function watchParams(): string {
 export async function fetchFan(): Promise<Fan | null> {
   try {
     const fan = await request<Fan>("/api/v1/auth/me");
+    // A session this browser did not know about yet (first visit after login): load its points.
+    const newlySignedIn = fan.registered && !isSignedIn();
     if (fan.registered) localStorage.setItem(REGISTERED_KEY, "true");
     else localStorage.removeItem(REGISTERED_KEY);
     // An account's profile lives on the server; it replaces whatever this browser kept,
     // such as an older guest profile, so a signed-in fan never shows up as "Guest fan".
     if (fan.registered) rememberProfile(fan);
+    if (newlySignedIn) window.dispatchEvent(new Event(POINTS_CHANGED));
     return fan;
   } catch (cause) {
     // The session expired or the account is gone, so the flag and the account's profile are stale.

@@ -2,13 +2,17 @@ import { useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import ThanksWindow, { type ThanksContent } from "../../components/ThanksWindow";
 import { STREAK_GOAL, checkInToday, pointsForDay, useCheckIns } from "../../lib/fanCheckIn";
+import { useFanProgress } from "../../lib/fanPoints";
 import { unlockStamp } from "../../lib/fanStamps";
 import { findStamp, toneOf } from "../../lib/passStamps";
 import "./ProfilePointsPanel.css";
 
-// Points summary and levels on the Profile & Team tab. The base points and the levels are example
-// numbers; the daily check-in is real on this device (fanCheckIn.ts) and its points count on top.
-const EXAMPLE_POINTS = 420;
+// Points summary and levels on the Profile & Team tab. The points are the account's real challenge
+// points plus the daily check-in, which is kept on this device (fanCheckIn.ts). The levels are
+// example thresholds.
+function usePoints() {
+  return (useFanProgress().progress?.total_points ?? 0) + useCheckIns().points;
+}
 
 const LEVELS = [
   { name: "Rookie", from: 0, unlocks: ["All break games", "Prediction of the Day"] },
@@ -156,7 +160,7 @@ function LevelsOverview({ points, idPrefix }: { points: number; idPrefix: string
 
 /** Level, points and daily check-in. */
 export default function ProfilePointsPanel({ signedIn, idPrefix = "pp" }: { signedIn: boolean; idPrefix?: string }) {
-  const points = EXAMPLE_POINTS + useCheckIns().points;
+  const points = usePoints();
   return <div className="pp">
     <LevelSummary points={points} signedIn={signedIn} idPrefix={idPrefix} />
     <CheckInStreak idPrefix={idPrefix} />
@@ -165,9 +169,9 @@ export default function ProfilePointsPanel({ signedIn, idPrefix = "pp" }: { sign
 
 /** All levels with what each one unlocks; the level card links here with the same idPrefix. */
 export function ProfileLevels({ idPrefix = "pp" }: { idPrefix?: string }) {
-  const points = EXAMPLE_POINTS + useCheckIns().points;
+  const points = usePoints();
   return <div className="pp">
     <LevelsOverview points={points} idPrefix={idPrefix} />
-    <p className="pp-note">Example base points and levels · Check-ins are saved on this device</p>
+    <p className="pp-note">Example levels · Check-ins are saved on this device</p>
   </div>;
 }
