@@ -7,6 +7,8 @@ import { findStamp, toneOf } from "../../../lib/passStamps";
 /** key: one per finished game (a round or session id), so the window opens once for it. message replaces the points line. */
 export type FinishedGame = Played & { key: string | number; message?: string };
 
+type Thanks = { play: FinishedGame; outcome: ReturnType<typeof recordPlay> };
+
 const SEEN_KEY = "hitsch-fan-quest.thanked";
 
 // A finished game is thanked once per browser session, also after a reload on its result.
@@ -24,11 +26,17 @@ function alreadyThanked(id: string) {
  * (points, the stamp the game unlocked or the next one to chase, confetti for a win). The window
  * itself is ThanksWindow. It waits a moment so the game's own result is seen first. In the admin
  * preview nothing is saved; the window only shows what would unlock.
+ *
+ * Games of many short rounds (Goal or Not, Tempo Check, Rule Flash) pass `finished`: every answer
+ * still counts for the stamps, but the window opens once, when the fan has played every round,
+ * with the points and stamps of the whole sitting.
  */
-export default function GameThanks({ play, team, teamId, preview = false, delay = 1600 }: { play: FinishedGame | null; team: string; teamId: string; preview?: boolean; delay?: number }) {
+export default function GameThanks({ play, finished, team, teamId, preview = false, delay = 1600 }: { play: FinishedGame | null; finished?: boolean; team: string; teamId: string; preview?: boolean; delay?: number }) {
   const latest = useRef(play);
-  const [shown, setShown] = useState<{ play: FinishedGame; outcome: ReturnType<typeof recordPlay> } | null>(null);
+  const tally = useRef<Thanks | null>(null);
+  const [shown, setShown] = useState<Thanks | null>(null);
   const key = play?.key ?? null;
+  const byRound = finished !== undefined;
   useEffect(() => { latest.current = play; });
 
   useEffect(() => {
@@ -36,10 +44,25 @@ export default function GameThanks({ play, team, teamId, preview = false, delay 
     const timer = window.setTimeout(() => {
       const finished = latest.current;
       if (!finished || alreadyThanked(`${preview ? "preview:" : ""}${finished.game}:${finished.key}`)) return;
-      setShown({ play: finished, outcome: recordPlay(finished, !preview) });
-    }, delay);
+      const outcome = recordPlay(finished, !preview);
+      if (!byRound) return setShown({ play: finished, outcome });
+      const before = tally.current;
+      tally.current = {
+        play: { ...finished, key: `all-${finished.key}`, points: (before?.play.points ?? 0) + finished.points },
+        outcome: { unlocked: [...(before?.outcome.unlocked ?? []), ...outcome.unlocked], next: outcome.next },
+      };
+    }, byRound ? 0 : delay);
     return () => window.clearTimeout(timer);
-  }, [key, preview, delay]);
+  }, [key, preview, delay, byRound]);
+
+  useEffect(() => {
+    if (!finished) return;
+    const timer = window.setTimeout(() => {
+      if (tally.current) setShown(tally.current);
+      tally.current = null;
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [finished]);
 
   if (!shown) return <ThanksWindow content={null} teamId={teamId} />;
   const { play: done, outcome } = shown;

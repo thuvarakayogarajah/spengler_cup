@@ -51,6 +51,8 @@ export default function ConnectedGoalOrNotPage({ preview }: { preview?: PreviewT
   const [introOpen, setIntroOpen] = useState(true);
   const [standings, setStandings] = useState<TeamStanding[]>([]);
   const [busy, setBusy] = useState(false);
+  // Every round is played: the moment for the thank-you window.
+  const [finished, setFinished] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const token = guestToken();
@@ -77,6 +79,7 @@ export default function ConnectedGoalOrNotPage({ preview }: { preview?: PreviewT
 
   const loadRound = useCallback(async (offset: number) => {
     setBusy(true);
+    setFinished(false);
     setError("");
     setResolution(null);
     setWatched(false);
@@ -86,6 +89,7 @@ export default function ConnectedGoalOrNotPage({ preview }: { preview?: PreviewT
       setRound(await request<Round>(`/api/v1/rounds/next?game_code=K1&skip=${offset}&${watchParams()}`));
     } catch (cause) {
       setRound(null);
+      setFinished((cause as { status?: number } | null)?.status === 404);
       setError(errorText(cause, "The round could not be loaded.", { 404: "No new scenes right now. Check back soon." }));
     } finally {
       setBusy(false);
@@ -280,7 +284,7 @@ export default function ConnectedGoalOrNotPage({ preview }: { preview?: PreviewT
         </div>
         {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
       </div>
-      <GameThanks play={resolution && round ? { key: round.round_id, game: "goal", points: resolution.points } : null} team={team} teamId={teamId} />
+      <GameThanks play={resolution && round ? { key: round.round_id, game: "goal", points: resolution.points } : null} finished={finished} team={team} teamId={teamId} />
     </FanQuestLayout>
   );
 }
