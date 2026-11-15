@@ -1,7 +1,19 @@
 # Additional local data exclusions retained from player-tracking
 *.xls
-notebooks/
+# Notebooks and their data stay local; only the empty notebooks/data/ folder is kept.
+notebooks/*
+!notebooks/data/
+notebooks/data/*
+!notebooks/data/.gitkeep
 data/
+
+# Cleaned data, charts and internal documentation stay local; only the empty folders are kept.
+cleaned/*
+!cleaned/.gitkeep
+reports/*
+!reports/.gitkeep
+documentation/*
+!documentation/.gitkeep
 
 __pycache__/
 *.py[cod]
