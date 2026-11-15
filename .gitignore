@@ -24,8 +24,8 @@ report.html
 *profiling*.html
 
 # Rohdaten und grosse generierte Dateien nicht ins Git
-data/tier1_data/*
-!data/tier1_data/.gitkeep
+data/raw/*
+!data/raw/.gitkeep
 *.mp4
 !assets/clips/*.mp4
 report*.html
