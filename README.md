@@ -9,11 +9,11 @@ Thinksport Datahack Challenge 2026 (Spengler Cup), FH Graubünden.
 ```
 config/column_mapping.yaml     Einzige Stelle mit Wissen über Wisehockey-Spaltennamen,
                                Teamnamen und Eisflächen-Geometrie
-data/tier1_data/               Wisehockey-Export (nicht im Git, lokal hineinkopieren)
+data/raw/               Wisehockey-Export (nicht im Git, lokal hineinkopieren)
 data/processed/                Pipeline-Output (JSON), git-ignoriert
 data/fan_quest.sqlite          Lokale Datenbank (git-ignoriert)
 docs/                          Projektdokumente (vision/, Data Dictionary)
-notebooks/                     Explorative Analysen (EDA), lesen aus data/tier1_data/
+notebooks/                     Explorative Analysen (EDA), lesen aus data/raw/
 backend/app/                   Backend für Fan-Duell und Rangliste
 frontend/                      React/Vite-Frontend aus demo_sprengler_cup, jetzt mit K1-API-Anbindung
 
@@ -58,7 +58,7 @@ per Dependency Injection, dadurch lassen sich Tests ohne Dateien schreiben.
 
 ## Schnellstart
 
-Wisehockey-Dateien nach `data/tier1_data/` kopieren, dann im Repo-Ordner:
+Wisehockey-Dateien nach `data/raw/` kopieren, dann im Repo-Ordner:
 
 ```bash
 pip install -e ".[dev]"
@@ -70,7 +70,7 @@ Mit eigenen Pfaden (z.B. für ein anderes Spiel – dann auch `match:` in
 
 ```bash
 spengler-pipeline \
-  --events-path "data/tier1_data/<Match_Events-Datei>.csv" \
+  --events-path "data/raw/<Match_Events-Datei>.csv" \
   --output-dir data/processed
 ```
 
@@ -389,12 +389,14 @@ python src/spengler_pipeline/export/replay_players.py --verify-db
 Es verwendet standardmäßig den Container `fan_quest_db`, Benutzer und Datenbank
 `fan_quest`. Optionen: `--container`, `--db-user`, `--db-name`, `--match-date`,
 `--home-team`, `--away-team`. Die Teamzuordnung vor dem Import lokal verifizieren.
-Für das aktuelle Match ist die Zuordnung bestätigt: **Home = HC Davos,
-Away = U.S. Collegiate Selects**. Bei einem Import mit den früher vertauschten
-Vorgaben korrigiert `backend/migrations/004_replay_team_names.sql` ausschließlich
-die Teamnamen in `replay_match_info`. Die gespeicherten Home/Away-Kennzeichen
-von Events und Positionen bleiben unverändert. Vorhandene Spielerstatistiken
-und bereits erzeugte K1-Runden werden durch diese Migration nicht verändert.
+Für das aktuelle Match gilt: **Home = U.S. Collegiate Selects, Away = HC Davos**
+(mit der umgekehrten Zuordnung standen in den Spielen alle Spieler beim falschen Team).
+`backend/migrations/004_replay_team_names.sql` hatte die Namen in `replay_match_info`
+auf Home = HC Davos gedreht; `backend/migrations/014_replay_team_names_swap.sql` dreht
+sie zurück. Beide ändern ausschließlich die Teamnamen in `replay_match_info`. Die
+gespeicherten Home/Away-Kennzeichen von Events und Positionen bleiben unverändert.
+Spielerstatistiken und bereits erzeugte Runden (K1, K2, L1, L3) tragen den Teamnamen
+vom Zeitpunkt ihrer Erzeugung und müssen neu erzeugt werden.
 Vertrauliche CSV-Dateien bleiben lokal. Das Skript führt weder Migrationen noch
 einen Reset aus und verweigert den Import in bereits befüllte Zieltabellen.
 

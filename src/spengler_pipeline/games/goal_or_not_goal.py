@@ -25,8 +25,10 @@ GAME_CODE = "K1"
 # Repo-Wurzel/assets/clips; die Runden werden lokal erzeugt, nicht im Deployment-Image.
 CLIPS_DIR = Path(__file__).resolve().parents[3] / "assets" / "clips"
 
-# Home/Away-Zuordnung für das aktuelle Match, vom Projektteam bestätigt.
-TEAM_NAMES = {"Home": "HC Davos", "Away": "U.S. Collegiate Selects"}
+# Home/Away-Zuordnung für das aktuelle Match: In den Wisehockey-Daten ist HC Davos "Away"
+# (Goalie-Erkennung, Dateiname "U.S. Collegiate Selects_HC Davos_…"). Mit der umgekehrten
+# Zuordnung standen in den Spielen alle Spieler beim falschen Team.
+TEAM_NAMES = {"Home": "U.S. Collegiate Selects", "Away": "HC Davos"}
 
 # Regeln aus dem Konzept
 INCLUDE_BLOCKED = True       # 7 der 21 Clips zeigen geblockte Schüsse

@@ -9,8 +9,8 @@
 # Teamnamen stehen in keiner Event-Spalte.
 match:
   match_id: "2025-12-31_USCS-HCD"
-  home_team: "HC Davos"
-  away_team: "U.S. Collegiate Selects"
+  home_team: "U.S. Collegiate Selects"
+  away_team: "HC Davos"
 
 events:
   period: Period
