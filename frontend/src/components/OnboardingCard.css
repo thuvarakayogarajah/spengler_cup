@@ -28,7 +28,8 @@
 }
 
 .onboarding-card h1 {
-  font-size: clamp(22px, 3.6svh, 34px);
+  /* The width cap keeps two-word headings on two lines on phones instead of three. */
+  font-size: clamp(22px, min(3.6svh, 7.4vw), 34px);
   font-stretch: 125%;
   font-weight: 900;
   line-height: 0.95;
@@ -59,6 +60,7 @@
 .onboarding-card .registration-heading {
   padding-inline: 32px;
 }
+
 
 @media (min-width: 640px) {
   .onboarding-content {
@@ -127,6 +129,9 @@
 .onboarding-card :is(.border-ice, .focus\:border-ice:focus, .focus-within\:border-ice:focus-within) { border-color: var(--color-volt); }
 .onboarding-card .focus-visible\:outline-blue:focus-visible { outline-color: var(--color-volt); }
 .onboarding-card .accent-blue { accent-color: var(--color-volt); }
+/* Text fields show focus with their own yellow frame; the global focus outline would draw a
+   second ring inside it. */
+.onboarding-card :is(.focus-within\:border-ice > input, input.focus\:border-ice):focus-visible { outline: none; }
 
 /* Readable placeholders on the dark fields */
 .onboarding-card input::placeholder { color: #ecebe673; opacity: 1; }
