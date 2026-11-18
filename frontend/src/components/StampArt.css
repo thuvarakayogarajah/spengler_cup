@@ -1,0 +1,15 @@
+/* A stamp or badge drawn large: red game days, blue milestones, gold badges, as in the pass booklet.
+   Text scales with the stamp through container units, so one component serves every size. */
+.stamp-art { --tone: #ff6b5e; display: grid; place-items: center; flex-shrink: 0; width: var(--stamp-size, min(240px, 64vw)); aspect-ratio: 1; container-type: inline-size; }
+.stamp-art[data-tone="blue"] { --tone: #6d93ff; }
+.stamp-art[data-tone="gold"] { --tone: #e2a72e; }
+.stamp-art img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 12px 22px #0009); }
+.stamp-art:not([data-collected]) img { filter: grayscale(1) brightness(.7); opacity: .55; }
+.stamp-art-ink {
+  display: grid; place-content: center; gap: 1.6cqw; width: 100%; height: 100%; border: max(2px, 1.3cqw) double var(--tone); border-radius: 50%;
+  color: var(--tone); background: radial-gradient(circle, transparent 58%, color-mix(in srgb, var(--tone) 14%, transparent) 60%); text-align: center;
+}
+.stamp-art[data-tone="gold"] .stamp-art-ink { border-radius: 28%; border-style: solid; }
+.stamp-art:not([data-collected]) .stamp-art-ink { border: max(1.5px, .8cqw) dashed #ecebe64d; color: #ecebe666; background: none; }
+.stamp-art-ink small { font: 700 6.6cqw var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.stamp-art-ink b { font: 900 25cqw/1 var(--font-display); }

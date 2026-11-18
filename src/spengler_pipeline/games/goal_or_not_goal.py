@@ -1,27 +1,37 @@
 """K1 „Tor oder nicht?“ – Runden aus shot_scenes erzeugen.
 
-Ablage: src/spengler_pipeline/games/k1_goal_or_not.py
-
-Jede geeignete Schussszene wird zu je einer Runde pro Niveau:
-- question: was der Fan sieht (ohne Ergebnis, ohne xG)
+Jede geeignete Schussszene mit Video-Clip wird zu je einer Runde pro Niveau:
+- question: was der Fan sieht (ohne Ergebnis, ohne xG, ohne Clip-Namen)
 - solution: nur auf dem Server, wird erst nach der Antwort gezeigt
+
+Die Clip-Dateinamen enthalten das Ergebnis; sie stehen deshalb nur in solution.clip_scene.
 """
 
 from __future__ import annotations
 
 import json
+import logging
+from pathlib import Path
+from typing import Any
 
 import pandas as pd
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
+logger = logging.getLogger(__name__)
+
 GAME_CODE = "K1"
 
-# Home/Away → echte Teamnamen (Away = HC Davos laut Goalie-Erkennung)
-TEAM_NAMES = {"Away": "HC Davos", "Home": "U.S. Collegiate Selects"}
+# Repo-Wurzel/assets/clips; die Runden werden lokal erzeugt, nicht im Deployment-Image.
+CLIPS_DIR = Path(__file__).resolve().parents[3] / "assets" / "clips"
+
+# Home/Away-Zuordnung für das aktuelle Match: In den Wisehockey-Daten ist HC Davos "Away"
+# (Goalie-Erkennung, Dateiname "U.S. Collegiate Selects_HC Davos_…"). Mit der umgekehrten
+# Zuordnung standen in den Spielen alle Spieler beim falschen Team.
+TEAM_NAMES = {"Home": "U.S. Collegiate Selects", "Away": "HC Davos"}
 
 # Regeln aus dem Konzept
-INCLUDE_BLOCKED = False      # geblockte Schüsse sind eine eher langweilige Auflösung
+INCLUDE_BLOCKED = True       # 7 der 21 Clips zeigen geblockte Schüsse
 REQUIRE_GOALIE = True        # Szenen ohne Goalie-Position nicht verwenden
 
 SCENES_QUERY = """
@@ -33,6 +43,29 @@ SCENES_QUERY = """
     FROM shot_scenes s
     JOIN events e USING (event_index)
 """
+
+
+def load_clips_manifest(path: Path = CLIPS_DIR / "manifest.json") -> pd.DataFrame:
+    """Clip-Liste aus dem Schnitt-Skript (scripts/cut_clips.sh); xg wird nicht gebraucht."""
+    clips = pd.read_json(path)
+    return clips.rename(columns={"match_clock_s": "game_clock_s", "result": "clip_result"})[
+        ["scene", "period", "game_clock_s", "clip_result"]
+    ]
+
+
+def attach_clips(scenes: pd.DataFrame, clips: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
+    """Behält nur Szenen mit genau einem passenden Clip.
+
+    Clip und Event nutzen beide MatchClock in ganzen Sekunden, daher ist der Vergleich exakt.
+    Gibt zusätzlich die Clips zurück, die keiner Szene zugeordnet werden konnten.
+    """
+    merged = scenes.merge(clips, on=["period", "game_clock_s"], how="inner")
+    # Plausibilitätscheck: Das Ergebnis im Clip-Namen muss zum Event passen.
+    merged = merged[merged["shot_result"].str.lower() == merged["clip_result"]]
+    # Zwei Schüsse in derselben Sekunde (z.B. Abpraller) wären nicht eindeutig.
+    merged = merged[~merged.duplicated("scene", keep=False)]
+    unmatched = sorted(set(clips["scene"]) - set(merged["scene"]))
+    return merged.drop(columns="clip_result"), unmatched
 
 
 def load_scenes(engine: Engine) -> pd.DataFrame:
@@ -60,14 +93,14 @@ def select_scenes(scenes: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
     return scenes, log
 
 
-def _num(value, digits: int = 1):
+def _num(value: Any, digits: int = 1) -> float | None:
     """NaN → None (JSON-tauglich), sonst gerundet."""
     return None if pd.isna(value) else round(float(value), digits)
 
 
 def build_question(row: pd.Series, level: str) -> dict:
     question = {
-        "event_index": int(row["event_index"]),
+        "has_clip": True,
         "shot": {"x": _num(row["x_norm"]), "y": _num(row["y_norm"])},
         "period": int(row["period"]),
         "shooting_team": TEAM_NAMES.get(row["primary_team"], row["primary_team"]),
@@ -93,6 +126,8 @@ def build_solution(row: pd.Series, team_avg_xg: float) -> dict:
         "shot_speed_kmh": _num(row["shot_speed_kmh"]),
         "shooter": row["primary_player"],
         "team_avg_xg": round(float(team_avg_xg), 3),
+        "clip_scene": row["scene"],
+        "event_index": int(row["event_index"]),
     }
 
 
@@ -128,8 +163,12 @@ def save_rounds(engine: Engine, rounds: list[dict]) -> None:
 
 
 def build_k1_rounds(engine: Engine) -> dict[str, int]:
-    """Gesamter Ablauf: laden → filtern → Runden bauen → speichern."""
+    """Gesamter Ablauf: laden → filtern → Clips zuordnen → Runden bauen → speichern."""
     scenes, log = select_scenes(load_scenes(engine))
+    scenes, unmatched = attach_clips(scenes, load_clips_manifest())
+    log["mit Clip"] = len(scenes)
+    if unmatched:
+        logger.warning("Clips ohne passende Szene: %s", ", ".join(unmatched))
     rounds = build_rounds(scenes)
     save_rounds(engine, rounds)
     log["Runden gespeichert (2 Niveaus)"] = len(rounds)

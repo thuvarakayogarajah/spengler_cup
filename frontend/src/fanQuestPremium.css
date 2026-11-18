@@ -1,0 +1,171 @@
+/* Shared shell for the six existing dashboard pages. Replay and games opt out. */
+main.fanquest-page {
+  /* Presentation tokens derive from the existing team palette; no new team colours. */
+  --dashboard-title-size: clamp(30px, 3vw, 42px);
+  --dashboard-label-size: 11px;
+  --dashboard-card-padding: clamp(18px, 1.8vw, 24px);
+  --dashboard-radius: 16px;
+  --dashboard-edge: color-mix(in srgb, var(--accent-soft) 46%, transparent);
+  --dashboard-glass: color-mix(in srgb, var(--surface-opaque) 58%, transparent);
+  --dashboard-reflection: linear-gradient(130deg, #ffffff1a, #ffffff03 36%, transparent 62%), linear-gradient(170deg, transparent 65%, color-mix(in srgb, var(--accent-soft) 5%, transparent));
+  --dashboard-shadow: inset 0 1px 0 #ffffff42, inset 0 -1px 0 color-mix(in srgb, var(--accent-soft) 26%, transparent), 0 16px 40px #00000025;
+  position: relative; isolation: isolate; overflow-x: clip;
+}
+main.fanquest-page[data-team-theme] {
+  background-image: radial-gradient(ellipse at 77% 0%, color-mix(in srgb, var(--glow) 28%, transparent), transparent 65%), radial-gradient(ellipse at 8% 85%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 52%);
+  background-size: 100% 1000px, 100% 100%;
+}
+.fanquest-page > aside { position: sticky; z-index: 2; }
+.fanquest-page .fanquest-content { position: relative; z-index: 1; width: 100%; max-width: 1300px; margin-inline: auto; padding: 20px clamp(20px, 2.6vw, 44px) 24px; }
+.fanquest-body { position: relative; max-width: 1180px; margin-inline: auto; padding-bottom: 16px; }
+.fanquest-alpine { position: absolute; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
+.fanquest-alpine-mountains { position: absolute; top: -22px; right: 0; width: calc(100% - 120px); height: 360px; opacity: .88; }
+.fanquest-alpine-ribbons { position: absolute; bottom: 0; left: 0; width: 100%; height: 145px; opacity: .8; }
+.fanquest-page:not([data-team-theme]) .fanquest-alpine { opacity: .6; }
+.fanquest-header { position: relative; display: flex; min-height: 56px; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.fanquest-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.fanquest-brand-mountain { width: 48px; height: 22px; object-fit: contain; object-position: left center; }
+.fanquest-page .fanquest-brand-name { font-size: clamp(17px, 1.4vw, 21px); font-weight: 800; letter-spacing: -.035em; line-height: 1; }
+.fanquest-header-actions { display: flex; align-items: center; flex-shrink: 0; gap: clamp(12px, 2vw, 28px); }
+.fanquest-header button { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.fanquest-notifications { width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--color-paper); }
+.fanquest-profile-button { position: relative; width: 44px; height: 44px; border: 1px solid color-mix(in srgb, var(--accent-soft) 62%, transparent); border-radius: 50%; background: var(--surface); color: var(--accent-soft); box-shadow: inset 0 0 16px color-mix(in srgb, var(--glow) 10%, transparent); }
+.fanquest-profile-alert { position: absolute; top: -2px; right: -2px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); color: #111214; font-size: 11px; font-weight: 900; }
+.fanquest-cup-logo { width: 42px; height: 52px; object-fit: contain; }
+.fanquest-header-notice { position: absolute; right: 0; top: 100%; z-index: 20; max-width: min(320px, 100%); padding: 16px; border: 1px solid var(--glass-border); border-radius: 12px; background: var(--surface-opaque); box-shadow: var(--glass-shadow); color: var(--color-paper); font-size: 13px; }
+.fanquest-page .fanquest-page-title { font-family: var(--font-display); font-stretch: 125%; font-size: var(--dashboard-title-size); font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: -.02em; line-height: 1.1; overflow-wrap: anywhere; }
+.fanquest-page .tag { font-size: var(--dashboard-label-size); line-height: 1.5; }
+.fanquest-body button { min-height: 44px; }
+.fanquest-stat-grid > article { padding: var(--dashboard-card-padding); }
+.leaderboard-intro { display: grid; grid-template-columns: minmax(0, 1fr) clamp(112px, 22vw, 224px); align-items: center; gap: 16px; }
+.leaderboard-intro-copy { min-width: 0; }
+.leaderboard-mascot { display: block; width: 100%; height: clamp(120px, 20vw, 224px); object-fit: contain; filter: drop-shadow(0 8px 16px #00000028); }
+.fanquest-mascot-stage { display: flex; align-self: stretch; align-items: center; justify-content: center; min-width: 0; padding: 20px 12px; }
+.fanquest-mascot-stage img { display: block; width: 100%; height: auto; max-height: var(--mascot-height, 330px); object-fit: contain; object-position: center; }
+main[data-fan-page="knowledge-level"] { --mascot-height: 340px; }
+main[data-fan-page="my-team"] { --mascot-height: 310px; }
+.fanquest-body > :first-child p:not(.tag):not(.display) { line-height: 1.5; }
+.fanquest-body > :first-child p.tag { font-size: 11px; letter-spacing: .1em; line-height: 1.5; }
+.fanquest-page .fanquest-body .fan-glass h3.display { font-size: clamp(26px, 2.7vw, 36px); font-weight: 800; line-height: 1.1; }
+.fanquest-sidebar-profile { margin-top: auto; }
+.fanquest-sidebar-profile > button { line-height: 1.4; }
+main[data-fan-page="fan-pass"] .fanquest-body .fan-glass { border-width: 1px; border-style: solid; }
+.fanpass-card { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .8fr); overflow: hidden; }
+.fanpass-identity { min-width: 0; padding: 28px; overflow-wrap: anywhere; }
+.fanpass-mascot { display: flex; min-width: 0; align-items: flex-end; justify-content: center; padding: 16px 16px 0 0; }
+.fanpass-mascot img { width: 100%; height: 300px; object-fit: contain; object-position: center bottom; }
+.fanquest-page nav[aria-label="Main navigation"] button { border-radius: 8px; font-family: var(--font-sans); font-size: 12px; font-weight: 700; text-transform: none; letter-spacing: .015em; }
+.fanquest-page nav[aria-label="Main navigation"] button:not([aria-current]) { color: color-mix(in srgb, var(--color-paper) 82%, transparent); }
+.fanquest-page nav[aria-label="Main navigation"] button[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: #111214; box-shadow: inset 0 1px 0 #ffffff55, 0 4px 16px color-mix(in srgb, var(--accent) 12%, transparent); }
+main.fanquest-page .fan-glass { border-radius: var(--dashboard-radius); border-color: var(--dashboard-edge); background-color: var(--dashboard-glass); background-image: var(--dashboard-reflection); box-shadow: var(--dashboard-shadow); }
+main.fanquest-page .fan-glass[class~="border-[var(--accent)]"] { border-color: var(--accent); }
+.fanquest-page .fanquest-body button:not([class*="rounded-full"]):not(.fanquest-inline-button):not(.home-challenge-cta) { border-radius: 9px; }
+.fanquest-page :is(button, a, input, select, summary):focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 4px; }
+.fanquest-page button:disabled { cursor: default; }
+.fanquest-page .fanquest-challenge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 1100px) {
+  .fanquest-page .fanquest-challenge-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.fanquest-page .fanquest-challenge-card { min-height: 250px; background-color: var(--surface); }
+.fanquest-page [data-podium="1"] { border-color: var(--accent-soft); background-image: linear-gradient(100deg, var(--accent-tint), transparent 70%); }
+.fanquest-page [data-podium="1"] > td:first-child { color: var(--accent); }
+.fanquest-page [data-podium="2"] > td:first-child { color: #c9ddeb; }
+.fanquest-page [data-podium="3"] > td:first-child { color: #e5a776; }
+.fanquest-page table th { color: var(--accent-soft); font: 11px var(--font-mono); letter-spacing: .05em; }
+.fanquest-page table td { padding-block: 16px; }
+.fanquest-team-mark { width: clamp(80px, 10vw, 132px); height: clamp(80px, 10vw, 132px); background: color-mix(in srgb, var(--raised) 70%, transparent); border: 1px solid var(--glass-border); border-radius: 14px; }
+.fanquest-team-mark + div { overflow-wrap: anywhere; }
+.fanquest-mode-ring { position: relative; width: min(100%, 200px); margin-top: 14px; aspect-ratio: 1; border: 1px solid color-mix(in srgb, var(--accent-soft) 24%, transparent); border-radius: 50%; background: radial-gradient(circle at 35% 20%, color-mix(in srgb, var(--accent-soft) 13%, transparent), transparent 68%), radial-gradient(circle, color-mix(in srgb, var(--glow) 16%, transparent), transparent 72%); box-shadow: inset 0 1px 18px #ffffff12, 0 8px 28px #00000020; }
+.fanquest-mode-ring svg { width: 100%; height: 100%; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 12%, transparent)); }
+.fanquest-mode-ring h3 { position: absolute; inset: 56% 12% auto; text-align: center; font-size: clamp(17px, 2vw, 26px); font-weight: 900; line-height: 1.2; color: var(--color-paper); }
+
+@media (hover: hover) and (pointer: fine) {
+  .fanquest-page nav[aria-label="Main navigation"] button:not([aria-current="page"]):hover { background: var(--raised); }
+  .fanquest-header button:hover { background-color: #ffffff0e; }
+  .fanquest-page .fanquest-challenge-card:hover { transform: translateY(-2px); border-color: var(--accent-soft); }
+}
+/* The shell changes as a unit: split-screen gets the existing bottom navigation. */
+@media (min-width: 1200px) {
+  main.fanquest-page { display: grid; grid-template-columns: 200px minmax(0, 1fr); }
+  .fanquest-page > aside { display: flex; padding-inline: 12px; }
+  .fanquest-page > aside > * { flex-shrink: 0; }
+  .fanquest-page > aside > div:first-child { margin-bottom: 26px; padding-inline: 8px; }
+  .fanquest-page > aside > div:first-child img { width: 76px; height: 30px; }
+  .fanquest-page > aside > div:first-child p { font-size: 18px; line-height: 1.05; }
+  .fanquest-page > aside nav { gap: 5px; margin-bottom: 18px; }
+  .fanquest-page .fanquest-mobile-nav { display: none; }
+}
+@media (min-width: 1200px) and (max-height: 800px) {
+  .fanquest-page .fanquest-content { padding-top: 16px; }
+  .fanquest-header { min-height: 50px; margin-bottom: 16px; }
+  .fanquest-cup-logo { height: 46px; }
+  .fanquest-page > aside { padding-block: 20px; }
+  .fanquest-page > aside > div:first-child { margin-bottom: 24px; }
+}
+@media (max-width: 1199px) {
+  main.fanquest-page { display: block; }
+  .fanquest-page > aside { display: none; }
+  .fanquest-page .fanquest-content { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+  .fanquest-page .fanquest-mobile-nav { display: grid; }
+  .fanquest-page .fanquest-mobile-nav button { justify-content: center; padding: 8px; }
+  .fanquest-page .fanquest-mobile-nav span { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0; }
+  .fanquest-page .back-to-start-label { display: none; }
+  .fanquest-page .back-to-start { width: 38px; padding-inline: 7px; }
+  .fanquest-header-actions { gap: 12px; }
+  .fanquest-alpine-mountains { top: -4px; width: 100%; height: 330px; }
+}
+@media (max-width: 767px) {
+  .fanquest-page .fanquest-content { padding-inline: 16px; padding-top: 16px; padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+  .fanquest-header { min-height: 54px; margin-bottom: 20px; }
+  .fanquest-brand { display: grid; gap: 7px; }
+  .fanquest-brand-mountain { width: 64px; height: 23px; }
+  .fanquest-header-actions { gap: 8px; }
+  .fanquest-profile-button { width: 44px; height: 44px; }
+  .fanquest-cup-logo { width: 40px; height: 49px; }
+  main.fanquest-page .fan-glass { border-radius: 14px; }
+  .fanquest-page .fanquest-team-mark { width: 72px; height: 72px; }
+  .fanquest-page .fanquest-challenge-card { min-height: 220px; }
+  .fanquest-alpine-mountains { top: 12px; height: 300px; opacity: .72; }
+}
+@media (max-width: 639px) {
+  .fanquest-page .fanquest-challenge-grid { grid-template-columns: minmax(0, 1fr); }
+  .fanquest-mascot-stage { padding: 16px 8px; }
+  .fanquest-mascot-stage img { max-height: 220px; }
+}
+@media (max-width: 559px) {
+  .fanquest-header { align-items: flex-start; }
+  .fanquest-page .fanquest-brand-name { font-size: clamp(14px, 3.8vw, 19px); }
+  .fanquest-brand-mountain { width: 64px; height: 23px; }
+  .fanquest-header-actions { gap: 4px; }
+  .fanquest-notifications { width: 34px; }
+  .fanquest-profile-button { width: 38px; height: 38px; }
+  .fanquest-profile-button svg { width: 22px; height: 22px; }
+  .fanquest-cup-logo { width: 33px; height: 43px; }
+  .fanquest-page .fanquest-stat-grid { grid-template-columns: minmax(0, 1fr); }
+  .fanquest-page .fanquest-stat-grid > article { min-height: 145px; padding: 22px; }
+  .fanquest-page .fanquest-mode-comparison { grid-template-columns: minmax(0, 1fr); }
+  .fanpass-card { grid-template-columns: minmax(0, 1fr); }
+  .fanpass-identity { padding: 24px; }
+  .fanpass-mascot { padding: 0 20px; }
+  .fanpass-mascot img { height: 230px; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  main.fanquest-page .fan-glass { background-color: var(--surface-opaque); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  main.fanquest-page .fan-glass { background-color: var(--surface-opaque); background-image: none; }
+  .fanquest-alpine-mountains { opacity: .35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fanquest-page .stagger > * { animation: none; }
+  .fanquest-page .fanquest-challenge-card:hover { transform: none; }
+}
+
+/* Match the Goal or Not display treatment, including the real wide font axis. */
+.fanquest-page .fanquest-page-title { font-variation-settings: "wdth" 125, "wght" 900; text-wrap: balance; }
+.fanquest-page .fanquest-page-title > span { color: #f5f7ff; }
+.fanquest-page .fanquest-page-title .headline-outline { color: #dbe6ff; }
+.fanquest-page .fanquest-page-title .headline-accent { color: var(--accent-dark); text-shadow: none; }
+@supports (-webkit-text-stroke: 1px white) {
+  .fanquest-page .fanquest-page-title .headline-outline { color: transparent; -webkit-text-stroke: 1px #dbe6ff; }
+}

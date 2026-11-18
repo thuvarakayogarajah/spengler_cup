@@ -1,30 +1,33 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useLocation } from "react-router";
 import { PRELOADER_DONE_EVENT } from "./preloaderEvents";
+import { CUP_MASCOT, readFanProfile, TEAM_IDS, TEAM_THEMES } from "../lib/fanProfile";
 
 // Shown on every full load of these pages (not on in-app navigation), like itsoffbrand.com.
 const PRELOAD_PATHS = ["/", "/home"];
-const TEAMS = ["hcd", "fhc", "man", "scl", "ilv", "usc"];
 
 // Assets the first screen needs. Progress is real: each finished (or failed) asset counts.
 function assetsFor(path: string) {
   const assets = [
-    "/images/background/spengler_cup.png",
+    "/images/background/spengler_cup_white.png",
     "/images/background/mountain_white.png",
-    ...TEAMS.map((id) => `/images/logos/${id}_logo.png`),
   ];
-  if (path === "/") return [...assets, "/images/mascots/welcome_mascot.png"];
-  let team = "hcd";
-  try {
-    const saved = localStorage.getItem("hitsch-fan-quest.team") ?? "";
-    if (TEAMS.includes(saved)) team = saved;
-  } catch {
-    // Storage blocked: fall back to the default team's mascot.
-  }
-  return [...assets, `/images/mascots/${team}_mascot1.png`];
+  if (path === "/") return [...assets, ...TEAM_IDS.map((id) => `/images/logos/${id}_logo.png`), CUP_MASCOT];
+  const { team } = readFanProfile();
+  return team
+    ? [...assets, `/images/logos/${team}_logo.png`, `/images/mascots/${team}_mascot1.png`]
+    : [...assets, CUP_MASCOT];
 }
 
-const MIN_MS = 900; // long enough for the count to be readable
+// Background: the six crests repeated in a tilted grid, each on a glow in its team colour. Rows shift
+// the order by two and sit half a step apart, so the same crest never lines up with itself.
+const COLLAGE_ROWS = 8;
+const COLLAGE_COLS = 10;
+const collage = Array.from({ length: COLLAGE_ROWS }, (_, row) =>
+  Array.from({ length: COLLAGE_COLS }, (_, col) => TEAM_IDS[(row * 2 + col) % TEAM_IDS.length]),
+);
+
+const MIN_MS = 2500; // long enough for the count to be readable
 const MAX_MS = 6000; // never block the app on a slow asset
 const EXIT_MS = 700;
 
@@ -94,24 +97,44 @@ export default function Preloader() {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={shown}
-      className={`preloader grain fixed inset-0 z-[100] flex flex-col justify-between bg-ink px-4 py-6 text-paper sm:px-10 lg:px-14 ${leaving ? "is-leaving" : ""}`}
+      className={`preloader grain fixed inset-0 z-[100] flex flex-col justify-between bg-ink px-4 py-6 text-paper sm:px-10 lg:px-14 ${leaving ? "is-leaving is-zero" : ""}`}
     >
-      <div className="flex items-center justify-between">
+      {/* Kept faint and still; it never holds up the count. */}
+      <div aria-hidden="true" className="preloader-collage pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="preloader-collage-grid">
+          {collage.map((row, rowIndex) => (
+            <div key={rowIndex} className="preloader-collage-row">
+              {row.map((team, colIndex) => (
+                <span key={colIndex} className="preloader-crest" style={{ "--team": TEAM_THEMES[team].accent } as CSSProperties}>
+                  <img src={`/images/logos/${team}_logo.png`} alt="" decoding="async" />
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="relative flex items-center justify-between gap-4">
         <span className="display text-base sm:text-lg">
           Hitsch<span className="text-volt">.</span>Fan Quest
         </span>
-        <span className="tag hidden text-muted sm:inline">● Spengler Cup Davos 2026</span>
+        <span className="tag text-muted">26–31 Dec 2026</span>
       </div>
 
-      <div>
-        <p className="display text-[clamp(5rem,22vw,18rem)] tabular-nums">
-          {shown}
-          <span className="text-volt">%</span>
-        </p>
-        <div className="mt-4 h-px bg-white/15">
-          <div className="preloader-bar h-px bg-volt" style={{ transform: `scaleX(${shown / 100})` }} />
-        </div>
-        <p className="tag mt-3 text-muted">Getting the ice ready</p>
+      {/* The Spengler Cup mark in the middle: a faint copy underneath, the solid one fills bottom to top with the count. */}
+      <div aria-hidden="true" className="relative mx-auto h-[clamp(10rem,36svh,22rem)] w-fit">
+        <img src="/images/background/spengler_cup_white.png" alt="" className="block h-full w-auto opacity-20" />
+        <img
+          src="/images/background/spengler_cup_white.png"
+          alt=""
+          className="absolute inset-0 h-full w-auto"
+          style={{ clipPath: `inset(${100 - shown}% 0 0 0)` }}
+        />
+      </div>
+
+      <div className="tag relative flex justify-between text-muted">
+        <span>{leaving ? "Let's play" : "Getting the ice ready"}</span>
+        <span className="tabular-nums">{shown}%</span>
       </div>
     </div>
   );

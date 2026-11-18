@@ -1,0 +1,62 @@
+.event-timeline { border-top: 1px solid var(--replay-border, #34363b); padding: 24px 22px; min-width: 0; }
+.event-timeline-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.event-timeline-header .tag { color: var(--accent-soft, #78bae6); font-size: 9px; margin-bottom: 7px; }
+.event-timeline h2 { font-size: 25px; font-weight: 800; }
+.event-timeline h3 { font-size: 21px; font-weight: 800; }
+.event-timeline-intro { color: #acbbcd; font-size: 12px; line-height: 1.7; margin: 12px 0 18px; }
+.event-timeline button { color: inherit; }
+.event-timeline-expand, .event-timeline-pagination button { min-height: 44px; background: var(--raised, #26282c); border: 1px solid var(--replay-border, #34363b); padding: 8px 14px; border-radius: 5px; font-size: 12px !important; }
+.event-timeline-expand:hover { border-color: var(--accent-soft, #78bae6); }
+.event-timeline-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--replay-border, #34363b); border-radius: 8px; overflow: hidden; }
+.event-timeline-row { display: flex; align-items: stretch; min-width: 0; position: relative; border-top: 1px solid var(--replay-border, #34363b); }
+.event-timeline-row:first-child { border-top: 0; }
+.event-timeline-row.is-current { background: #78bae612; box-shadow: inset 3px 0 #78bae6; }
+.event-timeline-row.is-selected { box-shadow: inset 3px 0 var(--accent); background: var(--accent-tint); }
+.event-timeline-select { display: grid; grid-template-columns: 67px 24px minmax(0, 1fr); align-items: center; gap: 14px; flex: 1; min-width: 0; background: transparent; border: 0; text-align: left; padding: 18px 12px 18px 16px; }
+.event-timeline-select:hover, .event-timeline-play:hover { background: #78bae610; }
+.event-timeline-select:focus-visible, .event-timeline-play:focus-visible { outline-offset: -4px !important; }
+.event-timeline-clock { display: grid; gap: 5px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.event-timeline-clock strong { font-size: 15px; font-weight: 600; }
+.event-timeline-clock > span { color: #a7b7c9; font-size: 10px; }
+.event-timeline-icon { color: #78bae6; display: flex; }
+.event-timeline-icon svg { width: 24px; height: 24px; }
+.event-timeline-icon.is-goal { color: var(--accent); }
+.event-timeline-icon.is-penalty { color: #ff777d; }
+.event-timeline-detail { display: grid; gap: 5px; min-width: 0; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; color: #acbbcd; }
+.event-timeline-title { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; color: var(--color-paper, #f2f5fa); font-size: 15px; font-weight: 800; }
+.event-timeline-status { font: 10px var(--font-mono); color: #78bae6; }
+.event-timeline-status.selected { color: var(--accent); }
+.event-timeline-description { font-size: 11px; color: #bdcada; }
+.event-timeline-play { flex: 0 0 56px; align-self: stretch; display: flex; justify-content: center; align-items: center; border: 0; background: transparent; padding: 0 10px; }
+.event-timeline-play svg { width: 30px; height: 30px; }
+.event-timeline-browser { border-top: 1px solid var(--replay-border, #34363b); margin-top: 24px; padding-top: 24px; }
+.event-timeline-filters { border: 0; padding: 0; margin: 20px 0; min-width: 0; }
+.event-timeline-filters legend, .event-timeline-search { font-size: 12px; color: #c8d4df; line-height: 1.6; }
+.event-timeline-segments, .event-timeline-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.event-timeline-segments { background: var(--page, #111214); border: 1px solid var(--replay-border, #34363b); border-radius: 8px; padding: 4px; }
+.event-timeline-segments button { flex: 1 1 85px; border: 0; background: transparent; min-height: 40px; border-radius: 5px; padding: 7px 10px; font-size: 12px !important; }
+.event-timeline-segments button[aria-pressed="true"] { background: var(--raised, #26282c); color: var(--accent-soft, #78bae6); }
+.event-timeline-chips button { min-height: 40px; border: 1px solid var(--replay-border, #34363b); border-radius: 24px; background: transparent; padding: 7px 14px; font-size: 12px !important; }
+.event-timeline-chips button[aria-pressed="true"] { background: var(--accent, #facb0e); color: var(--color-ink, #111214); border-color: var(--accent, #facb0e); }
+.event-timeline-search { display: grid; gap: 8px; }
+.event-timeline-search input { min-width: 0; width: 100%; min-height: 46px; border: 1px solid var(--replay-border, #34363b); border-radius: 24px; background: var(--page, #111214); color: var(--color-paper); padding: 10px 16px; font: inherit; }
+.event-timeline-results { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin: 18px 0; color: #acbbcd; font-size: 12px; }
+.event-timeline-results button { background: transparent; border: 0; min-height: 44px; padding: 7px 2px; font-size: 12px !important; }
+.event-timeline-pagination { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 18px; color: #acbbcd; font-size: 11px; }
+.event-timeline-empty { padding: 22px 16px; border: 1px dashed var(--replay-border, #34363b); border-radius: 6px; color: #acbbcd; font-size: 12px; line-height: 1.7; }
+.event-timeline-empty strong { color: var(--color-paper); }
+.replay-event-focus { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 22px; background: var(--accent-tint); border-top: 1px solid var(--replay-border, #34363b); color: var(--accent); font-size: 12px; line-height: 1.6; }
+.replay-event-focus button { color: #c8d4df; background: transparent; border: 1px solid var(--replay-border, #34363b); border-radius: 4px; padding: 6px 10px; min-height: 36px; font-size: 11px; }
+.replay-ice-wrap.is-event-selected { box-shadow: inset 0 0 0 3px var(--accent); }
+@media (max-width: 600px) {
+  .event-timeline { padding: 20px 14px; }
+  .event-timeline-select { grid-template-columns: 53px 19px minmax(0, 1fr); gap: 8px; padding: 14px 6px 14px 10px; }
+  .event-timeline-icon svg { width: 19px; height: 19px; }
+  .event-timeline-clock strong { font-size: 13px; }
+  .event-timeline-clock > span { font-size: 9px; }
+  .event-timeline-play { flex-basis: 42px; padding: 0 6px; }
+  .event-timeline-play svg { width: 28px; height: 28px; }
+  .event-timeline-title { font-size: 13px; }
+  .event-timeline-detail { font-size: 11px; }
+  .replay-event-focus { padding: 12px 14px; }
+}

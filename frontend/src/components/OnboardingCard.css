@@ -81,3 +81,62 @@
     padding: 10px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Dark theme, matching the app's glass panels (Home, Profile, Challenges).
+   The onboarding pages are written with light Tailwind colour classes (text-ink,
+   bg-white, bg-paper, text-blue …). This file is not in a Tailwind layer, so the
+   rules below win over those utilities inside the card. Yellow (bg-volt) controls
+   keep their dark text, and the Google button stays white per Google's branding.
+   --------------------------------------------------------------------------- */
+.onboarding-card {
+  --ob-field: #ecebe60d;
+  --ob-tint: #ecebe614;
+  --ob-tint-strong: #ecebe624;
+  --ob-line: var(--apple-hairline, #ecebe624);
+  --ob-error: #ff9b8f;
+  border-color: var(--ob-line);
+  border-radius: var(--apple-radius-lg, 26px);
+  corner-shape: squircle;
+  background: color-mix(in srgb, var(--color-ink-2) 80%, transparent);
+  -webkit-backdrop-filter: var(--apple-blur, blur(24px) saturate(170%));
+  backdrop-filter: var(--apple-blur, blur(24px) saturate(170%));
+  color: var(--color-paper);
+  box-shadow: inset 0 1px 0 var(--apple-edge, #ecebe638), 0 30px 80px #0009;
+}
+
+/* Text */
+.onboarding-card .text-ink:not(.bg-volt, .bg-volt *, .google-button, .google-button *) { color: var(--color-paper); }
+.onboarding-card :is(.text-ink\/60, .text-paper\/70):not(.google-button *) { color: #ecebe6b8; }
+.onboarding-card .text-ink\/45 { color: #ecebe68c; }
+.onboarding-card .text-blue,
+.onboarding-card .hover\:text-blue:hover { color: var(--color-volt); }
+.onboarding-card .hover\:text-ink:hover:not(.bg-volt) { color: var(--color-paper); }
+
+/* Surfaces: fields and tiles become subtle glass, the selected tile a little brighter */
+.onboarding-card .bg-white:not(.google-button) { background-color: var(--ob-field); }
+.onboarding-card .bg-paper { background-color: var(--ob-tint); }
+.onboarding-card .bg-paper-2, .onboarding-card .bg-ink\/15 { background-color: var(--ob-tint-strong); }
+.onboarding-card .bg-ink\/10 { background-color: var(--ob-line); }
+.onboarding-card .bg-blue\/10 { background-color: color-mix(in srgb, var(--color-volt) 16%, transparent); }
+.onboarding-card :is(.hover\:bg-paper:hover, .enabled\:hover\:bg-paper:enabled:hover):not(.bg-volt) { background-color: var(--ob-tint-strong); }
+
+/* Borders and focus */
+.onboarding-card .border-ink\/10:not(.google-button) { border-color: var(--ob-line); }
+.onboarding-card :is(.hover\:border-ink\/25, .hover\:border-ice):hover:not(.google-button) { border-color: #ecebe666; }
+.onboarding-card :is(.border-ice, .focus\:border-ice:focus, .focus-within\:border-ice:focus-within) { border-color: var(--color-volt); }
+.onboarding-card .focus-visible\:outline-blue:focus-visible { outline-color: var(--color-volt); }
+.onboarding-card .accent-blue { accent-color: var(--color-volt); }
+
+/* Readable placeholders on the dark fields */
+.onboarding-card input::placeholder { color: #ecebe673; opacity: 1; }
+
+/* Errors in a light red that stays readable on dark */
+.onboarding-card :is(.text-red-700, .text-red-600) { color: var(--ob-error); }
+.onboarding-card .bg-red-50 { background-color: #ff5a4a1f; }
+.onboarding-card .border-red-200 { border-color: #ff9b8f55; }
+.onboarding-card .border-red-500 { border-color: var(--ob-error); }
+
+@media (prefers-reduced-transparency: reduce) {
+  .onboarding-card { background: var(--color-ink-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

@@ -1,0 +1,21 @@
+.info-quest { display: inline-flex; vertical-align: middle; flex-shrink: 0; font-family: var(--font-sans, sans-serif); }
+.info-quest .info-quest-trigger { display: inline-flex; justify-content: center; align-items: center; width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid #78bae650; background: #78bae60b; color: var(--accent-soft, #78bae6); cursor: pointer; }
+.info-quest-trigger:hover { background: #78bae625; }
+.info-quest-trigger[aria-expanded="true"] { border-color: var(--accent, #facb0e); color: var(--accent, #facb0e); }
+.info-quest .info-quest-trigger:focus-visible, .info-quest-dialog button:focus-visible { outline: 2px solid var(--accent, #facb0e); outline-offset: 3px; }
+.info-quest-dialog { position: fixed; inset: auto; margin: 0; width: min(380px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 22px; overflow-y: auto; border: 1px solid #78bae650; border-radius: 10px; background: var(--surface, #102b4b); color: #ecebe6; box-shadow: 0 14px 60px #0009; font-family: var(--font-sans, sans-serif); text-transform: none; letter-spacing: normal; }
+.info-quest-dialog::backdrop { background: #0003; }
+body:has(.info-quest-dialog[open]) { overflow: hidden; }
+.info-quest-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.info-quest-caption { font: 10px var(--font-mono, monospace); color: var(--accent-soft, #78bae6); text-transform: uppercase; letter-spacing: .04em; }
+.info-quest-dialog .info-quest-close { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex-shrink: 0; border: 1px solid #78bae650; background: var(--raised, #18395b); color: #ecebe6; border-radius: 5px; font-size: 23px; cursor: pointer; }
+.info-quest-dialog h2 { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.3; }
+.info-quest-content { font-size: 13px; line-height: 1.75; color: #c8d4df; }
+.info-quest-content p { margin: 14px 0 0; }
+.info-quest-content .info-quest-note { border-top: 1px solid #78bae630; padding-top: 14px; font-size: 11px; color: #a7b7c9; }
+@media (max-width: 600px) {
+  .info-quest-dialog { inset: auto 0 0; width: 100%; max-width: none; max-height: 85dvh; margin: 0; padding: 22px 20px max(24px, env(safe-area-inset-bottom)); border-radius: 14px 14px 0 0; }
+  .info-quest-dialog::backdrop { background: #0009; }
+  .info-quest .info-quest-trigger { width: 32px; height: 32px; }
+  .info-quest-dialog .info-quest-close { width: 44px; height: 44px; }
+}

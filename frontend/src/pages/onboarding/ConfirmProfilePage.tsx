@@ -1,8 +1,11 @@
+import AccountButton from "../../components/AccountButton";
 import OnboardingProgress from "../../components/OnboardingProgress";
 import OnboardingCard from "../../components/OnboardingCard";
 import TopBar from "../../components/TopBar";
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
+import { useOnboardingNavigate } from "../../lib/useOnboardingNavigate";
+import RinkBackdrop from "../../components/RinkBackdrop";
 
 
 const teams = [
@@ -113,7 +116,12 @@ function InfoIcon() {
 }
 
 export default function ConfirmProfilePage() {
-  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  return searchParams.get("view") === "pass" ? <Navigate to="/profile" replace /> : <ConfirmProfileForm />;
+}
+
+function ConfirmProfileForm() {
+  const navigate = useOnboardingNavigate();
   const [notice, setNotice] = useState("");
 
   // Read information from previous onboarding pages.
@@ -161,6 +169,7 @@ export default function ConfirmProfilePage() {
 
   return (
     <main className="grain min-h-svh bg-ink text-paper">
+      <RinkBackdrop />
       <div className="flex min-h-svh flex-col">
 
         {/* Header */}
@@ -297,14 +306,14 @@ export default function ConfirmProfilePage() {
                   </span>
                 </div>
 
-                <button
+                {registered ? <AccountButton className="ml-2 min-h-11 rounded-md px-3 text-sm font-semibold text-blue hover:bg-paper" /> : <button
                   type="button"
                   onClick={() => navigate("/register")}
                   aria-label="Open registration"
                   className="ml-2 rounded-md p-2 text-ink/60 transition-colors hover:bg-paper hover:text-blue"
                 >
                   <EditIcon />
-                </button>
+                </button>}
               </div>
             </div>
 

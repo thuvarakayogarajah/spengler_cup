@@ -2,5 +2,19 @@
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
   "jupyter.kernels.excludePythonEnvironments": [
     "/opt/homebrew/bin/python3"
-  ]
+  ],
+  "sqltools.connections": [
+    {
+      "ssh": "Disabled",
+      "previewLimit": 50,
+      "server": "127.0.0.1",
+      "port": 5432,
+      "askForPassword": true,
+      "driver": "PostgreSQL",
+      "name": "Fan Quest Docker",
+      "database": "fan_quest",
+      "username": "fan_quest"
+    }
+  ],
+  "python.terminal.useEnvFile": true
 }

@@ -1,0 +1,649 @@
+/* ---------------------------------------------------------------------------
+   Apple-style layer for every page. Loaded after all page styles (see main.tsx)
+   so equal-specificity selectors here win. Continuous corners, capsule actions,
+   translucent materials, critically damped motion, size-specific tracking.
+   --------------------------------------------------------------------------- */
+:root {
+  --apple-spring: cubic-bezier(0.32, 0.72, 0, 1); /* close to a damping 1.0 spring */
+  --apple-radius-sm: 12px;
+  --apple-radius: 20px;
+  --apple-radius-lg: 26px;
+  --apple-hairline: color-mix(in srgb, var(--color-paper) 14%, transparent);
+  --apple-edge: color-mix(in srgb, var(--color-paper) 22%, transparent);
+  --apple-material: color-mix(in srgb, var(--color-ink-2) 62%, transparent);
+  --apple-blur: blur(24px) saturate(170%);
+  /* Tailwind's rounded-md / -lg / -xl (used ~190 times) get softer, larger corners. */
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+}
+
+/* ---- Typography --------------------------------------------------------- */
+h1, h2, h3 { text-wrap: balance; font-optical-sizing: auto; }
+p { text-wrap: pretty; }
+
+/* ---- Press feedback: instant on press, spring back on release ----------- */
+button:not(:disabled),
+a.arrow-link {
+  transition:
+    transform 380ms var(--apple-spring),
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    filter 160ms ease,
+    opacity 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+button:not(:disabled):active,
+a.arrow-link:active { transition-duration: 80ms, 200ms, 200ms, 200ms, 160ms, 200ms; }
+
+a:is(.fan-glass, .player-card, .fanquest-challenge-card) {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 380ms var(--apple-spring), box-shadow 380ms var(--apple-spring);
+}
+a:is(.fan-glass, .player-card, .fanquest-challenge-card):active { scale: 0.98; }
+
+/* ---- Materials ---------------------------------------------------------- */
+main.fanquest-page .fan-glass {
+  border-radius: var(--apple-radius);
+  corner-shape: squircle;
+}
+.quest-landing-header-space .event-landing-header {
+  background: color-mix(in srgb, var(--color-ink) 72%, transparent);
+  -webkit-backdrop-filter: var(--apple-blur);
+  backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 -1px 0 var(--apple-hairline);
+}
+.fanquest-header-notice { border-radius: var(--apple-radius-sm); }
+
+/* ---- Panels: square editorial boxes become rounded surfaces ------------- */
+.onboarding-card { border-radius: var(--apple-radius-lg); corner-shape: squircle; }
+.knowledge-comparison,
+.fanquest-page .ck-bubble,
+.fanquest-page section.fan-glass:has(> .ck-intro),
+.ck-game-layout > .ck-main,
+.ck-sidebar .ck-panel,
+.ck-game-meta > .fan-glass {
+  border-radius: var(--apple-radius);
+  corner-shape: squircle;
+}
+.ck-sidebar .pk-box, .ck-sidebar img, .ck-sidebar .fd-track, .ck-sidebar .fd-bar { border-radius: var(--apple-radius-sm); }
+.fanquest-page .ck-step-number { border-radius: 10px; }
+.ck-playing-for { border-radius: 999px; }
+
+/* ---- Controls ----------------------------------------------------------- */
+/* Primary and secondary actions: capsules. */
+.profile-page .profile-save,
+.fanquest-page .knowledge-save,
+.fanquest-page .ck-bubble > button,
+.profile-page .profile-secondary,
+.challenges-hub .challenge-mode-buttons button,
+.challenges-hub .challenge-phase-buttons button {
+  border-radius: 999px;
+}
+/* Tabs, filters, pickers and in-game choices: rounded rects. */
+.challenges-hub .challenge-tabs button,
+.profile-page .profile-tabs button,
+.fanquest-page .lb-team-filter button,
+.fanquest-page .players-team-filter button,
+.replay-content .replay-period-picker button,
+.replay-content .replay-team-list button,
+.fanquest-page .ck-main button {
+  border-radius: var(--apple-radius-sm);
+}
+/* Text fields */
+.onboarding-card input,
+.profile-nickname-field input,
+.fanquest-page input:not([type="range"]):not([type="checkbox"]):not([type="radio"]) {
+  border-radius: var(--apple-radius-sm);
+}
+.onboarding-card button { border-radius: 999px; }
+/* Selection tiles (team, level) are large content cards: continuous corners, not capsules. */
+.onboarding-card button[aria-pressed] { border-radius: var(--apple-radius); corner-shape: squircle; }
+
+/* ---- Challenges hub ----------------------------------------------------- */
+/* Tabs: an iOS-style segmented control on a glass track. */
+.challenges-hub .challenge-tabs {
+  width: fit-content; gap: 4px; padding: 4px; border: 1px solid var(--apple-hairline); border-radius: 999px;
+  background: var(--apple-material); -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 1px 0 var(--apple-edge);
+}
+.challenges-hub .challenge-tabs button { min-height: 42px; padding-inline: clamp(12px, 1.6vw, 22px); border-color: transparent; border-radius: 999px; letter-spacing: .02em; }
+.challenges-hub .challenge-tabs button[aria-selected="true"] { box-shadow: 0 4px 14px #0005, inset 0 1px 0 #ffffff55; }
+
+/* Login band and preview: rounded glass panels. */
+.challenge-auth-band, .challenge-preview {
+  border-color: var(--apple-hairline); border-radius: var(--apple-radius); corner-shape: squircle;
+  background: var(--apple-material); -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 1px 0 var(--apple-edge), 0 16px 40px -22px #000a;
+}
+.challenge-auth-band p { border-left-width: 3px; border-radius: 2px; }
+
+/* Photo cards: continuous corners, a light rim, lift on hover, press to shrink. */
+.challenge-photo-card {
+  border-color: var(--apple-hairline); border-radius: var(--apple-radius-lg); corner-shape: squircle;
+  box-shadow: inset 0 1px 0 var(--apple-edge), 0 18px 40px -18px #000a;
+  transition: transform 450ms var(--apple-spring), box-shadow 450ms var(--apple-spring);
+}
+.challenge-photo-card > img { transition: transform 700ms var(--apple-spring), filter 500ms ease; }
+.challenge-photo-card:active { scale: 0.985; transition-duration: 90ms; }
+.challenge-kicker {
+  padding: 5px 12px; border-radius: 999px; letter-spacing: .03em;
+  box-shadow: inset 0 1px 0 #ffffff40;
+}
+.challenge-play { border-radius: 999px; padding-inline: 26px; transition: transform 380ms var(--apple-spring), background-color 200ms ease; }
+.challenge-play:active { scale: 0.96; transition-duration: 80ms; }
+@media (hover: hover) and (pointer: fine) {
+  .challenge-photo-card:hover { transform: translateY(-4px); box-shadow: inset 0 1px 0 var(--apple-edge), 0 28px 50px -20px #000c; }
+  .challenge-photo-card:hover > img { filter: saturate(1); }
+}
+@media (max-width: 560px) {
+  .challenges-hub .challenge-tabs { width: 100%; }
+  .challenges-hub .challenge-tabs button { flex: 1; }
+}
+
+/* ---- Challenge games ---------------------------------------------------- */
+.qz-option { border-radius: 14px; corner-shape: squircle; }
+/* Rule Flash and Period Quiz: no blue. The question card and the panels beside it are the same neutral dark
+   glass, and the accent is the only colour; the light-blue secondary text turns a quiet grey. */
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) { --accent-soft: color-mix(in srgb, var(--color-paper) 62%, transparent); }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-sidebar .ck-panel { --card-soft: color-mix(in srgb, var(--color-paper) 62%, transparent) !important; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-game-layout > .ck-main,
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-sidebar .ck-panel,
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-playing-for {
+  border: 1px solid var(--apple-hairline);
+  background: var(--apple-material);
+  -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 1px 0 var(--apple-edge), 0 18px 44px -24px #000c;
+}
+/* Rule Flash intro: one sheet instead of boxes inside a box. Hitsch stands free on the left, the
+   steps are a plain list with hairlines, and the start button is the only filled element. */
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-greeting,
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-bubble { border: 0; background: transparent; box-shadow: none; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-bubble { padding: clamp(6px, 1vw, 16px); }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-bubble > p:first-child { font-size: clamp(17px, 1.35vw, 21px); font-weight: 600; line-height: 1.4; letter-spacing: -.01em; color: var(--color-paper); }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-steps { gap: 0; margin-top: 18px; border-top: 1px solid var(--apple-hairline); }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-steps li { grid-template-columns: 26px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--apple-hairline); }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-step-number { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); box-shadow: none; color: var(--color-ink); font-weight: 700; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-bubble > button { margin-top: 20px; min-height: 48px; padding-inline: 30px; border-radius: 999px; letter-spacing: 0; text-transform: none; }
+/* Rule Flash layout: the game card is the hero and every card is as tall as its content, so no
+   panel ends in an empty half. */
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-game-layout { align-items: start; gap: 18px; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-game-layout > .ck-sidebar { align-self: start; grid-auto-rows: auto; gap: 14px; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-sidebar .ck-panel { padding: 18px; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-game-layout > .ck-main { padding: clamp(18px, 2.2vw, 36px); }
+@media (min-width: 1000px) {
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-game-layout,
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-game-layout[data-stage] { grid-template-columns: minmax(0, 1fr) clamp(270px, 24vw, 340px); }
+}
+
+/* Intro: Hitsch large on a warm glow, the pitch as a headline, the three steps side by side. */
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-intro { align-items: center; gap: clamp(16px, 2.4vw, 40px); }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-greeting {
+  align-self: stretch; justify-content: flex-end; gap: 14px; padding: 0;
+  background: radial-gradient(60% 46% at 50% 74%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 100%);
+}
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-bubble > p:first-child { font-size: clamp(22px, 2.1vw, 32px); font-weight: 700; line-height: 1.2; letter-spacing: -.022em; max-width: 24ch; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-bubble > ol + p { margin-top: 16px; }
+@media (min-width: 1000px) {
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-game-layout[data-stage="rules"] > .ck-main > .ck-intro { grid-template-columns: minmax(200px, 30%) minmax(0, 1fr); }
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-intro-mascot { height: clamp(260px, 26vw, 360px); }
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-greeting .ck-greeting-bubble { font-size: 17px; padding: 12px 16px; border-radius: 16px; }
+}
+@media (min-width: 1200px) {
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 26px; border-top: 0; }
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-steps li { display: block; padding: 2px 20px 2px 0; border-bottom: 0; }
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-steps li + li { padding-left: 20px; border-left: 1px solid var(--apple-hairline); }
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-steps .ck-step-number { display: grid; margin-bottom: 12px; }
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-steps strong { margin-bottom: 4px; font-size: 17px; letter-spacing: -.01em; }
+}
+
+/* Question: a real headline, roomy answers that arrive one after the other. */
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-game-layout[data-stage="playing"] .ck-main h3.display { margin-top: 18px; font-size: clamp(24px, 2.5vw, 38px); line-height: 1.08; max-width: 26ch; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .qz-options { gap: 12px; margin-top: clamp(20px, 2.2vw, 32px); }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .qz-option { min-height: 68px; padding: 14px 18px; gap: 14px; border-radius: 18px; font-size: 17px; letter-spacing: -.01em; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .qz-option-id { width: 34px; height: 34px; font-size: 14px; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .qz-reveal { margin-top: 18px; padding: 18px 20px; border-radius: 18px; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .qz-reveal > p:first-child { font-size: 18px; letter-spacing: -.01em; }
+@media (prefers-reduced-motion: no-preference) {
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .qz-options > li { animation: rf-arrive 520ms var(--apple-spring) backwards; }
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .qz-options > li:nth-child(2) { animation-delay: 50ms; }
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .qz-options > li:nth-child(3) { animation-delay: 100ms; }
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .qz-options > li:nth-child(4) { animation-delay: 150ms; }
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .qz-reveal { animation: rf-arrive 460ms var(--apple-spring) backwards; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .qz-option:hover:not(:disabled) { transform: translateY(-2px); }
+}
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-info.info-quest .info-quest-trigger {
+  border-color: var(--apple-hairline); border-radius: 50%; background: color-mix(in srgb, var(--color-paper) 8%, transparent); color: color-mix(in srgb, var(--color-paper) 75%, transparent);
+}
+@keyframes rf-arrive { from { opacity: 0; transform: translateY(10px); } }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-main button.ck-primary { border-radius: 999px; padding-inline: 28px; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page) .ck-main > .border-t { border-color: var(--apple-hairline); }
+.qz-option-id { border-radius: 999px; }
+.qz-reveal, .pq-summary li, .ck-tier, .gc-game { border-radius: var(--apple-radius-sm); }
+.gc-handle { border-radius: 999px; }
+.pd-stepper button { border-radius: 50%; }
+.pk-box { border-radius: 10px; }
+.ck-greeting { border-radius: var(--apple-radius); corner-shape: squircle; }
+.ck-bubble { border-radius: var(--apple-radius); }
+
+/* Game Chronicle: the event cards are neutral tiles. A team shows in its logo, and the accent
+   only marks the order, the dragged card and the result. */
+.fanquest-page :is(.gc-page, .fd-page) .pk-card {
+  border: 1px solid var(--apple-hairline); border-radius: 18px;
+  background: color-mix(in srgb, var(--color-paper) 6%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-paper) 8%, transparent);
+}
+.fanquest-page :is(.gc-page, .fd-page) .pk-card-art { -webkit-text-stroke-color: color-mix(in srgb, var(--color-paper) 24%, transparent); opacity: .22; }
+.fanquest-page :is(.gc-page, .fd-page) .pk-card-number { color: var(--color-paper); }
+.fanquest-page :is(.gc-page, .fd-page) .pk-card-logo { border-radius: 10px; }
+.fanquest-page :is(.gc-page, .fd-page) .pk-card-stats > span { border-radius: 10px; background: color-mix(in srgb, var(--color-paper) 7%, transparent); }
+.fanquest-page :is(.gc-page, .fd-page) .pk-card-stats > [data-highlight] .pk-card-value { color: var(--accent); }
+.fanquest-page .gc-page .gc-slot[data-dragging] .pk-card { border-color: var(--accent); background: color-mix(in srgb, var(--color-paper) 13%, transparent); }
+.fanquest-page .gc-page .gc-timeline[data-locked] .pk-card,
+.fanquest-page .gc-page .gc-reveal-item .gc-slot[data-right] .pk-card { border-color: color-mix(in srgb, var(--accent) 65%, transparent); }
+.fanquest-page .gc-page .gc-rail-line { background: var(--apple-edge); opacity: 1; }
+.fanquest-page .gc-page .gc-moves button,
+.fanquest-page .gc-page .gc-handle { border-radius: 50%; }
+.fanquest-page .gc-page .gc-strip { margin-top: 16px; }
+.fanquest-page .gc-page .gc-strip li { background: color-mix(in srgb, var(--color-paper) 8%, transparent); }
+.fanquest-page .gc-page .gc-strip li[data-locked] { background: var(--accent); }
+.fanquest-page .gc-page .ck-main button.gc-submit { min-height: 54px; border-radius: 999px; background: var(--accent); }
+.fanquest-page .gc-page .gc-game { border: 1px solid var(--apple-hairline); border-radius: 18px; background: color-mix(in srgb, var(--color-paper) 4%, transparent); }
+/* Score chart: both teams in neutral tones, told apart by the solid and the dashed line. */
+.fanquest-page .gc-page path.gc-home { stroke: var(--color-paper); }
+.fanquest-page .gc-page path.gc-away { stroke: color-mix(in srgb, var(--color-paper) 55%, transparent); }
+.fanquest-page .gc-page text.gc-home { fill: var(--color-paper); }
+.fanquest-page .gc-page text.gc-away { fill: color-mix(in srgb, var(--color-paper) 62%, transparent); }
+
+/* Fan Duel: the same neutral glass. The two sides are told apart by the accent and a light
+   neutral instead of orange and blue; team names and logos label every bar. */
+.fanquest-page .fd-page .fd-side-left { --side: var(--accent); }
+.fanquest-page .fd-page .fd-side-right { --side: color-mix(in srgb, var(--color-paper) 82%, transparent); }
+.fanquest-page .fd-page .ck-game-meta > .fan-glass {
+  border: 1px solid var(--apple-hairline); background: var(--apple-material);
+  -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 1px 0 var(--apple-edge);
+}
+.fanquest-page .fd-page .fd-track, .fanquest-page .fd-page .fd-bar { border-radius: 999px; }
+.fanquest-page .fd-page .fd-progress li { height: 6px; border-radius: 999px; }
+/* The result sits directly on the game card, not as a card inside the card. */
+.fanquest-page .fd-page .ck-main > section.fan-glass { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.fanquest-page .fd-page .fd-list-heading { display: flex; align-items: center; gap: 10px; padding-left: 0; border-left: 0; }
+.fd-list-dot { width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; background: var(--side); }
+/* Answer tiles: quiet tiles, the goal call carries the accent. */
+.fanquest-page .fd-page .ck-main button.pk-tile {
+  min-height: 104px; padding: 16px; border: 1px solid var(--apple-hairline); border-radius: 18px;
+  background: color-mix(in srgb, var(--color-paper) 6%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-paper) 8%, transparent);
+}
+.fanquest-page .fd-page .ck-main button.pk-tile[data-goal] { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+.fanquest-page .fd-page .pk-tile-hint { border-radius: 999px; background: color-mix(in srgb, var(--color-paper) 8%, transparent); }
+@media (hover: hover) and (pointer: fine) {
+  .fanquest-page .fd-page .ck-main button.pk-tile:hover:not(:disabled) { border-color: var(--accent); background: color-mix(in srgb, var(--color-paper) 11%, transparent); box-shadow: 0 16px 34px -18px #000c; }
+}
+@media (min-width: 1000px) {
+  .fanquest-page .fd-page .ck-game-layout.ck-game-finished { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Period Quiz: a thin progress track, and the result as one sheet on the game card: large numbers
+   with a hairline between the rows instead of three boxes. The guest prompt is a quiet tile. */
+.fanquest-page .pq-page .pq-progress { height: 4px; margin-top: 14px; background: color-mix(in srgb, var(--color-paper) 10%, transparent); }
+.fanquest-page .pq-page .pq-summary { gap: 0; margin-top: clamp(18px, 2vw, 28px); border-top: 1px solid var(--apple-hairline); }
+.fanquest-page .pq-page .pq-summary li { align-items: center; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--apple-hairline); border-radius: 0; background: none; color: color-mix(in srgb, var(--color-paper) 78%, transparent); }
+.fanquest-page .pq-page .pq-summary-value { min-width: 86px; font: 700 clamp(28px, 2.6vw, 36px) var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: -.025em; }
+.fanquest-page .pq-page .ck-main h3.display { letter-spacing: -.01em; }
+.fanquest-page .pq-page .ck-main > div.rounded-md.border {
+  border-color: var(--apple-hairline); border-radius: 18px; corner-shape: squircle;
+  background: color-mix(in srgb, var(--color-paper) 5%, transparent);
+}
+.fanquest-page .pq-page .ck-main button:is(.border, .bg-white\/10) { border-radius: 999px; }
+@media (prefers-reduced-motion: no-preference) {
+  .fanquest-page .pq-page .pq-progress span { transition: width 520ms var(--apple-spring); }
+  .fanquest-page .pq-page .pq-summary li { animation: rf-arrive 520ms var(--apple-spring) backwards; }
+  .fanquest-page .pq-page .pq-summary li:nth-child(2) { animation-delay: 60ms; }
+  .fanquest-page .pq-page .pq-summary li:nth-child(3) { animation-delay: 120ms; }
+}
+
+/* Who is who: the player's face (from the designed card) on the event card; a tap opens the card. */
+.fanquest-page .gc-page .ck-main button.gc-thumb { position: relative; display: grid; place-items: center; flex-shrink: 0; min-height: 0; padding: 0; border-radius: 10px; background: none; }
+.fanquest-page .gc-page .ck-main button.gc-thumb[data-photo] { width: 48px; height: 56px; overflow: hidden; contain: paint; isolation: isolate; border-radius: 12px; box-shadow: 0 0 0 1px var(--apple-edge), 0 6px 14px #0007; }
+/* The card art is the whole card; zoomed in so the face fills the frame. */
+.gc-thumb-photo { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform: scale(2.3); transform-origin: 52% 24%; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) { .fanquest-page .gc-page .ck-main button.gc-thumb:hover { transform: scale(1.07); } }
+.gc-peek { width: min(330px, 86vw); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; overflow: visible; background: transparent; color: #ecebe6; }
+.gc-peek::backdrop { background: #000000b8; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.gc-peek-body { display: grid; gap: 16px; justify-items: center; }
+.gc-peek-body > .player-card { width: 100%; border: 1px solid #ecebe638; border-radius: 22px; }
+.gc-peek-art { display: block; width: 100%; height: auto; border-radius: 4.7% / 3.4%; box-shadow: 0 30px 60px -20px #000; }
+.gc-peek-close { min-height: 46px; padding: 0 30px; border-radius: 999px; background: #ecebe6; font-weight: 800; color: #111214; }
+@media (prefers-reduced-motion: no-preference) {
+  .gc-peek[open] .gc-peek-body { animation: gc-peek-in 420ms cubic-bezier(0.32, 0.72, 0, 1); }
+  .gc-peek[open]::backdrop { animation: gc-peek-fade 260ms ease; }
+}
+@keyframes gc-peek-in { from { opacity: 0; transform: scale(.9) translateY(14px); } }
+@keyframes gc-peek-fade { from { opacity: 0; } }
+
+/* The players named on the cards, as their player cards. */
+.gc-players { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--apple-hairline); }
+.gc-players-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 20px; }
+.gc-players-head p { margin-top: 2px; font-size: 14px; color: color-mix(in srgb, var(--color-paper) 65%, transparent); }
+.gc-players-link { font-size: 14px; font-weight: 700; color: var(--accent); }
+.gc-designed-card { position: relative; flex: 1; margin: 0; }
+.gc-designed-card img { display: block; width: 100%; height: auto; aspect-ratio: 1064 / 1478; border-radius: 4.7% / 3.4%; box-shadow: 0 16px 34px -18px #000c, 0 0 0 1px var(--apple-hairline); user-select: none; }
+.gc-designed-card figcaption { position: absolute; left: 6%; top: 4%; padding: 3px 9px; border-radius: 999px; background: var(--color-paper); font: 800 10px var(--font-sans); letter-spacing: .04em; text-transform: uppercase; color: var(--color-ink); }
+.gc-players h4 { font-size: 20px; font-weight: 700; letter-spacing: -.015em; }
+.gc-players > p { margin-top: 2px; font-size: 14px; color: color-mix(in srgb, var(--color-paper) 65%, transparent); }
+.gc-players ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 14px; margin-top: 16px; }
+/* As tall as the longest name needs, so no card cuts off its last stats row. */
+.gc-players li { display: flex; }
+.gc-players .player-card { flex: 1; aspect-ratio: auto; min-height: 250px; }
+.gc-players .player-card h3 { min-height: 2.5em; }
+.gc-players .player-card {
+  border: 1px solid var(--apple-edge); border-radius: 22px; corner-shape: squircle;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-paper) 10%, transparent), 0 16px 34px -20px #000c;
+}
+@media (max-width: 639px) {
+  /* A row to swipe through instead of a tall stack. */
+  .gc-players ul { display: flex; margin-inline: -4px; padding: 0 4px 6px; overflow-x: auto; scrollbar-width: none; }
+  .gc-players li { flex: 0 0 62%; }
+}
+
+/* ---- Header bars: translucent glass ------------------------------------- */
+/* The fixed top bar and the mobile tab bar let the page show through softly as it scrolls
+   underneath, like Apple's toolbars, with a hairline where they meet the content. */
+.quest-header-space .fanquest-header.event-page-header {
+  background: color-mix(in srgb, var(--color-ink) 62%, transparent);
+  -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 -1px 0 var(--apple-hairline);
+}
+@media (max-width: 1023px) {
+  .quest-header-space .fanquest-mobile-nav {
+    background: color-mix(in srgb, var(--color-ink) 64%, transparent);
+    -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+    box-shadow: inset 0 1px 0 var(--apple-hairline);
+  }
+}
+
+/* ---- Countdown ---------------------------------------------------------- */
+/* No frame: just the numbers, with thin separators between days, hours, minutes and seconds. */
+.event-countdown .event-countdown-values { --countdown-gap: 16px; align-items: center; gap: var(--countdown-gap); }
+.event-countdown-unit + .event-countdown-unit { position: relative; }
+.event-countdown-unit + .event-countdown-unit::before {
+  content: ""; position: absolute; left: calc(var(--countdown-gap, 8px) / -2); top: 18%; bottom: 18%;
+  width: 1px; background: var(--apple-hairline);
+}
+/* Seconds change every second: a touch quieter, so the eye stays on days and hours. */
+.event-countdown-unit:last-child .event-countdown-number { opacity: .78; }
+@media (max-width: 1023px) { .event-countdown .event-countdown-values { --countdown-gap: 10px; } }
+@media (max-width: 400px) { .event-countdown .event-countdown-values { --countdown-gap: 7px; } }
+/* Landing and onboarding put logo and countdown in one row: on narrow screens the seconds
+   would run into the wordmark, so they only show where there is room. */
+@container (max-width: 600px) {
+  .event-brand-header .event-countdown-unit:last-child { display: none; }
+}
+
+/* ---- Home --------------------------------------------------------------- */
+/* Team identity: a glass capsule instead of a hard divider line. */
+.fanquest-page .quest-team {
+  width: fit-content; padding: 10px 22px 10px 12px; border: 1px solid var(--apple-hairline); border-radius: 999px;
+  background: var(--apple-material); -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 1px 0 var(--apple-edge), 0 12px 30px -18px #000a;
+  -webkit-tap-highlight-color: transparent; transition: scale 380ms var(--apple-spring), border-color 200ms ease;
+}
+.fanquest-page .quest-team img { width: clamp(40px, 3.6vw, 56px); height: clamp(40px, 3.6vw, 56px); }
+.fanquest-page .quest-team:active { scale: 0.97; transition-duration: 80ms; }
+
+/* Photo cards: continuous corners, a light rim, lift on hover, press to shrink. The entry animation
+   owns `transform`, so hover and press use the separate `translate` and `scale` properties. */
+.quest-card {
+  border-radius: var(--apple-radius-lg); corner-shape: squircle;
+  box-shadow: inset 0 0 0 1px var(--apple-hairline), 0 18px 40px -18px #000a;
+  -webkit-tap-highlight-color: transparent;
+  transition: translate 450ms var(--apple-spring), scale 450ms var(--apple-spring), box-shadow 450ms var(--apple-spring);
+}
+.quest-card > img { transition: scale 700ms var(--apple-spring), filter 500ms ease; }
+.quest-card:active { scale: 0.985; transition-duration: 90ms; }
+/* Card number: a small glass chip over the photo. */
+.quest-card-number {
+  padding: 4px 10px; border-radius: 999px; font-size: 13px; letter-spacing: .04em;
+  background: color-mix(in srgb, var(--color-ink) 45%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(160%); backdrop-filter: blur(12px) saturate(160%);
+  box-shadow: inset 0 1px 0 #ffffff30;
+}
+.quest-card-cta { gap: 10px; padding: 7px 14px; border-radius: 999px; letter-spacing: .03em; box-shadow: inset 0 1px 0 #ffffff55, 0 6px 16px -8px #0009; }
+.quest-card-arrow { transition: translate 380ms var(--apple-spring); }
+
+/* At-a-glance stats: one glass bar with hairline dividers instead of two rules. */
+.quest-stats {
+  padding: 6px; border: 1px solid var(--apple-hairline); border-radius: var(--apple-radius); corner-shape: squircle;
+  background: var(--apple-material); -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 1px 0 var(--apple-edge), 0 16px 40px -22px #000a;
+}
+.quest-stats > a { min-height: 64px; border-radius: 14px; -webkit-tap-highlight-color: transparent; transition: background-color 200ms ease, scale 380ms var(--apple-spring); }
+/* Dividers as short straight hairlines; a border would curve with the rounded hover area. */
+.quest-stats > a + a { position: relative; border-left: 0; }
+.quest-stats > a + a::before { content: ""; position: absolute; left: -1px; top: 22%; bottom: 22%; width: 1px; background: var(--apple-hairline); }
+.quest-stats > a:active { scale: 0.98; transition-duration: 80ms; }
+.quest-stats > a > span { letter-spacing: .06em; }
+@media (hover: hover) and (pointer: fine) {
+  .quest-card:hover { translate: 0 -4px; box-shadow: inset 0 0 0 1px var(--apple-edge), 0 28px 50px -20px #000c; }
+  .quest-card:hover > img { scale: 1.03; }
+  .quest-card:hover .quest-card-arrow { transform: none; translate: 4px 0; }
+  .quest-stats > a:hover { background: #ecebe60f; }
+  .fanquest-page .quest-team:hover { border-color: var(--apple-edge); }
+}
+@media (max-width: 600px) {
+  .quest-card-number { padding: 3px 8px; font-size: 11px; }
+  .quest-card-cta { padding: 6px 11px; }
+  .quest-stats > a { min-height: 56px; }
+  .quest-stats > a:last-child { border-top: 0; }
+  .quest-stats > a:last-child::before { left: 12%; right: 12%; top: -8px; bottom: auto; width: auto; height: 1px; }
+}
+
+/* ---- Profile ------------------------------------------------------------ */
+/* Tabs: the same segmented control as the challenges hub. */
+.profile-page .profile-toolbar { border-bottom: 0; margin-bottom: clamp(20px, 2.4vw, 32px); }
+.profile-page .profile-tabs {
+  gap: 4px; padding: 4px; border: 1px solid var(--apple-hairline); border-radius: 999px;
+  background: var(--apple-material); -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 1px 0 var(--apple-edge);
+}
+.profile-page .profile-tabs button { min-height: 42px; padding: 8px clamp(14px, 1.6vw, 22px); border-color: transparent; border-radius: 999px; font-size: 14px; font-weight: 700; letter-spacing: .01em; text-transform: none; }
+.profile-page .profile-tabs button[aria-selected="true"] { box-shadow: 0 4px 14px #0005, inset 0 1px 0 #ffffff55; }
+
+/* Surfaces: one glass material with continuous corners, no hard accent bars. */
+.profile-page .profile-account-notice,
+.profile-page .profile-team-layout > .profile-nickname-section,
+.profile-page .pp-panel,
+.profile-page .pp-level-tile {
+  border: 1px solid var(--apple-hairline); border-radius: var(--apple-radius); corner-shape: squircle;
+  background: var(--apple-material); -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 1px 0 var(--apple-edge), 0 16px 40px -22px #000a;
+}
+.profile-page .profile-account-notice { padding: 16px 20px; }
+
+/* Labels: quiet sentence-case captions instead of mono capitals. */
+.profile-page :is(.profile-identity-label, .pp-label) { font: 600 13px/1.3 var(--font-sans); letter-spacing: 0; text-transform: none; color: #ecebe699; }
+.profile-page .pp-muted { font-size: 14px; color: #ecebe6a6; }
+
+/* Headings: large-title style, tight tracking, no shouting. */
+.profile-page :is(.profile-team-points-heading h2, .pp-heading) { font: 800 clamp(22px, 2vw, 30px)/1.1 var(--font-display); font-stretch: 100%; letter-spacing: -.02em; text-transform: none; }
+.profile-page .pp-panel .pp-heading { font-size: clamp(18px, 1.5vw, 22px); }
+
+/* Identity: name in title case, team as a glass capsule. */
+.profile-page .profile-team-layout > .profile-nickname-section { padding: clamp(18px, 2vw, 24px) clamp(20px, 2.2vw, 28px); }
+.profile-page .profile-nickname-value { margin-top: 4px; font: 800 clamp(26px, 2.6vw, 38px)/1.1 var(--font-display); font-stretch: 100%; letter-spacing: -.025em; text-transform: none; }
+
+/* Fan pass: a rounded card with a light rim; the stats bar becomes frosted glass. */
+.profile-page .profile-fanpass {
+  border: 0; border-radius: var(--apple-radius-lg); corner-shape: squircle;
+  box-shadow: inset 0 0 0 1px var(--apple-edge), 0 28px 60px -24px #000c;
+}
+.profile-page .profile-pass-stats {
+  margin-inline: -24px; padding-inline: 24px; border-top: 0;
+  background: color-mix(in srgb, var(--color-ink) 55%, transparent);
+  -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 1px 0 var(--apple-hairline);
+}
+.profile-page .profile-pass-stats dt { font: 600 12px var(--font-sans); letter-spacing: 0; text-transform: none; color: #ecebe6a6; }
+.profile-page .profile-pass-actions a { font-weight: 600; }
+.profile-page .profile-secondary { padding-inline: 20px; border-color: var(--apple-edge); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+.profile-page .profile-avatar-options button { border-color: var(--apple-hairline); border-radius: var(--apple-radius-sm); }
+
+/* Links: accent text with a sliding arrow, sentence case. */
+.profile-page .pp-link { font: 600 14px var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--color-volt); }
+
+/* Level and points. */
+.profile-page .pp-points-value { font-stretch: 100%; letter-spacing: -.03em; }
+.profile-page .pp-points-value small { font: 600 .26em var(--font-sans); letter-spacing: 0; text-transform: none; }
+
+/* Check-in: rounded day tiles; done days tinted, today filled. */
+.profile-page .pp-day { gap: 6px; padding: 12px 4px; border-color: var(--apple-hairline); border-radius: 14px; corner-shape: squircle; }
+.profile-page .pp-day[data-state="due"] { border-color: var(--color-volt); }
+.profile-page .pp-day[data-state="done"] { border-color: transparent; background: color-mix(in srgb, var(--color-volt) 14%, transparent); }
+.profile-page .pp-day[data-state="today"] { box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--color-volt) 70%, transparent), inset 0 1px 0 #ffffff60; }
+.profile-page :is(.pp-day-points, .pp-day-date) { font-family: var(--font-sans); font-weight: 600; }
+.profile-page .pp-day[data-state="today"] .pp-day-date { text-transform: none; }
+
+/* Levels: glass tiles, the current one ringed in the accent with a capsule badge. */
+.profile-page .profile-team-levels { border-top: 0; padding-top: 0; }
+.profile-page .pp-level-tile { padding: 22px 20px; }
+.profile-page .pp-level-tile[data-reached] { border-color: color-mix(in srgb, var(--color-volt) 35%, transparent); }
+.profile-page .pp-level-tile[data-current] { border: 1px solid var(--color-volt); box-shadow: inset 0 0 0 1px var(--color-volt), 0 18px 44px -22px color-mix(in srgb, var(--color-volt) 55%, transparent); }
+.profile-page .pp-level-current { top: 14px; right: 14px; padding: 4px 10px; border-radius: 999px; font: 700 12px var(--font-sans); letter-spacing: 0; text-transform: none; }
+/* Levels not reached yet: dimmed, grey bullets, a lock capsule where the current level has its badge. */
+.profile-page .pp-level-lock {
+  position: absolute; top: 14px; right: 14px; display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px 4px 8px; border: 1px solid var(--apple-hairline); border-radius: 999px;
+  background: #ecebe60d; color: #ecebe6b3; font: 600 12px var(--font-sans);
+}
+.profile-page .pp-level-tile[data-locked] { background: color-mix(in srgb, var(--color-ink) 55%, transparent); box-shadow: inset 0 1px 0 var(--apple-hairline); }
+.profile-page .pp-level-tile[data-locked] :is(strong, .pp-level-number, ul) { opacity: .45; }
+.profile-page .pp-level-tile[data-locked] .pp-level-number { color: var(--color-paper); }
+.profile-page .pp-level-tile[data-locked] ul li::before { background: #ecebe6; }
+.profile-page .pp-level-tile strong { font-stretch: 100%; font-weight: 800; letter-spacing: -.025em; text-transform: none; }
+.profile-page :is(.pp-level-number, .pp-level-from) { font-family: var(--font-sans); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.profile-page .pp-level-tile ul { border-top-color: var(--apple-hairline); }
+.profile-page .pp-level-tile ul li { background: none; padding-left: 0; display: flex; gap: 10px; }
+.profile-page .pp-level-tile ul li::before { content: ""; flex-shrink: 0; width: 6px; height: 6px; margin-top: .5em; border-radius: 50%; background: var(--color-volt); }
+.profile-page .pp-note { font: 500 13px var(--font-sans); letter-spacing: 0; text-transform: none; }
+@media (max-width: 600px) {
+  .profile-page .profile-tabs { width: 100%; }
+  .profile-page .profile-tabs button { flex: 1; padding-inline: 8px; font-size: 13px; }
+  .profile-page .profile-pass-stats { margin-inline: -16px; padding-inline: 16px; }
+  .profile-page .pp-day { padding: 9px 2px; border-radius: 10px; }
+}
+
+/* ---- Knowledge level ---------------------------------------------------- */
+/* Same language as the profile: glass panels, sentence-case text, a segmented preview switch. */
+.knowledge-page :is(.knowledge-results, .knowledge-moments, .knowledge-comparison, .knowledge-save-bar) {
+  border: 1px solid var(--apple-hairline); border-radius: var(--apple-radius); corner-shape: squircle;
+  background: var(--apple-material); -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 1px 0 var(--apple-edge), 0 16px 40px -22px #000a;
+}
+.knowledge-page :is(.knowledge-results, .knowledge-moments) { padding: clamp(20px, 2vw, 28px); }
+.knowledge-page :is(.knowledge-personal h2, .knowledge-comparison h2, .knowledge-card h2) { font-family: var(--font-display); font-stretch: 100%; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; text-transform: none; }
+.knowledge-page .knowledge-personal h2 { font-size: clamp(22px, 2vw, 30px); }
+
+/* Mode: a capsule instead of a mono caption. */
+.knowledge-page .knowledge-current-mode {
+  width: fit-content; margin-bottom: 18px; padding: 6px 14px; border: 1px solid var(--apple-hairline); border-radius: 999px;
+  background: #ecebe60d; color: var(--color-volt); font: 600 13px var(--font-sans); letter-spacing: 0; text-transform: none;
+}
+
+/* Personal points. */
+.knowledge-page .knowledge-results > .tag { margin-bottom: 6px; color: #ecebe699; font: 600 13px var(--font-sans); letter-spacing: 0; text-transform: none; }
+.knowledge-page .knowledge-results dl { gap: 12px; margin-block: 18px; }
+.knowledge-page .knowledge-results dl > div { padding: 14px 16px; border-radius: 14px; background: #ecebe60a; }
+.knowledge-page .knowledge-results dt { font: 600 13px var(--font-sans); color: #ecebe699; }
+.knowledge-page .knowledge-results dd { margin-top: 4px; color: var(--color-volt); font: 800 clamp(28px, 2.6vw, 38px)/1 var(--font-display); letter-spacing: -.03em; }
+.knowledge-page :is(.knowledge-personal p, .knowledge-personal small) { color: #ecebe6a6; }
+.knowledge-page .knowledge-moments li { border-bottom-color: var(--apple-hairline); font-size: 14px; }
+.knowledge-page .knowledge-moments li time { font: 500 12px var(--font-sans); }
+.knowledge-page .knowledge-moments a { font-weight: 600; color: var(--color-volt); }
+
+/* Level choice: two large selectable cards. */
+.knowledge-page .knowledge-intro { margin-block: 8px 18px; color: #ecebe6cc; font: 500 clamp(16px, 1.4vw, 19px)/1.5 var(--font-sans); letter-spacing: -.01em; }
+.knowledge-page .knowledge-choices { gap: clamp(14px, 1.6vw, 22px); }
+.knowledge-page .knowledge-card {
+  border: 1px solid var(--apple-hairline); border-radius: var(--apple-radius-lg); corner-shape: squircle; overflow: hidden;
+  background: var(--apple-material); -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
+  box-shadow: inset 0 1px 0 var(--apple-edge), 0 18px 40px -22px #000a;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 380ms var(--apple-spring), border-color 200ms ease, box-shadow 380ms var(--apple-spring);
+}
+.knowledge-page .knowledge-card:active { scale: .985; transition-duration: 80ms; }
+.knowledge-page .knowledge-card:has(input:checked) {
+  border-color: var(--color-volt);
+  box-shadow: inset 0 0 0 1px var(--color-volt), 0 20px 48px -22px color-mix(in srgb, var(--color-volt) 50%, transparent);
+}
+.knowledge-page .knowledge-card:has(input:focus-visible) { outline-offset: 4px; border-radius: var(--apple-radius-lg); }
+.knowledge-page .knowledge-card-photo { margin: 8px 8px 0; border-radius: calc(var(--apple-radius-lg) - 8px); corner-shape: squircle; }
+.knowledge-page .knowledge-card-copy { padding: 18px 22px 22px; }
+.knowledge-page .knowledge-card h2 { font-size: clamp(28px, 2.8vw, 42px); }
+/* Selection: an empty radio ring, or a filled capsule when chosen. */
+.knowledge-page .knowledge-selection { display: grid; place-items: center; width: 26px; height: 26px; border: 1.5px solid var(--apple-edge); border-radius: 50%; color: transparent; font-size: 0; }
+.knowledge-page .knowledge-selection.is-selected { width: auto; height: auto; padding: 5px 12px; border: 0; border-radius: 999px; background: var(--color-volt); color: var(--color-ink); font: 700 13px/1.2 var(--font-sans); letter-spacing: 0; text-transform: none; }
+.knowledge-page .knowledge-card ul { display: grid; gap: 6px; margin-top: 14px; font: 500 15px/1.4 var(--font-sans); letter-spacing: 0; text-transform: none; }
+.knowledge-page .knowledge-card ul li { display: flex; gap: 10px; }
+.knowledge-page .knowledge-card ul li::before { content: ""; flex-shrink: 0; width: 6px; height: 6px; margin-top: .5em; border-radius: 50%; background: var(--color-volt); }
+.knowledge-page .knowledge-card-copy .knowledge-level-detail { border-top-color: var(--apple-hairline); color: #ecebe6a6; line-height: 1.6; }
+
+/* See the difference. */
+.knowledge-page .knowledge-comparison { margin-top: clamp(20px, 2.4vw, 32px); padding: clamp(20px, 2vw, 28px); }
+.knowledge-page .knowledge-comparison h2 { padding: 0; border-bottom: 0; font-size: clamp(22px, 2vw, 30px); }
+.knowledge-page .knowledge-comparison > :not(h2) { margin-inline: 0; }
+.knowledge-page .knowledge-comparison .knowledge-example-intro { padding: 6px 0 0; color: #ecebe699; font: 500 14px/1.5 var(--font-sans); }
+.knowledge-page .knowledge-comparison .knowledge-preview-switch {
+  display: inline-flex; gap: 4px; margin-top: 16px; padding: 4px; border: 1px solid var(--apple-hairline); border-radius: 999px; background: #ecebe60a;
+}
+.knowledge-page .knowledge-preview-switch button { min-height: 38px; padding: 6px 18px; border: 0; border-radius: 999px; font: 700 14px var(--font-sans); letter-spacing: 0; text-transform: none; }
+.knowledge-page .knowledge-preview-switch button[aria-pressed="true"] { box-shadow: 0 4px 14px #0005, inset 0 1px 0 #ffffff55; }
+.knowledge-page .knowledge-comparison .knowledge-example {
+  margin-top: 16px; padding: 18px 20px; border-radius: 16px; background: #ecebe60a;
+  font: 500 clamp(16px, 1.3vw, 18px)/1.6 var(--font-sans); letter-spacing: -.005em; text-transform: none;
+}
+.knowledge-page .knowledge-comparison .knowledge-example-note { padding: 12px 0 0; color: #ecebe680; font: 500 13px/1.5 var(--font-sans); }
+
+/* Save bar: one glass panel with Hitsch, the hint and a capsule button. */
+.knowledge-page .knowledge-save-bar { margin-top: 16px; padding: 10px clamp(16px, 2vw, 24px) 0 clamp(12px, 1.6vw, 20px); }
+.knowledge-page .knowledge-save-bar > img { width: 110px; height: 110px; }
+.knowledge-page .knowledge-save-bar > div { border-left: 0; padding: 0 0 10px; }
+.knowledge-page .knowledge-save-bar p { font: 700 clamp(16px, 1.4vw, 20px)/1.3 var(--font-sans); letter-spacing: -.01em; text-transform: none; }
+.knowledge-page .knowledge-save-bar small { margin-top: 4px; color: #ecebe699; font: 500 13px/1.5 var(--font-sans); }
+.knowledge-page .knowledge-save { align-self: center; margin-bottom: 10px; padding: 12px 28px; font-size: 16px; font-weight: 800; letter-spacing: 0; text-transform: none; }
+.knowledge-page .knowledge-save:disabled { background: #ecebe61f; color: #ecebe680; opacity: 1; }
+@media (max-width: 600px) {
+  .knowledge-page .knowledge-save-bar { padding-bottom: 14px; }
+  .knowledge-page .knowledge-save-bar > img { width: 72px; height: 80px; }
+  .knowledge-page .knowledge-save { margin-bottom: 0; }
+  .knowledge-page .knowledge-comparison .knowledge-preview-switch { display: flex; }
+  .knowledge-page .knowledge-preview-switch button { flex: 1; }
+}
+
+/* ---- Accessibility ------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled), a.arrow-link,
+  a:is(.fan-glass, .player-card, .fanquest-challenge-card) { transition: opacity 200ms ease, color 200ms ease, background-color 200ms ease; }
+  button:not(:disabled):active, a.arrow-link:active,
+  a:is(.fan-glass, .player-card, .fanquest-challenge-card):active { transform: none; scale: none; }
+  .challenge-photo-card, .challenge-photo-card > img, .challenge-play { transition: opacity 200ms ease, background-color 200ms ease; }
+  .challenge-photo-card:hover, .challenge-photo-card:active, .challenge-play:active { transform: none; scale: none; }
+  .quest-card, .quest-card > img, .quest-card-arrow, .quest-stats > a, .fanquest-page .quest-team { transition: opacity 200ms ease, background-color 200ms ease; }
+  .knowledge-page .knowledge-card { transition: border-color 200ms ease; }
+  .knowledge-page .knowledge-card:active { scale: none; }
+  .quest-card:hover, .quest-card:active, .quest-card:hover > img, .quest-stats > a:active, .fanquest-page .quest-team:active { translate: none; scale: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .quest-landing-header-space .event-landing-header { background: var(--color-ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .challenges-hub .challenge-tabs, .challenge-auth-band, .challenge-preview { background: var(--color-ink-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .fanquest-page .quest-team, .quest-stats, .quest-card-number { background: var(--color-ink-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .profile-page :is(.profile-tabs, .profile-account-notice, .profile-nickname-section, .pp-panel, .pp-level-tile, .profile-pass-stats) { background: var(--color-ink-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .knowledge-page :is(.knowledge-results, .knowledge-moments, .knowledge-comparison, .knowledge-save-bar, .knowledge-card) { background: var(--color-ink-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .quest-header-space .fanquest-header.event-page-header, .quest-header-space .fanquest-mobile-nav { background: var(--color-ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  :root { --apple-hairline: color-mix(in srgb, var(--color-paper) 55%, transparent); }
+}

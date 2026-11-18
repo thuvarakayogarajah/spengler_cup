@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router";
+import { useOnboardingNavigate } from "../lib/useOnboardingNavigate";
 
 const steps = [
   { label: "Nickname", path: "/onboarding/nickname" },
@@ -15,7 +15,7 @@ export default function OnboardingProgress({
   activeStep: 1 | 2 | 3 | 4 | 5;
   onBeforeNavigate?: () => boolean;
 }) {
-  const navigate = useNavigate();
+  const navigate = useOnboardingNavigate();
   const hasNickname = Boolean(localStorage.getItem("hitsch-fan-quest.nickname")?.trim());
   const hasTeam = ["hcd", "scl", "man", "usc", "fhc", "ilv"].includes(
     localStorage.getItem("hitsch-fan-quest.team") ?? ""

@@ -1,59 +1,53 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import TopBar from "../components/TopBar";
 import { PRELOADER_DONE_EVENT, isPreloading } from "../components/preloaderEvents";
-import { useNavigate } from "react-router";
+import { Link } from "react-router";
+import { RevealLines, Reveal, ScrambleText, ScrollWords, SquareAction } from "../components/Motion";
+import { useParallax, useScrollDrift, useSmoothScroll } from "../lib/motion";
+import { LOGIN_PATH } from "../lib/fanProfileNavigation";
+import RinkBackdrop from "../components/RinkBackdrop";
+import BreakModeShowcase from "../components/BreakModeShowcase";
 
+// Feature cards, staggered in a row, each on a photo from the Spengler Cup's Instagram.
 const features = [
   {
-    title: "Know your hockey",
-    description: "Test your knowledge with hockey quizzes.",
-    tag: "● Quiz",
+    title: "Know your",
+    accent: "hockey",
+    description: "Call real match scenes and test your hockey knowledge.",
+    tag: "Quiz",
+    href: "/challenges",
+    image: "/images/landing/cards/quiz.jpg",
   },
   {
-    title: "Back your team",
+    title: "Back your",
+    accent: "team",
     description: "Show your colours. Support your favourite team.",
-    tag: "△ Team",
+    tag: "Team",
+    href: "/my-team",
+    image: "/images/landing/cards/team.jpg",
   },
   {
-    title: "Read the game",
+    title: "Read the",
+    accent: "game",
     description: "Discover the stories and stats behind the score.",
-    tag: "⁂ Stats",
+    tag: "Stats",
+    href: "/match-center",
+    image: "/images/landing/cards/stats.jpg",
+    // The player sits on the left of a wide photo.
+    focus: "15% center",
   },
   {
-    title: "Play. Earn. Repeat.",
+    title: "Play. Earn.",
+    accent: "Repeat.",
     description: "Take on challenges and collect points as you play.",
-    tag: "◆ Points",
+    tag: "Points",
+    href: "/challenges?tab=leaderboard",
+    image: "/images/landing/cards/points.jpg",
   },
 ] as const;
-
-const teams = [
-  { id: "hcd", name: "HC Davos" },
-  { id: "fhc", name: "Frölunda HC" },
-  { id: "man", name: "Adler Mannheim" },
-  { id: "scl", name: "SCL Tigers" },
-  { id: "ilv", name: "Ilves Tampere" },
-  { id: "usc", name: "U.S. Collegiate Selects" },
-] as const;
-
-function TeamTicker() {
-  // Rendered twice so the CSS animation can loop seamlessly at -50%.
-  const items = [...teams, ...teams];
-  return (
-    <div className="marquee border-y border-ink bg-volt py-3 text-ink" aria-hidden="true">
-      <div className="marquee-track">
-        {items.map((team, index) => (
-          <span key={`${team.id}-${index}`} className="display flex items-center gap-6 px-6 text-xl sm:text-2xl">
-            <img src={`/images/logos/${team.id}_logo.png`} alt="" className="h-8 w-8 object-contain" />
-            {team.name}
-            <span className="text-base">✦</span>
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 const TRAILER_ID = "8OjKyzFvs9A";
+const AFTERMOVIE_ID = "z8MIrL7oulU"; // Spengler Cup 2025 – Official Aftermovie (Spengler Cup Davos channel)
 const TRAILER_TITLE = "Welcome to the 98th Spengler Cup Davos – Trailer 2026";
 
 // Minimal typing for the parts of the YouTube IFrame API used below.
@@ -93,7 +87,7 @@ function loadYouTubeApi() {
 
 const YT_PLAYING = 1;
 
-// Muted, looping trailer behind the hero. The still frame stays until the video really plays,
+// Muted, looping 2025 aftermovie behind the hero. The still frame stays until the video really plays,
 // so blocked autoplay (e.g. iOS low-power mode) or reduced motion simply leaves the poster.
 function HeroVideo() {
   const host = useRef<HTMLDivElement>(null);
@@ -101,6 +95,8 @@ function HeroVideo() {
   const [playing, setPlaying] = useState(false);
   const [paused, setPaused] = useState(false);
   const [reduceMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const drift = useRef<HTMLDivElement>(null);
+  useParallax(drift, 0.3);
 
   useEffect(() => {
     if (reduceMotion || !host.current) return;
@@ -119,12 +115,12 @@ function HeroVideo() {
       if (cancelled) return;
       player.current = new YT.Player(mount, {
         host: "https://www.youtube-nocookie.com",
-        videoId: TRAILER_ID,
+        videoId: AFTERMOVIE_ID,
         playerVars: {
           autoplay: 0,
           mute: 1,
           loop: 1,
-          playlist: TRAILER_ID,
+          playlist: AFTERMOVIE_ID,
           controls: 0,
           disablekb: 1,
           fs: 0,
@@ -153,6 +149,18 @@ function HeroVideo() {
     };
   }, [reduceMotion]);
 
+  // Stop decoding the film while the hero is scrolled away; resume unless the visitor paused it.
+  useEffect(() => {
+    const node = drift.current;
+    if (!playing || paused || !node) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) player.current?.playVideo();
+      else player.current?.pauseVideo();
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [playing, paused]);
+
   function togglePause() {
     if (paused) player.current?.playVideo();
     else player.current?.pauseVideo();
@@ -162,14 +170,16 @@ function HeroVideo() {
   return (
     <>
       <div aria-hidden="true" className="hero-video pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <div ref={drift} className="absolute inset-0 will-change-transform">
         <img
-          src={`https://i.ytimg.com/vi/${TRAILER_ID}/maxresdefault.jpg`}
+          src={`https://i.ytimg.com/vi/${AFTERMOVIE_ID}/maxresdefault.jpg`}
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div ref={host} className={`hero-video-frame ${playing ? "is-playing" : ""}`} />
+        </div>
         {/* Darken for legibility and melt into the ticker below. */}
-        <div className="absolute inset-0 bg-ink/70" />
+        <div className="absolute inset-0 bg-ink/80" />
         <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/30 to-ink/60" />
       </div>
       {playing && (
@@ -177,7 +187,7 @@ function HeroVideo() {
           type="button"
           onClick={togglePause}
           aria-label={paused ? "Play background video" : "Pause background video"}
-          className="tag absolute top-16 right-4 z-30 flex sm:top-20 items-center gap-2 rounded-full border border-white/25 bg-ink/60 px-3 py-2 text-paper/80 hover:text-paper sm:right-10 lg:right-14"
+          className="absolute top-4 right-4 z-30 flex items-center gap-2 rounded-full border border-white/25 bg-ink/60 px-4 backdrop-blur-xl py-2 font-mono text-[11px] tracking-[0.08em] text-paper/80 uppercase hover:text-volt sm:right-10 lg:right-14"
         >
           <span aria-hidden="true">{paused ? "▶" : "❚❚"}</span>
           {paused ? "Play" : "Pause"}
@@ -187,168 +197,201 @@ function HeroVideo() {
   );
 }
 
+const GIANT = "font-[Inter_Tight,var(--font-sans)] font-medium uppercase tracking-[-0.05em] leading-[0.84]";
+const MONO = "font-mono text-[11px] tracking-[0.08em] uppercase";
+
 // Click-to-play: the YouTube player (and its cookies) only loads once the visitor asks for it.
 function Trailer() {
   const [playing, setPlaying] = useState(false);
 
   return (
-    <section aria-labelledby="trailer-heading" className="border-b border-white/10 px-4 py-14 sm:px-10 lg:px-14">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="tag text-volt">● Official trailer 2026</p>
-          <h2 id="trailer-heading" className="display mt-3 text-[clamp(2rem,6vw,5rem)]">
-            Welcome to the 98th<span className="text-volt">.</span>
-          </h2>
-        </div>
-        <p className="max-w-sm text-sm leading-relaxed text-paper/70">
-          26–31 December 2026 in Davos. Get in the mood before the puck drops.
-        </p>
+    <section aria-labelledby="trailer-heading" className="px-4 py-24 sm:px-10 sm:py-32 lg:px-14">
+      <div className={`flex justify-between gap-4 text-paper/50 ${MONO}`}>
+        <span>Official trailer</span>
+        <span>26–31 Dec 2026 · Davos</span>
       </div>
+      <h2 id="trailer-heading" className={`mt-8 text-[clamp(3rem,9vw,8.5rem)] ${GIANT}`}>
+        <RevealLines lines={["Welcome to", <>the 98th<span className="text-volt">.</span></>]} />
+      </h2>
 
-      <div className="relative aspect-video overflow-hidden rounded-md border border-white/10 bg-ink-2">
-        {playing ? (
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${TRAILER_ID}?autoplay=1&rel=0`}
-            title={TRAILER_TITLE}
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
-            className="absolute inset-0 h-full w-full"
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={() => setPlaying(true)}
-            aria-label={`Play video: ${TRAILER_TITLE}`}
-            className="group absolute inset-0 h-full w-full focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-volt"
-          >
-            <img
-              src={`https://i.ytimg.com/vi/${TRAILER_ID}/maxresdefault.jpg`}
-              onError={(event) => {
-                event.currentTarget.src = `https://i.ytimg.com/vi/${TRAILER_ID}/hqdefault.jpg`;
-              }}
-              alt=""
-              loading="lazy"
-              className="trailer-thumb h-full w-full object-cover"
+      <Reveal className="mt-12">
+        <div className="relative aspect-video overflow-hidden rounded-[1.6rem] bg-ink-2">
+          {playing ? (
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${TRAILER_ID}?autoplay=1&rel=0`}
+              title={TRAILER_TITLE}
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+              className="absolute inset-0 h-full w-full"
             />
-            <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-ink/80 via-ink/20 to-transparent" />
-            <span className="absolute bottom-4 left-4 flex items-center gap-4 sm:bottom-8 sm:left-8">
-              <span
-                aria-hidden="true"
-                className="trailer-play flex h-14 w-14 items-center justify-center rounded-full bg-volt text-ink sm:h-20 sm:w-20"
-              >
-                <svg viewBox="0 0 24 24" className="ml-1 h-6 w-6 sm:h-8 sm:w-8" fill="currentColor">
-                  <path d="M7 4.5v15l13-7.5-13-7.5Z" />
-                </svg>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setPlaying(true)}
+              aria-label={`Play video: ${TRAILER_TITLE}`}
+              className="group absolute inset-0 h-full w-full focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-volt"
+            >
+              <span className="motion-zoom absolute inset-0 block">
+                <img
+                  src={`https://i.ytimg.com/vi/${TRAILER_ID}/maxresdefault.jpg`}
+                  onError={(event) => {
+                    event.currentTarget.src = `https://i.ytimg.com/vi/${TRAILER_ID}/hqdefault.jpg`;
+                  }}
+                  alt=""
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
               </span>
-              <span className="text-left">
-                <span className="display block text-lg sm:text-2xl">Play trailer</span>
-                <span className="tag mt-1 block text-paper/70">Spengler Cup Davos · YouTube</span>
+              <span aria-hidden="true" className="absolute inset-0 bg-ink/30" />
+              <span className="absolute bottom-4 left-4 flex items-stretch gap-[3px] sm:bottom-8 sm:left-8">
+                <span className={`flex h-12 items-center rounded-full bg-volt px-5 text-ink sm:h-14 ${MONO}`}>Play trailer</span>
+                <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full bg-volt text-ink sm:h-14 sm:w-14">
+                  <svg viewBox="0 0 24 24" className="h-5 w-5 transition-transform duration-300 group-hover:scale-125" fill="currentColor">
+                    <path d="M7 4.5v15l13-7.5-13-7.5Z" />
+                  </svg>
+                </span>
               </span>
-            </span>
-          </button>
-        )}
-      </div>
+            </button>
+          )}
+        </div>
+      </Reveal>
     </section>
   );
 }
 
+function FeatureCard({ feature }: { feature: (typeof features)[number] }) {
+  const [hover, setHover] = useState(false);
+  return (
+    <Link
+      to={feature.href}
+      onPointerEnter={() => setHover(true)}
+      onPointerLeave={() => setHover(false)}
+      onFocus={() => setHover(true)}
+      onBlur={() => setHover(false)}
+      className="group relative flex aspect-[4/4.3] min-w-0 flex-col justify-between overflow-hidden rounded-[1.4rem] bg-ink-2 p-5 text-paper transition-transform duration-500 ease-out hover:-translate-y-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-volt sm:p-6"
+    >
+      <img
+        src={feature.image}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        style={{ objectPosition: "focus" in feature ? feature.focus : undefined }}
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+      />
+      {/* Darkens the top and bottom so the tag and the text stay readable on any photo. */}
+      <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-black/35" />
+      <span className="relative flex items-start justify-between gap-3">
+        <span className="rounded-full border border-paper/60 bg-black/20 px-3 py-1 text-[11px] backdrop-blur-sm">{feature.tag}</span>
+        <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-volt text-ink opacity-0 transition-opacity group-hover:opacity-100">→</span>
+      </span>
+      <span className="relative">
+        <span aria-hidden="true" className="text-volt">✦</span>
+        <span className="mt-2 block text-[1.35rem] leading-[1.15] font-medium tracking-[-0.025em] font-[Inter_Tight,var(--font-sans)]">
+          <ScrambleText text={feature.title} active={hover} />
+          <br />
+          <ScrambleText text={feature.accent} active={hover} />
+        </span>
+        <span className="mt-3 block max-w-[24ch] text-[13px] leading-snug text-paper/70">{feature.description}</span>
+      </span>
+    </Link>
+  );
+}
+
 export default function WelcomePage() {
-  const navigate = useNavigate();
-  const start = () => navigate("/home");
+  useSmoothScroll();
+  const title = useRef<HTMLHeadingElement>(null);
+  useScrollDrift(title);
+  const [heroReady, setHeroReady] = useState(() => !isPreloading());
+  useEffect(() => {
+    const ready = () => setHeroReady(true);
+    window.addEventListener(PRELOADER_DONE_EVENT, ready);
+    return () => window.removeEventListener(PRELOADER_DONE_EVENT, ready);
+  }, []);
 
   return (
     <main className="min-h-svh bg-ink text-paper">
       <div className="grain flex min-h-svh flex-col overflow-hidden">
-        <TopBar />
+        <RinkBackdrop />
+        <TopBar showBack={false} />
 
-        {/* Hero: giant headline with Hitsch breaking out of the grid */}
-        <section className="relative flex flex-1 flex-col px-4 pt-8 pb-10 sm:px-10 sm:pt-12 lg:px-14">
+        {/* Hero: the trailer runs behind giant masked lines; the one action sits bottom right. */}
+        <section className="relative flex min-h-[calc(100svh-4.5rem)] flex-col px-4 pt-6 pb-8 sm:px-10 sm:pb-12 lg:px-14">
           <HeroVideo />
-          <div className="relative z-10 flex items-center justify-between">
-            <p className="tag text-volt">Your team. Your game. Your quest.</p>
-            <p className="tag hidden text-muted sm:block">Scroll ↓</p>
+          <div className={`relative z-10 flex justify-between gap-4 text-paper/70 ${MONO}`}>
+            <span className="pr-28 sm:pr-0">Spengler Cup Davos · 26–31 Dec 2026 <span aria-hidden="true">/</span> <Link to="/schedule" className="underline-offset-4 hover:text-volt hover:underline">Match Schedule</Link></span>
           </div>
 
-          <h1 className="display relative z-10 mt-6 text-[clamp(2.6rem,11vw,10.5rem)]">
-            <span className="line-mask">
-              <span style={{ "--i": 0 } as CSSProperties}>Play the game</span>
-            </span>
-            <span className="line-mask">
-              <span
-                style={{ "--i": 1 } as CSSProperties}
-                className="text-transparent [-webkit-text-stroke:1.5px_var(--color-paper)]"
-              >
-                beyond
-              </span>
-            </span>
-            <span className="line-mask">
-              <span style={{ "--i": 2 } as CSSProperties}>
-                the score<span className="text-volt">.</span>
-              </span>
-            </span>
-          </h1>
-
-          <img
-            src="/images/mascots/welcome_mascot.png"
-            alt="Hitsch, the Spengler Cup hockey mascot"
-            width="1122"
-            height="1402"
-            style={{ "--delay": "300ms" } as CSSProperties}
-            className="rise-slow pointer-events-none relative z-20 mx-auto mt-6 h-[clamp(220px,45svh,420px)] w-auto object-contain drop-shadow-[0_30px_40px_rgba(0,0,0,0.55)] sm:absolute sm:right-6 sm:bottom-0 sm:mt-0 sm:h-[min(78%,640px)] lg:right-14"
-          />
-
-          <div
-            style={{ "--delay": "450ms" } as CSSProperties}
-            className="rise relative z-10 mt-8 flex flex-col gap-4 sm:mt-auto sm:max-w-md sm:pt-10"
-          >
-            <p className="text-base leading-relaxed text-paper/75">
-              The Spengler Cup fan game. Predict real match scenes, back your team
-              and climb the leaderboard. Look around first – sign up whenever you want to save points.
-            </p>
-            <button
-              type="button"
-              onClick={start}
-              className="arrow-link min-h-14 w-full justify-between rounded-full bg-volt px-7 text-base text-ink transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-volt sm:w-auto sm:justify-center"
-            >
-              Start your quest <span className="arrow" aria-hidden="true">→</span>
-            </button>
+          <div className="relative z-10 mt-auto flex flex-col gap-10 pt-16 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+            <h1 ref={title} className="display w-full text-[clamp(2.6rem,11vw,10.5rem)]">
+              <RevealLines
+                ready={heroReady}
+                className="motion-drift"
+                lines={[
+                  "Play the game",
+                  <span key="beyond" className="motion-ink relative inline-block">
+                    <span className="text-transparent [-webkit-text-stroke:1.5px_var(--color-paper)]">beyond</span>
+                  </span>,
+                  <span key="score">the score<span className="text-volt">.</span></span>,
+                ]}
+              />
+            </h1>
+            <Reveal delay={heroReady ? 500 : 0} className="max-w-sm shrink-0 sm:ml-auto">
+              <p className="text-[15px] leading-snug text-paper/85">
+                The Spengler Cup fan game. Predict real match scenes, back your team and climb the leaderboard.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <SquareAction label="Start your quest" to="/home" />
+                <SquareAction label="Log in" to={LOGIN_PATH} ghost />
+              </div>
+            </Reveal>
           </div>
         </section>
 
-        <TeamTicker />
+        {/* Statement: the words light up as it scrolls through. */}
+        <section aria-label="About the game" className="px-4 pt-24 sm:px-10 sm:pt-32 lg:px-14">
+          <p className={`text-paper/50 ${MONO}`}>The fan game</p>
+          <ScrollWords
+            className="mt-8 max-w-[22em] text-[clamp(1.8rem,3.6vw,3.3rem)] leading-[1.05] font-medium tracking-[-0.035em] font-[Inter_Tight,var(--font-sans)]"
+            text="Hitsch Fan Quest turns the Spengler Cup into a game. Call real scenes from Davos, back one of six teams and climb the fan table. Look around first and sign up whenever you want to keep your points."
+          />
+        </section>
 
         <Trailer />
 
-        {/* Editorial feature grid */}
-        <section className="grid border-b border-white/10 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map((feature, index) => (
-            <article
-              key={feature.title}
-              className="group flex min-h-40 flex-col sm:min-h-56 border-white/10 px-4 py-7 transition-colors hover:bg-paper hover:text-ink max-sm:border-b sm:border-r sm:px-8"
-            >
-              <div className="flex items-center justify-between">
-                <span className="tag text-muted group-hover:text-ink/60">{feature.tag}</span>
-                <span className="font-mono text-xs text-muted group-hover:text-ink/60">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-              </div>
-              <h2 className="display mt-auto pt-6 text-2xl sm:pt-10">{feature.title}</h2>
-              <p className="mt-3 text-sm leading-relaxed text-paper/70 group-hover:text-ink/70">
-                {feature.description}
-              </p>
-            </article>
-          ))}
+        {/* Break mode: tilted phones with the games, point tickers between giant lines. */}
+        <BreakModeShowcase />
+
+        {/* Closing: centred under the mountain mark, the last line in grey, then the action. */}
+        <section aria-labelledby="ready-heading" className="px-4 pt-32 text-center sm:px-10 sm:pt-40 lg:px-14">
+          <img src="/images/background/mountain_white.png" alt="" className="mx-auto h-7 w-auto sm:h-9" />
+          <h2 id="ready-heading" className={`mt-10 text-[clamp(3rem,9vw,8.5rem)] ${GIANT}`}>
+            <RevealLines
+              lines={[
+                "Ready? Get on",
+                <span key="ice">the <span className="text-volt">ice</span> with</span>,
+                <span key="team" className="text-paper/30">your team.</span>,
+              ]}
+            />
+          </h2>
+          <p className="mx-auto mt-10 max-w-md text-[15px] leading-snug text-paper/70">
+            No account needed to look around. Sign up later to keep your points and play for your team, or log in if you already have one.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <SquareAction label="Start your quest" to="/home" />
+            <SquareAction label="Log in" to={LOGIN_PATH} ghost />
+          </div>
         </section>
 
-        {/* Closing call to action */}
-        <section className="flex flex-col gap-6 px-4 py-14 sm:flex-row sm:items-end sm:justify-between sm:px-10 lg:px-14">
-          <h2 className="display text-[clamp(2rem,6vw,5rem)]">
-            Ready<span className="text-volt">?</span>
-          </h2>
-          <button type="button" onClick={start} className="arrow-link text-lg text-volt hover:text-paper">
-            Get on the ice <span className="arrow" aria-hidden="true">→</span>
-          </button>
+        {/* Feature cards: a staggered row, every second card set lower. */}
+        <section aria-label="What you can do" className="px-4 pt-20 pb-24 sm:px-10 sm:pt-28 sm:pb-32 lg:px-14">
+          <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {features.map((feature, index) => (
+              <Reveal key={feature.tag} delay={index * 90} className={`min-w-0 ${index % 2 === 1 ? "sm:mt-24" : ""}`}>
+                <FeatureCard feature={feature} />
+              </Reveal>
+            ))}
+          </div>
         </section>
       </div>
     </main>

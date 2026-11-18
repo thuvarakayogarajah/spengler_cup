@@ -1,4 +1,9 @@
+/* Legacy Quest rules must never override the redesigned shell or page styles. */
+@layer theme, base, legacy-quest, components, utilities;
 @import "tailwindcss";
+@import "./themeGlass.css" layer(legacy-quest);
+@import "./fanQuestPremium.css" layer(legacy-quest);
+@import "./questShell.css";
 
 /*
   Design system, inspired by itsoffbrand.com (near-black, off-white, one loud
@@ -99,21 +104,6 @@ body {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
-  /* Endless ticker band. Content must be rendered twice inside .marquee-track. */
-  .marquee {
-    overflow: hidden;
-    white-space: nowrap;
-  }
-  .marquee-track {
-    display: inline-flex;
-    animation: marquee 28s linear infinite;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .marquee:hover .marquee-track {
-      animation-play-state: paused;
-    }
-  }
-
   /* Headline line reveal: each line slides up out of its own mask. */
   .line-mask {
     display: block;
@@ -162,12 +152,56 @@ body {
 .preloader.is-leaving {
   transform: translateY(-100%);
 }
-.preloader-bar {
-  transform-origin: left center;
+/* The crest pattern behind the loader: an oversized grid, tilted and faint. It only fades in,
+   so the cup filling up is the one thing that moves. */
+.preloader-collage {
+  --crest: clamp(5.5rem, 11vmax, 11rem);
+  opacity: 0.14;
+  animation: fade 900ms ease both;
+  /* Clear around the centre, so no crest shows through the cup mark. */
+  mask-image: radial-gradient(ellipse 34% 40% at center, transparent 55%, black);
+}
+.preloader-collage-grid {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--crest) * 0.45);
+  translate: -50% -50%;
+  rotate: -14deg;
+}
+.preloader-collage-row {
+  display: flex;
+  gap: calc(var(--crest) * 0.55);
+}
+.preloader-collage-row:nth-child(even) {
+  margin-left: calc(var(--crest) * 0.775);
+}
+.preloader-crest {
+  position: relative;
+  width: var(--crest);
+  height: var(--crest);
+  flex: none;
+}
+.preloader-crest::before {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--team) 45%, transparent), transparent);
+}
+.preloader-crest img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 /* Page entrances wait behind the preloader. */
 html.is-loading body * {
   animation-play-state: paused !important;
+}
+html.is-loading .preloader-collage {
+  animation-play-state: running !important;
 }
 
 /* Hero background video: cover the hero like object-fit, overscaled so YouTube's chrome sits off-screen. */
@@ -217,6 +251,22 @@ html.is-loading body * {
   }
 }
 
+/* Player cards lift slightly on hover (pointer devices only). */
+.player-card {
+  transition: transform 250ms var(--ease-out), box-shadow 250ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .player-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-card:hover {
+    transform: none;
+  }
+}
+
 /* Press feedback for every button. Unlayered so it wins over transition-colors utilities. */
 button:not(:disabled),
 a.arrow-link {
@@ -225,6 +275,7 @@ a.arrow-link {
     background-color 200ms ease,
     color 200ms ease,
     border-color 200ms ease,
+    filter 160ms ease,
     opacity 200ms ease;
 }
 button:not(:disabled):active,
@@ -232,10 +283,15 @@ a.arrow-link:active {
   transform: scale(0.97);
 }
 
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
+/* Consistent, restrained feedback for controls throughout the app. */
+@media (hover: hover) and (pointer: fine) {
+  :where(button:not(:disabled):not([aria-disabled="true"]), [role="button"]:not([aria-disabled="true"])):hover {
+    filter: brightness(1.06);
   }
+}
+:where(button, [role="button"], a[href], input, select, summary):focus-visible {
+  outline: 2px solid var(--accent-soft, var(--color-volt));
+  outline-offset: 3px;
 }
 
 @keyframes line-up {
@@ -272,7 +328,6 @@ a.arrow-link:active {
 
 /* Reduced motion: keep the fades that explain state, drop movement. */
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track,
   .line-mask > span,
   .grow-x {
     animation: none;
@@ -286,11 +341,15 @@ a.arrow-link:active {
   a.arrow-link:active {
     transform: none;
   }
+  :where(button, [role="button"]) { transition: none; }
   .preloader {
     transition: opacity 300ms ease;
   }
   .preloader.is-leaving {
     transform: none;
     opacity: 0;
+  }
+  .preloader-collage {
+    animation: none;
   }
 }

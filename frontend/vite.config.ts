@@ -7,7 +7,9 @@ export default defineConfig({
   plugins: [react(),tailwindcss()],
   server: {
     proxy: {
-      "/api": "http://127.0.0.1:8000",
+      // changeOrigin: false keeps the browser's host so the backend's
+      // origin check (CSRF protection) recognises its own site.
+      "/api": { target: "http://127.0.0.1:8000", changeOrigin: false },
     },
   },
 })

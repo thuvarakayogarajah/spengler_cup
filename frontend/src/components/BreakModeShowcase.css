@@ -1,0 +1,171 @@
+/* "Break mode" landing section: giant condensed lines, tilted phones, point tickers. No background
+   of its own: the page's rink backdrop (RinkBackdrop) shows through, as in the other sections.
+   Phone screens are sized in em, so one font-size scales a whole phone. */
+
+.bm {
+  position: relative;
+  margin-top: 8rem;
+  padding: 0 1rem;
+  overflow: hidden;
+}
+@media (min-width: 640px) { .bm { padding-inline: 2.5rem; } }
+@media (min-width: 1024px) { .bm { padding: 0 3.5rem; } }
+
+.bm-block { position: relative; max-width: 1180px; margin-inline: auto; }
+.bm-block + .bm-block { margin-top: 4rem; }
+
+/* Giant lines: condensed, heavy, staggered */
+.bm-giant {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 75%;
+  font-variation-settings: "wdth" 75;
+  text-transform: uppercase;
+  line-height: .86;
+  letter-spacing: -.01em;
+  font-size: clamp(4rem, 15vw, 11.5rem);
+  color: var(--color-paper);
+}
+.bm-giant .motion-line { display: block; }
+.bm-line-right { display: block; text-align: right; }
+.bm-line-indent { display: block; padding-left: 18%; }
+.bm-accent { color: var(--color-volt); font-style: italic; }
+
+.bm-aside { max-width: 15rem; line-height: 1.5; }
+.bm-aside-top { margin-bottom: 1.5rem; }
+.bm-aside-bottom { margin-bottom: 1.5rem; }
+
+/* Phone. The figure is placed and tilted, drifts with --p while scrolling (each phone at its own
+   --depth and --spin) and slides in once; the body inside carries the frame and floats. */
+.bm-phone {
+  --tilt: 0deg;
+  --depth: 70px;
+  --spin: 4deg;
+  position: relative;
+  z-index: 2;
+  width: 22em;
+  aspect-ratio: 9 / 19;
+  font-size: 10px;
+  transform: translate3d(0, calc(var(--p, 0) * var(--depth)), 0) rotate(calc(var(--tilt) + var(--p, 0) * var(--spin)));
+  opacity: 0;
+  translate: 0 4em;
+  transition: opacity 700ms var(--ease-out), translate 900ms var(--ease-out);
+  will-change: transform;
+}
+.bm-block[data-in] .bm-phone { opacity: 1; translate: 0 0; }
+.bm-block[data-in] .bm-phone-b,
+.bm-block[data-in] .bm-phone-d { transition-delay: 150ms; }
+/* Paired phones drift at different speeds and turn against each other, which gives the depth.
+   Both drift downwards, so neither runs into the lines above it. */
+.bm-phone-a { --depth: 55px; --spin: 5deg; }
+.bm-phone-b { --depth: 25px; --spin: -4deg; }
+.bm-phone-c { --depth: 60px; --spin: 4deg; }
+.bm-phone-d { --depth: 30px; --spin: -3deg; }
+
+.bm-phone-body {
+  position: relative;
+  display: block;
+  height: 100%;
+  padding: .7em;
+  border-radius: 3.2em;
+  background: linear-gradient(150deg, #3a3c42, #0c0d0f 45%, #1c1d21);
+  box-shadow: inset 0 0 0 .15em #ffffff1f, 0 3em 5em #000000a6, 0 .6em 1.2em #00000080;
+  animation: bm-float 7s ease-in-out infinite;
+  transition: scale 400ms var(--ease-out), box-shadow 400ms var(--ease-out);
+}
+.bm-phone-b .bm-phone-body { animation-duration: 8s; animation-delay: -2.5s; }
+.bm-phone-c .bm-phone-body { animation-duration: 7.5s; animation-delay: -4s; }
+.bm-phone-d .bm-phone-body { animation-duration: 8.5s; animation-delay: -1s; }
+@keyframes bm-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-1.4em) rotate(.8deg); }
+}
+/* A glare sweeps over the glass now and then */
+.bm-phone-body::after {
+  content: "";
+  position: absolute;
+  inset: .7em;
+  border-radius: 2.6em;
+  background: linear-gradient(115deg, transparent 35%, #ffffff1f 45%, transparent 55%) 0 0 / 300% 100% no-repeat;
+  animation: bm-glare 9s ease-in-out infinite;
+  pointer-events: none;
+}
+.bm-phone-b .bm-phone-body::after { animation-delay: -3s; }
+.bm-phone-c .bm-phone-body::after { animation-delay: -5s; }
+.bm-phone-d .bm-phone-body::after { animation-delay: -7s; }
+@keyframes bm-glare {
+  0%, 70% { background-position: 120% 0; }
+  100% { background-position: -20% 0; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .bm-phone:hover { z-index: 4; }
+  .bm-phone:hover .bm-phone-body { scale: 1.04; box-shadow: inset 0 0 0 .15em #ffffff2e, 0 4em 6em #000000b3, 0 .8em 1.6em #00000080; }
+}
+
+.bm-phone-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 2.6em;
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.bm-status { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; padding: 1em 1.8em .4em; background: #111214; font: 600 .95em var(--font-mono); color: #ffffffb3; }
+.bm-island { width: 7em; height: 2em; border-radius: 1em; background: #000; }
+/* The screen is a real screenshot of the app, top-aligned under the status bar. */
+.bm-screenshot { display: block; flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: top; user-select: none; }
+
+/* Point tickers */
+.bm-tickers { position: relative; z-index: 3; display: grid; gap: 1.1rem; margin-top: 2.5rem; }
+.bm-ticker { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: start; gap: .5rem; opacity: 0; translate: 0 .8rem; transition: opacity 500ms var(--ease-out), translate 500ms var(--ease-out); transition-delay: calc(400ms + var(--i) * 140ms); }
+.bm-block[data-in] .bm-ticker { opacity: 1; translate: 0 0; }
+.bm-ticker-plus { display: grid; place-items: center; width: 1.1rem; height: 1.1rem; margin-top: .05rem; border-radius: 50%; background: var(--color-paper); color: var(--color-ink); font: 800 .85rem / 1 var(--font-mono); }
+.bm-ticker-points { font: 700 .95rem / 1.2 var(--font-mono); color: var(--color-volt); }
+.bm-ticker-text { display: grid; font: 600 .8rem / 1.25 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--color-paper); }
+
+/* Small screens: phones side by side under the lines, tickers as a list */
+@media (max-width: 1023px) {
+  .bm-block { display: flex; flex-direction: column; }
+  .bm-block-top,
+  .bm-block-bottom { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; }
+  .bm-aside, .bm-giant, .bm-tickers { grid-column: 1 / -1; }
+  .bm-phone { justify-self: center; margin-top: 2.5rem; font-size: clamp(6px, 1.9vw, 10px); }
+  /* Less drift where the phones sit side by side */
+  .bm-phone-a, .bm-phone-c { --depth: 28px; --spin: 2deg; }
+  .bm-phone-b, .bm-phone-d { --depth: 12px; --spin: -2deg; }
+  .bm-phone-a, .bm-phone-c { --tilt: -7deg; }
+  .bm-phone-b, .bm-phone-d { --tilt: 7deg; margin-top: 4rem; }
+  .bm-block-bottom .bm-tickers { order: 3; }
+  .bm-block-bottom .bm-phone { order: 4; }
+}
+
+/* Wide screens: phones and tickers placed freely around the lines */
+@media (min-width: 1024px) {
+  .bm-block-top { min-height: 60rem; }
+  .bm-block-bottom { min-height: 66rem; }
+  .bm-aside-top { position: absolute; left: 0; top: 13rem; }
+  .bm-aside-bottom { position: absolute; left: 0; top: 4rem; max-width: 12rem; }
+  /* Three lines next to the aside, so the phones can sit below them */
+  .bm-block-bottom .bm-giant { padding-left: 13rem; font-size: clamp(4rem, 10.5vw, 9.5rem); }
+  .bm-phone { position: absolute; }
+  .bm-phone-a { --tilt: -16deg; left: 26%; top: 27rem; }
+  .bm-phone-b { --tilt: 14deg; right: 9%; top: 19rem; }
+  .bm-phone-c { --tilt: -10deg; left: 25%; top: 30rem; }
+  .bm-phone-d { --tilt: 7deg; left: 52%; top: 27rem; }
+  .bm-tickers { position: static; margin: 0; }
+  .bm-ticker { position: absolute; width: 15rem; }
+  .bm-t1 { left: 8%; top: 55rem; }
+  .bm-t2 { left: 46%; top: 58rem; }
+  .bm-t3 { right: 0; top: 52rem; }
+  .bm-t4 { right: 0; top: 36rem; width: 12rem; }
+  .bm-t5 { left: 0; top: 42rem; width: 13rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bm-phone, .bm-ticker { opacity: 1; translate: none; transition: none; }
+  .bm-phone-body, .bm-phone-body::after { animation: none; }
+  .bm-phone-body { transition: none; }
+}

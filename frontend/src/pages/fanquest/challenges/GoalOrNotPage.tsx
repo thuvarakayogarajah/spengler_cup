@@ -1,5 +1,7 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
+import { CUP_MASCOT, fanMascot, fanThemeStyle, getFanTheme, readFanProfile } from "../../../lib/fanProfile";
+import { fanProfileDestination } from "../../../lib/fanProfileNavigation";
 
 /**
  * Hitsch Fan Quest — Goal or Not? (self-contained frontend demo)
@@ -8,38 +10,16 @@ import { useNavigate } from "react-router";
  * Points are EXAMPLE points, stored only on this device and never submitted.
  */
 
-type TeamId = "hcd" | "scl" | "man" | "usc" | "fhc" | "ilv";
 type Answer = "goal" | "no-goal";
 type Level = "beginner" | "expert";
-type IconName = "home" | "trophy" | "chart" | "users" | "brain" | "info" | "arrow" | "check" | "refresh";
-
-type Theme = {
-  name: string;
-  page: string;
-  sidebar: string;
-  surface: string;
-  surfaceRaised: string;
-  accent: string;
-  accentSoft: string;
-};
-
-// Same keys and colours as the current ChallengesPage.tsx.
-const TEAM_THEMES: Record<TeamId, Theme> = {
-  hcd: { name: "HC Davos", page: "#07162D", sidebar: "#081B33", surface: "#102B4B", surfaceRaised: "#18395B", accent: "#E6B93D", accentSoft: "#4CCDDD" },
-  scl: { name: "SCL Tigers", page: "#20161B", sidebar: "#2B1820", surface: "#40222C", surfaceRaised: "#552C35", accent: "#F5C849", accentSoft: "#FF7886" },
-  man: { name: "Adler Mannheim", page: "#071D38", sidebar: "#0A305A", surface: "#124A78", surfaceRaised: "#1D6090", accent: "#59D3E8", accentSoft: "#F07D86" },
-  usc: { name: "U.S. Collegiate Selects", page: "#171528", sidebar: "#241D3A", surface: "#352943", surfaceRaised: "#473556", accent: "#F16A71", accentSoft: "#A8C9FF" },
-  fhc: { name: "Frölunda HC", page: "#10271F", sidebar: "#123227", surface: "#204637", surfaceRaised: "#2A5846", accent: "#F17679", accentSoft: "#9ADEB4" },
-  ilv: { name: "Ilves Tampere", page: "#14251F", sidebar: "#193427", surface: "#294835", surfaceRaised: "#345841", accent: "#F0C94C", accentSoft: "#9FE2A5" },
-};
+type IconName = "home" | "trophy" | "chart" | "users" | "brain" | "info" | "arrow" | "check" | "refresh" | "play" | "user";
 
 const MENU: { label: string; icon: IconName; path: string }[] = [
   { label: "Home", icon: "home", path: "/home" },
   { label: "Challenges", icon: "trophy", path: "/challenges" },
-  { label: "Leaderboard", icon: "chart", path: "/leaderboard" },
-  { label: "My Team", icon: "users", path: "/my-team" },
-  { label: "Knowledge Level", icon: "brain", path: "/knowledge-level" },
+  { label: "Match Center", icon: "play", path: "/match-center" },
   { label: "About Fan Quest", icon: "info", path: "/about" },
+  { label: "Profile", icon: "user", path: "/profile" },
 ];
 
 const ANSWER_KEY = "hitsch-fan-quest.demo.goal-or-not.2025-final-1112";
@@ -56,6 +36,8 @@ function Icon({ name, size = 21 }: { name: IconName; size?: number }) {
     arrow: <path d="M4 12h16m-6-6 6 6-6 6" />,
     check: <path d="m5 12 4 4L19 6" />,
     refresh: <><path d="M20 11a8 8 0 1 0-2 6" /><path d="M20 4v7h-7" /></>,
+    play: <><rect x="3" y="4" width="18" height="14" rx="2" /><path d="m10 8 5 3-5 3V8ZM8 22h8M12 18v4" /></>,
+    user: <><circle cx="12" cy="8" r="4" /><path d="M5 21v-2a7 7 0 0 1 14 0v2" /></>,
   };
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -99,24 +81,13 @@ function loadSavedAnswer(): Answer | null {
 
 export default function GoalOrNotPage() {
   const navigate = useNavigate();
-  const [profile] = useState(() => ({
-    team: localStorage.getItem("hitsch-fan-quest.team") ?? "hcd",
-    nickname: localStorage.getItem("hitsch-fan-quest.nickname")?.trim() || "Guest fan",
-    level: localStorage.getItem("hitsch-fan-quest.level") === "expert" ? "expert" as Level : "beginner" as Level,
-  }));
+  const [profile] = useState(readFanProfile);
   const [view, setView] = useState<Level>(profile.level);
   const [answer, setAnswer] = useState<Answer | null>(loadSavedAnswer);
   const [confirmReset, setConfirmReset] = useState(false);
-  const teamId: TeamId = Object.prototype.hasOwnProperty.call(TEAM_THEMES, profile.team) ? profile.team as TeamId : "hcd";
-  const theme = TEAM_THEMES[teamId];
-  const cssTheme = {
-    "--page": theme.page,
-    "--sidebar": theme.sidebar,
-    "--surface": theme.surface,
-    "--raised": theme.surfaceRaised,
-    "--accent": theme.accent,
-    "--accent-soft": theme.accentSoft,
-  } as CSSProperties;
+  const teamId = profile.team;
+  const theme = getFanTheme(teamId);
+  const cssTheme = fanThemeStyle(theme);
   const resolved = answer !== null;
   const correct = answer === CORRECT_ANSWER;
   const demoPoints = answer === null ? 0 : correct ? 10 : 2;
@@ -137,21 +108,21 @@ export default function GoalOrNotPage() {
     <button
       key={item.label}
       type="button"
-      onClick={() => navigate(item.path)}
+      onClick={() => navigate(item.path === "/profile" ? fanProfileDestination(profile) : item.path)}
       aria-current={item.label === "Challenges" ? "page" : undefined}
       className={`flex shrink-0 items-center gap-3 rounded-md px-4 py-3 text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper ${item.label === "Challenges" ? "bg-[var(--surface)] text-[var(--accent)]" : "text-paper/75 hover:bg-[var(--surface)] hover:text-paper"}`}
     ><Icon name={item.icon} size={20} />{item.label}</button>
   ));
 
   return (
-    <main style={cssTheme} className="min-h-svh grain bg-[var(--page)] text-paper lg:grid lg:grid-cols-[245px_minmax(0,1fr)]">
-      <aside className="hidden min-h-svh flex-col border-r border-white/10 bg-[var(--sidebar)] px-4 py-7 lg:flex">
+    <main data-team-theme={profile.team ?? undefined} style={cssTheme} className="min-h-svh grain bg-[var(--page)] text-paper lg:grid lg:grid-cols-[245px_minmax(0,1fr)]">
+      <aside className="fan-glass-nav hidden min-h-svh flex-col border-r border-white/10 bg-[var(--sidebar)] px-4 py-7 lg:flex">
         <div className="mb-9 px-3">
           <img src="/images/background/mountain_white.png" alt="" className="h-12 w-28 object-contain object-left" />
           <p className="display mt-2 text-xl text-paper">Hitsch<span className="text-volt">.</span><br />Fan Quest</p>
         </div>
         <nav aria-label="Main navigation" className="flex flex-col gap-1">{nav}</nav>
-        <div className="mt-auto border border-white/10 bg-[var(--surface)] p-3">
+        <div className="fan-glass mt-auto border border-white/10 bg-[var(--surface)] p-3">
           <p className="truncate text-sm font-bold">{profile.nickname}</p>
           <p className="mt-1 text-xs text-paper/75">{theme.name} · {profile.level === "expert" ? "Expert" : "Beginner"}</p>
           <p className="mt-3 rounded-md bg-white/10 px-3 py-2 text-center text-xs font-semibold">Frontend demo</p>
@@ -168,7 +139,7 @@ export default function GoalOrNotPage() {
             <p className="tag text-[var(--accent-soft)]">Spengler Cup Davos 2026</p>
             <h1 className="display mt-1 text-2xl">Goal or Not?</h1>
           </div>
-          <img src="/images/background/spengler_cup.png" alt="Spengler Cup Davos" className="h-12 w-12 object-contain sm:h-14 sm:w-14" />
+          <img src="/images/background/spengler_cup_white.png" alt="Spengler Cup Davos" className="h-12 w-12 object-contain sm:h-14 sm:w-14" />
         </header>
         <nav aria-label="Main navigation" className="mb-5 flex gap-1 overflow-x-auto pb-2 lg:hidden">{nav}</nav>
 
@@ -177,7 +148,7 @@ export default function GoalOrNotPage() {
             <span aria-hidden="true">←</span> Back to Challenges
           </button>
 
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-white/15 bg-[var(--surface)] px-4 py-3">
+          <div className="fan-glass mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-white/15 bg-[var(--surface)] px-4 py-3">
             <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
               <span className="rounded-md bg-[var(--accent)] px-3 py-1.5 text-ink">2025 FINAL REPLAY</span>
               <span className="rounded-md bg-white/10 px-3 py-1.5">Practice round · 2026 experience preview</span>
@@ -186,7 +157,7 @@ export default function GoalOrNotPage() {
           </div>
 
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(230px,0.42fr)]">
-            <section aria-labelledby="question-heading" className="min-w-0 rounded-md border border-white/15 bg-[var(--surface)] p-4 sm:p-6">
+            <section aria-labelledby="question-heading" className="fan-glass min-w-0 rounded-md border border-white/15 bg-[var(--surface)] p-4 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="tag text-[var(--accent-soft)]">Power-play prediction</p>
                 <span className="text-xs font-semibold text-paper/75">Question 1 of 1 · Demo</span>
@@ -238,24 +209,24 @@ export default function GoalOrNotPage() {
                     <span className="rounded-md bg-black/15 px-3 py-2 text-sm font-semibold">Your answer: {answer === "goal" ? "Goal" : "No Goal"}</span>
                     <span className="rounded-md bg-black/15 px-3 py-2 text-sm font-extrabold text-[var(--accent)]">{correct ? "Correct" : "Not quite"} · +{demoPoints} demo pts</span>
                   </div>
-                  <p className="mt-3 text-xs text-paper/75">Example scoring: 10 for correct, 2 for taking part. No official team points are awarded.</p>
+                  <p className="mt-3 text-xs text-paper/75">Example scoring: 10 for correct, 0 for wrong. No official team points are awarded.</p>
                 </div>
               )}
             </section>
 
             <aside className="min-w-0 space-y-4">
-              <section className="overflow-hidden rounded-md border border-white/15 bg-[var(--surface)]">
+              <section className="fan-glass overflow-hidden rounded-md border border-white/15 bg-[var(--surface)]">
                 <div className="grid grid-cols-[minmax(0,1fr)_minmax(86px,35%)] items-end gap-1 px-4 pt-4">
                   <div className="min-w-0 self-center">
                     <p className="tag text-[var(--accent-soft)]">Hitsch says</p>
                     <h3 className="mt-1 text-lg font-extrabold">Think fast!</h3>
                     <p className="mt-2 text-xs text-paper/75">A little hockey knowledge can go a long way.</p>
                   </div>
-                  <img src={`/images/mascots/${teamId}_mascot1.png`} alt={`Hitsch wearing ${theme.name} colours`} onError={(event) => { const img = event.currentTarget; if (!img.src.endsWith("/images/mascots/welcome_mascot.png")) img.src = "/images/mascots/welcome_mascot.png"; }} className="max-h-48 w-full self-end object-contain object-bottom" />
+                  <img src={fanMascot(teamId)} alt={teamId ? `Hitsch wearing ${theme.name} colours` : "Hitsch, the neutral Spengler Cup mascot"} onError={(event) => { const img = event.currentTarget; if (!img.src.endsWith(CUP_MASCOT)) img.src = CUP_MASCOT; }} className="max-h-48 w-full self-end object-contain object-bottom" />
                 </div>
               </section>
 
-              <section className="rounded-md border border-white/15 bg-[var(--surface)] p-4">
+              <section className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-4">
                 <h3 className="text-sm font-extrabold">Knowledge view</h3>
                 <p className="mt-1 text-xs text-paper/75">Compare how the same moment is explained.</p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
@@ -278,7 +249,7 @@ export default function GoalOrNotPage() {
                 <p className="mt-2 text-[11px] text-paper/75">View switch is for demonstrating both explanation styles; it does not change your saved level.</p>
               </section>
 
-              <section className="rounded-md border border-white/15 bg-[var(--surface)] p-4">
+              <section className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-4">
                 <h3 className="text-sm font-extrabold">Round status</h3>
                 <div className="mt-3 flex items-center justify-between gap-3 text-sm">
                   <span className="text-paper/75">Response</span><span className="font-bold">{resolved ? "Submitted" : "Not submitted"}</span>

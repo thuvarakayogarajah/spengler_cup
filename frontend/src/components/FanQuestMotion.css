@@ -1,0 +1,47 @@
+@import './Motion.css';
+
+/* Shared dashboard interactions. Replay controls keep their existing behaviour. */
+.fanquest-page:not([data-fan-page="match-center"]) :where(button, a.arrow-link, .home-replay-cta, .home-dashboard-link) {
+  transition: transform 180ms var(--ease-out), border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+.fanquest-page:not([data-fan-page="match-center"]) :where(.fan-glass) { transition: border-color 180ms ease, box-shadow 180ms ease; }
+.fanquest-page:not([data-fan-page="match-center"]) :is(button, a, select, input, summary, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-soft) 18%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .fanquest-page:not([data-fan-page="match-center"]) :where(button:not(:disabled):not([aria-disabled="true"]), a.arrow-link, .home-replay-cta, .home-dashboard-link):hover { transform: translateY(-2px); }
+  .fanquest-page:not([data-fan-page="match-center"]) .fan-glass:hover { border-color: color-mix(in srgb, var(--accent-soft) 70%, transparent); }
+}
+.fanquest-page:not([data-fan-page="match-center"]) :where(button:not(:disabled), a.arrow-link, .home-replay-cta):active { transform: scale(.985); }
+
+/* Reuse the landing-page entrance rather than animate layout dimensions. */
+.fanquest-page:not([data-fan-page="match-center"]) :is(.home-summary-grid, .lb-stats, .fanquest-challenge-grid, .fanquest-mode-comparison) > .fan-glass { animation: rise 320ms var(--ease-out) both; }
+.fanquest-page :is(.home-summary-grid, .lb-stats, .fanquest-challenge-grid, .fanquest-mode-comparison) > :nth-child(2) { animation-delay: 40ms; }
+.fanquest-page :is(.home-summary-grid, .lb-stats, .fanquest-challenge-grid, .fanquest-mode-comparison) > :nth-child(3) { animation-delay: 80ms; }
+.lb-panel:not([hidden]) { animation: fade 180ms ease-out both; }
+
+/* Static outlined lettering: no animated fill layer. */
+.fanquest-page .fq-outline-fill { display: inline-block; vertical-align: baseline; }
+.fq-outline-fill .motion-fill-outline { color: var(--accent-soft); }
+@supports (-webkit-text-stroke: 1px white) {
+  .fq-outline-fill .motion-fill-outline { color: transparent; -webkit-text-stroke: 1px var(--accent-soft); }
+}
+
+/* No visible pause control; pointer and keyboard users can stop the ribbon. */
+.home-fan-ticker:hover .home-fan-ticker-track,
+.home-fan-ticker:focus-within .home-fan-ticker-track { animation-play-state: paused; }
+
+/* Actual optional progress only; mode changes never imply earned progress. */
+.knowledge-ring-progress { animation: knowledge-ring-draw 800ms var(--ease-out) both; transition: stroke-dashoffset 600ms var(--ease-out); }
+@keyframes knowledge-ring-draw { from { stroke-dashoffset: 100; } }
+.knowledge-mode-label { display: inline-block; animation: fade 180ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .knowledge-mode-label, .knowledge-ring-progress { animation: none; transition: none; }
+  .fanquest-page:not([data-fan-page="match-center"]) :is(button, a, .fan-glass, .lb-panel, .knowledge-mode-label, .knowledge-ring-progress) { animation: none !important; transition: none !important; }
+  .fanquest-page:not([data-fan-page="match-center"]) :is(button, a):hover,
+  .fanquest-page:not([data-fan-page="match-center"]) :is(button, a):active { transform: none !important; }
+  .home-fan-ticker-track { animation: none !important; transform: none; }
+}

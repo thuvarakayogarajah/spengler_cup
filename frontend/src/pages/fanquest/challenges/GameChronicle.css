@@ -1,0 +1,108 @@
+/* L3 Game Chronicle: event cards on a game-clock rail and a reveal that walks through the game card by card. */
+
+/* Round details */
+.gc-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.gc-strip li { padding: 5px 10px; border-radius: 999px; background: #ffffff12; font: 600 12px var(--font-mono); letter-spacing: .04em; color: color-mix(in srgb, var(--color-paper) 78%, transparent); }
+.gc-strip li[data-locked] { background: var(--accent); color: var(--color-ink); }
+
+/* The cards themselves come from PlayerCardKit.css. */
+
+/* While sorting, the arrows need room too: the page column is never much wider than
+   ~560px, so the card always takes two rows here: who on top, stat boxes and arrows below. */
+.gc-slots .pk-card { flex-wrap: wrap; gap: 8px 12px; }
+.gc-slots .pk-card-name { flex-basis: calc(100% - 130px); }
+.gc-slots .pk-card-stats { flex: 1 1 auto; }
+.gc-slots .pk-card-stats > span { flex: 1; }
+.gc-slots .gc-controls { margin-left: auto; }
+
+/* Expert: cards in ordinal slots along a game-clock rail */
+.gc-timeline { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; }
+.gc-rail { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 6px; }
+.gc-rail-end { writing-mode: vertical-rl; transform: rotate(180deg); font: 600 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent-soft); }
+.gc-rail-end:last-child { transform: none; }
+.gc-rail-line { width: 3px; border-radius: 2px; background: linear-gradient(var(--accent-soft), var(--accent)); opacity: .7; }
+
+.gc-slots { display: grid; gap: 10px; }
+.gc-slot { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 10px; }
+.gc-slot-label { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 700 13px var(--font-mono); color: var(--accent); }
+.gc-slot-puck { width: 22px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #3a3c42, #0b0c0e 70%); box-shadow: 0 0 0 2px var(--accent), 0 3px 6px #0008; }
+
+.gc-slot[data-dragging] { z-index: 2; }
+.gc-slot[data-dragging] .pk-card { border-color: var(--accent); box-shadow: 0 18px 36px #0000006b; transform: scale(1.02) rotate(-1.2deg); }
+
+.gc-controls { position: relative; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.gc-moves { display: flex; gap: 4px; }
+.gc-moves button,
+.gc-handle { display: grid; place-items: center; width: 40px; height: 40px; min-height: 0; border-radius: 8px; color: var(--color-paper); }
+.gc-moves button { background: #ffffff12; }
+.gc-moves button:hover:not(:disabled) { background: #ffffff24; }
+.gc-moves button:disabled { opacity: .3; }
+.gc-move-text { display: none; }
+.gc-handle { touch-action: none; cursor: grab; color: color-mix(in srgb, var(--color-paper) 60%, transparent); }
+.gc-slot[data-dragging] .gc-handle { cursor: grabbing; color: var(--accent); }
+.gc-handle:disabled { cursor: default; opacity: .3; }
+
+/* Lock-in: the cards press down once and a lock snaps on top */
+.gc-timeline[data-locked] .pk-card { animation: gc-press 450ms var(--ease-out); border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+@keyframes gc-press { 40% { transform: scale(.97); } }
+.gc-lock { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: var(--accent); }
+.gc-lock svg { padding: 14px; width: 64px; height: 64px; border-radius: 50%; background: #000a; box-shadow: 0 0 0 2px var(--accent); animation: gc-snap 450ms var(--ease-out) both; }
+@keyframes gc-snap { from { opacity: 0; transform: scale(1.6); } 60% { opacity: 1; transform: scale(.92); } }
+.gc-submit[data-locking] { animation: gc-press 450ms var(--ease-out); }
+
+/* Reveal: cards in the right order, one after another, with the time between them */
+.gc-reveal-list { display: grid; gap: 4px; }
+.gc-reveal-item { opacity: 0; transform: translateY(10px); transition: opacity 360ms var(--ease-out), transform 360ms var(--ease-out); }
+.gc-reveal-item[data-shown] { opacity: 1; transform: none; }
+.gc-gap { display: block; margin: 2px 0 6px 62px; padding-left: 12px; border-left: 2px dashed #ffffff33; font: 600 12px var(--font-mono); color: color-mix(in srgb, var(--color-paper) 65%, transparent); }
+.gc-reveal-item .gc-slot { grid-template-columns: 52px minmax(0, 1fr); grid-template-areas: "label card" ". verdict"; row-gap: 4px; }
+.gc-reveal-item .gc-slot-label { grid-area: label; }
+.gc-reveal-item .pk-card { grid-area: card; }
+.gc-reveal-item .gc-slot[data-right] .pk-card { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+.gc-verdict-row { grid-area: verdict; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.gc-details { font: 500 12px var(--font-mono); color: color-mix(in srgb, var(--color-paper) 70%, transparent); }
+.gc-minirink { width: 100px; height: auto; margin-left: auto; border-radius: 6px; }
+.gc-verdict { font: 600 13px var(--font-mono); color: color-mix(in srgb, var(--color-paper) 70%, transparent); }
+.gc-verdict[data-right] { color: var(--accent); }
+
+/* Whole-game timeline after the reveal */
+.gc-game { padding: 14px 16px 12px; border-radius: 10px; border: 1px solid #ffffff1f; background: #0000002e; }
+/* On phones the chart keeps a readable size and scrolls inside its box. */
+.gc-game-scroll { max-width: 100%; overflow-x: auto; }
+@media (max-width: 639px) {
+  .gc-game-scroll svg { min-width: 560px; }
+}
+.gc-game-marker { transition: opacity 360ms var(--ease-out); }
+.gc-game-line { transition: opacity 500ms var(--ease-out); }
+
+.gc-total { font-size: 16px; color: color-mix(in srgb, var(--color-paper) 82%, transparent); }
+.gc-total-points { margin-right: 4px; font: 900 italic 32px var(--font-display); font-variant-numeric: tabular-nums; color: var(--accent); }
+
+@media (max-width: 639px) {
+  /* "Chronicle." is longer than the other titles and would break mid-word next to the team box. */
+  .fanquest-page .fanquest-page-title.gc-title { font-size: 26px; }
+  /* No room for the rail; the ordinal labels carry the order. */
+  .gc-timeline { grid-template-columns: minmax(0, 1fr); }
+  .gc-rail { display: none; }
+  .gc-slot,
+  .gc-reveal-item .gc-slot { grid-template-columns: 30px minmax(0, 1fr); gap: 6px; }
+  .gc-slot-label { font-size: 11px; }
+  .gc-slot-puck { width: 16px; height: 8px; }
+  /* Thumb-sized arrows along the bottom of the card */
+  .gc-controls { order: 5; flex-basis: 100%; }
+  .gc-moves { flex: 1; }
+  .gc-moves button { flex: 1; width: auto; grid-auto-flow: column; gap: 4px; font-size: 13px; font-weight: 700; }
+  .gc-move-text { display: inline; }
+  .gc-gap { margin-left: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pk-card,
+  .gc-reveal-item,
+  .gc-game-marker,
+  .gc-game-line { transition: none; }
+  .gc-slot[data-dragging] .pk-card { transform: none; }
+  .gc-timeline[data-locked] .pk-card,
+  .gc-lock svg,
+  .gc-submit[data-locking] { animation: none; }
+}
