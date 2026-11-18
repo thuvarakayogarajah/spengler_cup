@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { compactTimeline, filterTimeline, planEventSeek, timelineEntries, TIMELINE_PAGE_SIZE } from "../src/replay/timeline.ts";
+import { compactTimeline, explainReplayEvent, filterTimeline, isTimelineHighlight, planEventSeek, timelineEntries, TIMELINE_PAGE_SIZE } from "../src/replay/timeline.ts";
 import { changeClock, clockPosition, frameIndexAt } from "../src/replay/playback.ts";
 
 // All names, teams, timestamps and positions in this file are invented.
@@ -87,6 +87,16 @@ test("frequent passes do not crowd important highlights out of the compact view"
   assert.ok(ids(compact).includes(115));
   assert.ok(compact.some(({ event }) => event.event_type === "Goal"));
   assert.equal(compact.filter(({ event }) => event.event_type === "Pass").length, 1);
+});
+
+test("highlights and explanations stay within recorded fields and knowledge level", () => {
+  assert.equal(isTimelineHighlight(entries[0].event), false);
+  assert.equal(isTimelineHighlight(entries[1].event), true);
+  assert.match(explainReplayEvent(entries[2], "beginner"), /scores|score/i);
+  const expert = explainReplayEvent(entries[1], "expert");
+  assert.match(expert, /Period 1/);
+  assert.match(expert, /Éxample Skater/);
+  assert.doesNotMatch(expert, /two-minute|powerplay/i);
 });
 
 test("play uses up to three seconds lead-in, clamped to whole-match or period start", () => {

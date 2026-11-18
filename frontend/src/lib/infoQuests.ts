@@ -31,6 +31,42 @@ export const INFO_QUESTS = {
       },
     },
   },
+  replayHighlights: {
+    default: {
+      title: "Important replay moments",
+      paragraphs: [
+        "Small markers above the replay bar show the recorded highlights. Select one to jump to that moment and pause the replay.",
+        "Yellow marks a goal and red marks a penalty. The colours describe the event type, not the team.",
+      ],
+    },
+    variants: {
+      expert: {
+        title: "Replay highlight markers",
+        paragraphs: [
+          "Each marker uses the original event timestamp and event index, so selecting it opens the exact recorded snapshot.",
+          "Yellow marks goals and red marks penalties. The marker colour is semantic and stays independent of the active team theme.",
+        ],
+      },
+    },
+  },
+  replaySnapshot: {
+    default: {
+      title: "Event Snapshot",
+      paragraphs: [
+        "This section explains the currently selected highlight. Select a marker above or a timeline row to update it.",
+        "The rink shows recorded player positions at that moment, rather than invented movement between events.",
+      ],
+    },
+    variants: {
+      expert: {
+        title: "Event Snapshot details",
+        paragraphs: [
+          "The snapshot combines the selected replay event with its recorded player-position frame. Extra details appear only when the underlying event contains them.",
+          "No player roles, puck paths or statistics are inferred when the dataset does not provide them.",
+        ],
+      },
+    },
+  },
   rinkMarkers: {
     default: {
       title: "Who's on the ice?",
