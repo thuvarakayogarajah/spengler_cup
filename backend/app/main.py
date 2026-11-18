@@ -29,15 +29,13 @@ from .apertus_chat import router as chat_router
 from .auth import optional_fan, registered_fan
 from .auth import router as auth_router
 from .database import get_engine
-from .email_verification import router as email_verification_router
-from .google_sso import router as google_router
 from .predictions import admin_router as predictions_admin_router
 from .predictions import router as predictions_router
+from .supabase_auth import router as supabase_router
 
 app = FastAPI(title="Hitsch Fan Quest API", version="0.1.0")
-app.include_router(auth_router, prefix="/api/v1")  # → /api/v1/auth/login usw.
-app.include_router(email_verification_router, prefix="/api/v1")
-app.include_router(google_router, prefix="/api/v1")
+app.include_router(auth_router, prefix="/api/v1")  # → /api/v1/auth/me, /auth/logout usw.
+app.include_router(supabase_router, prefix="/api/v1")  # → /api/v1/auth/session, /auth/config
 app.include_router(predictions_router, prefix="/api/v1")
 app.include_router(predictions_admin_router, prefix="/api/v1")
 app.include_router(chat_router, prefix="/api/v1")  # → POST /api/v1/chat (Apertus fan chatbot)
@@ -813,7 +811,9 @@ if (STATIC_DIR / "index.html").exists():
         if path and file.is_file() and file.is_relative_to(STATIC_DIR.resolve()):
             return FileResponse(file)
         # BrowserRouter: unbekannte Pfade gehören dem React-Router.
-        return FileResponse(STATIC_DIR / "index.html")
+        # Always revalidated, so a deploy reaches browsers at once instead of an old bundle
+        # calling endpoints that no longer exist. The hashed /assets files may stay cached.
+        return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-cache"})
 
 else:
 

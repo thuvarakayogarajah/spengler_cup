@@ -9,7 +9,10 @@ from .database import get_engine
 # Applied automatically on startup, in order, each at most once. Only additive changes belong
 # here: no data-file imports or changes to existing answers, matches or predictions.
 # 012 creates the prediction tables and inserts missing 2026 fixtures only.
-AUTO_MIGRATIONS = ("010_auth_bootstrap", "012_predictions", "013_team_choice")
+# 015 links fans to Supabase users and ends sessions of accounts that never verified.
+AUTO_MIGRATIONS = (
+    "010_auth_bootstrap", "012_predictions", "013_team_choice", "015_supabase_login",
+)
 MIGRATIONS_DIR = Path(__file__).resolve().parents[1] / "migrations"
 
 

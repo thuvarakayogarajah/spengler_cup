@@ -41,7 +41,7 @@ export default function PrivacyPage() {
         <h2>In short</h2>
         <ul>
           <li>We only ask for what you need to play: an email address, a password, a nickname, your team and your knowledge level.</li>
-          <li>Your password is never stored, only a one-way scrambled version of it (a hash).</li>
+          <li>Your password is never stored, only a one-way scrambled version of it (a hash), kept by our login provider Supabase.</li>
           <li>Your nickname, team and points can appear on leaderboards that other fans see.</li>
           <li>If you chat with Hitsch, your messages are sent to an AI service to write the answer. We don't store your chat on our servers.</li>
           <li>We don't sell your data and don't use advertising or tracking tools.</li>
@@ -57,10 +57,10 @@ export default function PrivacyPage() {
       <Section id="pv-what" title="2. What we collect and why">
         <h3>Your account</h3>
         <ul>
-          <li><strong>Email address and password</strong>, to create your account and log you in. The password is stored only as a hash.</li>
+          <li><strong>Email address and password</strong>, to create your account and log you in. Our login provider Supabase stores the password only as a hash; we never see it.</li>
           <li><strong>Nickname, team and knowledge level</strong> (beginner or expert), to personalise the app and to count your points for your team.</li>
-          <li><strong>Email verification:</strong> we send you a six-digit code. It is stored for at most 15 minutes, together with the number of attempts, to stop people guessing it.</li>
-          <li><strong>Sign in with Google</strong> (optional): Google tells us your email address, whether it is verified, your name and a Google account ID. We store the email address and the account ID to recognise you next time.</li>
+          <li><strong>Email verification:</strong> Supabase sends you a one-time link. Your account can play once you have clicked it.</li>
+          <li><strong>Sign in with Google</strong> (optional): Google tells Supabase your email address, whether it is verified, your name and a Google account ID. We store the email address and Supabase's account ID to recognise you next time.</li>
         </ul>
 
         <h3>Playing</h3>
@@ -95,7 +95,7 @@ export default function PrivacyPage() {
             <thead><tr><th scope="col">Provider</th><th scope="col">What for</th><th scope="col">Data</th></tr></thead>
             <tbody>
               <tr><th scope="row">Render (Render Services, Inc., USA)</th><td>Hosting the app and its database ({HOSTING_REGION})</td><td>All data described in section 2, server logs</td></tr>
-              <tr><th scope="row">Resend (USA)</th><td>Sending the verification email</td><td>Email address, verification code</td></tr>
+              <tr><th scope="row">Supabase (Supabase, Inc., USA)</th><td>Accounts and login, sending the confirmation email</td><td>Email address, password hash, name and account ID from Google, login times, IP address</td></tr>
               <tr><th scope="row">Google (Google Ireland Ltd. / Google LLC)</th><td>"Sign in with Google" (only if you use it)</td><td>See section 2</td></tr>
               <tr><th scope="row">Hugging Face (Hugging Face, Inc., USA) and Public AI</th><td>Writing Hitsch's chat answers with the Swiss open model Apertus</td><td>Chat messages, team, knowledge level</td></tr>
               <tr><th scope="row">Google Fonts</th><td>Loading the fonts of the site</td><td>IP address, browser type</td></tr>
@@ -108,7 +108,7 @@ export default function PrivacyPage() {
       </Section>
 
       <Section id="pv-storage" title="4. What stays in your browser">
-        <p>To remember your choices, the app saves a few items in your browser's local storage. They stay on your device and are not cookies. They include your nickname, team, level and avatar, whether you finished onboarding, which notifications you have read, your guest code, and a few demo settings. All of them start with <code>hitsch-fan-quest.</code> You can delete them at any time in your browser's settings (site data).</p>
+        <p>To remember your choices, the app saves a few items in your browser's local storage. They stay on your device and are not cookies. They include your nickname, team, level and avatar, whether you finished onboarding, which notifications you have read, your guest code, and a few demo settings. All of them start with <code>hitsch-fan-quest.</code> While you sign in, Supabase's login library also briefly keeps a sign-in token (starting with <code>sb-</code>), which is removed as soon as you are logged in. You can delete them at any time in your browser's settings (site data).</p>
       </Section>
 
       <Section id="pv-basis" title="5. Legal basis">
@@ -124,14 +124,14 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>Account, answers and points:</strong> as long as your account exists. When you ask us to delete your account, we delete it and its data.</li>
           <li><strong>Login sessions:</strong> up to 7 days, or until you log out.</li>
-          <li><strong>Verification codes:</strong> at most 15 minutes.</li>
+          <li><strong>Confirmation links:</strong> valid for the time set at Supabase, and only until used.</li>
           <li><strong>Chat messages:</strong> not stored by us. The AI providers handle them under their own policies.</li>
           <li><strong>Server logs:</strong> for the period set by our hosting provider.</li>
         </ul>
       </Section>
 
       <Section id="pv-security" title="7. Security">
-        <p>The connection to the site is encrypted (HTTPS). Passwords and login codes are stored only as hashes. Requests from other websites are blocked, and the chat and the verification code are protected against misuse with limits.</p>
+        <p>The connection to the site is encrypted (HTTPS). Passwords and login sessions are stored only as hashes. Requests from other websites are blocked, and login, confirmation emails and the chat are protected against misuse with limits.</p>
       </Section>
 
       <Section id="pv-rights" title="8. Your rights">

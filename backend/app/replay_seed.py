@@ -118,6 +118,9 @@ def ensure_replay_seed(engine: Engine) -> None:
         cursor = connection.connection.cursor()
         try:
             cursor.execute(_seed_sql())
+            # pg_dump empties search_path for the whole session; the pooled connection would
+            # then miss every unqualified table ("fans" does not exist) in later requests.
+            cursor.execute("RESET search_path")
         finally:
             cursor.close()
         connection.execute(

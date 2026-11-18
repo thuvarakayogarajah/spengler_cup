@@ -26,11 +26,9 @@ services:
       PORT: "8000"
       # Local runs are plain http; Safari drops Secure cookies there, so login would not stick.
       COOKIE_SECURE: "false"
-      RESEND_API_KEY: ${RESEND_API_KEY:-}
-      EMAIL_FROM: ${EMAIL_FROM:-}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
+      # Login via Supabase Auth (email, Google). Empty = login forms report "unavailable".
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
       # Prediction of the Day: key for entering teams and results. Empty = admin endpoint off.
       ADMIN_API_KEY: ${ADMIN_API_KEY:-}
       # Fan chatbot (Apertus via Hugging Face Inference Providers). Empty = chat answers 503.

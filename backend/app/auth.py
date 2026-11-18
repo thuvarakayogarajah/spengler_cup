@@ -1,75 +1,27 @@
+"""Sessions, the current fan and the account profile.
+
+Sign-up, login and Google sign-in happen in Supabase (see supabase_auth); afterwards the
+fan carries this app's own httpOnly session cookie, guests keep their X-Fan-Token.
+"""
+
 import hashlib
 import os
 import secrets
-import threading
-import time
-from collections import deque
 from datetime import datetime, timedelta, timezone
 from typing import Any, Literal
 
-from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Request, Response, status
-from pwdlib import PasswordHash
-from pydantic import BaseModel, Field, SecretStr
+from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Response, status
+from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import IntegrityError
 
 from .database import get_engine
-from .email_codes import issue_code, send_code
 
 router = APIRouter(prefix="/auth", tags=["auth"])
-password_hash = PasswordHash.recommended()
 
 SESSION_COOKIE = "session_token"
 SESSION_TTL = timedelta(days=7)
-MIN_PASSWORD_LENGTH = 10
-# Wird geprüft, wenn die E-Mail unbekannt ist, damit die Antwortzeit nichts verrät.
-DUMMY_HASH = password_hash.hash("dummy-password-for-timing")
-
-LOGIN_WINDOW_SECONDS = 15 * 60
-MAX_FAILURES_PER_EMAIL = 5
-MAX_FAILURES_PER_IP = 20
-
-
-class FailedLogins:
-    """Fehlversuche pro Schlüssel in einem gleitenden Zeitfenster.
-
-    Liegt im Speicher: gilt pro Prozess und ist nach einem Neustart leer.
-    """
-
-    def __init__(self, window_seconds: int) -> None:
-        self._window = window_seconds
-        self._attempts: dict[str, deque[float]] = {}
-        self._lock = threading.Lock()
-
-    def _prune(self, key: str, now: float) -> deque[float] | None:
-        attempts = self._attempts.get(key)
-        while attempts and attempts[0] <= now - self._window:
-            attempts.popleft()
-        if attempts is not None and not attempts:
-            del self._attempts[key]
-            return None
-        return attempts
-
-    def count(self, key: str) -> int:
-        with self._lock:
-            attempts = self._prune(key, time.monotonic())
-            return len(attempts) if attempts else 0
-
-    def add(self, key: str) -> None:
-        now = time.monotonic()
-        with self._lock:
-            if len(self._attempts) > 10_000:  # Speicher begrenzen: alte Schlüssel wegräumen
-                for stale in list(self._attempts):
-                    self._prune(stale, now)
-            self._attempts.setdefault(key, deque()).append(now)
-
-    def clear(self, key: str) -> None:
-        with self._lock:
-            self._attempts.pop(key, None)
-
-
-failed_logins = FailedLogins(LOGIN_WINDOW_SECONDS)
 
 
 def _hash_token(token: str) -> str:
@@ -159,157 +111,6 @@ def registered_fan(fan: dict[str, Any] = Depends(current_fan)) -> dict[str, Any]
     return fan
 
 
-class Credentials(BaseModel):
-    # Registering needs an email address; logging in also accepts the account's nickname.
-    email: str = Field(min_length=1, max_length=254)
-    password: SecretStr
-
-
-# Team of a new account when the visitor skipped choosing one; matches DEFAULT_TEAM in the frontend.
-DEFAULT_TEAM = "HC Davos"
-
-
-class Registration(Credentials):
-    """The onboarding profile replaces the guest's, which may still be the default "Guest fan"."""
-
-    nickname: str | None = Field(default=None, min_length=1, max_length=40)
-    team: str | None = Field(default=None, min_length=1, max_length=80)
-    level: str | None = Field(default=None, pattern="^(beginner|expert)$")
-
-
-@router.post("/register")
-def register(
-    payload: Registration,
-    response: Response,
-    fan: dict[str, Any] | None = Depends(optional_fan),
-    engine: Engine = Depends(get_engine),
-) -> dict[str, bool]:
-    """Creates the account, or upgrades the current guest fan so its points carry over."""
-    email = payload.email.strip().lower()
-    password = payload.password.get_secret_value()
-    if "@" not in email:
-        raise HTTPException(status_code=422, detail="Invalid email address")
-    if len(password) < MIN_PASSWORD_LENGTH:
-        raise HTTPException(status_code=422, detail=f"Password needs at least {MIN_PASSWORD_LENGTH} characters")
-    nickname = payload.nickname.strip() if payload.nickname else fan["nickname"] if fan else ""
-    if not nickname:
-        raise HTTPException(status_code=422, detail="Choose a nickname")
-
-    try:
-        with engine.begin() as connection:
-            # Fans log in with their nickname too, so no two accounts may share one.
-            taken = connection.execute(
-                text("""
-                    SELECT 1 FROM fans
-                    WHERE lower(nickname) = lower(:nickname) AND email_normalized IS NOT NULL
-                """),
-                {"nickname": nickname},
-            ).first()
-            if taken:
-                raise HTTPException(
-                    status_code=409,
-                    detail="This nickname is already taken. Please choose another one.",
-                )
-            if fan is None:
-                # Created in the same transaction as the session, so a failed sign-up leaves no row.
-                fan = dict(connection.execute(
-                    text("""
-                        INSERT INTO fans (nickname, team, level, session_token_hash)
-                        VALUES (:nickname, :team, :level, :token_hash)
-                        RETURNING fan_id
-                    """),
-                    {
-                        "nickname": nickname,
-                        "team": payload.team or DEFAULT_TEAM,
-                        "level": payload.level or "beginner",
-                        "token_hash": _hash_token(secrets.token_urlsafe(32)),
-                    },
-                ).mappings().one())
-            # Das Gast-Token wird durch einen unbekannten Hash ersetzt und ist danach wertlos.
-            updated = connection.execute(
-                text("""
-                    UPDATE fans
-                    SET email_normalized = :email, password_hash = :hash,
-                        session_token_hash = :retired_token_hash,
-                        nickname = :nickname,
-                        team = COALESCE(:team, team),
-                        level = COALESCE(:level, level)
-                    WHERE fan_id = :fan_id AND email_normalized IS NULL
-                """),
-                {
-                    "email": email,
-                    "hash": password_hash.hash(password),
-                    "retired_token_hash": _hash_token(secrets.token_urlsafe(32)),
-                    "fan_id": fan["fan_id"],
-                    "nickname": nickname,
-                    "team": payload.team,
-                    "level": payload.level,
-                },
-            ).rowcount
-            if updated == 0:
-                raise HTTPException(status_code=409, detail="This fan already has an account")
-            _start_session(connection, response, fan["fan_id"])
-            code = issue_code(connection, fan["fan_id"])
-    except IntegrityError as exc:
-        raise HTTPException(
-            status_code=409, detail="Email address or nickname is already registered"
-        ) from exc
-    try:
-        send_code(email, code)
-    except RuntimeError:
-        # The account exists; the verify page offers "Send a new code".
-        pass
-    return {"ok": True}
-
-
-@router.post("/login")
-def login(
-    payload: Credentials,
-    request: Request,
-    response: Response,
-    engine: Engine = Depends(get_engine),
-) -> dict[str, bool]:
-    identifier = payload.email.strip().lower()
-    password = payload.password.get_secret_value()
-
-    # Vor der DB-Abfrage prüfen, damit gesperrte Versuche auch keine Rechenzeit kosten.
-    email_key = f"email:{identifier}"
-    ip_key = f"ip:{request.client.host if request.client else 'unknown'}"
-    if (
-        failed_logins.count(email_key) >= MAX_FAILURES_PER_EMAIL
-        or failed_logins.count(ip_key) >= MAX_FAILURES_PER_IP
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Too many failed attempts. Please try again later.",
-            headers={"Retry-After": str(LOGIN_WINDOW_SECONDS)},
-        )
-
-    with engine.begin() as connection:
-        # An email address contains "@", which a nickname from onboarding never needs.
-        column = "email_normalized" if "@" in identifier else "lower(nickname)"
-        fan = connection.execute(
-            text(f"""
-                SELECT fan_id, password_hash FROM fans
-                WHERE {column} = :identifier AND email_normalized IS NOT NULL
-            """),
-            {"identifier": identifier},
-        ).mappings().first()
-
-        # Dieselbe Antwort und ähnliche Dauer für unbekannte E-Mail und falsches Passwort.
-        # Google accounts have no password; they are checked against the dummy hash too.
-        stored_hash = fan["password_hash"] if fan and fan["password_hash"] else DUMMY_HASH
-        valid = password_hash.verify(password, stored_hash)
-        if fan is None or not fan["password_hash"] or not valid:
-            failed_logins.add(email_key)
-            failed_logins.add(ip_key)
-            raise HTTPException(status_code=401, detail="Wrong email, nickname or password")
-
-        failed_logins.clear(email_key)
-        _start_session(connection, response, fan["fan_id"])
-    return {"ok": True}
-
-
 @router.post("/logout", status_code=204)
 def logout(
     response: Response,
@@ -331,7 +132,7 @@ def me(
 ) -> dict[str, Any]:
     if not fan.get("registered"):
         return fan
-    # False only for a Google account that has not picked its team yet (see google_sso).
+    # False only for an account created without a team (e.g. via Google, see supabase_auth).
     with engine.connect() as connection:
         chosen = connection.execute(
             text("SELECT team_chosen FROM fans WHERE fan_id = :id"), {"id": fan["fan_id"]}
@@ -352,7 +153,7 @@ def update_profile(
 ) -> dict[str, Any]:
     """Update account identity without changing the team fixed at registration.
 
-    The one exception is a Google account that has not chosen its team yet: it may pick one
+    The one exception is an account created without a team (e.g. via Google): it may pick one
     here once, which then fixes the team like a registration does.
     """
     if not fan.get("registered"):
