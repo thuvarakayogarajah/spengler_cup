@@ -1,7 +1,10 @@
+import type { AuthError } from "@supabase/supabase-js";
 import { getFanTheme, readFanProfile, TEAM_IDS, TEAM_THEMES } from "./fanProfile";
+import { requireSupabase, supabaseGoogleEnabled } from "./supabase";
 
 // Fan API shared by the challenges and registration. Guests are identified by an X-Fan-Token kept
-// in localStorage; fans with an account by the httpOnly session cookie the backend sets on login.
+// in localStorage; fans with an account by the httpOnly session cookie the backend sets once a
+// Supabase sign-in (email or Google) has been swapped for it.
 
 export const TOKEN_KEY = "hitsch-fan-quest.api-token";
 // Read by the onboarding steps to mark registration as done.
@@ -9,6 +12,8 @@ const REGISTERED_KEY = "hitsch-fan-quest.registered";
 const PROFILE_KEYS = ["hitsch-fan-quest.nickname", "hitsch-fan-quest.team", "hitsch-fan-quest.level"];
 // Set once a visitor chose "Just watch"; also shuffles their scenes. Nothing is saved on the server.
 const WATCH_SEED_KEY = "hitsch-fan-quest.watch-seed";
+// The address a sign-up waits on, so the "check your inbox" page can resend the link.
+const PENDING_EMAIL_KEY = "hitsch-fan-quest.pending-email";
 // Neutral fans play for HC Davos by default.
 const DEFAULT_TEAM = "HC Davos";
 
@@ -18,7 +23,7 @@ export type Fan = {
   team: string;
   level: "beginner" | "expert";
   registered: boolean;
-  // Accounts verify their email with a code before they may answer.
+  // Accounts confirm their email before they may answer; Supabase only signs in confirmed ones.
   email_verified: boolean;
   // False only for a Google account that still has to pick its team (once, in the profile).
   team_chosen?: boolean;
@@ -107,18 +112,81 @@ export async function fetchFan(): Promise<Fan | null> {
   }
 }
 
-/** Creates the account in one step; an older guest token is upgraded so its points carry over. */
-export async function register(email: string, password: string, nickname?: string): Promise<void> {
+/** Where Supabase sends the fan back after the confirmation link or Google. */
+function signedInUrl(next: string): string {
+  return `${window.location.origin}/signed-in?${new URLSearchParams({ next })}`;
+}
+
+/** Supabase's messages are technical; fans get the few cases they can act on. */
+function authErrorText(error: AuthError): string {
+  if (error.code === "invalid_credentials") return "Wrong email or password.";
+  if (error.code === "email_not_confirmed") return "Please confirm your email first. Check your inbox for the link.";
+  if (error.code === "user_already_exists") return "This email address is already registered. Please log in.";
+  if (error.code === "weak_password") return "Please choose a stronger password.";
+  if (error.status === 429) return "Too many attempts. Please wait a minute and try again.";
+  return "That didn't work. Please try again.";
+}
+
+export function pendingEmail(): string {
+  try { return sessionStorage.getItem(PENDING_EMAIL_KEY) ?? ""; } catch { return ""; }
+}
+
+function rememberPendingEmail(email: string): void {
+  try { sessionStorage.setItem(PENDING_EMAIL_KEY, email); } catch { /* only a convenience */ }
+}
+
+/**
+ * Starts the account in Supabase. Usually the fan must click the link in the email first
+ * (returns "confirm"); a project without email confirmation signs in straight away.
+ */
+export async function register(email: string, password: string, next: string, nickname?: string): Promise<"confirm" | "signed-in"> {
   const fan = await fetchFan();
   if (fan?.registered) throw new Error("You are already signed in.");
   // The guest may have been created before onboarding, so the account takes the current profile.
-  // Without onboarding the form asks for the nickname, which fans can then log in with.
-  const profile = readFanProfile().hasProfile ? profileFromStorage() : nickname ? { nickname } : {};
-  await request("/api/v1/auth/register", { method: "POST", body: JSON.stringify({ email, password, ...profile }) });
+  // Without onboarding the form asks for the nickname.
+  const profile: Partial<Pick<Fan, "nickname" | "team" | "level">> = readFanProfile().hasProfile ? profileFromStorage() : nickname ? { nickname } : {};
+  if (profile.nickname) {
+    const { available } = await request<{ available: boolean }>(`/api/v1/auth/nickname-available?${new URLSearchParams({ nickname: profile.nickname })}`);
+    if (!available) throw new Error("This nickname is already taken. Please choose another one.");
+  }
+  const supabase = await requireSupabase();
+  // The profile rides along in the user metadata, so a link opened on another device still knows it.
+  const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: signedInUrl(next), data: profile } });
+  if (error) throw new Error(authErrorText(error));
+  if (data.session) {
+    await exchangeSession(data.session.access_token);
+    return "signed-in";
+  }
+  rememberPendingEmail(email);
+  return "confirm";
+}
+
+/** Sends the confirmation link again; Supabase allows one per minute and address. */
+export async function resendConfirmation(email: string, next: string): Promise<void> {
+  const supabase = await requireSupabase();
+  const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: signedInUrl(next) } });
+  if (error) throw new Error(authErrorText(error));
+  rememberPendingEmail(email);
+}
+
+/**
+ * Swaps a Supabase access token for the backend's session cookie. A guest token of this browser
+ * goes along, so the guest's points carry over. Returns whether the account still needs a team.
+ */
+async function exchangeSession(accessToken: string): Promise<{ team_chosen: boolean }> {
+  const profile = readFanProfile().hasProfile ? profileFromStorage() : {};
+  const reply = await request<{ team_chosen: boolean }>("/api/v1/auth/session", {
+    method: "POST", body: JSON.stringify({ access_token: accessToken, ...profile }),
+  });
+  // From here on the cookie is the only session; Supabase's copy in this browser goes.
+  const supabase = await requireSupabase();
+  await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
   // The guest token is retired by the backend; the session cookie takes over.
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(WATCH_SEED_KEY);
   localStorage.setItem(REGISTERED_KEY, "true");
+  try { sessionStorage.removeItem(PENDING_EMAIL_KEY); } catch { /* only a convenience */ }
+  return reply;
 }
 
 /** The pages read the fan profile from localStorage, so a login on a new device copies it there. */
@@ -130,50 +198,54 @@ function rememberProfile(fan: Fan): void {
   localStorage.setItem(levelKey, fan.level);
 }
 
-/** After a sign-in that happened outside the app (Google): guest leftovers go, the account's profile stays. */
-export async function finishExternalSignIn(): Promise<Fan | null> {
-  const fan = await fetchFan();
-  if (fan?.registered) {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(WATCH_SEED_KEY);
+/**
+ * On /signed-in, after the confirmation link or Google: reads the Supabase session from the URL
+ * and swaps it for the backend cookie. Returns where to go next, or throws a message for the fan.
+ */
+export async function finishExternalSignIn(next: string): Promise<string> {
+  // Supabase reports an expired or used link in the URL fragment.
+  const fragment = new URLSearchParams(window.location.hash.slice(1));
+  if (fragment.get("error_code") === "otp_expired") throw new Error("This link has expired or was already used. Please request a new one.");
+  if (fragment.get("error")) throw new Error("Signing in didn't work. Please try again.");
+  const supabase = await requireSupabase();
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) {
+    // Opened again after the swap: the cookie session may already exist.
+    const fan = await fetchFan();
+    if (fan?.registered) return next;
+    throw new Error("Signing in didn't work. Please try again.");
   }
-  return fan;
+  const { team_chosen } = await exchangeSession(data.session.access_token);
+  const fan = await fetchFan();
+  if (!fan?.registered) throw new Error("Signing in didn't work. Please try again.");
+  // An account created without a team picks nickname and team once before playing.
+  return team_chosen ? next : "/welcome";
 }
 
-/** Logs in and returns the account, so the caller can ask for the email code if still needed. */
+/** Logs in with email and password and returns the account. */
 export async function login(email: string, password: string): Promise<Fan | null> {
-  await request("/api/v1/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(WATCH_SEED_KEY);
-  localStorage.setItem(REGISTERED_KEY, "true");
+  const supabase = await requireSupabase();
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) throw new Error(authErrorText(error));
+  await exchangeSession(data.session.access_token);
   const fan = await fetchFan();
   if (fan) rememberProfile(fan);
   return fan;
 }
 
-export async function verifyEmail(code: string): Promise<void> {
-  await request("/api/v1/auth/verify-email", { method: "POST", body: JSON.stringify({ code }) });
+/** Whether Google is switched on in Supabase; without it the button stays disabled. */
+export function googleEnabled(): Promise<boolean> {
+  return supabaseGoogleEnabled();
 }
 
-export async function resendCode(): Promise<void> {
-  await request("/api/v1/auth/verify-email/resend", { method: "POST" });
-}
-
-/** Whether the backend has a Google OAuth client; without one the button stays hidden. */
-export async function googleEnabled(): Promise<boolean> {
-  return request<{ enabled: boolean }>("/api/v1/auth/google/enabled").then((reply) => reply.enabled, () => false);
-}
-
-/** A full-page navigation to Google; the onboarding profile names a newly created account. */
-export function googleSignInUrl(next: string): string {
-  const query = new URLSearchParams({ next });
-  if (readFanProfile().hasProfile) {
-    const { nickname, team, level } = profileFromStorage();
-    query.set("nickname", nickname);
-    query.set("team", team);
-    query.set("level", level);
-  }
-  return `/api/v1/auth/google/start?${query}`;
+/** A full-page navigation to Google; the account is set up on /signed-in afterwards. */
+export async function startGoogleSignIn(next: string): Promise<void> {
+  const supabase = await requireSupabase();
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: signedInUrl(next), queryParams: { prompt: "select_account" } },
+  });
+  if (error) throw new Error(authErrorText(error));
 }
 
 /** Whether this browser logged in to an account; the session cookie itself is httpOnly. */

@@ -1,0 +1,461 @@
+/* ---------------------------------------------------------------------------
+   Login, sign-up and "check your inbox": a compact, near-solid card with small mono labels,
+   6px controls and the yellow main action, over an ASCII puck. Every selector starts with
+   .onboarding-card.auth-card so it outranks the onboarding and Apple layers (capsule buttons,
+   squircle cards) that are loaded later.
+   --------------------------------------------------------------------------- */
+
+.auth-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 45% at 50% 0%, #ecebe60f, transparent 70%),
+    var(--color-ink);
+}
+
+.ascii-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Fades out under the header. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+}
+
+.onboarding-content:has(> .auth-card) {
+  position: relative;
+  z-index: 1;
+  align-items: center;
+  padding-block: 24px 40px;
+}
+
+.onboarding-card.auth-card {
+  --auth-line: #ecebe61f;
+  --auth-line-strong: #ecebe640;
+  --auth-field: #ecebe608;
+  --auth-muted: #ecebe699;
+  --auth-radius: 6px;
+  gap: 0;
+  max-width: 420px;
+  min-height: 0;
+  padding: 32px 32px 20px;
+  border: 1px solid var(--auth-line);
+  border-radius: 8px;
+  corner-shape: round;
+  background: #111113f2;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 1px 0 #ecebe60d inset, 0 30px 70px -24px #000d;
+  font-size: 14px;
+}
+
+.onboarding-card.auth-card.auth-card--steps { max-width: 480px; }
+
+/* Progress bar of the onboarding flow: smaller, so it does not dominate the compact card. */
+.onboarding-card.auth-card nav[aria-label="Profile setup progress"] {
+  margin: -8px -12px 28px;
+  font-size: 11px;
+}
+
+/* ---- Heading ----------------------------------------------------------- */
+.onboarding-card.auth-card .auth-head { margin-bottom: 24px; text-align: center; }
+
+.onboarding-card.auth-card .auth-head h1 {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-stretch: 100%;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.onboarding-card.auth-card .auth-sub {
+  margin-top: 8px;
+  color: var(--auth-muted);
+}
+
+/* ---- Text links -------------------------------------------------------- */
+.onboarding-card.auth-card .auth-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--color-paper);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 160ms ease;
+}
+
+.onboarding-card.auth-card .auth-link:hover { text-decoration-color: currentColor; }
+
+.onboarding-card.auth-card .auth-link--accent { color: var(--color-volt); }
+
+/* ---- Buttons ----------------------------------------------------------- */
+.onboarding-card.auth-card .auth-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--auth-line);
+  border-radius: var(--auth-radius);
+  background: var(--auth-field);
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+}
+
+.onboarding-card.auth-card .auth-button:hover:not(:disabled) { border-color: var(--auth-line-strong); background: #ecebe60f; }
+
+.onboarding-card.auth-card .auth-button--primary {
+  border-color: var(--color-volt);
+  background: var(--color-volt);
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.onboarding-card.auth-card .auth-button--primary:hover:not(:disabled) { border-color: var(--color-volt-2); background: var(--color-volt-2); }
+
+.onboarding-card.auth-card .auth-button:disabled { cursor: default; opacity: 0.55; }
+
+.onboarding-card.auth-card .auth-button:focus-visible,
+.onboarding-card.auth-card .auth-link:focus-visible,
+.onboarding-card.auth-card .auth-footer button:focus-visible {
+  outline: 2px solid var(--color-volt);
+  outline-offset: 2px;
+}
+
+/* ---- Divider ----------------------------------------------------------- */
+.onboarding-card.auth-card .auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: #ecebe666;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.onboarding-card.auth-card .auth-divider::before,
+.onboarding-card.auth-card .auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--auth-line);
+}
+
+/* ---- Fields ------------------------------------------------------------ */
+.onboarding-card.auth-card .auth-form { display: flex; flex-direction: column; gap: 18px; }
+
+.onboarding-card.auth-card .auth-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.onboarding-card.auth-card .auth-label {
+  color: #ecebe6d9;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.onboarding-card.auth-card .auth-hint {
+  color: #ecebe673;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.onboarding-card.auth-card .auth-field {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  border: 1px solid var(--auth-line);
+  border-radius: var(--auth-radius);
+  background: var(--auth-field);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.onboarding-card.auth-card .auth-field:hover { border-color: var(--auth-line-strong); }
+
+.onboarding-card.auth-card .auth-field:focus-within {
+  border-color: var(--color-volt);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-volt) 18%, transparent);
+}
+
+.onboarding-card.auth-card .auth-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--auth-radius);
+  background: transparent;
+  color: var(--color-paper);
+  font-size: 14px;
+  outline: none;
+}
+
+.onboarding-card.auth-card .auth-field input::placeholder { color: #ecebe659; }
+
+/* The browser's autofill colour would paint a light box into the dark field. */
+.onboarding-card.auth-card .auth-field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-paper);
+  -webkit-box-shadow: 0 0 0 40px #18181a inset;
+  caret-color: var(--color-paper);
+}
+
+.onboarding-card.auth-card .auth-eye {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-right: 2px;
+  border-radius: 4px;
+  color: #ecebe680;
+}
+
+.onboarding-card.auth-card .auth-eye:hover { color: var(--color-paper); }
+.onboarding-card.auth-card .auth-eye:focus-visible { outline: 2px solid var(--color-volt); outline-offset: -2px; }
+
+/* ---- Terms ------------------------------------------------------------- */
+.onboarding-card.auth-card .auth-terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--auth-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.onboarding-card.auth-card .auth-check {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border: 1px solid var(--auth-line-strong);
+  border-radius: 4px;
+  background: var(--auth-field);
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.onboarding-card.auth-card .auth-check::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: var(--color-ink);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 4.5 4.5L19 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  scale: 0;
+  transition: scale 200ms var(--apple-spring, ease-out);
+}
+
+.onboarding-card.auth-card .auth-check:hover { border-color: #ecebe680; }
+.onboarding-card.auth-card .auth-check:checked { border-color: var(--color-volt); background: var(--color-volt); }
+.onboarding-card.auth-card .auth-check:checked::after { scale: 1; }
+.onboarding-card.auth-card .auth-check:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 2px; }
+
+/* ---- Messages ---------------------------------------------------------- */
+.onboarding-card.auth-card .auth-message {
+  padding: 10px 12px;
+  border: 1px solid var(--auth-line);
+  border-radius: var(--auth-radius);
+  background: var(--auth-field);
+  color: var(--auth-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.onboarding-card.auth-card .auth-message--error {
+  border-color: #ff9b8f4d;
+  background: #ff5a4a14;
+  color: #ffb3aa;
+}
+
+/* ---- Choice tiles: team and knowledge level ------------------------------ */
+.onboarding-card.auth-card .auth-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.onboarding-card.auth-card .auth-tiles--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.onboarding-card.auth-card .auth-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 112px;
+  padding: 14px 8px 12px;
+  border: 1px solid var(--auth-line);
+  border-radius: var(--auth-radius);
+  background: var(--auth-field);
+  color: var(--color-paper);
+  text-align: center;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.onboarding-card.auth-card .auth-tile:hover { border-color: var(--auth-line-strong); background: #ecebe60d; }
+
+.onboarding-card.auth-card .auth-tile[aria-pressed="true"] {
+  border-color: var(--color-volt);
+  background: color-mix(in srgb, var(--color-volt) 7%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-volt) 14%, transparent);
+}
+
+.onboarding-card.auth-card .auth-tile:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 2px; }
+
+.onboarding-card.auth-card .auth-tile img { width: 56px; height: 56px; object-fit: contain; }
+
+.onboarding-card.auth-card .auth-tile-name {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: #ecebe6cc;
+}
+
+.onboarding-card.auth-card .auth-tile[aria-pressed="true"] .auth-tile-name { color: var(--color-paper); }
+
+/* The small yellow check in the corner of the chosen tile. */
+.onboarding-card.auth-card .auth-tile-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--color-volt);
+  color: var(--color-ink);
+}
+
+/* Level tiles carry a short feature list, so they read left-aligned. */
+.onboarding-card.auth-card .auth-tile--detail {
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 16px 14px;
+  text-align: left;
+}
+
+.onboarding-card.auth-card .auth-tile-title { font-size: 16px; font-weight: 600; }
+.onboarding-card.auth-card .auth-tile-caption { margin-top: 2px; color: var(--auth-muted); font-size: 12.5px; }
+
+.onboarding-card.auth-card .auth-tile-list { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--auth-line); }
+
+.onboarding-card.auth-card .auth-tile-list li {
+  display: flex;
+  gap: 8px;
+  color: var(--auth-muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.onboarding-card.auth-card .auth-tile-list svg { flex-shrink: 0; margin-top: 2px; color: var(--color-volt); }
+
+/* ---- Profile summary on the confirm step --------------------------------- */
+.onboarding-card.auth-card .auth-summary { border: 1px solid var(--auth-line); border-radius: var(--auth-radius); }
+
+.onboarding-card.auth-card .auth-summary-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 6px 6px 14px;
+}
+
+.onboarding-card.auth-card .auth-summary-row + .auth-summary-row { border-top: 1px solid var(--auth-line); }
+.onboarding-card.auth-card .auth-summary-row .auth-label { width: 112px; flex-shrink: 0; }
+
+.onboarding-card.auth-card .auth-summary-value {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.onboarding-card.auth-card .auth-summary-value img { width: 22px; height: 22px; object-fit: contain; }
+.onboarding-card.auth-card .auth-summary-value--muted { color: var(--auth-muted); font-weight: 400; }
+
+.onboarding-card.auth-card .auth-icon-button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  color: #ecebe680;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.onboarding-card.auth-card .auth-icon-button--text { width: auto; padding: 0 10px; }
+.onboarding-card.auth-card .auth-icon-button:hover { background: #ecebe60f; color: var(--color-paper); }
+.onboarding-card.auth-card .auth-icon-button:focus-visible { outline: 2px solid var(--color-volt); outline-offset: -2px; }
+
+/* A small step marker, used where the five-step progress bar does not apply. */
+.onboarding-card.auth-card .auth-steps {
+  margin-bottom: 20px;
+  color: #ecebe680;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* ---- Footer: back / skip ----------------------------------------------- */
+.onboarding-card.auth-card .auth-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid #ecebe614;
+}
+
+.onboarding-card.auth-card .auth-footer button,
+.onboarding-card.auth-card .auth-footer a {
+  padding: 4px 0;
+  border-radius: 3px;
+  background: none;
+  color: #ecebe680;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  transition: color 160ms ease;
+}
+
+.onboarding-card.auth-card .auth-footer :is(button, a):hover { color: var(--color-paper); }
+
+@media (max-width: 480px) {
+  .onboarding-card.auth-card { padding: 24px 20px 16px; }
+  .onboarding-card.auth-card .auth-tiles--two { grid-template-columns: 1fr; }
+  .onboarding-card.auth-card .auth-summary-row .auth-label { width: 88px; }
+  .onboarding-card.auth-card nav[aria-label="Profile setup progress"] { margin-inline: -8px; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .onboarding-card.auth-card { background: #111113; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

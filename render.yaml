@@ -12,20 +12,14 @@ services:
         fromDatabase:
           name: fan-quest-db
           property: connectionString
-      # Login: verification codes via Resend, "Sign in with Google". Values set in the dashboard.
-      - key: RESEND_API_KEY
+      # Login via Supabase Auth (email, Google). Values set in the dashboard.
+      - key: SUPABASE_URL
         sync: false
-      - key: EMAIL_FROM
-        sync: false
-      - key: GOOGLE_CLIENT_ID
-        sync: false
-      - key: GOOGLE_CLIENT_SECRET
+      - key: SUPABASE_ANON_KEY
         sync: false
       # Prediction of the Day: key for entering teams and results. Value set in the dashboard.
       - key: ADMIN_API_KEY
         sync: false
-      - key: PUBLIC_BASE_URL
-        value: https://hitsch-fan-quest.onrender.com
 
 databases:
   - name: fan-quest-db

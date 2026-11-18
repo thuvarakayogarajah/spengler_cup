@@ -162,25 +162,38 @@ Falls ein geöffnetes Fan Duel mit bereits vorhandenen Duel-Runden existiert,
 werden dafür ebenfalls Demo-Antworten ergänzt. Die Demo-Fans tragen das Präfix
 `Demo` und sind damit in Fan Duel und API-Ranglisten eindeutig erkennbar.
 
-### E-Mail-Bestätigung und Google-Login
+### Login über Supabase (E-Mail und Google)
 
-Nach der Registrierung kommt ein 6-stelliger Code per E-Mail (15 Minuten gültig,
-höchstens 5 Versuche, neuer Code frühestens nach 60 Sekunden). Erst danach darf
-ein Account Runden beantworten; vorher nur zuschauen wie ein Gast. Accounts von
-vor Migration 007 gelten als bestätigt.
+Registrierung, Login, Google-Login und die Bestätigungs-E-Mail laufen über
+[Supabase Auth](https://supabase.com/docs/guides/auth). Nach dem Login tauscht das
+Frontend das Supabase-Token einmal gegen das eigene Session-Cookie der App
+(`POST /api/v1/auth/session`); alle anderen Endpunkte, Gäste und Punkte bleiben
+unverändert. Supabase gibt erst nach dem Klick auf den Bestätigungslink eine
+Session heraus, deshalb gilt jeder so angemeldete Account als bestätigt. Ein
+Gast, der sich im selben Browser anmeldet, behält seine Punkte. Bestehende
+Accounts werden beim ersten Supabase-Login über ihre E-Mail verknüpft (neues
+Passwort nötig, Punkte bleiben). Login mit Nickname gibt es nicht mehr.
 
 | Variable | Zweck |
 |---|---|
-| `RESEND_API_KEY` | API-Key von resend.com. Fehlt er (lokal), steht der Code nur im Backend-Log. |
-| `EMAIL_FROM` | Absender, z.B. `Hitsch Fan Quest <login@deine-domain.ch>` (Domain bei Resend verifizieren). Standard ist Resends Testabsender, der nur an die eigene Resend-Adresse zustellt. |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | OAuth-Client (Typ „Web application“) aus der Google Cloud Console. Ohne beide ist der Google-Button ausgeblendet. |
-| `PUBLIC_BASE_URL` | Öffentliche Adresse der App, z.B. `https://<deine-app>.example.com`. |
+| `SUPABASE_URL` | Project URL, z.B. `https://<ref>.supabase.co` (Project Settings → API). |
+| `SUPABASE_ANON_KEY` | Öffentlicher anon/publishable Key. Nie den `service_role`-Key eintragen. |
 
-In der Google Cloud Console als „Authorized redirect URI“ eintragen:
-`<PUBLIC_BASE_URL>/api/v1/auth/google/callback` (lokal zusätzlich
-`http://localhost:8000/api/v1/auth/google/callback`). Ein Google-Login mit einer
-bereits registrierten E-Mail landet im selben Account; war diese noch nicht
-bestätigt, wird ihr Passwort verworfen.
+Einrichten im Supabase-Dashboard:
+
+1. **Authentication → Providers → Email**: aktiviert, „Confirm email“ an,
+   minimale Passwortlänge **10** (wie im Frontend).
+2. **Authentication → URL Configuration**: Site URL = öffentliche Adresse der
+   App; unter „Redirect URLs“ `https://<deine-app>/signed-in**` und lokal
+   `http://localhost:5173/signed-in**` und `http://localhost:8000/signed-in**`.
+3. **Google** (optional): Authentication → Providers → Google mit Client-ID und
+   Secret aus der Google Cloud Console; dort als „Authorized redirect URI“
+   `https://<ref>.supabase.co/auth/v1/callback` eintragen. Ohne Google bleibt
+   der Button deaktiviert.
+4. **E-Mail-Versand**: Der eingebaute Versand von Supabase stellt nur an
+   Mitglieder des Supabase-Projekts zu und ist stark limitiert. Für echte
+   Nutzer unter Authentication → Emails → SMTP einen eigenen Anbieter
+   eintragen (z.B. Resend mit verifizierter Domain).
 
 `POSTGRES_PASSWORD` gilt nur beim ersten Anlegen des Volumes. Bei einer
 bestehenden Datenbank deshalb `DATABASE_URL` aus `.env` bilden:

@@ -109,9 +109,10 @@ CREATE TABLE fans (
     level            TEXT NOT NULL DEFAULT 'beginner' CHECK (level IN ('beginner', 'expert')),
     session_token_hash CHAR(64) UNIQUE NOT NULL,
     email_normalized TEXT,                    -- NULL = Gast ohne Account
-    password_hash    TEXT,                    -- Argon2, nie das Klartext-Passwort; NULL bei Google
-    email_verified_at TIMESTAMPTZ,            -- NULL = Code noch nicht bestätigt
-    google_sub       TEXT,                    -- Google-Konto-ID bei "Sign in with Google"
+    password_hash    TEXT,                    -- veraltet: Passwörter liegen jetzt bei Supabase
+    email_verified_at TIMESTAMPTZ,            -- NULL = E-Mail noch nicht bestätigt
+    google_sub       TEXT,                    -- veraltet: Google-Login läuft über Supabase
+    supabase_user_id TEXT,                    -- Supabase-Auth-User (auth.users.id)
     created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT fans_login_complete
         CHECK (password_hash IS NULL OR email_normalized IS NOT NULL)
@@ -130,6 +131,10 @@ CREATE UNIQUE INDEX fans_google_sub_uq
     ON fans (google_sub)
     WHERE google_sub IS NOT NULL;
 
+CREATE UNIQUE INDEX fans_supabase_user_id_uq
+    ON fans (supabase_user_id)
+    WHERE supabase_user_id IS NOT NULL;
+
 CREATE TABLE answers (
     fan_id           INTEGER NOT NULL REFERENCES fans(fan_id) ON DELETE CASCADE,
     round_id         INTEGER NOT NULL REFERENCES rounds(round_id),
@@ -138,15 +143,6 @@ CREATE TABLE answers (
     points           SMALLINT NOT NULL DEFAULT 0 CHECK (points >= 0),
     answered_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (fan_id, round_id)            -- genau eine Antwort pro Fan und Runde
-);
-
--- One pending email verification code per account, stored as a hash.
-CREATE TABLE email_codes (
-    fan_id     INTEGER PRIMARY KEY REFERENCES fans(fan_id) ON DELETE CASCADE,
-    code_hash  CHAR(64) NOT NULL,
-    expires_at TIMESTAMPTZ NOT NULL,
-    attempts   INTEGER NOT NULL DEFAULT 0,
-    sent_at    TIMESTAMPTZ NOT NULL
 );
 
 CREATE TABLE fan_sessions (
