@@ -75,9 +75,10 @@ def insert_answers(
     connection: Connection, fan_rows: Iterable[tuple[str, int]], round_ids: list[int], apply: bool,
     session_id: int | None = None,
 ) -> int:
+    positions = {demo_token(team, pos): pos for team, _ in TEAMS for pos in range(1, FANS_PER_TEAM + 1)}
     count = 0
     for token, fan_id in fan_rows:
-        position = int(token.rsplit(":", 1)[1])
+        position = positions[token]
         for round_position, round_id in enumerate(round_ids, start=1):
             if apply:
                 connection.execute(text("""
