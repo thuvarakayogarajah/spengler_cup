@@ -146,6 +146,22 @@ Endpunkte: `GET /api/v1/duels/current`, `GET /api/v1/duels/{id}/next`,
 (erst nach `closes_at`). Antworten laufen über `POST /api/v1/rounds/{round_id}/answers`;
 der Server erkennt die Duell-Runde selbst und wertet sie wie K1.
 
+### Demo-Fans und Ranglisten
+
+Für eine befüllte Demo-Ansicht erzeugt das folgende Skript ausschließlich klar
+benannte `Demo …`-Fans und Demo-Antworten. Es verwendet keine Rohdaten, erstellt
+keine Login-Konten und überschreibt keine echten Antworten. Zuerst ohne Änderung
+prüfen, dann bewusst mit `--apply` schreiben:
+
+```bash
+DATABASE_URL="$DATABASE_URL" python scripts/seed_demo_fans.py
+DATABASE_URL="$DATABASE_URL" python scripts/seed_demo_fans.py --apply
+```
+
+Falls ein geöffnetes Fan Duel mit bereits vorhandenen Duel-Runden existiert,
+werden dafür ebenfalls Demo-Antworten ergänzt. Die Demo-Fans tragen das Präfix
+`Demo` und sind damit in Fan Duel und API-Ranglisten eindeutig erkennbar.
+
 ### E-Mail-Bestätigung und Google-Login
 
 Nach der Registrierung kommt ein 6-stelliger Code per E-Mail (15 Minuten gültig,
