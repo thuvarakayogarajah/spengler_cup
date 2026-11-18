@@ -37,7 +37,9 @@ export type ReplayEvent = {
   home_score: number;
   away_score: number;
   shot_result?: string | null;
+  shot_xg?: number | null;
   shot_speed_kmh?: number | null;
+  team_strength?: string | null;
   primary_player_id?: string | null;
   secondary_player?: string | null;
   secondary_player_id?: string | null;

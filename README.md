@@ -357,15 +357,13 @@ Die `3` ist die `match_id` (= Spielnummer bei frisch angelegter Tabelle).
 
 ### Match Replay
 
-**Render: Match Center ohne Daten.** Wenn `/health` mit `200` antwortet,
-aber `GET /api/v1/replay/match` mit `404` und
-`{"detail":"No replay match imported yet"}`, ist die API erreichbar; der
-Match-Datensatz fehlt jedoch in der angebundenen PostgreSQL-Datenbank.
-Die App zeigt dafür einen Verfügbarkeitshinweis mit erneuter Prüfung.
-Ein Frontend-Rebuild importiert keine Matchdaten. Vor einer Wiederherstellung
-die Zuordnung von `DATABASE_URL` zur vorgesehenen Render-Datenbank prüfen;
-anschließend den unten beschriebenen bestehenden Replay-Import beziehungsweise
-ein vorhandenes Datenbank-Backup verwenden. Die Datenbank dafür nicht löschen.
+**Render: Final-Replay-Seed.** Beim Start einer PostgreSQL-Deployment-Datenbank
+wird `backend/seeds/final_replay_seed.sql` genau einmal eingespielt. Sie enthält
+nur die freigegebenen, bereits verarbeiteten Final-Replay-Tabellen; Roh-CSV-Dateien
+und Notebooks werden weder in das Image kopiert noch auf Render ausgeführt.
+Der Eintrag `015_final_replay_seed` in `fanquest_schema_migrations` verhindert
+Duplikate bei späteren Deployments. Voraussetzung sind die bereits vorhandenen
+verarbeiteten Basistabellen `events`, `shot_scenes` und `player_stats`.
 
 Abschnitt 6 von `src/spengler_pipeline/db/schema.sql` enthält die Replay-Tabellen
 und die View `replay_timeline`. Bei einer bestehenden Datenbank mit bereits

@@ -1,7 +1,7 @@
 import { memo, useDeferredValue, useId, useMemo, useState } from "react";
 import { eventClock, type ReplayEvent } from "../replay/api";
 import {
-  compactTimeline, eventTitle, filterTimeline, MAIN_EVENT_TYPES, TIMELINE_PAGE_SIZE,
+  compactTimeline, eventTitle, filterTimeline, isTimelineHighlight, TIMELINE_PAGE_SIZE,
   type TimelineEntry, type TimelineFilters,
 } from "../replay/timeline";
 import "./ReplayEventTimeline.css";
@@ -61,11 +61,13 @@ function ReplayEventTimeline({ entries, currentId, selectedId, period, loading, 
   const panelId = useId();
   const searchId = useId();
   const deferredQuery = useDeferredValue(filters.query);
-  const scopedEntries = useMemo(() => period == null ? entries : entries.filter(({ event }) => event.period === period), [entries, period]);
-  const compact = useMemo(() => compactTimeline(scopedEntries, currentId), [scopedEntries, currentId]);
-  const types = useMemo(() => [...new Set([...MAIN_EVENT_TYPES, ...entries.map(({ event }) => event.event_type).sort()])], [entries]);
-  const periods = useMemo(() => [...new Set([1, 2, 3, ...entries.map(({ event }) => event.period)])].sort((a, b) => a - b), [entries]);
-  const filtered = useMemo(() => filterTimeline(entries, { ...filters, query: deferredQuery }), [entries, filters.period, filters.types, deferredQuery]);
+  const highlights = useMemo(() => entries.filter(({ event }) => isTimelineHighlight(event)), [entries]);
+  const scopedEntries = useMemo(() => period == null ? highlights : highlights.filter(({ event }) => event.period === period), [highlights, period]);
+  const highlightCurrentId = highlights.some(({ event }) => event.event_index === currentId) ? currentId : null;
+  const compact = useMemo(() => compactTimeline(scopedEntries, highlightCurrentId), [scopedEntries, highlightCurrentId]);
+  const types = useMemo(() => [...new Set(highlights.map(({ event }) => event.event_type).sort())], [highlights]);
+  const periods = useMemo(() => [...new Set([1, 2, 3, ...highlights.map(({ event }) => event.period)])].sort((a, b) => a - b), [highlights]);
+  const filtered = useMemo(() => filterTimeline(highlights, { ...filters, query: deferredQuery }), [highlights, filters.period, filters.types, deferredQuery]);
   const pageCount = Math.max(1, Math.ceil(filtered.length / TIMELINE_PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
   const visibleEntries = filtered.slice((currentPage - 1) * TIMELINE_PAGE_SIZE, currentPage * TIMELINE_PAGE_SIZE);
@@ -80,7 +82,7 @@ function ReplayEventTimeline({ entries, currentId, selectedId, period, loading, 
   return <section className="event-timeline" aria-label="Event timeline" aria-busy={loading}>
     <header className="event-timeline-header">
       <div><p className="tag">Follow the action</p><h2>Event timeline</h2></div>
-      <button type="button" className="event-timeline-expand" aria-expanded={expanded} aria-controls={panelId} onClick={() => setExpanded((value) => !value)}>{expanded ? "Close all events" : "See all events"}</button>
+      <button type="button" className="event-timeline-expand" aria-expanded={expanded} aria-controls={panelId} onClick={() => setExpanded((value) => !value)}>{expanded ? "Close highlights" : "See all highlights"}</button>
     </header>
     <p className="event-timeline-intro">{period == null ? "Match highlights" : `Period ${period} highlights`} around your replay position. Select a row to pause there, or press ▶ to play with up to 3 seconds of lead-in.</p>
     {loading ? <p className="event-timeline-empty" role="status">Loading recorded events…</p>
@@ -90,8 +92,8 @@ function ReplayEventTimeline({ entries, currentId, selectedId, period, loading, 
 
     <div id={panelId} hidden={!expanded}>
       {expanded && <div className="event-timeline-browser">
-        <h3>All events</h3>
-        <p className="event-timeline-intro">Search the whole match. These filters do not change the replay until you select an event.</p>
+        <h3>All highlights</h3>
+        <p className="event-timeline-intro">Goals, penalties and shots only. These filters do not change the replay until you select an event.</p>
         <fieldset className="event-timeline-filters" disabled={loading || error}>
           <legend>Choose period</legend>
           <div className="event-timeline-segments" role="group" aria-label="Filter events by period">

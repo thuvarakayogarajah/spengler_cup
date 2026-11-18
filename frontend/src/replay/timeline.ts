@@ -1,4 +1,5 @@
 import { compareReplayOrder } from "./api.ts";
+import type { KnowledgeLevel } from "../lib/fanProfile";
 import type { ReplayEvent, ReplayFrame, ReplayMatch, ReplayPlayer, TeamSide } from "./api";
 
 export type TimelineEntry = {
@@ -18,6 +19,7 @@ const aliases: Record<string, string> = {
 
 export const eventTitle = (type: string) => type.replace(/([a-z])([A-Z])/g, "$1 $2");
 const normalize = (text: string) => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+export const isTimelineHighlight = (event: ReplayEvent) => ["Goal", "Penalty", "Shot"].includes(event.event_type);
 
 export function timelineEntries(events: readonly ReplayEvent[], match: ReplayMatch | null, players: readonly ReplayPlayer[]): TimelineEntry[] {
   const roster = new Map(players.map((player) => [player.player_id, player]));
@@ -76,6 +78,31 @@ export function compactTimeline(entries: readonly TimelineEntry[], currentId: nu
   const pivot = current ? Math.max(0, relevant.findIndex(({ event }) => event.event_index === currentId)) : 0;
   const start = Math.max(0, Math.min(pivot - 2, relevant.length - limit));
   return relevant.slice(start, start + limit);
+}
+
+/** Explain only fields supplied by the replay API, at the fan's selected knowledge level. */
+export function explainReplayEvent(entry: TimelineEntry, level: KnowledgeLevel) {
+  const { event, team, participants, description } = entry;
+  const player = participants[0] ?? null;
+  const subject = player ?? team ?? "This team";
+  const score = `${event.home_score}–${event.away_score}`;
+  if (level === "beginner") {
+    if (event.event_type === "Goal") return `${team ?? "A team"} scores. The score is now ${score}.`;
+    if (event.event_type === "Penalty") return `${team ?? "A team"} takes a penalty. The other team may have an advantage while it is served.`;
+    if (event.event_type === "Shot") return `${subject} takes a shot${event.shot_result ? ` · ${eventTitle(event.shot_result)}` : ""}. This is a chance to change the score.`;
+    return `${eventTitle(event.event_type)}${team ? ` for ${team}` : ""}.`;
+  }
+  const details = [
+    `Period ${event.period} · ${event.game_clock_s == null ? "clock unavailable" : `${Math.floor(event.game_clock_s / 60)}:${String(Math.floor(event.game_clock_s % 60)).padStart(2, "0")}`}`,
+    team,
+    player,
+    event.team_strength && `Strength: ${event.team_strength}`,
+    description || null,
+    event.shot_xg != null && `xG ${event.shot_xg.toFixed(2)}`,
+    event.shot_speed_kmh != null && `${event.shot_speed_kmh.toFixed(1)} km/h`,
+    `Score ${score}`,
+  ].filter((value): value is string => Boolean(value));
+  return details.join(" · ");
 }
 
 // Plan against the same recording timestamps as the existing playback clock.

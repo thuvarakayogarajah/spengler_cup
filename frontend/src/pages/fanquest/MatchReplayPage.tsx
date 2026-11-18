@@ -7,7 +7,7 @@ import ReplayRink from "../../components/ReplayRink";
 import ReplayEventTimeline from "../../components/ReplayEventTimeline";
 import InfoQuest from "../../components/InfoQuest";
 import ReplayPlayersPanel from "../../components/ReplayPlayersPanel";
-import { eventTitle, planEventSeek, timelineEntries } from "../../replay/timeline";
+import { eventTitle, explainReplayEvent, planEventSeek, timelineEntries } from "../../replay/timeline";
 import {
   eventClock, loadReplayData,
   type ReplayEvent, type ReplayFrame, type ReplayMatch, type ReplayPlayer,
@@ -91,6 +91,11 @@ export default function MatchReplayPage() {
   const event = frame ? events.get(frame.event_index) : undefined;
   const selectedEvent = selectedEventId != null ? events.get(selectedEventId) : undefined;
   const entries = useMemo(() => timelineEntries(data?.events ?? [], data?.match ?? null, data?.players ?? []), [data]);
+  const replayHighlights = useMemo(() => (data?.events ?? []).filter((item) =>
+    ["Goal", "Penalty"].includes(item.event_type) && (period == null || item.period === period) && item.timestamp_ms >= startTimestamp,
+  ), [data?.events, period, startTimestamp]);
+  const snapshotEvent = selectedEvent ?? event;
+  const snapshotEntry = useMemo(() => snapshotEvent == null ? null : entries.find((entry) => entry.event.event_index === snapshotEvent.event_index) ?? null, [entries, snapshotEvent]);
   const positions = useMemo(() => frame?.players.filter((position) =>
     (position.team === "Home" || position.team === "Away") && Number.isFinite(position.x) && Number.isFinite(position.y),
   ) ?? [], [frame]);
@@ -239,10 +244,14 @@ export default function MatchReplayPage() {
                 </button>
                 <button type="button" className="replay-restart" aria-label="Restart replay" title="Start over" disabled={loading || !frame} onClick={() => updateClock({ positionMs: 0 })}>↺</button>
               </div>
-              <label className="replay-scrubber">
-                <span className="tag">{eventClock(elapsedMs / 1000)} / {eventClock(durationMs / 1000)} <span className="sr-only">· {scopeLabel} replay progress</span></span>
-                <input type="range" aria-label="Replay progress" aria-describedby="replay-section-note" aria-valuetext={`${scopeLabel}: ${durationMs > 0 ? Math.round(elapsedMs / durationMs * 100) : 0}%`} min="0" max={durationMs / 1000} step="0.001" value={elapsedMs / 1000} disabled={loading || durationMs <= 0} onChange={(e) => updateClock({ positionMs: Number(e.target.value) * 1000 })} />
-              </label>
+              <div className="replay-scrubber">
+                <span className="tag replay-scrubber-label">{eventClock(elapsedMs / 1000)} / {eventClock(durationMs / 1000)} <InfoQuest topic="replayHighlights" label="Explain the replay highlight markers and their colours" /><span className="sr-only">· {scopeLabel} replay progress</span></span>
+                <div className="replay-scrubber-track"><input type="range" aria-label="Replay progress" aria-describedby="replay-section-note" aria-valuetext={`${scopeLabel}: ${durationMs > 0 ? Math.round(elapsedMs / durationMs * 100) : 0}%`} min="0" max={durationMs / 1000} step="0.001" value={elapsedMs / 1000} disabled={loading || durationMs <= 0} onChange={(e) => updateClock({ positionMs: Number(e.target.value) * 1000 })} />
+                  <div className="replay-highlight-markers" aria-label="Important replay moments">
+                    {replayHighlights.map((highlight) => <button key={highlight.event_index} type="button" className={`replay-highlight-marker is-${highlight.event_type.toLowerCase()}`} style={{ left: `${durationMs > 0 ? Math.max(0, Math.min(100, (highlight.timestamp_ms - startTimestamp) / durationMs * 100)) : 0}%` }} aria-label={`${eventTitle(highlight.event_type)} · Period ${highlight.period} · ${eventClock(highlight.game_clock_s)}. Show explanation.`} title={`${eventTitle(highlight.event_type)} · ${eventClock(highlight.game_clock_s)}`} disabled={loading || durationMs <= 0} onClick={() => seekEvent(highlight, false)}><span className="sr-only">{eventTitle(highlight.event_type)}</span></button>)}
+                  </div>
+                </div>
+              </div>
               <label className="replay-speed"><span>Speed</span>
                 <select aria-label="Playback speed" value={rate} disabled={loading || durationMs <= 0} onChange={(e) => {
                   const value = Number(e.target.value);
@@ -266,9 +275,9 @@ export default function MatchReplayPage() {
             </div>
             <div className="replay-controls">
               <div className="replay-event-label" aria-live="polite">
-                <span className="tag">{frame ? `Event ${index + 1} / ${frames.length}` : "Event snapshot"}</span>
-                <strong>{event?.event_type.replace(/([a-z])([A-Z])/g, "$1 $2") ?? "—"}</strong>
-                <span>{event?.primary_player || "Select a player on the ice to learn more."}{event?.event_type === "Shot" && event.shot_result ? ` · ${event.shot_result}` : ""}</span>
+                <span className="tag replay-snapshot-label">Event snapshot · {profile.level === "expert" ? "Expert details" : "Beginner explanation"} <InfoQuest topic="replaySnapshot" label="Explain the Event Snapshot" /></span>
+                <strong>{snapshotEvent?.event_type.replace(/([a-z])([A-Z])/g, "$1 $2") ?? "—"}</strong>
+                <span>{snapshotEntry ? explainReplayEvent(snapshotEntry, profile.level) : "Select a highlight in the timeline or a player on the ice to learn more."}</span>
                 {frame && positions.length === 0 && <span>No player positions recorded for this event.</span>}
                 {frame && !puck && <span>No puck position recorded for this event.</span>}
               </div>
