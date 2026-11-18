@@ -14,6 +14,8 @@ COPY src/ ./src/
 COPY config/ ./config/
 RUN pip install --no-cache-dir .
 COPY backend/ ./backend/
+# Optional, explicit demo-data seed for Render shell / one-off jobs.
+COPY scripts/seed_demo_fans.py ./scripts/seed_demo_fans.py
 # K1-Videoclips; werden nur über /api/v1/rounds/{id}/clip|reveal ausgeliefert.
 COPY assets/clips/ ./assets/clips/
 COPY --from=frontend /frontend/dist ./backend/app/static
