@@ -3,6 +3,10 @@ import { Link, useLocation } from "react-router";
 import { askHitsch, ChatError, type ChatMessage } from "../lib/chatApi";
 import { useSignedIn } from "../lib/useSignedIn";
 import { readFanProfile } from "../lib/fanProfile";
+import { setChristmasPreview, useChristmas } from "../lib/seasonThemes";
+import { unlockStamp } from "../lib/fanStamps";
+import { CHRISTMAS_STAMP } from "../lib/passStamps";
+import SantaHat from "./SantaHat";
 import "./HitschChat.css";
 
 const SUGGESTIONS = ["When is the final?", "How do points work?", "What is Fan Duel?"];
@@ -19,6 +23,21 @@ function HitschWelcome() {
       }} />
   </div>;
 }
+
+/** The chatbot portrait of Hitsch; in the Christmas theme he wears a Santa hat. */
+function HitschFace({ className, size }: { className: string; size: number }) {
+  const christmas = useChristmas();
+  return <span className={`hc-face ${className}`}>
+    <img src="/images/mascots/chatbot.png" alt="" width={size} height={size} draggable={false} />
+    {christmas && <SantaHat />}
+  </span>;
+}
+
+// Easter egg: tapping Hitsch in the chat header five times in a row (each tap within this gap)
+// switches the Christmas theme on and unlocks the secret Christmas Hitsch badge. No points, so it
+// stays fair; the badge is kept on this device only.
+const TAPS = 5;
+const TAP_GAP_MS = 1200;
 
 function errorMessage(cause: unknown): string {
   if (cause instanceof ChatError) {
@@ -38,6 +57,8 @@ export default function HitschChat() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [taps, setTaps] = useState({ count: 0, at: 0 });
+  const [surprise, setSurprise] = useState<"new" | "again" | null>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
@@ -48,7 +69,17 @@ export default function HitschChat() {
   // A game is running on /challenges/<game>; the hub itself (/challenges) keeps the chat.
   if (/^\/challenges\/.+/.test(pathname)) return null;
 
-  function close() { setOpen(false); toggleRef.current?.focus(); }
+  function close() { setOpen(false); setSurprise(null); toggleRef.current?.focus(); }
+
+  function tapHitsch() {
+    const now = Date.now();
+    const count = now - taps.at < TAP_GAP_MS ? taps.count + 1 : 1;
+    setTaps({ count: count % TAPS, at: now });
+    if (count < TAPS) return;
+    setChristmasPreview(true);
+    const fresh = unlockStamp(CHRISTMAS_STAMP.id, "You tapped Hitsch five times in the chat. Schöni Wiehnacht!");
+    setSurprise(fresh ? "new" : "again");
+  }
 
   async function send(text: string) {
     const question = text.trim();
@@ -74,10 +105,16 @@ export default function HitschChat() {
   return <div className="hc" onKeyDown={(event) => { if (event.key === "Escape" && open) close(); }}>
     {open && <section id="hitsch-chat" className="hc-panel" role="dialog" aria-labelledby="hc-title">
       <header className="hc-head">
-        <img className="hc-head-ibex" src="/images/mascots/chatbot.png" alt="" width={44} height={44} />
+        <button type="button" className="hc-head-tap" onClick={tapHitsch} aria-label="Hitsch">
+          <HitschFace className="hc-head-ibex" size={44} />
+        </button>
         <div><h2 id="hc-title">Ask Hitsch</h2><p>Schedule, challenges, points and hockey rules</p></div>
         <button type="button" className="hc-close" onClick={close} aria-label="Close chat">×</button>
       </header>
+      {surprise && <p className="hc-surprise" role="status">
+        <span><b>Schöni Wiehnacht!</b> {surprise === "new" ? "You found a secret badge: Christmas Hitsch is now in your pass." : "Hitsch says hoi again. Your Christmas badge is in your pass."}</span>
+        <Link to={`/profile?tab=pass&stamp=${CHRISTMAS_STAMP.id}`} onClick={() => setOpen(false)}>See it <span aria-hidden="true">→</span></Link>
+      </p>}
 
       {!signedIn ? <div className="hc-empty">
         <HitschWelcome />
@@ -108,7 +145,7 @@ export default function HitschChat() {
 
     <button ref={toggleRef} type="button" className="hc-toggle" aria-expanded={open} aria-controls="hitsch-chat"
       aria-label={open ? "Close chat with Hitsch" : "Chat with Hitsch"} onClick={() => (open ? close() : setOpen(true))}>
-      <img className="hc-toggle-icon" src="/images/mascots/chatbot.png" alt="" width={60} height={60} />
+      <HitschFace className="hc-toggle-icon" size={60} />
     </button>
   </div>;
 }

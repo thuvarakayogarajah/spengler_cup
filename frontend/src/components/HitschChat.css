@@ -4,11 +4,11 @@
 
 .hc-toggle { width: 68px; height: 68px; padding: 4px; border-radius: 50%; background: var(--color-volt); box-shadow: 0 10px 28px #0008; }
 .hc-toggle:focus-visible { outline: 3px solid var(--color-paper); outline-offset: 3px; }
-.hc-toggle-icon { display: block; width: 100%; height: 100%; object-fit: contain; }
+.hc-toggle-icon { width: 100%; height: 100%; }
 
 .hc-panel { display: grid; grid-template-rows: auto 1fr auto auto auto; width: min(380px, calc(100vw - 32px)); height: min(560px, calc(100dvh - var(--hc-bottom) - 110px)); overflow: hidden; border: 1px solid #ecebe633; border-radius: 22px; background: #16171af2; backdrop-filter: blur(20px); color: var(--color-paper); box-shadow: 0 24px 60px #000a; }
 .hc-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #ecebe622; }
-.hc-head-ibex { width: 44px; height: 44px; object-fit: contain; flex: none; }
+.hc-head-ibex { width: 44px; height: 44px; }
 .hc-head h2 { font: 800 16px var(--font-display); }
 .hc-head p { font-size: 12px; color: #ecebe6a0; }
 .hc-close { margin-left: auto; width: 36px; height: 36px; border-radius: 50%; font-size: 22px; color: var(--color-paper); }
@@ -38,3 +38,20 @@
 .hc-typing i:nth-child(2) { animation-delay: .15s; } .hc-typing i:nth-child(3) { animation-delay: .3s; }
 @keyframes hc-dot { 50% { opacity: .2; } }
 @media (prefers-reduced-motion: reduce) { .hc-typing i, .hc-welcome-mascot { animation: none; } }
+
+/* Hitsch portrait; the Santa hat sits between the horns in the Christmas theme. */
+.hc-face { position: relative; display: block; flex: none; }
+.hc-face img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.hc-face .santa-hat { position: absolute; left: 31%; top: 12.5%; width: 38%; rotate: -8deg; pointer-events: none; animation: hc-hat-on .5s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes hc-hat-on { from { translate: 0 -40%; opacity: 0; } }
+
+/* Easter egg: Hitsch in the chat header is a tap target that wiggles a little with every tap. */
+.hc-head-tap { flex: none; border-radius: 50%; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.hc-head-tap:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 2px; }
+.hc-head-tap:active .hc-face { scale: .9; rotate: -8deg; }
+.hc-head-tap .hc-face { transition: scale .15s ease-out, rotate .15s ease-out; }
+.hc-panel:has(.hc-surprise) { grid-template-rows: auto auto 1fr auto auto auto; }
+.hc-surprise { display: flex; align-items: center; gap: 12px; margin: 10px 12px 0; padding: 10px 12px; border-radius: 14px; background: #d7263d26; border: 1px solid #d7263d66; font-size: 13px; line-height: 1.4; animation: hc-surprise-in .35s ease-out both; }
+.hc-surprise a { flex: none; color: var(--color-volt); font-weight: 700; white-space: nowrap; }
+@keyframes hc-surprise-in { from { opacity: 0; translate: 0 -6px; } }
+@media (prefers-reduced-motion: reduce) { .hc-face .santa-hat, .hc-surprise { animation: none; } .hc-head-tap .hc-face { transition: none; } }

@@ -4,7 +4,7 @@ import { Link, useSearchParams } from "react-router";
 import StampArt from "../../components/StampArt";
 import type { TeamId } from "../../lib/fanProfile";
 import { EARNED_STAMPS, markStampsSeen, readUnlocks, unlockDate } from "../../lib/fanStamps";
-import { STAMPS, badgesFor, toneOf, type Stamp, type Tone } from "../../lib/passStamps";
+import { CHRISTMAS_STAMP, STAMPS, badgesFor, toneOf, type Stamp, type Tone } from "../../lib/passStamps";
 import { BADGE_OUTLINES } from "../../lib/badgeOutlines";
 import "./ProfilePassPanel.css";
 
@@ -18,7 +18,8 @@ const CARD_PREVIEW = ["calle-andersson", "enzo-corvi", "filip-zadina"] as const;
 // The booklet has two pages: the tournament stamps, then the badges.
 
 // A slightly different tilt per stamp, so the page looks stamped by hand.
-const TILT = [-8, 5, -3, 7, -6, 4, 6, -7, 3, -4, 8, -5];
+const TILTS = [-8, 5, -3, 7, -6, 4, 6, -7, 3, -4, 8, -5];
+const tilt = (index: number) => TILTS[index % TILTS.length];
 
 export default function ProfilePassPanel({ nickname, team, teamName }: { nickname: string; team: TeamId | null; teamName: string }) {
   const [open, setOpen] = useState(false);
@@ -30,7 +31,8 @@ export default function ProfilePassPanel({ nickname, team, teamName }: { nicknam
     // Without a record, stamps earned by playing are still locked; the others keep their example status.
     return EARNED_STAMPS.includes(stamp.id) ? { ...stamp, collected: false } : stamp;
   };
-  const BADGES = badgesFor(team, teamName).map(earned);
+  // The secret Christmas badge joins the page only once the easter egg has unlocked it.
+  const BADGES = [...badgesFor(team, teamName), ...(unlocks[CHRISTMAS_STAMP.id] ? [CHRISTMAS_STAMP] : [])].map(earned);
   const PASS_STAMPS = STAMPS.map(earned);
   const detailRef = useRef<HTMLDialogElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -96,8 +98,8 @@ export default function ProfilePassPanel({ nickname, team, teamName }: { nicknam
     const scale = source.offsetWidth / to.width;
     // The middle keyframe holds the turn back, so the stamp is seen lifting and growing before it flips.
     flipRef.current = card.animate([
-      { transform: `translate(${dx}px, ${dy}px) scale(${scale}) rotate(${TILT[index]}deg) rotateY(0deg)` },
-      { transform: `translate(${dx * 0.5}px, ${dy * 0.5}px) scale(${scale + (1 - scale) * 0.5}) rotate(${TILT[index] * 0.5}deg) rotateY(18deg)`, offset: 0.5 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${scale}) rotate(${tilt(index)}deg) rotateY(0deg)` },
+      { transform: `translate(${dx * 0.5}px, ${dy * 0.5}px) scale(${scale + (1 - scale) * 0.5}) rotate(${tilt(index) * 0.5}deg) rotateY(18deg)`, offset: 0.5 },
       { transform: "translate(0px, 0px) scale(1) rotate(0deg) rotateY(180deg)" },
     ], { duration: 720, easing: "cubic-bezier(.32, .72, 0, 1)", fill: "both" });
   }
@@ -170,14 +172,14 @@ export default function ProfilePassPanel({ nickname, team, teamName }: { nicknam
             <button type="button" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1}>Close <span aria-hidden="true">×</span></button>
           </header>
           <ol key={current.id} className="ps-stamps" data-page={current.id} data-direction={direction} aria-label={`Page ${page + 1} of ${PAGES.length}: ${current.title}`}>
-            {current.items.map((stamp, index) => stamp.image ? <li key={stamp.id} className="ps-stamp ps-badge-art" data-collected={stamp.collected || undefined} data-fresh={fresh.has(stamp.id) || undefined} onAnimationEnd={(event) => stampLanded(event, stamp.id)} style={{ rotate: `${TILT[index]}deg` }}>
+            {current.items.map((stamp, index) => stamp.image ? <li key={stamp.id} className="ps-stamp ps-badge-art" data-collected={stamp.collected || undefined} data-fresh={fresh.has(stamp.id) || undefined} onAnimationEnd={(event) => stampLanded(event, stamp.id)} style={{ rotate: `${tilt(index)}deg` }}>
               {stampButton(stamp, index)}
               {/* Artwork badge: the light band is clipped to the badge's own shape through a mask. */}
               <img src={stamp.image} alt="" draggable={false} />
               {/* Outline that follows the badge's own contour: solid once collected, dashed while still to collect. */}
               <svg className="ps-badge-outline" viewBox="0 0 512 512" aria-hidden="true"><path d={BADGE_OUTLINES[stamp.image.split("/").pop()!.replace(".png", "")]} /></svg>
               <span className="ps-badge-shine" aria-hidden="true" style={{ maskImage: `url(${stamp.image})`, WebkitMaskImage: `url(${stamp.image})` }} />
-            </li> : <li key={stamp.id} className="ps-stamp" data-collected={stamp.collected || undefined} data-fresh={fresh.has(stamp.id) || undefined} onAnimationEnd={(event) => stampLanded(event, stamp.id)} style={{ rotate: `${TILT[index]}deg` }}>
+            </li> : <li key={stamp.id} className="ps-stamp" data-collected={stamp.collected || undefined} data-fresh={fresh.has(stamp.id) || undefined} onAnimationEnd={(event) => stampLanded(event, stamp.id)} style={{ rotate: `${tilt(index)}deg` }}>
               {stampButton(stamp, index)}
               <span className="ps-stamp-top" aria-hidden="true">{stamp.top}</span>
               <span className="ps-stamp-main" aria-hidden="true">{stamp.collected ? stamp.main : "?"}</span>
