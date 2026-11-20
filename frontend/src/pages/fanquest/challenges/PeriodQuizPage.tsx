@@ -1,9 +1,9 @@
 import FanQuestLayout from "../../../components/FanQuestLayout";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { TOKEN_KEY, errorText, fetchFan, logout, profileFromStorage, request, startWatching, watchParams, type Fan, type TeamStanding } from "../../../lib/fanApi";
+import { TOKEN_KEY, errorText, fetchFan, logout, profileFromStorage, request, startWatching, watchParams, type Fan } from "../../../lib/fanApi";
 import { readFanProfile } from "../../../lib/fanProfile";
-import { ChallengeIntro, ChallengeTitle, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
+import { ChallengeIntro, ChallengeTitle, HowToPlayButton } from "./ChallengeKit";
 import GameThanks from "./GameThanks";
 import { QuizOptions, QuizReveal, type QuizOption, type QuizResolution } from "./QuizParts";
 import "./PeriodQuiz.css";
@@ -29,11 +29,6 @@ type Summary = {
   better_than_share: number | null;
 };
 
-// Same rule as QUIZ_HIT_POINTS in the backend; shown here for transparency only.
-const TIERS = [
-  { label: "Right answer", points: 10 },
-  { label: "Wrong answer", points: 0 },
-];
 
 function periodName(period: number): string {
   return period > 3 ? "Overtime" : `Period ${period}`;
@@ -54,7 +49,6 @@ export default function PeriodQuizPage() {
   const [resumed, setResumed] = useState(false);
   // Hitsch explains the game every time it is opened; the info button brings it back.
   const [introOpen, setIntroOpen] = useState(true);
-  const [standings, setStandings] = useState<TeamStanding[]>([]);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
@@ -70,14 +64,6 @@ export default function PeriodQuizPage() {
   const signUp = () => navigate(`/register?next=${encodeURIComponent("/challenges/period-quiz")}`);
   const logIn = () => navigate(`/register?mode=login&next=${encodeURIComponent("/challenges/period-quiz")}`);
   const verify = () => navigate(`/verify-email?next=${encodeURIComponent("/challenges/period-quiz")}`);
-
-  const loadStandings = useCallback(async () => {
-    try {
-      setStandings(await request<TeamStanding[]>("/api/v1/leaderboard/teams"));
-    } catch {
-      // The challenge still works if the public leaderboard is temporarily unavailable.
-    }
-  }, []);
 
   const loadRound = useCallback(async (offset: number, first = false) => {
     setBusy(true);
@@ -102,13 +88,12 @@ export default function PeriodQuizPage() {
   }, []);
 
   useEffect(() => {
-    void loadStandings();
     void fetchFan().then((current) => {
       // A guest token the backend no longer knows is of no use.
       if (!current) localStorage.removeItem(TOKEN_KEY);
       setFan(current);
     });
-  }, [loadStandings]);
+  }, []);
 
   useEffect(() => {
     if (!fan) return;
@@ -142,7 +127,6 @@ export default function PeriodQuizPage() {
       });
       setResolution(result);
       setStatus(result.correct ? "Right! Your points count for your team." : "Answer saved.");
-      await loadStandings();
     } catch (cause) {
       setChoice(null);
       setError(errorText(cause, "Your answer could not be saved.", {
@@ -191,9 +175,7 @@ export default function PeriodQuizPage() {
           <div className="min-w-0">
             <button type="button" onClick={() => navigate("/challenges")} className="text-sm font-semibold text-paper/75 hover:text-paper">← All challenges</button>
             <ChallengeTitle game="period" />
-            <p className="mt-2 text-base text-paper/75">Intermission: how well do you know the period that just ended?</p>
           </div>
-          <PlayingFor teamId={teamId} team={team} game="period" />
         </div>
 
         <div className="ck-game-layout" data-stage={introOpen ? "rules" : "playing"}>
@@ -209,8 +191,7 @@ export default function PeriodQuizPage() {
                 { title: "See the solution", text: `Every question shows the right answer with a short explanation. 10 points for every right one, for ${team}.` },
               ]}
               note={level === "expert"
-                ? "Expert mode: ten questions, including expected goals (xG) and shots by team strength."
-                : "Beginner mode: eight questions about goals, shots and penalties, with few numbers."}
+                ? "Expert mode: ten questions, including expected goals (xG) and shots by team strength." : undefined}
               onStart={() => setIntroOpen(false)}
             />
             : fan === undefined ? <p className="py-10 text-paper/75">Loading …</p>
@@ -219,7 +200,7 @@ export default function PeriodQuizPage() {
                 <h3 className="display text-2xl sm:text-3xl">Ready for the quiz?</h3>
                 <HowToPlayButton game="Period Quiz" onClick={() => setIntroOpen(true)} />
               </div>
-              <p className="mt-3 max-w-md text-paper/75">Sign up or log in to answer and score for {team} in the Fan Duel. Or just have a look at the questions first.</p>
+              <p className="mt-3 max-w-md text-paper/75">Sign up or log in to answer and score for {team}. Or just have a look at the questions first.</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <button type="button" onClick={signUp} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
                 <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
@@ -280,17 +261,6 @@ export default function PeriodQuizPage() {
             </div>}
           </section>
 
-          <div className="ck-sidebar">
-            <ScoringPanel
-              tiers={TIERS}
-              intro="Every right answer scores for your team. Wrong answers cost nothing."
-              // Hitsch cheers a right answer and points on to the next question after a wrong one.
-              result={resolution ? { points: resolution.points, rating: resolution.correct ? "Right!" : "Not this time", pose: resolution.correct ? 5 : 3 } : undefined}
-              teamId={teamId}
-              team={team}
-            />
-            <FanDuelPanel standings={standings} teamId={teamId} />
-          </div>
         </div>
         {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
       </div>

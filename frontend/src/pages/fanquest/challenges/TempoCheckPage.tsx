@@ -2,11 +2,11 @@ import type { PreviewTransport } from "../../../lib/challengePreview";
 import FanQuestLayout from "../../../components/FanQuestLayout";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { TOKEN_KEY, errorText, fetchFan as apiFetchFan, guestToken, logout as apiLogout, profileFromStorage, request as apiRequest, startWatching, watchParams, type Fan, type TeamStanding } from "../../../lib/fanApi";
+import { TOKEN_KEY, errorText, fetchFan as apiFetchFan, guestToken, logout as apiLogout, profileFromStorage, request as apiRequest, startWatching, watchParams, type Fan } from "../../../lib/fanApi";
 import { readFanProfile } from "../../../lib/fanProfile";
 import RoundClip from "./RoundClip";
 import PuckTrack from "./PuckTrack";
-import { ChallengeTitle, ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
+import { ChallengeTitle, ChallengeIntro, HowToPlayButton } from "./ChallengeKit";
 import GameThanks from "./GameThanks";
 import { formatKmh } from "./tempoFormat";
 import { ShooterCard } from "./PlayerCardKit";
@@ -34,15 +34,6 @@ type Resolution = {
   };
 };
 
-// Same rule as TEMPO_POINTS in the backend; shown here for transparency only.
-const TIERS = [
-  { label: "Within 5 km/h", points: 10 },
-  { label: "Within 10 km/h", points: 7 },
-  { label: "Within 20 km/h", points: 4 },
-  { label: "Further off", points: 0 },
-];
-// Hitsch's reaction by points: trophy, cheering, thumbs up, pointing at the next shot.
-const REACTION_POSE: Record<number, number> = { 10: 6, 7: 5, 4: 1, 0: 3 };
 const RATINGS: Record<number, string> = { 10: "Spot on!", 7: "Very close", 4: "Good eye", 0: "Missed" };
 
 /** Rounds to the step size without float leftovers such as 120.00000000000001. */
@@ -70,7 +61,6 @@ export default function TempoCheckPage({ preview }: { preview?: PreviewTransport
   const [watched, setWatched] = useState(false);
   // Hitsch explains the game every time it is opened; the info button brings it back.
   const [introOpen, setIntroOpen] = useState(true);
-  const [standings, setStandings] = useState<TeamStanding[]>([]);
   const [busy, setBusy] = useState(false);
   // Every round is played: the moment for the thank-you window.
   const [finished, setFinished] = useState(false);
@@ -89,14 +79,6 @@ export default function TempoCheckPage({ preview }: { preview?: PreviewTransport
   const signUp = () => navigate(`/register?next=${encodeURIComponent("/challenges/tempo-check")}`);
   const logIn = () => navigate(`/register?mode=login&next=${encodeURIComponent("/challenges/tempo-check")}`);
   const verify = () => navigate(`/verify-email?next=${encodeURIComponent("/challenges/tempo-check")}`);
-
-  const loadStandings = useCallback(async () => {
-    try {
-      setStandings(await request<TeamStanding[]>("/api/v1/leaderboard/teams"));
-    } catch {
-      // The challenge still works if the public leaderboard is temporarily unavailable.
-    }
-  }, [request]);
 
   const loadRound = useCallback(async (offset: number) => {
     setBusy(true);
@@ -121,13 +103,12 @@ export default function TempoCheckPage({ preview }: { preview?: PreviewTransport
   }, [request]);
 
   useEffect(() => {
-    void loadStandings();
     void fetchFan().then((current) => {
       // A guest token the backend no longer knows is of no use.
       if (!current) localStorage.removeItem(TOKEN_KEY);
       setFan(current);
     });
-  }, [loadStandings, fetchFan]);
+  }, [fetchFan]);
 
   useEffect(() => {
     if (!fan) return;
@@ -158,7 +139,6 @@ export default function TempoCheckPage({ preview }: { preview?: PreviewTransport
       });
       setResolution(result);
       setStatus("Guess saved. Your points count for your team.");
-      await loadStandings();
     } catch (cause) {
       setError(errorText(cause, "Your guess could not be saved.", {
         403: "Sign up or log in to lock in your guess.",
@@ -180,9 +160,6 @@ export default function TempoCheckPage({ preview }: { preview?: PreviewTransport
 
   const scale = round?.question.scale;
   const fastest = resolution?.solution.fastest_shot;
-  const fastestShare = fastest && resolution
-    ? Math.min(100, Math.round((resolution.solution.shot_speed_kmh / fastest.speed_kmh) * 100))
-    : 0;
 
   // Neutral fans play for HC Davos (see fanApi), so they also get the HC Davos logo and mascot.
   const teamId = personalization.team ?? "hcd";
@@ -192,14 +169,12 @@ export default function TempoCheckPage({ preview }: { preview?: PreviewTransport
 
   return (
     <FanQuestLayout profile={personalization} pageId="challenges" pageTitle="Tempo Check">
-      <div className="fanquest-body ck-game-page stagger mx-auto max-w-[1180px]">
+      <div className="fanquest-body ck-game-page tc-page stagger mx-auto max-w-[1180px]">
         <div className="ck-game-header">
           <div className="min-w-0">
             <button type="button" onClick={() => navigate("/challenges")} className="text-sm font-semibold text-paper/75 hover:text-paper">← All challenges</button>
             <ChallengeTitle game="tempo" />
-            <p className="mt-2 text-base text-paper/75">Watch the shot. Slide the puck to your guess.</p>
           </div>
-          <PlayingFor teamId={teamId} team={team} game="tempo" />
         </div>
 
         <div className="ck-game-layout" data-stage={introOpen ? "rules" : "playing"}>
@@ -215,8 +190,7 @@ export default function TempoCheckPage({ preview }: { preview?: PreviewTransport
                 { title: "Lock it in", text: `The closer you are, the more points for ${team}. Spot on within 5 km/h is worth 10.` },
               ]}
               note={level === "expert"
-                ? "Expert mode: you guess to 0.1 km/h, and afterwards you'll see how the shot compares with the fastest one of the game."
-                : "Beginner mode: you move in 10 km/h steps. For comparison, a car on a country road drives at 80 km/h."}
+                ? "Expert mode: you guess to 0.1 km/h, and afterwards you'll see how the shot compares with the fastest one of the game." : undefined}
               onStart={() => setIntroOpen(false)}
             />
             : fan === undefined ? <p className="py-10 text-paper/75">Loading …</p>
@@ -225,7 +199,7 @@ export default function TempoCheckPage({ preview }: { preview?: PreviewTransport
                 <h3 className="display text-2xl sm:text-3xl">Ready for a round?</h3>
                 <HowToPlayButton game="Tempo Check" onClick={() => setIntroOpen(true)} />
               </div>
-              <p className="mt-3 max-w-md text-paper/75">Sign up or log in to lock in guesses and score for {team} in the Fan Duel. Or just watch the shots first.</p>
+              <p className="mt-3 max-w-md text-paper/75">Sign up or log in to lock in guesses and score for {team}. Or just watch the shots first.</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
                 <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
@@ -268,7 +242,7 @@ export default function TempoCheckPage({ preview }: { preview?: PreviewTransport
               : !resolution
                 ? <button type="button" disabled={busy || locked} onClick={() => void submitGuess()} className="mt-5 min-h-12 w-full rounded-md bg-[var(--accent)] text-base font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-50">{busy ? "Sending …" : locked ? "Watch the shot first" : `Lock in ${formatKmh(guess, scale.step)} km/h`}</button>
                 : <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                  <p className="w-full font-mono text-sm text-[var(--accent)] lg:hidden">{RATINGS[resolution.points] ?? "Guessed"} · {resolution.points ? `+${resolution.points} points` : "no points"}</p>
+                  <p className="w-full font-mono text-sm text-[var(--accent)]">{RATINGS[resolution.points] ?? "Guessed"} · {resolution.points ? `+${resolution.points} points` : "no points"}</p>
                   <p className="text-base text-paper/80">You guessed <strong className="text-paper">{formatKmh(guess, scale.step)} km/h</strong>{resolution.deviation_kmh === 0 ? ", exactly right." : <>, <strong className="text-paper">{resolution.deviation_kmh} km/h</strong> off.</>}</p>
                   <ShooterCard
                     team={round.question.shooting_team}
@@ -294,20 +268,6 @@ export default function TempoCheckPage({ preview }: { preview?: PreviewTransport
             </div>}
           </section>
 
-          <div className="ck-sidebar">
-            <ScoringPanel
-              tiers={TIERS}
-              intro="The closer your guess, the more you score for your team."
-              result={resolution ? { points: resolution.points, rating: RATINGS[resolution.points] ?? "Guessed", pose: REACTION_POSE[resolution.points] ?? 3 } : undefined}
-              teamId={teamId}
-              team={team}
-            >
-              {fastest && resolution && <p className="mt-4 border-t border-white/10 pt-4 text-sm text-paper/75">
-                Fastest shot of the game: <strong className="text-paper">{fastest.speed_kmh} km/h</strong>{fastest.shooter ? ` by ${fastest.shooter}` : ""}. This one reached {fastestShare} % of it.
-              </p>}
-            </ScoringPanel>
-            <FanDuelPanel standings={standings} teamId={teamId} />
-          </div>
         </div>
         {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
       </div>

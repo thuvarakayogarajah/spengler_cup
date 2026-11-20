@@ -83,7 +83,6 @@ export default function ChallengesPage() {
     <div className="fanquest-body challenges-hub ch">
       <header className="ch-head">
         <div>
-          <p className="ch-kicker">Spengler Cup 2026 · Fan Quest</p>
           <h1 className="display quest-page-title">{activeTab === "leaderboard" ? "Leaderboard" : "Challenges"}</h1>
           <p className="ch-lead">{activeTab === "leaderboard" ? "Every fan counts. Teams are ranked by average points per participating fan." : `Play in the breaks. Correct calls add points to ${profile.team ? `your ${theme.name} fan rank` : "your fan rank"}.`}</p>
         </div>
@@ -130,7 +129,6 @@ export default function ChallengesPage() {
               <p className="ch-meta"><span>{featured.kicker.toLowerCase()}</span><span>{featured.duration}</span></p>
               <h2 id="featured-title" className="display">{featured.title}</h2>
               <p className="ch-featured-summary">{featured.summary}</p>
-              <p className="ch-featured-detail">{featured.detail}</p>
               {featuredAction && <Link className="ch-button ch-button-wide" to={featuredAction.to}>{featuredAction.label} <span aria-hidden="true">→</span></Link>}
             </div>
           </article>}

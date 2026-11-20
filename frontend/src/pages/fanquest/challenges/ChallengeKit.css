@@ -241,3 +241,7 @@
   .ck-game-layout[data-stage="rules"] > .ck-main { display: flex; }
   .ck-game-layout[data-stage="rules"] > .ck-main > .ck-intro { flex: 1; min-width: 0; grid-template-columns: minmax(110px, 25%) minmax(0, 1fr); }
 }
+
+/* Challenges without a sidebar use the full width in every stage. */
+.ck-game-page.ck-game-page .ck-game-layout:not(:has(> .ck-sidebar)),
+.fanquest-page .ck-game-page.ck-game-page .ck-game-layout[data-stage]:not(:has(> .ck-sidebar)) { grid-template-columns: minmax(0, 1fr); }

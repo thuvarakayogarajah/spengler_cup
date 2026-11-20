@@ -58,6 +58,8 @@
 .quest-intro h1 { display: flex; flex-wrap: wrap; column-gap: .25em; font-size: var(--quest-title-size); line-height: 1.08; }
 .quest-intro h1 > .quest-heading-group:first-child { color: var(--color-paper); }
 .quest-intro h1 > .quest-heading-accent { color: var(--accent-dark); }
+/* Nicknames can be up to 40 characters without spaces; let them wrap instead of overflowing. */
+.quest-intro h1 > .quest-heading-name { overflow-wrap: anywhere; }
 .quest-intro p { margin-top: 8px; font-size: var(--quest-body-size); }
 .quest-team { gap: 14px; padding-left: 18px; }
 .quest-team img { width: clamp(52px, 5vw, 80px); height: clamp(60px, 5.5vw, 90px); }
@@ -75,3 +77,6 @@
   .quest-intro h1 { font-size: var(--quest-title-size); }
   .quest-stats { margin-top: 18px; }
 }
+
+/* The title stands alone; no team element beside it. */
+.quest-intro { grid-template-columns: minmax(0, 1fr); }

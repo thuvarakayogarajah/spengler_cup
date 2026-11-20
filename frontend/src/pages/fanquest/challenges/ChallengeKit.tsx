@@ -82,7 +82,7 @@ export function ChallengeIntro({ teamId, pose, poseAlt, lead, steps, note, onSta
   poseAlt: string;
   lead: string;
   steps: IntroStep[];
-  note: string;
+  note?: string;
   onStart: () => void;
 }) {
   return (
@@ -99,7 +99,7 @@ export function ChallengeIntro({ teamId, pose, poseAlt, lead, steps, note, onSta
             <span><strong className="block text-paper">{step.title}</strong>{step.text}</span>
           </li>)}
         </ol>
-        <p className="mt-4 text-sm text-paper/70">{note}</p>
+        {note && <p className="mt-4 text-sm text-paper/70">{note}</p>}
         <button type="button" onClick={onStart} className="mt-6 min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Let's play</button>
       </div>
     </div>
