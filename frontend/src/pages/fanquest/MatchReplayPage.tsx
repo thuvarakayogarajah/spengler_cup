@@ -7,13 +7,16 @@ import ReplayRink from "../../components/ReplayRink";
 import ReplayEventTimeline from "../../components/ReplayEventTimeline";
 import InfoQuest from "../../components/InfoQuest";
 import ReplayPlayersPanel from "../../components/ReplayPlayersPanel";
+import ReplayGameMode from "../../components/ReplayGameMode";
+import { buildPassScenes } from "../../replay/gameMode";
+import { eventCallout, rinkPercent } from "../../replay/callout";
 import { eventTitle, explainReplayEvent, planEventSeek, timelineEntries } from "../../replay/timeline";
 import {
   eventClock, loadReplayData,
   type ReplayEvent, type ReplayFrame, type ReplayMatch, type ReplayPlayer,
 } from "../../replay/api";
 import {
-  changeClock, clockPosition, frameIndexAt, puckPosition, shotTrace,
+  blendFactor, blendPoint, blendPositions, changeClock, clockPosition, frameIndexAt, puckPosition, shotTrace,
   type PlaybackClock,
 } from "../../replay/playback";
 import { replayTeamColors } from "../../replay/teamColors";
@@ -44,6 +47,7 @@ export default function MatchReplayPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
   const [exactSnapshotId, setExactSnapshotId] = useState<number | null>(null);
+  const [gameMode, setGameMode] = useState(false);
   const clock = useRef<PlaybackClock>(newClock());
   const rink = useRef<HTMLDivElement>(null);
 
@@ -62,6 +66,7 @@ export default function MatchReplayPage() {
     setSelectedId(null);
     setSelectedEventId(null);
     setExactSnapshotId(null);
+    setGameMode(false);
     loadReplayData(controller.signal, (count) => { if (active) setLoadedCount(count); }).then((replay) => {
       if (active) setData(replay);
     }).catch(() => {
@@ -107,12 +112,29 @@ export default function MatchReplayPage() {
   const trace = useMemo(() => lastShot ? shotTrace(lastShot.frame, lastShot.event) : null, [lastShot]);
   const visibleTrace = lastShot && (timestamp - lastShot.timestamp_ms <= 1500 || (!playing && lastShot.frame === frame)) ? trace : null;
   const puck = useMemo(() => puckPosition(frame, event), [frame, event]);
+  // Glide between snapshots on the rink; a picked event still shows its exact snapshot.
+  const nextFrame = frames[index + 1];
+  const blend = frame && nextFrame && !(!playing && exactSnapshotId != null)
+    ? blendFactor(frame.timestamp_ms, nextFrame.timestamp_ms, timestamp) : 0;
+  const nextPositions = useMemo(() => nextFrame?.players.filter((position) =>
+    (position.team === "Home" || position.team === "Away") && Number.isFinite(position.x) && Number.isFinite(position.y),
+  ), [nextFrame]);
+  const nextPuck = useMemo(() => puckPosition(nextFrame, nextFrame ? events.get(nextFrame.event_index) : undefined), [nextFrame, events]);
+  const rinkPositions = useMemo(() => blendPositions(positions, nextPositions, blend), [positions, nextPositions, blend]);
+  const rinkPuck = useMemo(() => blendPoint(puck, nextPuck, blend), [puck, nextPuck, blend]);
+  // Name of the player and the play, next to that player while the event is fresh.
+  const callout = useMemo(() => eventCallout(event, players), [event, players]);
+  const calloutAnchor = callout?.playerId ? rinkPositions.find((position) => position.id === callout.playerId) ?? rinkPuck : rinkPuck;
+  const calloutVisible = callout && calloutAnchor && (!playing || timestamp - (frame?.timestamp_ms ?? 0) <= 2500);
+  const passScenes = useMemo(() => gameMode && data ? buildPassScenes(data.frames, data.events) : [], [gameMode, data]);
   const goalVisible = (event?.event_type === "Goal" || event?.shot_result === "Goal") &&
     (!playing || timestamp - (frame?.timestamp_ms ?? 0) <= 1500);
   const homeName = data?.match?.home_team_name ?? "Home team";
   const awayName = data?.match?.away_team_name ?? "Away team";
   const homeColors = replayTeamColors(homeName, "Home");
   const awayColors = replayTeamColors(awayName, "Away");
+  const teamFill = useMemo(() => ({ Home: homeColors.fill, Away: awayColors.fill }), [homeColors.fill, awayColors.fill]);
+  const teamTrim = useMemo(() => ({ Home: homeColors.trim, Away: awayColors.trim }), [homeColors.trim, awayColors.trim]);
   const teamStyles = {
     "--replay-border": "#ecebe660",
     "--replay-home-fill": homeColors.fill,
@@ -124,7 +146,6 @@ export default function MatchReplayPage() {
   useEffect(() => {
     if (!playing || durationMs <= 0) return;
     let animation = 0;
-    let lastPaint = -Infinity;
     const tick = (now: number) => {
       if (!clock.current.playing) return;
       const position = clockPosition(clock.current, now, durationMs);
@@ -134,7 +155,7 @@ export default function MatchReplayPage() {
         setPlaying(false);
         return;
       }
-      if (now - lastPaint >= 32) { setElapsedMs(position); lastPaint = now; }
+      setElapsedMs(position);
       animation = requestAnimationFrame(tick);
     };
     animation = requestAnimationFrame(tick);
@@ -155,6 +176,13 @@ export default function MatchReplayPage() {
   function togglePlayback() {
     const atEnd = clockPosition(clock.current, performance.now(), durationMs) >= durationMs;
     updateClock({ playing: !clock.current.playing, ...(atEnd ? { positionMs: 0 } : {}) });
+  }
+
+  function startGameMode() {
+    if (!data) return;
+    if (clock.current.playing) updateClock({ playing: false });
+    setSelectedId(null);
+    setGameMode(true);
   }
 
   function selectPeriod(next: number | null) {
@@ -185,6 +213,7 @@ export default function MatchReplayPage() {
     setSelectedEventId(target.event_index);
     setExactSnapshotId(plan.playing ? null : target.event_index);
     setSelectedId(null);
+    setGameMode(false);
     rink.current?.focus({ preventScroll: true });
     rink.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
   }, [data, period]);
@@ -228,11 +257,17 @@ export default function MatchReplayPage() {
 
           <section className="replay-viewer fan-glass" aria-label="Match replay player" aria-busy={loading}>
             <div className="replay-viewer-header">
-              <h2 className="tag">On the ice</h2>
-              <span className="replay-snapshot-status">{loading ? `Loading match${loadedCount ? ` · ${loadedCount} events` : "…"}` : frame ? positions.length ? `${positions.length} recorded players` : "Player positions unavailable for this moment" : "No recorded snapshots"}</span>
+              <h2 className="tag">{gameMode ? "Be a Pro · Game mode" : "On the ice"}</h2>
+              <div className="replay-mode-switch" role="group" aria-label="Match Center mode">
+                <button type="button" aria-pressed={!gameMode} onClick={() => setGameMode(false)}>Replay</button>
+                <button type="button" aria-pressed={gameMode} disabled={loading || !data?.frames.length} title="Predict the passes before a goal" onClick={startGameMode}>Game mode</button>
+              </div>
+              {!gameMode && <span className="replay-snapshot-status">{loading ? `Loading match${loadedCount ? ` · ${loadedCount} events` : "…"}` : frame ? positions.length ? `${positions.length} recorded players` : "Player positions unavailable for this moment" : "No recorded snapshots"}</span>}
             </div>
+            {gameMode ? <ReplayGameMode scenes={passScenes} players={players} homeName={homeName} awayName={awayName} teamFill={teamFill} teamTrim={teamTrim} /> : <>
             <div className={`replay-ice-wrap${frame?.event_index === selectedEventId ? " is-event-selected" : ""}`} ref={rink} tabIndex={-1} role="group" aria-label="Replay ice view">
-              <ReplayRink positions={positions} players={players} selectedId={selectedId} onSelect={setSelectedId} puck={puck} shot={visibleTrace} />
+              <ReplayRink positions={rinkPositions} players={players} selectedId={selectedId} onSelect={setSelectedId} puck={rinkPuck} shot={visibleTrace} />
+              {calloutVisible && <span key={event?.event_index} className={`rink-callout is-${callout.tone}`} style={rinkPercent(calloutAnchor)} aria-hidden="true"><b>{callout.type}</b>{callout.text.slice(callout.type.length)}</span>}
               {goalVisible && <span className="replay-goal-badge">Goal</span>}
               {loading && <p className="replay-overlay" role="status">Loading the recorded match…</p>}
               {!loading && !error && !frame && <div className="replay-overlay" role="status"><strong>No replay snapshots yet.</strong><span>The rink is ready. Check back when this match is available.</span></div>}
@@ -283,6 +318,7 @@ export default function MatchReplayPage() {
               </div>
               <p className="replay-timing-note">{elapsedMs >= durationMs && durationMs > 0 ? `${scopeLabel} complete. Press Play to start again.` : `${rate}× playback${rate === 1 ? " · Real time" : ""}. ${period == null ? "Recorded stoppages and breaks are included." : "Stoppages within this period are included; breaks between periods are excluded."}`}</p>
             </div>
+            </>}
           </section>
 
           <div className="replay-sidebar">
@@ -302,7 +338,7 @@ export default function MatchReplayPage() {
           <Link to="/players">View player cards →</Link>
         </div>
         <div className="replay-footnote">
-          <p><strong>Recorded moments, real positions.</strong> Players stay at their last recorded snapshot until the next event. The puck marks a recorded event location; arrows connect recorded shot endpoints. There is no continuous puck tracking or added movement between snapshots.</p>
+          <p><strong>Recorded moments, real positions.</strong> Players and puck glide in a straight line from one recorded snapshot to the next. During longer stoppages they hold their position and only move in the last second before the next event. The puck marks recorded event locations; arrows connect recorded shot endpoints. Movement between snapshots is interpolated, not tracked.</p>
           {data?.match?.match_date && <span>Match date · {data.match.match_date}</span>}
         </div>
         <QuestFooter />

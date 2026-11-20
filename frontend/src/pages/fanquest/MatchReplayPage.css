@@ -146,3 +146,13 @@ main.fanquest-page .replay-layout :is(.replay-viewer, .replay-timeline-panel).fa
 }
 .replay-content :is(.replay-play, .replay-restart, .replay-period-picker button, .replay-team-list button, .replay-speed select, .replay-notice button) { border-radius: 8px; }
 .replay-timeline-panel .event-timeline-list { border-radius: var(--replay-radius); overflow: hidden; }
+
+/* On-ice label: who made the play and what it was, pinned above that player. */
+.rink-callout { position: absolute; z-index: 2; display: inline-flex; align-items: baseline; gap: 0; max-width: min(70%, 320px); padding: 5px 9px; transform: translate(-50%, calc(-100% - 14px)); background: var(--color-ink); color: var(--color-paper); font: 700 10px/1.3 var(--font-mono); white-space: nowrap; pointer-events: none; box-shadow: 0 4px 14px #0000004d; animation: rink-callout-in 220ms var(--ease-out) both; }
+.rink-callout::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; background: inherit; transform: translateX(-50%) rotate(45deg); z-index: -1; }
+.rink-callout b { color: var(--color-volt); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.rink-callout.is-goal { background: var(--color-volt); color: var(--color-ink); }
+.rink-callout.is-goal b { color: var(--color-ink); }
+.rink-callout.is-miss b { color: var(--color-flare); }
+@keyframes rink-callout-in { from { opacity: 0; transform: translate(-50%, calc(-100% - 8px)); } }
+@media (prefers-reduced-motion: reduce) { .rink-callout { animation: none; } }

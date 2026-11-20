@@ -9,6 +9,8 @@
     "test:profile": "node --test tests/fanProfile.test.mjs",
     "test:replay": "node --test tests/replayPlayback.test.mjs",
     "test:timeline": "node --test tests/replayTimeline.test.mjs",
+    "test:gamemode": "node --test tests/gameMode.test.mjs",
+    "test:callout": "node --test tests/eventCallout.test.mjs",
     "test:info": "node --test tests/infoQuest.test.mjs",
     "lint": "oxlint",
     "preview": "vite preview"

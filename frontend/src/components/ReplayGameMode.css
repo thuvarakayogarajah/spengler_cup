@@ -1,0 +1,52 @@
+/* Match Center game mode in the replay design: light rink, mono labels, one yellow accent. */
+.replay-mode-switch { display: inline-flex; gap: 6px; }
+.replay-content .replay-mode-switch button { min-height: 36px; padding: 6px 14px; border: 1px solid var(--replay-border); border-radius: 8px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+.replay-content .replay-mode-switch button[aria-pressed="true"] { background: var(--color-volt); color: var(--color-ink); border-color: transparent; }
+.replay-mode-switch button:disabled { opacity: .45; cursor: not-allowed; }
+
+.game-mode-status { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding-bottom: 10px; color: #ecebe699; font: 10px/1.6 var(--font-mono); }
+.game-mode-status .tag { font-size: 9px; }
+.game-mode-state { padding: 3px 8px; border: 1px solid var(--replay-border); color: var(--color-paper); }
+.game-mode-state.is-draw { background: var(--color-volt); color: var(--color-ink); border-color: transparent; }
+.game-mode-scoreline { color: var(--color-paper); font-variant-numeric: tabular-nums; }
+.game-mode-scoreline span { padding-inline: 2px; color: #ecebe680; }
+.game-mode-running { margin-left: auto; color: var(--color-paper); }
+.game-mode-running strong { font-size: 18px; font-weight: 900; color: var(--color-volt); font-variant-numeric: tabular-nums; }
+
+.game-mode-ice { user-select: none; -webkit-user-select: none; }
+.game-mode-ice canvas { display: block; width: 100%; aspect-ratio: 64 / 34; }
+.game-mode-ice canvas:focus { outline: none; }
+.game-mode-ice canvas:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 3px; }
+
+/* Event callouts share the replay goal badge style. */
+.game-mode-popup { position: absolute; transform: translate(-50%, -130%); padding: 6px 11px; background: var(--color-ink); color: var(--color-paper); font: 900 11px/1.2 var(--font-sans); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; pointer-events: none; animation: game-mode-callout 2.5s var(--ease-out) both; }
+.game-mode-popup.is-volt, .game-mode-popup.is-goal { background: var(--color-volt); color: var(--color-ink); }
+.game-mode-popup.is-goal { font-size: 15px; padding: 8px 14px; }
+.game-mode-popup.is-miss { background: var(--color-ink); color: var(--color-flare); }
+@keyframes game-mode-callout {
+  0% { opacity: 0; transform: translate(-50%, -100%) scale(.92); }
+  8%, 88% { opacity: 1; transform: translate(-50%, -130%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -130%) scale(1); }
+}
+
+.game-mode-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; min-height: 76px; padding-block: 14px; }
+.game-mode-copy { display: flex; flex-direction: column; gap: 4px; flex: 1 1 320px; min-width: 0; font: 11px/1.6 var(--font-mono); color: #ecebe6c0; }
+.game-mode-copy strong { color: var(--color-paper); font-size: 13px; }
+.game-mode-grade { color: var(--color-volt); font-size: 9px; }
+.game-mode-copy .game-mode-points { font: 900 28px/1 var(--font-display); color: var(--color-volt); font-variant-numeric: tabular-nums; }
+.game-mode-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: #ecebe699; font-size: 9px; }
+.game-mode-legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; }
+.game-mode-legend i + i { margin-left: 10px; }
+.game-mode-legend .is-yours { background: var(--color-volt); }
+.game-mode-legend .is-actual { background: var(--replay-home-fill, #1465b8); }
+
+.game-mode-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.replay-content .game-mode-actions button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--replay-border); border-radius: 8px; font-size: 12px; font-weight: 800; }
+.replay-content .game-mode-actions .game-mode-primary { background: var(--color-volt); color: var(--color-ink); border-color: transparent; }
+
+.game-mode-empty { display: flex; flex-direction: column; gap: 8px; padding: 40px 16px; border: 1px solid var(--replay-border); text-align: center; color: #ecebe6a0; font: 11px/1.6 var(--font-mono); }
+.game-mode-empty strong { color: var(--color-paper); font-size: 15px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .game-mode-popup { animation: none; transform: translate(-50%, -130%); }
+}
