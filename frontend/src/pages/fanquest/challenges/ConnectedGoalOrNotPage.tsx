@@ -3,12 +3,12 @@ import FanQuestLayout from "../../../components/FanQuestLayout";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { readFanProfile } from "../../../lib/fanProfile";
-import { TOKEN_KEY, errorText, fetchFan as apiFetchFan, guestToken, logout as apiLogout, profileFromStorage, request as apiRequest, startWatching, watchParams, type Fan, type TeamStanding } from "../../../lib/fanApi";
+import { TOKEN_KEY, errorText, fetchFan as apiFetchFan, guestToken, logout as apiLogout, profileFromStorage, request as apiRequest, startWatching, watchParams, type Fan } from "../../../lib/fanApi";
 import RoundClip from "./RoundClip";
-import { ChallengeTitle, ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
+import { ChallengeTitle, ChallengeIntro, HowToPlayButton } from "./ChallengeKit";
 import GameThanks from "./GameThanks";
 import { RevealLine, ShotCallButtons } from "./ShotCall";
-import { RATINGS, REACTION_POSE, tiersFor, type ShotAnswer, type ShotResolution as Resolution } from "./shotScoring";
+import { RATINGS, type ShotAnswer, type ShotResolution as Resolution } from "./shotScoring";
 
 type Round = {
   round_id: number;
@@ -49,7 +49,6 @@ export default function ConnectedGoalOrNotPage({ preview }: { preview?: PreviewT
   const [choice, setChoice] = useState<string | null>(null);
   // Hitsch explains the game every time it is opened; the info button brings it back.
   const [introOpen, setIntroOpen] = useState(true);
-  const [standings, setStandings] = useState<TeamStanding[]>([]);
   const [busy, setBusy] = useState(false);
   // Every round is played: the moment for the thank-you window.
   const [finished, setFinished] = useState(false);
@@ -68,14 +67,6 @@ export default function ConnectedGoalOrNotPage({ preview }: { preview?: PreviewT
   const signUp = () => navigate(`/register?next=${encodeURIComponent("/challenges/goal-or-not")}`);
   const logIn = () => navigate(`/register?mode=login&next=${encodeURIComponent("/challenges/goal-or-not")}`);
   const verify = () => navigate(`/verify-email?next=${encodeURIComponent("/challenges/goal-or-not")}`);
-
-  const loadStandings = useCallback(async () => {
-    try {
-      setStandings(await request<TeamStanding[]>("/api/v1/leaderboard/teams"));
-    } catch {
-      // The challenge still works if the public leaderboard is temporarily unavailable.
-    }
-  }, [request]);
 
   const loadRound = useCallback(async (offset: number) => {
     setBusy(true);
@@ -97,13 +88,12 @@ export default function ConnectedGoalOrNotPage({ preview }: { preview?: PreviewT
   }, [request]);
 
   useEffect(() => {
-    void loadStandings();
     void fetchFan().then((current) => {
       // A guest token the backend no longer knows is of no use.
       if (!current) localStorage.removeItem(TOKEN_KEY);
       setFan(current);
     });
-  }, [loadStandings, fetchFan]);
+  }, [fetchFan]);
 
   useEffect(() => {
     if (!fan) return;
@@ -135,7 +125,6 @@ export default function ConnectedGoalOrNotPage({ preview }: { preview?: PreviewT
       setChoice(label);
       setResolution(result);
       setStatus("Answer saved. Your points count for your team.");
-      await loadStandings();
     } catch (cause) {
       setError(errorText(cause, "Your answer could not be saved.", {
         403: "Sign up or log in to make your call.",
@@ -179,14 +168,12 @@ export default function ConnectedGoalOrNotPage({ preview }: { preview?: PreviewT
 
   return (
     <FanQuestLayout profile={personalization} pageId="challenges" pageTitle="Goal or Not?">
-      <div className="fanquest-body ck-game-page stagger mx-auto max-w-[1180px]">
+      <div className="fanquest-body ck-game-page gn-page stagger mx-auto max-w-[1180px]">
         <div className="ck-game-header">
           <div className="min-w-0">
             <button type="button" onClick={() => navigate("/challenges")} className="text-sm font-semibold text-paper/75 hover:text-paper">← All challenges</button>
             <ChallengeTitle game="goal" />
-            <p className="mt-2 text-base text-paper/75">Watch the attack. Call it before the puck flies.</p>
           </div>
-          <PlayingFor teamId={teamId} team={team} game="goal" />
         </div>
 
         <div className="ck-game-layout" data-stage={introOpen ? "rules" : "playing"}>
@@ -202,8 +189,7 @@ export default function ConnectedGoalOrNotPage({ preview }: { preview?: PreviewT
                 { title: "See the reveal", text: `Watch how the scene ends. A right call is worth 10 points for ${team}, a wrong one earns nothing.` },
               ]}
               note={level === "expert"
-                ? "Expert mode: you call the exact outcome and see the shot distance, angle and team strength. After the reveal you also get the shot's expected goals (xG)."
-                : "Beginner mode: you see the scene and which team is shooting. Just go with your gut."}
+                ? "Expert mode: you call the exact outcome and see the shot distance, angle and team strength. After the reveal you also get the shot's expected goals (xG)." : undefined}
               onStart={() => setIntroOpen(false)}
             />
             : fan === undefined ? <p className="py-10 text-paper/75">Loading …</p>
@@ -212,7 +198,7 @@ export default function ConnectedGoalOrNotPage({ preview }: { preview?: PreviewT
                 <h3 className="display text-2xl sm:text-3xl">Ready for a round?</h3>
                 <HowToPlayButton game="Goal or Not" onClick={() => setIntroOpen(true)} />
               </div>
-              <p className="mt-3 max-w-md text-paper/75">Sign up or log in to make your calls and score for {team} in the Fan Duel. Or just watch the scenes first.</p>
+              <p className="mt-3 max-w-md text-paper/75">Sign up or log in to make your calls and score for {team}. Or just watch the scenes first.</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
                 <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
@@ -255,7 +241,7 @@ export default function ConnectedGoalOrNotPage({ preview }: { preview?: PreviewT
                 {locked && <p className="mt-3 text-center text-sm text-paper/70">Watch the scene to the end, then make your call.</p>}
               </>
               : <div className="mt-6 flex flex-wrap items-center justify-between gap-4" aria-live="polite">
-                <p className="w-full font-mono text-sm text-[var(--accent)] lg:hidden">{RATINGS[resolution.points] ?? "Answered"} · +{resolution.points} points</p>
+                <p className="w-full font-mono text-sm text-[var(--accent)]">{RATINGS[resolution.points] ?? "Answered"} · +{resolution.points} points</p>
                 <RevealLine resolution={resolution} choice={choice} expert={expert} team={round.question.shooting_team} />
                 <button type="button" disabled={busy} onClick={() => void loadRound(0)} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">Next scene</button>
               </div>}
@@ -271,16 +257,6 @@ export default function ConnectedGoalOrNotPage({ preview }: { preview?: PreviewT
             </div>}
           </section>
 
-          <div className="ck-sidebar">
-            <ScoringPanel
-              tiers={tiersFor(level)}
-              intro="Make the right call and score for your team. Every answer counts."
-              result={resolution ? { points: resolution.points, rating: RATINGS[resolution.points] ?? "Answered", pose: REACTION_POSE[resolution.points] ?? 3 } : undefined}
-              teamId={teamId}
-              team={team}
-            />
-            <FanDuelPanel standings={standings} teamId={teamId} />
-          </div>
         </div>
         {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
       </div>

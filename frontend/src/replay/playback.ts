@@ -79,3 +79,35 @@ export function shotTrace(frame: ReplayFrame, event: ReplayEvent): ShotTrace | n
   if (!start || !end || Math.hypot(end.x - start.x, end.y - start.y) < 0.02) return null;
   return { start, end, goal: event.shot_result === "Goal", team: event.primary_team };
 }
+
+/** Gaps up to this long are blended in full; longer gaps (stoppages) hold, then glide. */
+export const MAX_BLEND_MS = 3000;
+/** In a long gap, players start moving towards the next snapshot this long before it. */
+export const STOPPAGE_GLIDE_MS = 1000;
+
+/** How far (0..1) the playhead is from snapshot time `from` towards snapshot time `to`. */
+export function blendFactor(from: number, to: number, timestamp: number) {
+  const gap = to - from;
+  if (!(gap > 0) || timestamp <= from) return 0;
+  if (timestamp >= to) return 1;
+  if (gap <= MAX_BLEND_MS) return (timestamp - from) / gap;
+  return Math.max(0, (timestamp - (to - STOPPAGE_GLIDE_MS)) / STOPPAGE_GLIDE_MS);
+}
+
+/** Positions between two snapshots; players missing from the next snapshot stay where they are. */
+export function blendPositions<T extends { id: string; team: string; x: number; y: number }>(
+  current: readonly T[], next: readonly T[] | undefined, factor: number,
+): T[] {
+  if (!next || factor <= 0) return [...current];
+  const ahead = new Map(next.map((position) => [`${position.team}-${position.id}`, position]));
+  return current.map((position) => {
+    const target = ahead.get(`${position.team}-${position.id}`);
+    return target ? { ...position, x: position.x + (target.x - position.x) * factor, y: position.y + (target.y - position.y) * factor } : position;
+  });
+}
+
+export function blendPoint(from: RinkPoint | null, to: RinkPoint | null, factor: number): RinkPoint | null {
+  if (!from) return null;
+  if (!to || factor <= 0) return from;
+  return { x: from.x + (to.x - from.x) * factor, y: from.y + (to.y - from.y) * factor };
+}

@@ -158,3 +158,24 @@ test("a present match loads its players and recorded moments", async (t) => {
   assert.equal(replay.frames.length, 1);
   assert.equal(replay.events.length, 1);
 });
+
+test("short gaps blend linearly, long stoppages hold and then glide", async () => {
+  const { blendFactor } = await import("../src/replay/playback.ts");
+  assert.equal(blendFactor(1000, 2000, 1500), 0.5);
+  assert.equal(blendFactor(1000, 2000, 500), 0);
+  assert.equal(blendFactor(1000, 2000, 2500), 1);
+  assert.equal(blendFactor(0, 10000, 5000), 0);
+  assert.equal(blendFactor(0, 10000, 9500), 0.5);
+  assert.equal(blendFactor(1000, 1000, 1000), 0);
+});
+
+test("blended positions move matching players and keep the rest", async () => {
+  const { blendPositions, blendPoint } = await import("../src/replay/playback.ts");
+  const now = [{ id: "1", team: "Home", x: 0, y: 0 }, { id: "2", team: "Away", x: 5, y: 5 }];
+  const next = [{ id: "1", team: "Home", x: 10, y: -4 }];
+  assert.deepEqual(blendPositions(now, next, 0.5), [{ id: "1", team: "Home", x: 5, y: -2 }, { id: "2", team: "Away", x: 5, y: 5 }]);
+  assert.deepEqual(blendPositions(now, undefined, 0.5), now);
+  assert.deepEqual(blendPoint({ x: 0, y: 0 }, { x: 4, y: 2 }, 0.25), { x: 1, y: 0.5 });
+  assert.equal(blendPoint(null, { x: 4, y: 2 }, 0.5), null);
+  assert.deepEqual(blendPoint({ x: 1, y: 1 }, null, 0.5), { x: 1, y: 1 });
+});

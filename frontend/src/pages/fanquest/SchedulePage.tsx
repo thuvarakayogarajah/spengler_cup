@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { fanThemeStyle, getFanTheme, isTeamId, TEAM_THEMES, readFanProfile } from "../../lib/fanProfile";
 import { preliminaryMatches, type Match, type TeamKey, type TeamToken } from "../../lib/schedule";
 import RinkBackdrop from "../../components/RinkBackdrop";
+import ChristmasSnow from "../../components/ChristmasSnow";
 import HitschChat from "../../components/HitschChat";
 
 
@@ -383,7 +384,8 @@ export default function SchedulePage() {
           <span>2026-06-04 / Subject to change</span>
         </footer>
       </div>
-      {/* Own frame instead of FanQuestLayout, so the chat button is added here directly. */}
+      {/* Own frame instead of FanQuestLayout, so the snow and chat button are added here directly. */}
+      <ChristmasSnow />
       <HitschChat />
     </main>
   );

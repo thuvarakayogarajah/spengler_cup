@@ -2,6 +2,7 @@ import "./FanQuestMotion.css";
 import type { ReactNode } from "react";
 import { fanThemeStyle, getFanTheme, NEUTRAL_THEME, type FanProfile } from "../lib/fanProfile";
 import FanQuestHeader, { type ChallengeNotification } from "./FanQuestHeader";
+import ChristmasSnow from "./ChristmasSnow";
 import HitschChat from "./HitschChat";
 import RinkBackdrop from "./RinkBackdrop";
 
@@ -18,6 +19,8 @@ export default function FanQuestLayout({ profile, pageId, pageTitle, notificatio
       <FanQuestHeader profile={profile} pageTitle={pageTitle} notification={notification} />
       {children}
     </div>
+    {/* Snow while the Christmas theme is on (December, or the easter egg in the Hitsch chat). */}
+    <ChristmasSnow />
     {/* Hitsch chat button; hides itself while a challenge game is open. */}
     <HitschChat />
   </main>;

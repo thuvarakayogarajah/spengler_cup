@@ -49,6 +49,13 @@ export function toneOf(id: string): Tone {
   return index < 0 ? "gold" : index < 6 ? "red" : "blue";
 }
 
+/** Secret badge from the easter egg in the Hitsch chat. It only appears in the pass once unlocked. */
+export const CHRISTMAS_STAMP: Stamp = {
+  id: "christmas-hitsch", top: "Christmas", main: "❄", bottom: "Hitsch", collected: false,
+  title: "Christmas Hitsch", how: "A secret. Hitsch likes it when you say hello more than once.",
+};
+
 export function findStamp(id: string): Stamp | undefined {
+  if (id === CHRISTMAS_STAMP.id) return CHRISTMAS_STAMP;
   return STAMPS.find((stamp) => stamp.id === id) ?? badgesFor(null, "").find((stamp) => stamp.id === id);
 }

@@ -5,11 +5,11 @@ import { useNavigate } from "react-router";
 import { CUP_LOGO, TEAM_IDS, TEAM_THEMES, readFanProfile } from "../../../lib/fanProfile";
 import { TOKEN_KEY, errorText, fetchFan as apiFetchFan, guestToken, profileFromStorage, request as apiRequest, startWatching, watchParams, type Fan } from "../../../lib/fanApi";
 import RoundClip from "./RoundClip";
-import { ChallengeTitle, ChallengeIntro, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
+import { ChallengeTitle, ChallengeIntro, HowToPlayButton } from "./ChallengeKit";
 import GameThanks from "./GameThanks";
 import { RevealLine, ShotCallButtons } from "./ShotCall";
 import { cardStyle, teamLook } from "./playerCardLook";
-import { RATINGS, REACTION_POSE, tiersFor, type ShotAnswer, type ShotResolution } from "./shotScoring";
+import { RATINGS, type ShotAnswer, type ShotResolution } from "./shotScoring";
 import "./FanDuel.css";
 
 // L2 Fan Duel: five K1 scenes during the break, two teams, scored as average points per player.
@@ -314,8 +314,7 @@ export default function FanDuelPage({ preview }: { preview?: PreviewTransport } 
       { title: "Win together", text: "The team with the higher average per player wins. The final ranking shows the top 20 fans of each team." },
     ]}
     note={expert
-      ? "Expert mode: you call the exact outcome and also see each team's hit rate, spread and how the right calls are distributed."
-      : "Beginner mode: you call goal or no goal and follow the duel with two simple bars."}
+      ? "Expert mode: you call the exact outcome and also see each team's hit rate, spread and how the right calls are distributed." : undefined}
     onStart={() => setIntroOpen(false)}
   />
     : fan === undefined || duel === undefined ? <p className="py-10 text-paper/75">Loading …</p>
@@ -403,7 +402,7 @@ export default function FanDuelPage({ preview }: { preview?: PreviewTransport } 
             <ChallengeTitle game="duel" />
             {duel && <p className="mt-2 text-base text-paper/75">{duel.team_left} vs {duel.team_right}</p>}
           </div>
-          <div className="ck-game-meta"><PlayingFor teamId={teamId} team={team} game="duel" />
+          <div className="ck-game-meta">
           {running && <div className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] px-4 py-2 text-right">
             <p className="text-xs text-paper/70">Break ends in</p>
             <p className="font-mono text-2xl font-semibold tabular-nums" aria-live="off">{clock(remaining)}</p>
@@ -425,13 +424,6 @@ export default function FanDuelPage({ preview }: { preview?: PreviewTransport } 
             {error && round && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
           </section>
           {!finished && <div className="ck-sidebar">
-            <ScoringPanel
-              tiers={tiersFor(level)}
-              intro="Every scene counts. Your points go into your team's average."
-              result={resolution ? { points: resolution.points, rating: RATINGS[resolution.points] ?? "Answered", pose: REACTION_POSE[resolution.points] ?? 3 } : undefined}
-              teamId={teamId}
-              team={team}
-            />
             {showTeams && teams.map((standing) => <div key={standing.team} className={standing.side === "left" ? "fd-left" : "fd-right"}><TeamPanel standing={standing} minPlayers={standings?.min_players ?? 5} maxPoints={maxPoints} expert={expert} own={standing.team === team} /></div>)}
           </div>}
         </div>

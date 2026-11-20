@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { TOKEN_KEY, errorText, fetchFan, logout, profileFromStorage, request, startWatching, type Fan } from "../../../lib/fanApi";
 import { readFanProfile } from "../../../lib/fanProfile";
-import { ChallengeIntro, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
+import { ChallengeIntro, HowToPlayButton } from "./ChallengeKit";
 import GameThanks, { type FinishedGame } from "./GameThanks";
 import { cardStyle, teamLook } from "./playerCardLook";
 import "./PlayerCardKit.css";
@@ -26,14 +26,6 @@ type Match = {
 type LeaderRow = { nickname: string; team: string; points: number; exact_scores: number; scored: number; place: number };
 type Leaderboard = { top: LeaderRow[]; me: LeaderRow | null };
 
-// Same rule as prediction_points in the backend; shown here for transparency only.
-const TIERS = [
-  { label: "Exact score", points: 10 },
-  { label: "Right goal difference", points: 6 },
-  { label: "Right winner", points: 3 },
-  { label: "Wrong winner", points: 0 },
-];
-const RATINGS: Record<number, string> = { 10: "Spot on!", 6: "So close", 3: "Right winner", 0: "Not this time" };
 const MAX_GOALS = 20;
 // The games are in Davos; days and times follow local time there, wherever the fan is.
 const ZONE = "Europe/Zurich";
@@ -174,8 +166,6 @@ export default function PredictionsPage() {
   // Neutral fans play for HC Davos (see fanApi), so they also get the HC Davos logo and mascot.
   const teamId = personalization.team ?? "hcd";
   const team = fan?.team ?? profile.team;
-  // Hitsch reacts to the last scored prediction of the day shown.
-  const lastScored = [...games].reverse().find((game) => game.prediction?.points != null)?.prediction?.points;
 
   return (
     <FanQuestLayout profile={personalization} pageId="challenges" pageTitle="Prediction of the Day">
@@ -184,9 +174,7 @@ export default function PredictionsPage() {
           <div className="min-w-0">
             <button type="button" onClick={() => navigate("/challenges")} className="text-sm font-semibold text-paper/75 hover:text-paper">← All challenges</button>
             <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-5xl"><span>Prediction</span>{" "}<FillText outline>of the Day.</FillText></h2>
-            <p className="mt-2 text-base text-paper/75">Predict the final score of today's games before puck drop.</p>
           </div>
-          <PlayingFor teamId={teamId} team={team} game="predict" />
         </div>
 
         <div className="ck-game-layout pd-layout" data-stage={introOpen ? "rules" : "playing"}>
@@ -201,7 +189,6 @@ export default function PredictionsPage() {
                 { title: "Predict the final score", text: "Overtime and shootout count, so there is always a winner. Change it as often as you like until puck drop." },
                 { title: "Collect points", text: "10 for the exact score, 6 for the right goal difference, 3 for the right winner." },
               ]}
-              note="Prediction points have their own leaderboard and don't change your team's Fan Duel score."
               onStart={() => setIntroOpen(false)}
             />
             : fan === undefined || matches === null ? <p className="py-10 text-paper/75">Loading …</p>
@@ -280,13 +267,6 @@ export default function PredictionsPage() {
           </section>
 
           <div className="ck-sidebar">
-            <ScoringPanel
-              tiers={TIERS}
-              intro="Points come once an admin enters the final score, overtime and shootout included."
-              result={lastScored != null ? { points: lastScored, rating: RATINGS[lastScored] ?? "Scored", pose: lastScored === 10 ? 6 : lastScored > 0 ? 5 : 3 } : undefined}
-              teamId={teamId}
-              team={team}
-            />
             <section aria-labelledby="pd-leaders" className="pk-frame ck-panel p-5" style={cardStyle(teamLook(team))}>
               <h3 id="pd-leaders" className="text-lg font-extrabold">Top predictors</h3>
               <p className="mt-1 text-sm text-paper/70">Total prediction points. A tie goes to more exact scores.</p>

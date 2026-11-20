@@ -2,10 +2,10 @@ import type { PreviewTransport } from "../../../lib/challengePreview";
 import FanQuestLayout from "../../../components/FanQuestLayout";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { TOKEN_KEY, errorText, fetchFan as apiFetchFan, logout as apiLogout, profileFromStorage, request as apiRequest, startWatching, watchParams, type Fan, type TeamStanding } from "../../../lib/fanApi";
+import { TOKEN_KEY, errorText, fetchFan as apiFetchFan, logout as apiLogout, profileFromStorage, request as apiRequest, startWatching, watchParams, type Fan } from "../../../lib/fanApi";
 import { readFanProfile } from "../../../lib/fanProfile";
 import { prefersReducedMotion } from "../../../lib/motion";
-import { ChallengeTitle, ChallengeIntro, FanDuelPanel, HowToPlayButton, PlayingFor, ScoringPanel } from "./ChallengeKit";
+import { ChallengeTitle, ChallengeIntro, HowToPlayButton } from "./ChallengeKit";
 import GameThanks from "./GameThanks";
 import { CountUp, GameTimeline, RevealTimeline, SortableTimeline, type Card, type Moment } from "./ChronicleParts";
 import ChroniclePlayers from "./ChroniclePlayers";
@@ -24,18 +24,6 @@ type Resolution = {
   solution: { order: string[]; events: Moment[] };
 };
 
-// Same rule as chronicle_points in the backend; shown here for transparency only.
-// With five cards, four in place is impossible: the fifth is then in place too.
-const TIERS = [
-  { label: "Perfect order (with bonus)", points: 16 },
-  { label: "3 cards in place", points: 6 },
-  { label: "2 cards in place", points: 4 },
-  { label: "1 card in place", points: 2 },
-  { label: "None in place", points: 0 },
-];
-// Hitsch's reaction by points: trophy, cheering, thumbs up, pointing at the next round.
-const REACTION_POSE: Record<number, number> = { 16: 6, 6: 5, 4: 1, 2: 1, 0: 3 };
-const RATINGS: Record<number, string> = { 16: "Perfect chronicle!", 6: "Nearly there", 4: "Half the story", 2: "One in place", 0: "Mixed up" };
 // The lock clicks shut before the reveal starts; then one card every REVEAL_STEP_MS.
 const LOCK_MS = 450;
 const REVEAL_STEP_MS = 550;
@@ -62,7 +50,6 @@ export default function GameChroniclePage({ preview }: { preview?: PreviewTransp
   const [step, setStep] = useState(0);
   // Hitsch explains the game every time it is opened; the info button brings it back.
   const [introOpen, setIntroOpen] = useState(true);
-  const [standings, setStandings] = useState<TeamStanding[]>([]);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
@@ -78,14 +65,6 @@ export default function GameChroniclePage({ preview }: { preview?: PreviewTransp
   const signUp = () => navigate(`/register?next=${encodeURIComponent("/challenges/game-chronicle")}`);
   const logIn = () => navigate(`/register?mode=login&next=${encodeURIComponent("/challenges/game-chronicle")}`);
   const verify = () => navigate(`/verify-email?next=${encodeURIComponent("/challenges/game-chronicle")}`);
-
-  const loadStandings = useCallback(async () => {
-    try {
-      setStandings(await request<TeamStanding[]>("/api/v1/leaderboard/teams"));
-    } catch {
-      // The challenge still works if the public leaderboard is temporarily unavailable.
-    }
-  }, [request]);
 
   const loadRound = useCallback(async (offset: number) => {
     setBusy(true);
@@ -109,13 +88,12 @@ export default function GameChroniclePage({ preview }: { preview?: PreviewTransp
   }, [request]);
 
   useEffect(() => {
-    void loadStandings();
     void fetchFan().then((current) => {
       // A guest token the backend no longer knows is of no use.
       if (!current) localStorage.removeItem(TOKEN_KEY);
       setFan(current);
     });
-  }, [loadStandings, fetchFan]);
+  }, [fetchFan]);
 
   useEffect(() => {
     if (!fan) return;
@@ -161,7 +139,6 @@ export default function GameChroniclePage({ preview }: { preview?: PreviewTransp
       setStep(0);
       setResolution(result);
       setStatus("Order saved. Your points count for your team.");
-      await loadStandings();
     } catch (cause) {
       setError(errorText(cause, "Your order could not be saved.", {
         403: "Sign up or log in to lock in your order.",
@@ -198,9 +175,7 @@ export default function GameChroniclePage({ preview }: { preview?: PreviewTransp
           <div className="min-w-0">
             <button type="button" onClick={() => navigate("/challenges")} className="text-sm font-semibold text-paper/75 hover:text-paper">← All challenges</button>
             <ChallengeTitle game="chronicle" />
-            <p className="mt-2 text-base text-paper/75">Put the goals and penalties back in the order they happened.</p>
           </div>
-          <PlayingFor teamId={teamId} team={team} game="chronicle" />
         </div>
 
         <div className="ck-game-layout" data-stage={introOpen ? "rules" : "playing"}>
@@ -217,7 +192,7 @@ export default function GameChroniclePage({ preview }: { preview?: PreviewTransp
               ]}
               note={level === "expert"
                 ? "Expert mode: each card also shows the score right after the event as a hint."
-                : "Beginner mode: no score on the cards. Think back to the goals and penalties as you saw them."}
+                : undefined}
               onStart={() => setIntroOpen(false)}
             />
             : fan === undefined ? <p className="py-10 text-paper/75">Loading …</p>
@@ -226,7 +201,7 @@ export default function GameChroniclePage({ preview }: { preview?: PreviewTransp
                 <h3 className="display text-2xl sm:text-3xl">Ready for a round?</h3>
                 <HowToPlayButton game="Game Chronicle" onClick={() => setIntroOpen(true)} />
               </div>
-              <p className="mt-3 max-w-md text-paper/75">Sign up or log in to lock in your order and score for {team} in the Fan Duel. Or just try sorting first.</p>
+              <p className="mt-3 max-w-md text-paper/75">Sign up or log in to lock in your order and score for {team}. Or just try sorting first.</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <button type="button" onClick={signUp} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
                 <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
@@ -288,17 +263,6 @@ export default function GameChroniclePage({ preview }: { preview?: PreviewTransp
             </div>}
           </section>
 
-          <div className="ck-sidebar">
-            <ScoringPanel
-              tiers={TIERS}
-              intro="Every card in its place scores. A perfect order earns a bonus."
-              // Hitsch reacts once the last card is revealed, not before.
-              result={resolution && revealDone ? { points: resolution.points, rating: RATINGS[resolution.points] ?? "Sorted", pose: REACTION_POSE[resolution.points] ?? 3 } : undefined}
-              teamId={teamId}
-              team={team}
-            />
-            <FanDuelPanel standings={standings} teamId={teamId} />
-          </div>
         </div>
         {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
       </div>
