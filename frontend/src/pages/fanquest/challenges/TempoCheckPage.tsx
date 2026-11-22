@@ -6,7 +6,8 @@ import { TOKEN_KEY, errorText, fetchFan as apiFetchFan, guestToken, logout as ap
 import { readFanProfile } from "../../../lib/fanProfile";
 import RoundClip from "./RoundClip";
 import PuckTrack from "./PuckTrack";
-import { ChallengeTitle, ChallengeIntro, HowToPlayButton } from "./ChallengeKit";
+import { ChallengeIntro, EmptyState, GameError, GameFoot, GameFrame, GameStatus, GuestPrompt, HitschSays, JoinGate, PrimaryButton } from "./ChallengeKit";
+import { openSteps, useRunningPoints, useTrail } from "./gameSteps";
 import GameThanks from "./GameThanks";
 import { formatKmh } from "./tempoFormat";
 import { ShooterCard } from "./PlayerCardKit";
@@ -166,112 +167,80 @@ export default function TempoCheckPage({ preview }: { preview?: PreviewTransport
   const team = fan?.team ?? profile.team;
   const level = fan?.level ?? profile.level;
   const locked = Boolean(round?.question.has_clip && !watched && !resolution);
+  const points = useRunningPoints(resolution && round ? round.round_id : null, resolution?.points);
+  // Any points count as a hit on the progress bar; a guess worth nothing as a miss.
+  const trail = useTrail(resolution && round ? round.round_id : null, resolution ? (resolution.points > 0 ? "right" : "wrong") : null);
 
   return (
     <FanQuestLayout profile={personalization} pageId="challenges" pageTitle="Tempo Check">
-      <div className="fanquest-body ck-game-page tc-page stagger mx-auto max-w-[1180px]">
-        <div className="ck-game-header">
-          <div className="min-w-0">
-            <button type="button" onClick={() => navigate("/challenges")} className="text-sm font-semibold text-paper/75 hover:text-paper">← All challenges</button>
-            <ChallengeTitle game="tempo" />
-          </div>
-        </div>
-
-        <div className="ck-game-layout" data-stage={introOpen ? "rules" : "playing"}>
-          <section className="ck-main fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
-            {introOpen ? <ChallengeIntro
-              teamId={teamId}
-              pose={4}
-              poseAlt="Hitsch skating with a puck"
-              lead="The tracking system measured the speed of every shot in the game. Can you guess it just by watching? Show me your eye for speed."
-              steps={[
-                { title: "Watch the shot", text: "A real shot from the 2025 Spengler Cup, without the speed." },
-                { title: "Slide the puck", text: "Drag the puck along the ice to the speed you think it had." },
-                { title: "Lock it in", text: `The closer you are, the more points for ${team}. Spot on within 5 km/h is worth 10.` },
+      <GameFrame game="tempo" points={player ? points : null} steps={!introOpen && fan && round ? openSteps(trail, round.round_id) : null} onHelp={introOpen ? undefined : () => setIntroOpen(true)}>
+        {introOpen ? <ChallengeIntro
+          teamId={teamId}
+          pose={4}
+          poseAlt="Hitsch skating with a puck"
+          lead="The tracking system measured the speed of every shot in the game. Can you guess it just by watching? Show me your eye for speed."
+          steps={[
+            { title: "Watch the shot", text: "A real shot from the 2025 Spengler Cup, without the speed." },
+            { title: "Slide the puck", text: "Drag the puck along the ice to the speed you think it had." },
+            { title: "Lock it in", text: `The closer you are, the more points for ${team}. Spot on within 5 km/h is worth 10.` },
+          ]}
+          note={level === "expert"
+            ? "Expert mode: you guess to 0.1 km/h, and afterwards you'll see how the shot compares with the fastest one of the game." : undefined}
+          onStart={() => setIntroOpen(false)}
+        />
+        : fan === undefined ? <p className="gf-text">Loading …</p>
+        : fan === null ? <JoinGate title="Ready for a round?" text={`Sign up or log in to lock in guesses and score for ${team}. Or just watch the shots first.`} busy={busy} onSignUp={signUp} onLogIn={logIn} onWatch={() => void watchAsGuest()} />
+        : round && scale ? <>
+          <div>
+            {round.question.has_clip && <RoundClip key={`clip-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/clip?${watchParams()}`} token={token} label="Game scene with the shot, without its speed" withSound={false} onEnded={() => setWatched(true)} />}
+            <h2 className="gf-question">How fast was the shot?</h2>
+            <p className="gf-facts">{[round.period ? `Period ${round.period}` : null, round.question.shooting_team ? `${round.question.shooting_team} shooting` : null, level === "expert" ? "Expert · 0.1 km/h steps" : "Beginner · 10 km/h steps"].filter(Boolean).join(" · ")}</p>
+            <div className="mt-6">
+              <PuckTrack
+                scale={scale}
+                guess={guess}
+                onChange={(value) => setGuess(snap(value, scale.step))}
+                disabled={busy}
+                locked={locked}
+                actual={resolution?.solution.shot_speed_kmh}
+                markers={fastest ? [{ value: fastest.speed_kmh, label: `Fastest ${fastest.speed_kmh}` }] : []}
+              />
+            </div>
+            {!resolution && round.question.hint && <p className="gf-note text-center">{round.question.hint}</p>}
+            {resolution && <div className="mt-5"><ShooterCard
+              team={round.question.shooting_team}
+              shooter={resolution.solution.shooter}
+              stats={[
+                { label: "Speed", value: resolution.solution.shot_speed_kmh, title: `${resolution.solution.shot_speed_kmh} km/h`, highlight: true },
+                { label: "Guess", value: formatKmh(guess, scale.step) },
+                { label: "Off by", value: resolution.deviation_kmh },
+                ...(fastest ? [{ label: "Fastest", value: fastest.speed_kmh, title: `Fastest shot of the game: ${fastest.speed_kmh} km/h` }] : []),
               ]}
-              note={level === "expert"
-                ? "Expert mode: you guess to 0.1 km/h, and afterwards you'll see how the shot compares with the fastest one of the game." : undefined}
-              onStart={() => setIntroOpen(false)}
-            />
-            : fan === undefined ? <p className="py-10 text-paper/75">Loading …</p>
-            : fan === null ? <div className="py-10">
-              <div className="flex items-start justify-between gap-4">
-                <h3 className="display text-2xl sm:text-3xl">Ready for a round?</h3>
-                <HowToPlayButton game="Tempo Check" onClick={() => setIntroOpen(true)} />
-              </div>
-              <p className="mt-3 max-w-md text-paper/75">Sign up or log in to lock in guesses and score for {team}. Or just watch the shots first.</p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
-                <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
-                <button type="button" onClick={() => void watchAsGuest()} disabled={busy} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10 disabled:opacity-60">{busy ? "Connecting …" : "Just watch"}</button>
-              </div>
-            </div> : round && scale ? <>
-              <div className="flex items-start justify-between gap-4">
-                <h3 className="display text-2xl sm:text-3xl">How fast was the shot?</h3>
-                <HowToPlayButton game="Tempo Check" onClick={() => setIntroOpen(true)} />
-              </div>
-              <p className="mt-2 text-sm text-paper/70">{[round.period ? `Period ${round.period}` : null, round.question.shooting_team ? `${round.question.shooting_team} shooting` : null, level === "expert" ? "Expert · 0.1 km/h steps" : "Beginner · 10 km/h steps"].filter(Boolean).join(" · ")}</p>
-              <div className={`tc-scene-layout ${round.question.has_clip ? "tc-scene-with-clip" : ""}`}>
-              {round.question.has_clip && <RoundClip key={`clip-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/clip?${watchParams()}`} token={token} label="Game scene with the shot, without its speed" withSound={false} onEnded={() => setWatched(true)} />}
+            /></div>}
+            {error && <GameError>{error}</GameError>}
+          </div>
 
-              <div className="mt-8">
-                <PuckTrack
-                  scale={scale}
-                  guess={guess}
-                  onChange={(value) => setGuess(snap(value, scale.step))}
-                  disabled={busy}
-                  locked={locked}
-                  actual={resolution?.solution.shot_speed_kmh}
-                  markers={fastest ? [{ value: fastest.speed_kmh, label: `Fastest ${fastest.speed_kmh}` }] : []}
-                />
-              </div>
-              </div>
-              {!resolution && round.question.hint && <p className="mt-4 text-center text-sm text-paper/75">{round.question.hint}</p>}
-
-              {!resolution && guest && !locked ? <div className="mt-5 rounded-md border border-white/15 bg-white/5 p-5">
-                <p className="font-bold">Want to lock in {formatKmh(guess, scale.step)} km/h?</p>
-                <p className="mt-1 text-sm text-paper/75">{unverified ? "Verify your email address to lock" : "Sign up or log in to lock"} in your guess, score for {team} and see the real speed.</p>
-                <div className="mt-4 flex flex-wrap gap-3">
-                  {unverified ? <button type="button" onClick={verify} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Verify email</button> : <>
-                    <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
-                    <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
-                  </>}
-                  <button type="button" disabled={busy} onClick={() => setSkip((value) => value + 1)} className="min-h-12 rounded-md bg-white/10 px-5 font-bold hover:bg-white/15 disabled:opacity-60">Next shot</button>
-                </div>
-              </div>
-              : !resolution
-                ? <button type="button" disabled={busy || locked} onClick={() => void submitGuess()} className="mt-5 min-h-12 w-full rounded-md bg-[var(--accent)] text-base font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-50">{busy ? "Sending …" : locked ? "Watch the shot first" : `Lock in ${formatKmh(guess, scale.step)} km/h`}</button>
-                : <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                  <p className="w-full font-mono text-sm text-[var(--accent)]">{RATINGS[resolution.points] ?? "Guessed"} · {resolution.points ? `+${resolution.points} points` : "no points"}</p>
-                  <p className="text-base text-paper/80">You guessed <strong className="text-paper">{formatKmh(guess, scale.step)} km/h</strong>{resolution.deviation_kmh === 0 ? ", exactly right." : <>, <strong className="text-paper">{resolution.deviation_kmh} km/h</strong> off.</>}</p>
-                  <ShooterCard
-                    team={round.question.shooting_team}
-                    shooter={resolution.solution.shooter}
-                    stats={[
-                      { label: "Speed", value: resolution.solution.shot_speed_kmh, title: `${resolution.solution.shot_speed_kmh} km/h`, highlight: true },
-                      { label: "Guess", value: formatKmh(guess, scale.step) },
-                      { label: "Off by", value: resolution.deviation_kmh },
-                      ...(fastest ? [{ label: "Fastest", value: fastest.speed_kmh, title: `Fastest shot of the game: ${fastest.speed_kmh} km/h` }] : []),
-                    ]}
-                  />
-                  <button type="button" disabled={busy} onClick={() => void loadRound(0)} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">Next shot</button>
-                </div>}
-            </> : <div className="py-10">
-              <h3 className="display text-2xl">No shot to play yet</h3>
-              <p className="mt-3 max-w-md text-paper/75">{error || "You have played every shot for now."}</p>
-              <button type="button" onClick={() => void loadRound(guest ? skip : 0)} disabled={busy} className="mt-5 min-h-12 rounded-md border border-white/25 px-5 font-bold hover:bg-white/10">Try again</button>
-            </div>}
-            {error && round && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
-            {fan && !introOpen && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm text-paper/60">
-              <p role="status">{status || hint}</p>
-              <button type="button" onClick={() => void endSession()} className="font-semibold text-paper/75 underline-offset-4 hover:text-paper hover:underline">{fan?.registered ? "Log out" : "End preview"}</button>
-            </div>}
-          </section>
-
-        </div>
-        {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
-      </div>
-      <GameThanks play={resolution && round ? { key: round.round_id, game: "tempo", points: resolution.points } : null} finished={finished} team={team} teamId={teamId} />
+          {!resolution && guest && !locked ? <GuestPrompt
+            title={`Want to lock in ${formatKmh(guess, scale.step)} km/h?`}
+            text={`${unverified ? "Verify your email address to lock" : "Sign up or log in to lock"} in your guess, score for ${team} and see the real speed.`}
+            unverified={unverified} busy={busy} onVerify={verify} onSignUp={signUp} onLogIn={logIn}
+            skipLabel="Next shot" onSkip={() => setSkip((value) => value + 1)}
+          />
+          : !resolution ? <GameFoot>
+            <PrimaryButton disabled={busy || locked} onClick={() => void submitGuess()} arrow={false}>{busy ? "Sending …" : locked ? "Watch the shot first" : `Lock in ${formatKmh(guess, scale.step)} km/h`}</PrimaryButton>
+          </GameFoot>
+          : <GameFoot>
+            <HitschSays tone={resolution.points ? "right" : "wrong"} title={`${RATINGS[resolution.points] ?? "Guessed"} ${resolution.points ? `+${resolution.points}` : ""}`}>
+              You guessed {formatKmh(guess, scale.step)} km/h{resolution.deviation_kmh === 0 ? ", exactly right." : `, ${resolution.deviation_kmh} km/h off.`}
+            </HitschSays>
+            <PrimaryButton disabled={busy} onClick={() => void loadRound(0)}>Next shot</PrimaryButton>
+          </GameFoot>}
+        </> : <EmptyState title="No shot to play yet" text={error || "You have played every shot for now."}
+          action={<button type="button" onClick={() => void loadRound(guest ? skip : 0)} disabled={busy} className="rd-btn is-ghost">Try again</button>} />}
+        {error && fan === null && <GameError>{error}</GameError>}
+        {fan && !introOpen && <GameStatus text={status || hint} registered={Boolean(fan?.registered)} onEnd={() => void endSession()} />}
+      </GameFrame>
+      <GameThanks play={resolution && round ? { key: round.round_id, game: "tempo", points: resolution.points, right: resolution.points > 0 ? 1 : 0 } : null} finished={finished} team={team} teamId={teamId} />
     </FanQuestLayout>
   );
 }

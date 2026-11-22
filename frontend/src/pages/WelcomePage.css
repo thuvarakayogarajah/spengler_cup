@@ -1,0 +1,21 @@
+/* Landing: Hitsch next to the first game (mobile spec 02). */
+.landing {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); align-items: center; gap: 48px;
+  max-width: 1200px; min-height: calc(100svh - var(--rd-header)); margin: 0 auto; padding: 40px var(--rd-gutter);
+}
+.landing-mascot { justify-self: center; width: min(420px, 100%); height: auto; object-fit: contain; }
+.landing-copy { display: flex; flex-direction: column; gap: 16px; }
+.landing-kicker { margin: 0; color: var(--color-fog); font-size: 14px; }
+.landing-card { display: flex; flex-direction: column; gap: 10px; padding: 28px; border-radius: 22px; background: var(--color-volt); color: var(--color-ink); }
+.landing-card-title { margin: 0; font: 900 44px/44px var(--font-display); font-stretch: 125%; letter-spacing: -0.02em; text-transform: uppercase; }
+.landing-card-text { margin: 0; font-size: 16px; line-height: 22px; }
+.landing-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; font-size: 14px; font-weight: 600; }
+.landing-note { margin: 0; color: var(--color-fog); font-size: 14px; line-height: 20px; }
+.landing-login { color: var(--color-paper); font-size: 15px; font-weight: 600; text-decoration: none; }
+.landing-login:hover { color: var(--color-volt); }
+@media (max-width: 1023px) {
+  .landing { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; padding-top: 12px; }
+  .landing-mascot { width: min(280px, 80%); margin-bottom: -28px; position: relative; z-index: 1; }
+  .landing-kicker { order: 3; }
+  .landing-card-title { font-size: 32px; line-height: 34px; }
+}

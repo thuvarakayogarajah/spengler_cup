@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { PRELOADER_DONE_EVENT } from "./preloaderEvents";
-import { CUP_MASCOT, readFanProfile, TEAM_IDS, TEAM_THEMES } from "../lib/fanProfile";
+import { CUP_MASCOT, readFanProfile, TEAM_IDS } from "../lib/fanProfile";
 
 // Shown on every full load of these pages (not on in-app navigation), like itsoffbrand.com.
 const PRELOAD_PATHS = ["/", "/home"];
@@ -19,15 +19,7 @@ function assetsFor(path: string) {
     : [...assets, CUP_MASCOT];
 }
 
-// Background: the six crests repeated in a tilted grid, each on a glow in its team colour. Rows shift
-// the order by two and sit half a step apart, so the same crest never lines up with itself.
-const COLLAGE_ROWS = 8;
-const COLLAGE_COLS = 10;
-const collage = Array.from({ length: COLLAGE_ROWS }, (_, row) =>
-  Array.from({ length: COLLAGE_COLS }, (_, col) => TEAM_IDS[(row * 2 + col) % TEAM_IDS.length]),
-);
-
-const MIN_MS = 2500; // long enough for the count to be readable
+const MIN_MS = 1200; // a short splash, never a wait
 const MAX_MS = 6000; // never block the app on a slow asset
 const EXIT_MS = 700;
 
@@ -90,6 +82,7 @@ export default function Preloader() {
 
   if (!visible) return null;
 
+  // Splash (mobile spec 01): Hitsch in a face-off circle, the wordmark and a short volt bar.
   return (
     <div
       role="progressbar"
@@ -97,45 +90,13 @@ export default function Preloader() {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={shown}
-      className={`preloader grain fixed inset-0 z-[100] flex flex-col justify-between bg-ink px-4 py-6 text-paper sm:px-10 lg:px-14 ${leaving ? "is-leaving is-zero" : ""}`}
+      className={`preloader rd-splash ${leaving ? "is-leaving is-zero" : ""}`}
     >
-      {/* Kept faint and still; it never holds up the count. */}
-      <div aria-hidden="true" className="preloader-collage pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="preloader-collage-grid">
-          {collage.map((row, rowIndex) => (
-            <div key={rowIndex} className="preloader-collage-row">
-              {row.map((team, colIndex) => (
-                <span key={colIndex} className="preloader-crest" style={{ "--team": TEAM_THEMES[team].accent } as CSSProperties}>
-                  <img src={`/images/logos/${team}_logo.png`} alt="" decoding="async" />
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
+      <div className="rd-splash-circle" aria-hidden="true">
+        <img src="/images/mascots/chatbot.png" alt="" width={96} height={96} />
       </div>
-
-      <div className="relative flex items-center justify-between gap-4">
-        <span className="display text-base sm:text-lg">
-          Hitsch<span className="text-volt">.</span>Fan Quest
-        </span>
-        <span className="tag text-muted">26–31 Dec 2026</span>
-      </div>
-
-      {/* The Spengler Cup mark in the middle: a faint copy underneath, the solid one fills bottom to top with the count. */}
-      <div aria-hidden="true" className="relative mx-auto h-[clamp(10rem,36svh,22rem)] w-fit">
-        <img src="/images/background/spengler_cup_white.png" alt="" className="block h-full w-auto opacity-20" />
-        <img
-          src="/images/background/spengler_cup_white.png"
-          alt=""
-          className="absolute inset-0 h-full w-auto"
-          style={{ clipPath: `inset(${100 - shown}% 0 0 0)` }}
-        />
-      </div>
-
-      <div className="tag relative flex justify-between text-muted">
-        <span>{leaving ? "Let's play" : "Getting the ice ready"}</span>
-        <span className="tabular-nums">{shown}%</span>
-      </div>
+      <span className="rd-splash-word">Hitsch<span className="rd-dot">.</span>Fan Quest</span>
+      <span className="rd-splash-bar" aria-hidden="true"><span style={{ width: `${shown}%` }} /></span>
     </div>
   );
 }

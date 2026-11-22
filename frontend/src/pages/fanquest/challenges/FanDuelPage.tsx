@@ -5,11 +5,11 @@ import { useNavigate } from "react-router";
 import { CUP_LOGO, TEAM_IDS, TEAM_THEMES, readFanProfile } from "../../../lib/fanProfile";
 import { TOKEN_KEY, errorText, fetchFan as apiFetchFan, guestToken, profileFromStorage, request as apiRequest, startWatching, watchParams, type Fan } from "../../../lib/fanApi";
 import RoundClip from "./RoundClip";
-import { ChallengeTitle, ChallengeIntro, HowToPlayButton } from "./ChallengeKit";
+import { ChallengeIntro, EmptyState, GameError, GameFoot, GameFrame, GuestPrompt, HitschSays, JoinGate, PrimaryButton } from "./ChallengeKit";
+import { fixedSteps, useTrail } from "./gameSteps";
 import GameThanks from "./GameThanks";
 import { RevealLine, ShotCallButtons } from "./ShotCall";
-import { cardStyle, teamLook } from "./playerCardLook";
-import { RATINGS, type ShotAnswer, type ShotResolution } from "./shotScoring";
+import { revealText, type ShotAnswer, type ShotResolution } from "./shotScoring";
 import "./FanDuel.css";
 
 // L2 Fan Duel: five K1 scenes during the break, two teams, scored as average points per player.
@@ -77,34 +77,29 @@ function TeamPanel({ standing, minPlayers, maxPoints, expert, own }: {
   const share = standing.avg_points == null ? 0 : Math.min(1, standing.avg_points / maxPoints);
   const distribution = standing.hits_distribution;
   const mostFans = distribution ? Math.max(1, ...distribution) : 1;
-  return <section className={`fd-side-${standing.side} pk-frame ck-panel p-4`} style={cardStyle(teamLook(standing.team))} aria-label={`${standing.team} standing`}>
-    <div className="flex items-center gap-3">
-      <img src={teamLogo(standing.team)} alt="" className="h-10 w-10 shrink-0 rounded-lg bg-white p-1 object-contain" />
-      <div className="min-w-0">
-        <p className="truncate font-extrabold leading-tight">{standing.team}</p>
-        <p className="text-xs text-paper/70">{standing.participants} {standing.participants === 1 ? "player" : "players"}{own && " · your team"}</p>
+  return <section className={`fd-team fd-side-${standing.side}`} aria-label={`${standing.team} standing`}>
+    <div className="fd-team-row">
+      <img src={teamLogo(standing.team)} alt="" className="fd-logo" />
+      <div className="rd-row-main">
+        <p className="rd-row-title truncate">{standing.team}</p>
+        <p className="rd-row-meta">{standing.participants} {standing.participants === 1 ? "player" : "players"}{own && " · your team"}</p>
       </div>
+      {standing.enough_players
+        ? <p className="fd-avg">{standing.avg_points?.toFixed(1)}<span> pts avg</span></p>
+        : <p className="rd-row-meta text-right">{standing.participants} of {minPlayers}<br />needed</p>}
+    </div>
+    <div className={standing.enough_players ? "fd-track" : "fd-track fd-track-empty"} title={standing.enough_players ? `${standing.team}: ${standing.avg_points?.toFixed(1)} of ${maxPoints} points on average` : "Too few players before the team score counts"}>
+      {standing.enough_players && <div className="fd-bar" style={{ width: `${share * 100}%` }} />}
     </div>
 
-    {standing.enough_players ? <>
-      <p className="mt-4 font-mono text-3xl font-semibold tabular-nums">{standing.avg_points?.toFixed(1)}<span className="ml-1 text-sm font-normal text-paper/70">pts avg</span></p>
-      <div className="fd-track mt-2" title={`${standing.team}: ${standing.avg_points?.toFixed(1)} of ${maxPoints} points on average`}>
-        <div className="fd-bar" style={{ width: `${share * 100}%` }} />
-      </div>
-    </> : <div className="mt-4">
-      <p className="font-bold">Too few players</p>
-      <p className="text-sm text-paper/70">{standing.participants} of {minPlayers} needed before the team score counts.</p>
-      <div className="fd-track fd-track-empty mt-2" />
-    </div>}
-
-    {expert && standing.enough_players && distribution && <div className="mt-4 border-t border-white/10 pt-3 text-sm">
-      <dl className="grid grid-cols-2 gap-2">
-        <div><dt className="text-xs text-paper/70">Hit rate</dt><dd className="font-mono font-semibold">{Math.round((standing.hit_rate ?? 0) * 100)} %</dd></div>
-        <div><dt className="text-xs text-paper/70">Spread</dt><dd className="font-mono font-semibold">± {standing.spread?.toFixed(1)} pts</dd></div>
+    {expert && standing.enough_players && distribution && <div className="fd-expert">
+      <dl>
+        <div><dt>Hit rate</dt><dd>{Math.round((standing.hit_rate ?? 0) * 100)} %</dd></div>
+        <div><dt>Spread</dt><dd>± {standing.spread?.toFixed(1)} pts</dd></div>
       </dl>
-      <figure className="mt-3">
-        <figcaption className="text-xs text-paper/70">Players by right calls</figcaption>
-        <div className="fd-histogram mt-2" role="img" aria-label={distribution.map((fans, hits) => `${hits} right: ${fans}`).join(", ")}>
+      <figure>
+        <figcaption>Players by right calls</figcaption>
+        <div className="fd-histogram" role="img" aria-label={distribution.map((fans, hits) => `${hits} right: ${fans}`).join(", ")}>
           {distribution.map((fans, hits) => <div key={hits} className="fd-column" title={`${hits} of ${distribution.length - 1} right: ${fans} ${fans === 1 ? "player" : "players"}`}>
             <div className="fd-column-bar" style={{ height: `${(fans / mostFans) * 100}%` }} />
           </div>)}
@@ -119,23 +114,22 @@ function ResultView({ result, nickname }: { result: DuelResult; nickname: string
   const headline = result.winner ? `${result.winner} win the Fan Duel!`
     : result.draw ? "It's a draw!"
     : "No winner this time";
-  return <section className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7" aria-live="polite">
-    <p className="tag text-[var(--accent-soft)]">FINAL · END OF THE BREAK</p>
-    <h3 className="display mt-2 text-3xl sm:text-4xl">{headline}</h3>
-    {!result.winner && !result.draw && <p className="mt-2 text-paper/75">A team needs at least {result.min_players} players for its score to count.</p>}
-    {result.top_player && <p className="mt-4 text-paper/85">Top player: <strong className="text-paper">{result.top_player.nickname}</strong> ({result.top_player.team}) with <span className="font-mono">{result.top_player.points}</span> points.</p>}
-    <div className="mt-6 grid gap-6 sm:grid-cols-2">
-      {result.teams.map((standing) => <div key={standing.team} className={`fd-side-${standing.side}`}>
-        <h4 className="fd-list-heading font-extrabold"><span className="fd-list-dot" aria-hidden="true" />Top {standing.top_fans?.length ?? 0} · {standing.team}</h4>
-        {standing.top_fans?.length ? <ol className="mt-2 space-y-0.5">
-          {standing.top_fans.map((entry) => <li key={entry.rank} className={`flex items-center justify-between gap-3 rounded-md px-3 py-1.5 text-sm odd:bg-white/5 ${entry.nickname === nickname ? "ring-1 ring-[var(--accent)]" : ""}`}>
-            <span className="min-w-0 truncate"><span className="mr-2 inline-block w-6 font-mono text-paper/60">{entry.rank}</span>{entry.nickname}</span>
-            <span className="font-mono tabular-nums text-paper/80">{entry.points}</span>
-          </li>)}
-        </ol> : <p className="mt-2 text-sm text-paper/70">Nobody played for this team.</p>}
-      </div>)}
-    </div>
-  </section>;
+  return <div aria-live="polite">
+    <p className="gf-kicker">Final · end of the break</p>
+    <h2 className="gf-question">{headline}</h2>
+    {!result.winner && !result.draw && <p className="gf-text">A team needs at least {result.min_players} players for its score to count.</p>}
+    {result.top_player && <p className="gf-text">Top player: <strong className="text-paper">{result.top_player.nickname}</strong> ({result.top_player.team}) with {result.top_player.points} points.</p>}
+    {result.teams.map((standing) => <section key={standing.team} className={`gf-section fd-side-${standing.side}`}>
+      <h3 className="gf-section-title fd-list-heading">Top {standing.top_fans?.length ?? 0} · {standing.team}</h3>
+      {standing.top_fans?.length ? <ol className="fd-list">
+        {standing.top_fans.map((entry) => <li key={entry.rank} className="rd-row" data-me={entry.nickname === nickname || undefined}>
+          <span className="fd-rank">{entry.rank}</span>
+          <span className="rd-row-main"><span className="rd-row-title truncate">{entry.nickname}</span></span>
+          <span className="fd-points">{entry.points}</span>
+        </li>)}
+      </ol> : <p className="gf-note">Nobody played for this team.</p>}
+    </section>)}
+  </div>;
 }
 
 export default function FanDuelPage({ preview }: { preview?: PreviewTransport } = {}) {
@@ -303,6 +297,24 @@ export default function FanDuelPage({ preview }: { preview?: PreviewTransport } 
     round.question.team_strength ?? null,
   ].filter(Boolean).join(" · ") : round?.question.shooting_team ? `${round.question.shooting_team} shooting` : "";
 
+  const trail = useTrail(resolution && round ? round.position : null, resolution ? (resolution.correct ? "right" : "wrong") : null);
+  const teams = standings?.teams ?? (duel ? [
+    { team: duel.team_left, side: "left" as const, participants: 0, enough_players: false, avg_points: null, spread: null, hit_rate: null, hits_distribution: null },
+    { team: duel.team_right, side: "right" as const, participants: 0, enough_players: false, avg_points: null, spread: null, hit_rate: null, hits_distribution: null },
+  ] : []);
+  const showTeams = Boolean(duel && running && !introOpen);
+  const standingsPanel = showTeams && <section className="gf-section" aria-labelledby="fd-standings">
+    <h3 id="fd-standings" className="gf-section-title">{duel?.team_left} vs {duel?.team_right}</h3>
+    <p className="gf-note mt-0">
+      {expert
+        ? `Team score = average duel points per player (max ${maxPoints}). Spread shows how far players are from that average; a team needs ${standings?.min_players ?? 5} players to count.`
+        : "Your team's score is the average points per player, so the team with the most fans doesn't win automatically."}
+    </p>
+    {fan && !inDuel && <p className="gf-note">This duel is {duel?.team_left} vs {duel?.team_right}. You can play along; your points count for your own total, not for either team.</p>}
+    {teams.map((standing) => <TeamPanel key={standing.team} standing={standing} minPlayers={standings?.min_players ?? 5} maxPoints={maxPoints} expert={expert} own={standing.team === team} />)}
+  </section>;
+  const countdown = running && <span className="fd-clock" aria-live="off">Break ends in {clock(remaining)}</span>;
+
   const scenePanel = introOpen ? <ChallengeIntro
     teamId={teamId}
     pose={2}
@@ -317,118 +329,64 @@ export default function FanDuelPage({ preview }: { preview?: PreviewTransport } 
       ? "Expert mode: you call the exact outcome and also see each team's hit rate, spread and how the right calls are distributed." : undefined}
     onStart={() => setIntroOpen(false)}
   />
-    : fan === undefined || duel === undefined ? <p className="py-10 text-paper/75">Loading …</p>
-    : duel === null ? <div className="py-10">
-      <h3 className="display text-2xl sm:text-3xl">No Fan Duel right now</h3>
-      <p className="mt-3 max-w-md text-paper/75">The duel starts in the next intermission. Warm up with Goal or Not until then.</p>
-      <button type="button" onClick={() => navigate("/challenges/goal-or-not")} className="mt-6 min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Play Goal or Not</button>
-    </div>
-    : !running ? (result ? <ResultView result={result} nickname={fan?.nickname ?? ""} /> : <p className="py-10 text-paper/75">The break is over. Counting the points …</p>)
-    : fan === null ? <div className="py-10">
-      <div className="flex items-start justify-between gap-4">
-        <h3 className="display text-2xl sm:text-3xl">Join the duel</h3>
-        <HowToPlayButton game="Fan Duel" onClick={() => setIntroOpen(true)} />
-      </div>
-      <p className="mt-3 max-w-md text-paper/75">Sign up or log in to call the scenes and score for {team}. Or just watch the scenes.</p>
-      <div className="mt-6 flex flex-wrap gap-3">
-        <button type="button" onClick={() => navigate(`/register?next=${next}`)} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
-        <button type="button" onClick={() => navigate(`/register?mode=login&next=${next}`)} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
-        <button type="button" onClick={() => void watchAsGuest()} disabled={busy} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10 disabled:opacity-60">{busy ? "Connecting …" : "Just watch"}</button>
-      </div>
-    </div>
-    : roundsDone || (!round && player && duel.answered >= scenes) ? <div className="py-10">
-      <h3 className="display text-2xl sm:text-3xl">{player ? "All scenes played!" : "That was every scene"}</h3>
-      {player && <p className="mt-3 text-paper/85">Your duel score: <strong className="font-mono text-paper">{duel.points}</strong> of {maxPoints} points.</p>}
-      <p className="mt-2 max-w-md text-paper/75">The winner, the top player and the top 20 of each team appear when the break ends in {clock(remaining)}.</p>
-      {!player && <button type="button" onClick={() => setSkip(0)} className="mt-5 min-h-12 rounded-md border border-white/25 px-5 font-bold hover:bg-white/10">Watch from the start</button>}
-    </div>
-    : round ? <>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="font-mono text-sm text-[var(--accent-soft)]">Scene {round.position} of {scenes}</p>
-          <h3 className="display mt-1 text-2xl sm:text-3xl">{expert ? "How does this shot end?" : "Will this shot be a goal?"}</h3>
-        </div>
-        <HowToPlayButton game="Fan Duel" onClick={() => setIntroOpen(true)} />
-      </div>
-      <ol className="fd-progress mt-3" aria-label={`${duel.answered} of ${scenes} scenes answered`}>
-        {Array.from({ length: scenes }, (_, index) => <li key={index} data-done={index < duel.answered || undefined} data-current={index + 1 === round.position || undefined} />)}
-      </ol>
-      {facts && <p className="mt-3 text-sm text-paper/70">{facts}</p>}
-      {round.question.has_clip && (resolution
-        ? <RoundClip key={`reveal-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/reveal`} token={token} label="Reveal of the scene" withSound />
-        : <RoundClip key={`clip-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/clip?${watchParams()}`} token={token} label="Game scene up to just before the shot" withSound={false} onEnded={() => setWatched(true)} />)}
-
-      {!resolution && !player && !locked ? <div className="mt-6 rounded-md border border-white/15 bg-white/5 p-5">
-        <p className="font-bold">{unverified ? "Verify your email address to make your call." : "Sign up or log in to make your call and score for your team."}</p>
-        <div className="mt-4 flex flex-wrap gap-3">
-          {unverified
-            ? <button type="button" onClick={() => navigate(`/verify-email?next=${next}`)} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Verify email</button>
-            : <button type="button" onClick={() => navigate(`/register?next=${next}`)} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>}
-          <button type="button" disabled={busy} onClick={() => setSkip((value) => value + 1)} className="min-h-12 rounded-md bg-white/10 px-5 font-bold hover:bg-white/15 disabled:opacity-60">Next scene</button>
-        </div>
-      </div>
-      : !resolution ? <>
-        <ShotCallButtons expert={expert} disabled={busy || locked} onAnswer={(answer, label) => void submitAnswer(answer, label)} />
-        {locked && <p className="mt-3 text-center text-sm text-paper/70">Watch the scene to the end, then make your call.</p>}
-      </>
-      : <div className="mt-6 flex flex-wrap items-center justify-between gap-4" aria-live="polite">
-        <div>
-          <p className="font-mono text-sm text-[var(--accent)]">{RATINGS[resolution.points] ?? "Answered"} · +{resolution.points} points · {duel.points} in total</p>
-          <div className="mt-1 grid gap-3"><RevealLine resolution={resolution} choice={choice} expert={expert} team={round.question.shooting_team} /></div>
-        </div>
-        <button type="button" disabled={busy} onClick={() => void loadRound(duel.session_id, 0)} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">{duel.answered >= scenes ? "See my score" : "Next scene"}</button>
-      </div>}
+    : fan === undefined || duel === undefined ? <p className="gf-text">Loading …</p>
+    : duel === null ? <>
+      <EmptyState title="No Fan Duel right now" text="The duel starts in the next intermission. Warm up with Goal or Not until then." />
+      <GameFoot><PrimaryButton onClick={() => navigate("/challenges/goal-or-not")}>Play Goal or Not</PrimaryButton></GameFoot>
     </>
-    : <div className="py-10">
-      <h3 className="display text-2xl">The scene did not load</h3>
-      <p className="mt-3 max-w-md text-paper/75">{error || "Please try again."}</p>
-      <button type="button" onClick={() => void loadRound(duel.session_id, player ? 0 : skip)} disabled={busy} className="mt-5 min-h-12 rounded-md border border-white/25 px-5 font-bold hover:bg-white/10">Try again</button>
-    </div>;
+    : !running ? (result ? <ResultView result={result} nickname={fan?.nickname ?? ""} /> : <p className="gf-text">The break is over. Counting the points …</p>)
+    : fan === null ? <>
+      <JoinGate title="Join the duel" text={<>Sign up or log in to call the scenes and score for {team}. Or just watch the scenes. {countdown}.</>} busy={busy} onSignUp={() => navigate(`/register?next=${next}`)} onLogIn={() => navigate(`/register?mode=login&next=${next}`)} onWatch={() => void watchAsGuest()} />
+      {standingsPanel}
+    </>
+    : roundsDone || (!round && player && duel.answered >= scenes) ? <>
+      <EmptyState title={player ? "All scenes played!" : "That was every scene"}
+        text={<>{player && <>Your duel score: <strong className="text-paper">{duel.points}</strong> of {maxPoints} points. </>}The winner, the top player and the top 20 of each team appear when the break ends in {clock(remaining)}.</>}
+        action={!player && <button type="button" onClick={() => setSkip(0)} className="rd-btn is-ghost">Watch from the start</button>} />
+      {standingsPanel}
+    </>
+    : round ? <>
+      <div>
+        <p className="gf-kicker">Scene {round.position} of {scenes} · {countdown}</p>
+        {round.question.has_clip && (resolution
+          ? <RoundClip key={`reveal-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/reveal`} token={token} label="Reveal of the scene" withSound />
+          : <RoundClip key={`clip-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/clip?${watchParams()}`} token={token} label="Game scene up to just before the shot" withSound={false} onEnded={() => setWatched(true)} />)}
+        <h2 className={round.question.has_clip ? "gf-question mt-5" : "gf-question"}>{expert ? "How does this shot end?" : "Will this shot be a goal?"}</h2>
+        {facts && <p className="gf-facts">{facts}</p>}
+        {resolution && <div className="mt-5"><RevealLine resolution={resolution} expert={expert} team={round.question.shooting_team} /></div>}
+        {error && <GameError>{error}</GameError>}
+      </div>
 
-  const teams = standings?.teams ?? (duel ? [
-    { team: duel.team_left, side: "left" as const, participants: 0, enough_players: false, avg_points: null, spread: null, hit_rate: null, hits_distribution: null },
-    { team: duel.team_right, side: "right" as const, participants: 0, enough_players: false, avg_points: null, spread: null, hit_rate: null, hits_distribution: null },
-  ] : []);
-  const showTeams = Boolean(duel && running && !introOpen);
-  // After the break the result takes the full width.
-  const finished = Boolean(duel && !running && !introOpen);
+      {!resolution && !player && !locked ? <GuestPrompt
+        title={unverified ? "Verify your email address to make your call." : "Want to make the call?"}
+        text={unverified ? "Then your points count for your team." : "Sign up or log in to make your call and score for your team."}
+        unverified={unverified} busy={busy} onVerify={() => navigate(`/verify-email?next=${next}`)} onSignUp={() => navigate(`/register?next=${next}`)}
+        skipLabel="Next scene" onSkip={() => setSkip((value) => value + 1)}
+      />
+      : !resolution ? <GameFoot>
+        <ShotCallButtons expert={expert} disabled={busy || locked} onAnswer={(answer, label) => void submitAnswer(answer, label)} />
+        {locked && <p className="gf-calls-note">Watch the scene to the end, then make your call.</p>}
+      </GameFoot>
+      : <GameFoot>
+        <HitschSays tone={resolution.correct ? "right" : "wrong"} title={resolution.correct ? `Right. +${resolution.points}` : "Not this time."}>{revealText(resolution, choice, expert)} {duel.points} points in total.</HitschSays>
+        <PrimaryButton disabled={busy} onClick={() => void loadRound(duel.session_id, 0)}>{duel.answered >= scenes ? "See my score" : "Next scene"}</PrimaryButton>
+      </GameFoot>}
+      {standingsPanel}
+    </>
+    : <>
+      <EmptyState title="The scene did not load" text={error || "Please try again."}
+        action={<button type="button" onClick={() => void loadRound(duel.session_id, player ? 0 : skip)} disabled={busy} className="rd-btn is-ghost">Try again</button>} />
+      {standingsPanel}
+    </>;
+
+  const steps = !introOpen && running && round && duel ? fixedSteps(scenes, round.position, trail, (at) => at) : null;
 
   return (
     <FanQuestLayout profile={personalization} pageId="challenges" pageTitle="Fan Duel">
-      <div className="fanquest-body ck-game-page fd-page stagger mx-auto max-w-[1280px]">
-        <div className="ck-game-header">
-          <div className="min-w-0">
-            <button type="button" onClick={() => navigate("/challenges")} className="text-sm font-semibold text-paper/75 hover:text-paper">← All challenges</button>
-            <ChallengeTitle game="duel" />
-            {duel && <p className="mt-2 text-base text-paper/75">{duel.team_left} vs {duel.team_right}</p>}
-          </div>
-          <div className="ck-game-meta">
-          {running && <div className="fan-glass rounded-md border border-white/15 bg-[var(--surface)] px-4 py-2 text-right">
-            <p className="text-xs text-paper/70">Break ends in</p>
-            <p className="font-mono text-2xl font-semibold tabular-nums" aria-live="off">{clock(remaining)}</p>
-          </div>}</div>
-        </div>
-
-        {showTeams && <p className="mb-4 text-sm text-paper/80">
-          {expert
-            ? `Team score = average duel points per player (max ${maxPoints}). Spread shows how far players are from that average; a team needs ${standings?.min_players ?? 5} players to count.`
-            : "Your team's score is the average points per player, so the team with the most fans doesn't win automatically."}
-        </p>}
-        {showTeams && fan && !inDuel && <p className="mb-4 rounded-md border border-white/15 bg-white/5 p-3 text-sm text-paper/80">
-          This duel is {duel?.team_left} vs {duel?.team_right}. You can play along; your points count for your own total, not for either team.
-        </p>}
-
-        <div className={finished ? "ck-game-layout ck-game-finished" : "ck-game-layout"} data-stage={introOpen ? "rules" : "playing"}>
-          <section className="ck-main fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
-            {scenePanel}
-            {error && round && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
-          </section>
-          {!finished && <div className="ck-sidebar">
-            {showTeams && teams.map((standing) => <div key={standing.team} className={standing.side === "left" ? "fd-left" : "fd-right"}><TeamPanel standing={standing} minPlayers={standings?.min_players ?? 5} maxPoints={maxPoints} expert={expert} own={standing.team === team} /></div>)}
-          </div>}
-        </div>
-        {error && !round && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
-      </div>
+      <GameFrame game="duel" points={player && duel ? duel.points : null} steps={steps} onHelp={introOpen || !running ? undefined : () => setIntroOpen(true)}>
+        {scenePanel}
+        {error && !round && fan === null && <GameError>{error}</GameError>}
+      </GameFrame>
       <GameThanks play={result && duel && (duel.answered > 0 || roundsDone) ? { key: duel.session_id, game: "duel", points: 0, won: result.winner === team, message: result.draw ? "The Fan Duel ended in a draw." : result.winner === team ? `${team} won the Fan Duel!` : "Your team did not win this one. The next duel is yours." } : null} team={team} teamId={teamId} delay={900} />
     </FanQuestLayout>
   );

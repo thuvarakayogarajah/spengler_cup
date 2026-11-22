@@ -4,7 +4,9 @@ React/Vite frontend. The existing onboarding and Fan Quest pages are retained;
 the **Goal or Not?** route now talks to the FastAPI MVP in the repository root.
 Other pages still contain the original local demo content.
 
-All Fan Quest pages share the same seven design variants: six team themes
+**Redesign (Nov 2026):** the UI follows the Paper design (pages 06 Mobile and 07 Desktop): one palette for every fan (ink, rink panels, hairlines, volt for the one main action), Archivo only, a top bar with Home / Challenges / Match / Ranking / Profile on desktop and a bottom tab bar on phones. `src/redesign.css` holds the tokens and shared classes and loads last. `fanThemeStyle()` now returns the neutral palette for every team; the team shows in logos, names and the mascot. The team table below describes the team data, not page colours.
+
+Before the redesign, all Fan Quest pages shared the same seven design variants: six team themes
 and the neutral Spengler Cup look with near-black backgrounds, yellow/ice
 accents and the Cup mascot wherever a mascot is shown. Home, Challenges,
 Leaderboard, My Team, Knowledge Level, About, player cards, schedule and replay

@@ -9,6 +9,9 @@ import { CHRISTMAS_STAMP } from "../lib/passStamps";
 import SantaHat from "./SantaHat";
 import "./HitschChat.css";
 
+/** Window event that opens the chat panel from anywhere, e.g. the top bar. */
+export const OPEN_HITSCH = "hitsch:open";
+
 const SUGGESTIONS = ["When is the final?", "How do points work?", "What is Fan Duel?"];
 
 function HitschWelcome() {
@@ -64,6 +67,12 @@ export default function HitschChat() {
   const listRef = useRef<HTMLOListElement>(null);
 
   useEffect(() => { if (open) inputRef.current?.focus(); }, [open]);
+  // The "Ask Hitsch" button in the top bar opens the same panel.
+  useEffect(() => {
+    const openChat = () => setOpen(true);
+    window.addEventListener(OPEN_HITSCH, openChat);
+    return () => window.removeEventListener(OPEN_HITSCH, openChat);
+  }, []);
   useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight }); }, [messages]);
 
   // A game is running on /challenges/<game>; the hub itself (/challenges) keeps the chat.

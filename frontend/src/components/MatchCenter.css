@@ -1,0 +1,28 @@
+/* Match group (Match Center, Schedule, Players): shared tabs and schedule rows. */
+.mc-tabs { margin-bottom: 24px; }
+.mc-tabs > a { min-height: 32px; display: inline-flex; align-items: flex-start; }
+.mc-tabs > a:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 3px; }
+@media (min-width: 1024px) { .mc-tabs.is-phone-only { display: none; } }
+@media (max-width: 1023px) { .mc-tabs { gap: 22px; } }
+
+/* Schedule */
+.mc-schedule { color: var(--color-paper); }
+.mc-schedule ul { margin: 0; padding: 0; list-style: none; }
+.mc-schedule-day + .mc-schedule-day { margin-top: 28px; }
+.mc-schedule-date { display: flex; align-items: baseline; gap: 8px; margin: 0 0 6px; font: 700 15px/18px var(--font-sans); color: var(--color-paper); }
+.mc-schedule-date > span { font-weight: 400; font-size: 13px; color: var(--color-fog); }
+.mc-schedule-date > span::before { content: "·"; margin-right: 8px; }
+.mc-schedule-row { display: grid; grid-template-columns: 70px minmax(0, 1fr); align-items: center; gap: 0 12px; padding: 10px 0; border-bottom: 1px solid var(--color-line); }
+.mc-schedule-when { display: flex; flex-direction: column; gap: 2px; font: 600 14px/18px var(--font-sans); color: var(--color-fog); font-feature-settings: "tnum"; }
+.mc-schedule-game { font-weight: 400; font-size: 12px; line-height: 16px; }
+.mc-live { display: inline-flex; align-items: center; gap: 6px; color: var(--color-signal); font-weight: 700; }
+.mc-live i { width: 6px; height: 6px; border-radius: 999px; background: var(--color-signal); }
+.mc-schedule-teams { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.mc-schedule-team { display: flex; align-items: center; gap: 10px; min-width: 0; font: 600 15px/22px var(--font-sans); color: var(--color-paper); }
+.mc-schedule-team > span:not(.sr-only) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mc-schedule-team img { width: 22px; height: 22px; flex-shrink: 0; object-fit: contain; }
+.mc-schedule-team.is-own { color: var(--color-volt); font-weight: 700; }
+.mc-schedule-logo-slot { width: 22px; height: 22px; flex-shrink: 0; border: 1px dashed var(--color-edge); border-radius: 999px; }
+.mc-schedule-team:has(.mc-schedule-logo-slot) { color: var(--color-fog); font-weight: 500; }
+.mc-schedule-note { margin: 20px 0 0; color: var(--color-fog); font-size: 13px; line-height: 18px; }
+.mc-narrow { max-width: 760px; }

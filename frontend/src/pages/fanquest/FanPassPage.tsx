@@ -1,32 +1,43 @@
-import { useEffect, useState, type KeyboardEvent } from "react";
-import { Link, useSearchParams } from "react-router";
-import AccountButton from "../../components/AccountButton";
+import { useEffect, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { useSearchParams } from "react-router";
 import FanQuestLayout from "../../components/FanQuestLayout";
-import { PROFILE_SETTINGS_PATH } from "../../lib/fanProfileNavigation";
-import { getFanTheme, readFanProfile } from "../../lib/fanProfile";
-import { useSignedIn } from "../../lib/useSignedIn";
-import KnowledgeLevelPage from "./KnowledgeLevelPage";
-import ProfileTeamPanel from "./ProfileTeamPanel";
-import ProfilePointsPanel, { ProfileLevels } from "./ProfilePointsPanel";
-import ProfilePassPanel from "./ProfilePassPanel";
 import QuestFooter from "../../components/QuestFooter";
 import { fetchFan } from "../../lib/fanApi";
-import { TEAM_IDS, TEAM_THEMES } from "../../lib/fanProfile";
+import { useCheckIns } from "../../lib/fanCheckIn";
+import { useFanProgress } from "../../lib/fanPoints";
+import { CUP_LOGO, TEAM_IDS, TEAM_THEMES, getFanTheme, readFanProfile } from "../../lib/fanProfile";
+import { useSignedIn } from "../../lib/useSignedIn";
+import KnowledgeLevelPage from "./KnowledgeLevelPage";
+import ProfilePassPanel from "./ProfilePassPanel";
+import ProfileTeamPanel, { TeamConfirmForm } from "./ProfileTeamPanel";
 import "./FanPassPage.css";
 
 const TABS = ["team", "knowledge", "pass"] as const;
 type ProfileTab = typeof TABS[number];
-const TAB_LABEL: Record<ProfileTab, string> = { team: "Profile & Team", knowledge: "Knowledge Level", pass: "Pass" };
+const TAB_LABEL: Record<ProfileTab, string> = { team: "Team", knowledge: "Knowledge", pass: "Pass" };
 
-/** Combined profile entry for the fan identity, team and knowledge overview. */
+// Desktop shows every section on one page; phones split them into tabs.
+const WIDE = "(min-width: 1024px)";
+function subscribeWide(onChange: () => void) {
+  const query = window.matchMedia(WIDE);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+const useWide = () => useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => true);
+
+/** Profile: identity, tournament pass, hockey knowledge, team and settings. */
 export default function FanPassPage() {
   const [profile, setProfile] = useState(readFanProfile);
   // False for a new Google account: it picks nickname and team once before the team is fixed.
   const [teamChosen, setTeamChosen] = useState(true);
   const [searchParams, setSearchParams] = useSearchParams();
   const signedIn = useSignedIn();
+  // Challenge points from the account plus daily check-ins kept on this device.
+  const points = (useFanProgress().progress?.total_points ?? 0) + useCheckIns().points;
+  const wide = useWide();
   const requested = searchParams.get("tab");
   const activeTab: ProfileTab = TABS.find((tab) => tab === requested) ?? "team";
+  const teamName = profile.team ? getFanTheme(profile.team).name : null;
 
   useEffect(() => {
     let active = true;
@@ -39,6 +50,14 @@ export default function FanPassPage() {
     return () => { active = false; };
   }, []);
 
+  function selectTab(tab: ProfileTab) {
+    // Keep a linked stamp (?stamp=) only while the Pass tab stays open.
+    const next = new URLSearchParams(searchParams);
+    next.set("tab", tab);
+    if (tab !== "pass") next.delete("stamp");
+    setSearchParams(next, { replace: true });
+  }
+
   function handleTabKeys(event: KeyboardEvent<HTMLButtonElement>) {
     if (!["Home", "End", "ArrowLeft", "ArrowRight"].includes(event.key)) return;
     event.preventDefault();
@@ -48,69 +67,45 @@ export default function FanPassPage() {
     event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[nextIndex]?.focus();
   }
 
-
-  function selectTab(tab: ProfileTab) {
-    setSearchParams({ tab }, { replace: true });
-  }
+  // On phones each section is a tab panel; on desktop all of them are plain sections.
+  const panel = (tab: ProfileTab) => wide
+    ? { "data-section": tab }
+    : { id: `profile-${tab}-panel`, role: "tabpanel", "aria-labelledby": `profile-${tab}-tab`, hidden: activeTab !== tab, "data-section": tab };
 
   return (
     <FanQuestLayout profile={profile} pageId="fan-pass">
-      <div className="fanquest-body profile-page">
-        <header className="profile-heading"><h1 className="display quest-page-title">{activeTab === "pass" ? <><span className="quest-heading-group">Your cup.</span>{" "}<span className="quest-heading-group profile-heading-accent">Your stamps.</span></> : activeTab === "knowledge" ? <><span className="quest-heading-group">Your game.</span>{" "}<span className="quest-heading-group profile-heading-accent">Your level.</span></> : <><span className="quest-heading-group">Make it</span>{" "}<span className="quest-heading-group profile-heading-accent">your quest.</span></>}</h1></header>
-        <div className="profile-toolbar">
-          <div className="profile-tabs" role="tablist" aria-label="Profile sections">
-            {TABS.map((tab) => <button type="button" key={tab} role="tab" id={`profile-${tab}-tab`} aria-controls={`profile-${tab}-panel`} aria-selected={activeTab === tab} tabIndex={activeTab === tab ? 0 : -1} onClick={() => selectTab(tab)} onKeyDown={handleTabKeys}>{TAB_LABEL[tab]}</button>)}
-          </div>
-          <div className="profile-account-actions"><Link to={PROFILE_SETTINGS_PATH}>Profile settings</Link><AccountButton className="profile-secondary" /></div>
-        </div>
+      <div className="rd-page">
+        <div className="pf">
+          <header className="pf-identity">
+            <span className="pf-avatar"><img src={profile.team ? `/images/logos/${profile.team}_logo.png` : CUP_LOGO} alt="" /></span>
+            <div className="pf-identity-text">
+              <h1 className="pf-name"><span className="sr-only">Profile of </span>{profile.nickname}</h1>
+              <p className="rd-sub">{points} points{teamName ? ` · ${teamName} fan` : ""}</p>
+            </div>
+          </header>
 
-        {!signedIn && (
-          <aside className="profile-account-notice">
-            <div>
-              <p className="tag text-[var(--accent-soft)]">NOT SIGNED IN · ONLY ON THIS DEVICE</p>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/75">Create an account to keep your profile and answer challenges.</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Link to="/register?next=%2Fprofile" className="arrow-link min-h-11 rounded-full bg-[var(--accent)] px-4 py-2 text-sm text-ink hover:bg-[var(--accent-hover)]">
-                Sign up <span aria-hidden="true">→</span>
-              </Link>
-              <Link to="/register?mode=login&next=%2Fprofile" className="arrow-link min-h-11 rounded-full border border-white/30 px-4 py-2 text-sm text-paper hover:bg-white/10">
-                Log in <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-          </aside>
-        )}
-        <section id="profile-team-panel" role="tabpanel" aria-labelledby="profile-team-tab" hidden={activeTab !== "team"}>
-          {signedIn && !teamChosen && (
-            <aside className="profile-account-notice profile-welcome" role="note">
-              <div>
-                <p className="tag text-[var(--accent-soft)]">WELCOME TO FAN QUEST</p>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-paper/75">Choose your nickname and the team you play for, then confirm. You pick your team once: after confirming, it is fixed to your account.</p>
-              </div>
-            </aside>
-          )}
-          <ProfileTeamPanel profile={profile} teamLocked={signedIn && teamChosen} confirmTeam={signedIn && !teamChosen}
-            onSaved={(next) => { setProfile(next); if (signedIn) setTeamChosen(true); }}>
-            <section className="profile-team-points" aria-labelledby="profile-team-points-heading">
-              <header className="profile-team-points-heading">
-                <h2 id="profile-team-points-heading" className="display">Your points</h2>
-                <Link to={signedIn ? "/challenges" : "/register?mode=login&next=%2Fchallenges"} className="pp-link">Ways to earn <span aria-hidden="true">→</span></Link>
-              </header>
-              <ProfilePointsPanel signedIn={signedIn} idPrefix="team-points" />
+          {signedIn && !teamChosen && <TeamConfirmForm profile={profile} onSaved={(next) => { setProfile(next); setTeamChosen(true); }} />}
+
+          {!wide && <div className="rd-tabs pf-tabs" role="tablist" aria-label="Profile sections">
+            {TABS.map((tab) => <button type="button" key={tab} role="tab" id={`profile-${tab}-tab`} aria-controls={`profile-${tab}-panel`} aria-selected={activeTab === tab}
+              tabIndex={activeTab === tab ? 0 : -1} onClick={() => selectTab(tab)} onKeyDown={handleTabKeys}>{TAB_LABEL[tab]}</button>)}
+          </div>}
+
+          <div className="pf-main">
+            <section {...panel("pass")} aria-label={wide ? "Tournament pass" : undefined}>
+              <ProfilePassPanel team={profile.team} teamName={teamName ?? "Spengler Cup fan"} />
             </section>
-          </ProfileTeamPanel>
-          <section className="profile-team-levels" aria-label="Levels">
-            <ProfileLevels idPrefix="team-points" />
-          </section>
-        </section>
-        <section id="profile-knowledge-panel" role="tabpanel" aria-labelledby="profile-knowledge-tab" hidden={activeTab !== "knowledge"}>
-          <KnowledgeLevelPage embedded profile={profile} onSaved={setProfile} />
-        </section>
-        <section id="profile-pass-panel" role="tabpanel" aria-labelledby="profile-pass-tab" hidden={activeTab !== "pass"}>
-          <ProfilePassPanel nickname={profile.nickname} team={profile.team} teamName={profile.team ? getFanTheme(profile.team).name : "Spengler Cup fan"} />
-        </section>
-        <QuestFooter />
+            <section {...panel("knowledge")} className="pf-knowledge" aria-labelledby={wide ? "pf-knowledge-title" : `profile-knowledge-tab`}>
+              {wide && <h2 id="pf-knowledge-title" className="rd-section-title">Hockey knowledge</h2>}
+              <KnowledgeLevelPage embedded profile={profile} onSaved={setProfile} />
+            </section>
+          </div>
+          <aside {...panel("team")} className="pf-side" aria-label={wide ? "Team and settings" : undefined}>
+            <ProfileTeamPanel profile={profile} signedIn={signedIn} onSaved={setProfile} />
+          </aside>
+        </div>
       </div>
+      <QuestFooter />
     </FanQuestLayout>
   );
 }

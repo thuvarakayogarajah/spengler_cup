@@ -106,3 +106,30 @@
   .gc-lock svg,
   .gc-submit[data-locking] { animation: none; }
 }
+
+/* ---- In the game frame (.gf): flat rink cards, hairline outlines, the frame's colours ---- */
+.gf .gc-strip { margin-top: 14px; padding: 0; list-style: none; }
+.gf .gc-strip li { background: var(--color-rink); font: 500 13px var(--font-sans); letter-spacing: 0; color: var(--color-fog); }
+.gf .gc-strip li[data-locked] { background: var(--color-paper); color: var(--color-ink); }
+.gf :is(.pk-card, .pk-shooter .pk-card) { border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-rink); box-shadow: none; }
+.gf .pk-card-art { -webkit-text-stroke-color: var(--color-line); opacity: .5; }
+.gf .pk-card-number { color: var(--color-paper); }
+.gf .pk-card-logo { border-radius: 8px; }
+.gf .pk-card-stats > span { border-radius: 8px; background: var(--color-ink); }
+.gf .pk-card-stats > [data-highlight] .pk-card-value { color: var(--color-volt); }
+.gf .gc-slot[data-dragging] .pk-card { border-color: var(--color-ice); }
+.gf :is(.gc-timeline[data-locked] .pk-card, .gc-reveal-item .gc-slot[data-right] .pk-card) { border-color: var(--color-ice); }
+.gf .gc-rail-line { background: var(--color-edge); opacity: 1; }
+.gf .gc-rail-end { letter-spacing: 0; text-transform: none; color: var(--color-fog); }
+.gf .gc-slot-label { color: var(--color-fog); }
+.gf .gc-slot-puck { background: var(--color-ink); box-shadow: 0 0 0 2px var(--color-edge); }
+.gf :is(.gc-moves button, .gc-handle) { border: 0; border-radius: 999px; background: var(--color-ink); box-shadow: none; min-height: 0; }
+.gf .gc-game { border: 1px solid var(--color-line); border-radius: 16px; background: var(--color-rink); }
+.gf path.gc-home { stroke: var(--color-paper); }
+.gf path.gc-away { stroke: var(--color-fog); }
+.gf text.gc-home { fill: var(--color-paper); }
+.gf text.gc-away { fill: var(--color-fog); }
+.gf button.gc-thumb { position: relative; display: grid; place-items: center; flex-shrink: 0; width: auto; min-height: 0; padding: 0; border: 0; border-radius: 8px; background: none; box-shadow: none; }
+.gf button.gc-thumb[data-photo] { width: 44px; height: 52px; overflow: hidden; contain: paint; isolation: isolate; border-radius: 10px; box-shadow: 0 0 0 1px var(--color-line); }
+.gf .gc-players { border-top-color: var(--color-line); }
+.gf .gc-players-link { color: var(--color-paper); text-decoration: underline; text-underline-offset: 3px; }

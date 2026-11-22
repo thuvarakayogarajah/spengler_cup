@@ -4,6 +4,7 @@ import {
   compactTimeline, eventTitle, filterTimeline, isTimelineHighlight, TIMELINE_PAGE_SIZE,
   type TimelineEntry, type TimelineFilters,
 } from "../replay/timeline";
+import { shortName } from "../replay/callout";
 import "./ReplayEventTimeline.css";
 
 type Props = {
@@ -17,17 +18,7 @@ type Props = {
 };
 const initialFilters = (): TimelineFilters => ({ period: null, types: [], query: "" });
 
-function EventIcon({ type }: { type: string }) {
-  const paths: Record<string, string> = {
-    Goal: "M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 3v-3h8v3H8Z",
-    Shot: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 4a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z",
-    Penalty: "m12 3 8 4v5c0 5-8 9-8 9s-8-4-8-9V7l8-4Zm0 5v5m0 3v1",
-    Pass: "M5 19 19 5M9 5h10v10",
-    PuckControl: "M5 8c0-4 14-4 14 0s-14 4-14 0Zm0 0v8c0 4 14 4 14 0V8",
-    Faceoff: "M12 3v18M3 12h18M7 7l10 10m0-10L7 17",
-  };
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[type] ?? "M12 3v18M3 12h18"} /></svg>;
-}
+const toneOf = (event: ReplayEvent) => event.event_type === "Goal" ? (event.primary_team === "Away" ? "is-goal is-away" : "is-goal") : event.event_type === "Penalty" ? "is-penalty" : "";
 
 function EventRows({ entries, currentId, selectedId, onSeek }: Pick<Props, "entries" | "currentId" | "selectedId" | "onSeek">) {
   return <ol className="event-timeline-list">
@@ -38,16 +29,15 @@ function EventRows({ entries, currentId, selectedId, onSeek }: Pick<Props, "entr
       const label = `${title}, period ${event.period}, game clock ${eventClock(event.game_clock_s)}${team ? `, ${team}` : ""}${participants.length ? `, ${participants.join(" and ")}` : ""}`;
       return <li key={event.event_index} className={`event-timeline-row${current ? " is-current" : ""}${selected ? " is-selected" : ""}`} aria-current={current ? "step" : undefined}>
         <button type="button" className="event-timeline-select" aria-label={`Go to ${label} and pause`} onClick={() => onSeek(event, false)}>
-          <span className="event-timeline-clock"><strong>{eventClock(event.game_clock_s)}</strong><span>Period {event.period}</span></span>
-          <span className={`event-timeline-icon ${event.event_type === "Goal" ? "is-goal" : event.event_type === "Penalty" ? "is-penalty" : ""}`}><EventIcon type={event.event_type} /></span>
+          <span className="event-timeline-clock">P{event.period} {eventClock(event.game_clock_s)}</span>
+          <i className={`event-timeline-dot ${toneOf(event)}`} aria-hidden="true" />
           <span className="event-timeline-detail">
-            <span className="event-timeline-title">{title}{current && <span className="event-timeline-status">Now</span>}{selected && <span className="event-timeline-status selected">Selected</span>}</span>
-            <span>{[team, ...participants].filter(Boolean).join(" · ") || "Team and player details unavailable"}</span>
-            {description && <span className="event-timeline-description">{description}</span>}
+            <span className="event-timeline-title">{[title, ...participants.map((name) => shortName(name))].filter(Boolean).join(" · ")}{current && <span className="event-timeline-status">Now</span>}{selected && <span className="event-timeline-status selected">Selected</span>}</span>
+            <span>{[team, event.event_type === "Goal" ? `${event.home_score}:${event.away_score}` : description].filter(Boolean).join(" · ") || "Team and player details unavailable"}</span>
           </span>
         </button>
         <button type="button" className="event-timeline-play" aria-label={`Play ${label} with up to 3 seconds of lead-in`} title="Play from up to 3 seconds before this event" onClick={() => onSeek(event, true)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9" /><path d="m10 8 6 4-6 4Z" fill="currentColor" stroke="none" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z" /></svg>
         </button>
       </li>;
     })}
@@ -81,10 +71,10 @@ function ReplayEventTimeline({ entries, currentId, selectedId, period, loading, 
 
   return <section className="event-timeline" aria-label="Event timeline" aria-busy={loading}>
     <header className="event-timeline-header">
-      <div><p className="tag">Follow the action</p><h2>Event timeline</h2></div>
-      <button type="button" className="event-timeline-expand" aria-expanded={expanded} aria-controls={panelId} onClick={() => setExpanded((value) => !value)}>{expanded ? "Close highlights" : "See all highlights"}</button>
+      <h2 className="event-timeline-heading">Events</h2>
+      <button type="button" className="event-timeline-expand" aria-expanded={expanded} aria-controls={panelId} onClick={() => setExpanded((value) => !value)}>{expanded ? "Close" : "All highlights"}</button>
     </header>
-    <p className="event-timeline-intro">{period == null ? "Match highlights" : `Period ${period} highlights`} around your replay position. Select a row to pause there, or press ▶ to play with up to 3 seconds of lead-in.</p>
+    <p className="event-timeline-intro">{period == null ? "Highlights" : `Period ${period} highlights`} near the playhead. Select one to jump there.</p>
     {loading ? <p className="event-timeline-empty" role="status">Loading recorded events…</p>
       : error ? <p className="event-timeline-empty">Events are unavailable. Use the replay retry button above.</p>
       : compact.length ? <EventRows entries={compact} {...rowsProps} />

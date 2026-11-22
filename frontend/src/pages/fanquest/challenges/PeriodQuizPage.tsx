@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { TOKEN_KEY, errorText, fetchFan, logout, profileFromStorage, request, startWatching, watchParams, type Fan } from "../../../lib/fanApi";
 import { readFanProfile } from "../../../lib/fanProfile";
-import { ChallengeIntro, ChallengeTitle, HowToPlayButton } from "./ChallengeKit";
+import { ChallengeIntro, EmptyState, GameError, GameFoot, GameFrame, GameStatus, GuestPrompt, JoinGate, PrimaryButton } from "./ChallengeKit";
+import { fixedSteps, useRunningPoints, useTrail } from "./gameSteps";
 import GameThanks from "./GameThanks";
 import { QuizOptions, QuizReveal, type QuizOption, type QuizResolution } from "./QuizParts";
 import "./PeriodQuiz.css";
@@ -168,103 +169,71 @@ export default function PeriodQuizPage() {
   const lastQuestion = question != null && question.position === question.of;
   const sharePercent = summary?.better_than_share != null ? Math.round(summary.better_than_share * 100) : null;
 
+  const roundKey = round && question ? `${round.period}-${question.position}` : null;
+  const points = useRunningPoints(resolution ? roundKey : null, resolution?.points);
+  const trail = useTrail(resolution ? roundKey : null, resolution ? (resolution.correct ? "right" : "wrong") : null);
+  const steps = !introOpen && !summary && round && question ? fixedSteps(question.of, question.position, trail, (at) => `${round.period}-${at}`) : null;
+
   return (
     <FanQuestLayout profile={personalization} pageId="challenges" pageTitle="Period Quiz">
-      <div className="fanquest-body ck-game-page pq-page stagger mx-auto max-w-[1180px]">
-        <div className="ck-game-header">
-          <div className="min-w-0">
-            <button type="button" onClick={() => navigate("/challenges")} className="text-sm font-semibold text-paper/75 hover:text-paper">← All challenges</button>
-            <ChallengeTitle game="period" />
+      <GameFrame game="period" points={player ? (summary ? summary.points : points) : null} steps={steps} onHelp={introOpen ? undefined : () => setIntroOpen(true)}>
+        {introOpen ? <ChallengeIntro
+          teamId={teamId}
+          pose={2}
+          poseAlt="Hitsch thinking back on the period"
+          lead="Intermission! How well do you know the period that just ended? A few quick questions about goals, shots and penalties."
+          steps={[
+            { title: "Read the question", text: "Eight to ten questions about the last period, one at a time." },
+            { title: "Tap your answer", text: "Your first tap counts: the answer locks straight away." },
+            { title: "See the solution", text: `Every question shows the right answer with a short explanation. 10 points for every right one, for ${team}.` },
+          ]}
+          note={level === "expert"
+            ? "Expert mode: ten questions, including expected goals (xG) and shots by team strength." : undefined}
+          onStart={() => setIntroOpen(false)}
+        />
+        : fan === undefined ? <p className="gf-text">Loading …</p>
+        : fan === null ? <JoinGate title="Ready for the quiz?" text={`Sign up or log in to answer and score for ${team}. Or just have a look at the questions first.`} busy={busy} onSignUp={signUp} onLogIn={logIn} onWatch={() => void watchAsGuest()} />
+        : summary ? <>
+          <div aria-live="polite">
+            <p className="gf-kicker">{periodName(summary.period)} · Quiz done</p>
+            <h2 className="gf-question">{summary.right_answers} of {summary.questions} right</h2>
+            <ul className="pq-summary">
+              <li><span className="pq-summary-value">+{summary.points}</span><span>of {summary.max_points} points for {summary.team}</span></li>
+              <li><span className="pq-summary-value">{summary.team_place ? `#${summary.team_place}` : "–"}</span><span>{summary.team_place ? `of ${summary.teams} teams in the Fan Duel` : "Your team is not ranked yet"}</span></li>
+              <li><span className="pq-summary-value">{sharePercent != null ? `${sharePercent}%` : "1st"}</span><span>{sharePercent != null
+                ? `of the other ${summary.other_fans} ${summary.other_fans === 1 ? "fan" : "fans"} scored less · they averaged ${summary.others_avg_points} points`
+                : "You are the first to finish this quiz"}</span></li>
+            </ul>
+            {summary.answered < summary.questions && <p className="gf-note">You answered {summary.answered} of {summary.questions} questions. Open questions earn no points.</p>}
+            {error && <GameError>{error}</GameError>}
           </div>
-        </div>
-
-        <div className="ck-game-layout" data-stage={introOpen ? "rules" : "playing"}>
-          <section className="ck-main fan-glass min-w-0 rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
-            {introOpen ? <ChallengeIntro
-              teamId={teamId}
-              pose={2}
-              poseAlt="Hitsch thinking back on the period"
-              lead="Intermission! How well do you know the period that just ended? A few quick questions about goals, shots and penalties."
-              steps={[
-                { title: "Read the question", text: "Eight to ten questions about the last period, one at a time." },
-                { title: "Tap your answer", text: "Your first tap counts: the answer locks straight away." },
-                { title: "See the solution", text: `Every question shows the right answer with a short explanation. 10 points for every right one, for ${team}.` },
-              ]}
-              note={level === "expert"
-                ? "Expert mode: ten questions, including expected goals (xG) and shots by team strength." : undefined}
-              onStart={() => setIntroOpen(false)}
-            />
-            : fan === undefined ? <p className="py-10 text-paper/75">Loading …</p>
-            : fan === null ? <div className="py-10">
-              <div className="flex items-start justify-between gap-4">
-                <h3 className="display text-2xl sm:text-3xl">Ready for the quiz?</h3>
-                <HowToPlayButton game="Period Quiz" onClick={() => setIntroOpen(true)} />
-              </div>
-              <p className="mt-3 max-w-md text-paper/75">Sign up or log in to answer and score for {team}. Or just have a look at the questions first.</p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <button type="button" onClick={signUp} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
-                <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
-                <button type="button" onClick={() => void watchAsGuest()} disabled={busy} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10 disabled:opacity-60">{busy ? "Connecting …" : "Just watch"}</button>
-              </div>
-            </div> : summary ? <div aria-live="polite">
-              <p className="tag text-[var(--accent-soft)]">{periodName(summary.period)} · Quiz done</p>
-              <h3 className="display mt-2 text-3xl sm:text-4xl">{summary.right_answers} of {summary.questions} right</h3>
-              <ul className="pq-summary">
-                <li><span className="pq-summary-value">+{summary.points}</span><span>of {summary.max_points} points for {summary.team}</span></li>
-                <li><span className="pq-summary-value">{summary.team_place ? `#${summary.team_place}` : "–"}</span><span>{summary.team_place ? `of ${summary.teams} teams in the Fan Duel` : "Your team is not ranked yet"}</span></li>
-                <li><span className="pq-summary-value">{sharePercent != null ? `${sharePercent}%` : "1st"}</span><span>{sharePercent != null
-                  ? `of the other ${summary.other_fans} ${summary.other_fans === 1 ? "fan" : "fans"} scored less · they averaged ${summary.others_avg_points} points`
-                  : "You are the first to finish this quiz"}</span></li>
-              </ul>
-              {summary.answered < summary.questions && <p className="mt-4 text-sm text-paper/70">You answered {summary.answered} of {summary.questions} questions. Open questions earn no points.</p>}
-              <button type="button" disabled={busy} onClick={() => void loadRound(0)} className="ck-primary mt-6 min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">Next quiz</button>
-            </div> : round && question ? <>
-              <div className="flex items-start justify-between gap-4">
-                <p className="tag text-[var(--accent-soft)]">{periodName(round.period)} · Question {question.position} of {question.of}</p>
-                <HowToPlayButton game="Period Quiz" onClick={() => setIntroOpen(true)} />
-              </div>
-              <div className="pq-progress" role="progressbar" aria-label="Quiz progress" aria-valuemin={1} aria-valuemax={question.of} aria-valuenow={question.position}>
-                <span style={{ width: `${(question.position / question.of) * 100}%` }} />
-              </div>
-              {resumed && question.position > 1 && <p className="mt-3 text-sm text-paper/70">Picking up where you left off. Your earlier answers are saved.</p>}
-
-              <h3 id="pq-question" className="display mt-5 text-2xl sm:text-3xl">{question.text}</h3>
-              <QuizOptions labelledBy="pq-question" options={question.options} choice={choice} resolution={resolution} disabled={busy} onChoose={(option) => void answer(option)} />
-
-              {resolution && <QuizReveal resolution={resolution} />}
-
-              {guest ? <div className="mt-5 rounded-md border border-white/15 bg-white/5 p-5">
-                <p className="font-bold">{choice ? "Want to know if you were right?" : "Know the answer?"}</p>
-                <p className="mt-1 text-sm text-paper/75">{unverified ? "Verify your email address to answer" : "Sign up or log in to answer"}, score for {team} and see the solution with its explanation.</p>
-                <div className="mt-4 flex flex-wrap gap-3">
-                  {unverified ? <button type="button" onClick={verify} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Verify email</button> : <>
-                    <button type="button" onClick={signUp} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
-                    <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
-                  </>}
-                  <button type="button" disabled={busy} onClick={() => setSkip((value) => value + 1)} className="min-h-12 rounded-md bg-white/10 px-5 font-bold hover:bg-white/15 disabled:opacity-60">Next question</button>
-                </div>
-              </div>
-              : resolution && <div className="mt-6 flex justify-end">
-                {lastQuestion
-                  ? <button type="button" disabled={busy} onClick={() => void showSummary()} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">See your result</button>
-                  : <button type="button" disabled={busy} onClick={() => void loadRound(0)} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">Next question</button>}
-              </div>}
-            </> : <div className="py-10">
-              <h3 className="display text-2xl">All caught up</h3>
-              <p className="mt-3 max-w-md text-paper/75">{error || "You have answered every period quiz for now."}</p>
-              <button type="button" onClick={() => void loadRound(guest ? skip : 0)} disabled={busy} className="mt-5 min-h-12 rounded-md border border-white/25 px-5 font-bold hover:bg-white/10">Try again</button>
-            </div>}
-            {error && (round || summary) && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
-            {fan && !introOpen && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm text-paper/60">
-              <p role="status">{status || hint}</p>
-              <button type="button" onClick={() => void endSession()} className="font-semibold text-paper/75 underline-offset-4 hover:text-paper hover:underline">{fan?.registered ? "Log out" : "End preview"}</button>
-            </div>}
-          </section>
-
-        </div>
-        {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
-      </div>
-      <GameThanks play={summary ? { key: `period-${summary.period}`, game: "period", points: summary.points, maxPoints: summary.max_points } : null} team={team} teamId={teamId} delay={900} />
+          <GameFoot><PrimaryButton disabled={busy} onClick={() => void loadRound(0)}>Next quiz</PrimaryButton></GameFoot>
+        </> : round && question ? <>
+          <div>
+            <p className="gf-kicker">{periodName(round.period)} · Question {question.position} of {question.of}</p>
+            {resumed && question.position > 1 && <p className="gf-note mb-3">Picking up where you left off. Your earlier answers are saved.</p>}
+            <h2 id="pq-question" className="gf-question">{question.text}</h2>
+            <QuizOptions labelledBy="pq-question" options={question.options} choice={choice} resolution={resolution} disabled={busy} onChoose={(option) => void answer(option)} />
+            {error && <GameError>{error}</GameError>}
+          </div>
+          {guest ? <GuestPrompt
+            title={choice ? "Want to know if you were right?" : "Know the answer?"}
+            text={`${unverified ? "Verify your email address to answer" : "Sign up or log in to answer"}, score for ${team} and see the solution with its explanation.`}
+            unverified={unverified} busy={busy} onVerify={verify} onSignUp={signUp} onLogIn={logIn}
+            skipLabel="Next question" onSkip={() => setSkip((value) => value + 1)}
+          />
+          : resolution && <GameFoot>
+            <QuizReveal resolution={resolution} />
+            {lastQuestion
+              ? <PrimaryButton disabled={busy} onClick={() => void showSummary()}>See your result</PrimaryButton>
+              : <PrimaryButton disabled={busy} onClick={() => void loadRound(0)}>Next question</PrimaryButton>}
+          </GameFoot>}
+        </> : <EmptyState title="All caught up" text={error || "You have answered every period quiz for now."}
+          action={<button type="button" onClick={() => void loadRound(guest ? skip : 0)} disabled={busy} className="rd-btn is-ghost">Try again</button>} />}
+        {error && fan === null && <GameError>{error}</GameError>}
+        {fan && !introOpen && <GameStatus text={status || hint} registered={Boolean(fan?.registered)} onEnd={() => void endSession()} />}
+      </GameFrame>
+      <GameThanks play={summary ? { key: `period-${summary.period}`, game: "period", points: summary.points, maxPoints: summary.max_points, right: summary.right_answers, of: summary.questions } : null} team={team} teamId={teamId} delay={900} />
     </FanQuestLayout>
   );
 }

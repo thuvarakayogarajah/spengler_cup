@@ -1,0 +1,52 @@
+/* Result after a finished game (Paper mobile 11 and 12, desktop d11): a full-screen dialog in the
+   game frame's column. */
+.gr { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: auto; background: var(--color-ink); color: var(--color-paper); }
+.gr[open] { display: block; }
+.gr::backdrop { background: var(--color-ink); }
+.gr-frame { --gf-pad: 20px; position: relative; display: flex; flex-direction: column; width: 100%; max-width: calc(560px + 2 * var(--gf-pad)); min-height: 100%; margin: 0 auto; padding: env(safe-area-inset-top) var(--gf-pad) 0; }
+@media (min-width: 1024px) { .gr-frame { padding-top: 22px; } }
+.gr :is(button, a):focus-visible { outline: 2px solid var(--color-volt); outline-offset: 3px; }
+.gr .gf-icon { display: inline-grid; place-items: center; width: 36px; height: 36px; min-height: 36px; padding: 0; border: 0; border-radius: 999px; background: var(--color-rink); color: var(--color-paper); }
+
+.gr-body { display: flex; flex-direction: column; align-items: center; flex: 1 1 auto; padding: 48px 0 32px; text-align: center; }
+.gr-stamp {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  width: 150px; height: 150px; border: 3px solid var(--color-edge); border-radius: 999px; color: var(--color-fog);
+}
+.gr-stamp::before { content: ""; position: absolute; inset: 7px; border: 1px solid currentColor; border-radius: inherit; opacity: .6; }
+.gr-stamp > span { font: 700 11px var(--font-sans); transform: rotate(-12deg); }
+.gr-stamp[data-stamped] { border-color: var(--color-volt); color: var(--color-volt); animation: gr-press 420ms cubic-bezier(.2, .8, .2, 1) 200ms backwards; }
+@keyframes gr-press { from { transform: scale(1.25); opacity: 0; } }
+
+.gr-headline { margin: 44px 0 0; font: 900 34px/40px var(--font-display); font-stretch: 125%; letter-spacing: -.01em; color: var(--color-paper); }
+.gr-points { margin: 4px 0 0; font: 700 17px/22px var(--font-sans); color: var(--color-volt); }
+.gr-text { margin: 14px 0 0; max-width: 40ch; font: 400 15px/22px var(--font-sans); color: var(--color-fog); }
+.gr-text b { color: var(--color-paper); }
+.gr-pass { margin-top: 20px; color: var(--color-paper); font: 600 15px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; }
+.gr-note { margin: 10px 0 0; font: 500 12px var(--font-sans); color: var(--color-fog); }
+
+.gr-foot { position: sticky; }
+.gr .gf-primary { width: 100%; min-height: 56px; font-size: 16px; }
+.gr-save { display: flex; align-items: flex-start; gap: 12px; margin: 0; font: 400 14px/20px var(--font-sans); color: var(--color-paper); text-align: left; }
+.gr-save > svg { flex-shrink: 0; margin-top: 1px; }
+.gr-save > span { flex: 1 1 auto; }
+.gr .gr-save > button { flex-shrink: 0; min-height: 0; padding: 0; border: 0; background: none; color: var(--color-volt); font: 700 14px/20px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Paper 12: save progress as a bottom sheet. */
+.gr-sheet-stage { position: fixed; inset: 0; z-index: 10; display: flex; align-items: flex-end; justify-content: center; background: #000000a6; }
+.gr-sheet {
+  width: 100%; max-width: 600px; padding: 12px 20px calc(24px + env(safe-area-inset-bottom));
+  border-radius: 20px 20px 0 0; background: var(--color-rink); text-align: left;
+  animation: gr-sheet-up 280ms cubic-bezier(.2, .8, .2, 1);
+}
+@keyframes gr-sheet-up { from { transform: translateY(40px); opacity: 0; } }
+.gr-sheet-grip { display: block; width: 40px; height: 4px; margin: 0 auto 22px; border-radius: 2px; background: var(--color-edge); }
+.gr-sheet-title { margin: 0; font: 900 26px/30px var(--font-display); font-stretch: 125%; text-transform: uppercase; color: var(--color-paper); }
+.gr-sheet-text { margin: 8px 0 20px; font: 400 15px/22px var(--font-sans); color: var(--color-fog); }
+.gr-sheet-login { margin: 16px 0 0; text-align: center; font: 400 14px var(--font-sans); color: var(--color-fog); }
+.gr .gr-sheet-login > button { min-height: 0; padding: 0; border: 0; background: none; font-size: 14px; }
+@media (min-width: 1024px) { .gr-sheet-stage { align-items: center; } .gr-sheet { border-radius: 20px; padding-bottom: 28px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .gr-stamp[data-stamped], .gr-sheet { animation: none; }
+}

@@ -1,13 +1,11 @@
 import FanQuestLayout from "../../../components/FanQuestLayout";
-import { FillText } from "../../../components/Motion";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { TOKEN_KEY, errorText, fetchFan, logout, profileFromStorage, request, startWatching, type Fan } from "../../../lib/fanApi";
 import { readFanProfile } from "../../../lib/fanProfile";
-import { ChallengeIntro, HowToPlayButton } from "./ChallengeKit";
+import { ChallengeIntro, GameError, GameFoot, GameFrame, GameStatus, PrimaryButton } from "./ChallengeKit";
 import GameThanks, { type FinishedGame } from "./GameThanks";
-import { cardStyle, teamLook } from "./playerCardLook";
-import "./PlayerCardKit.css";
+import { teamLook } from "./playerCardLook";
 import "./Predictions.css";
 
 type Score = { home_score: number; away_score: number };
@@ -169,117 +167,103 @@ export default function PredictionsPage() {
 
   return (
     <FanQuestLayout profile={personalization} pageId="challenges" pageTitle="Prediction of the Day">
-      <div className="fanquest-body stagger mx-auto max-w-[1180px]">
-        <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
-          <div className="min-w-0">
-            <button type="button" onClick={() => navigate("/challenges")} className="text-sm font-semibold text-paper/75 hover:text-paper">← All challenges</button>
-            <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-5xl"><span>Prediction</span>{" "}<FillText outline>of the Day.</FillText></h2>
-          </div>
-        </div>
-
-        <div className="ck-game-layout pd-layout" data-stage={introOpen ? "rules" : "playing"}>
-          <section className="ck-main fan-glass min-w-0 rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
-            {introOpen ? <ChallengeIntro
-              teamId={teamId}
-              pose={2}
-              poseAlt="Hitsch thinking about tonight's score"
-              lead="Who wins tonight, and by how much? Put your prediction in before the puck drops."
-              steps={[
-                { title: "Pick a game", text: "Every Spengler Cup day has its own games. Knockout games open once both teams are known." },
-                { title: "Predict the final score", text: "Overtime and shootout count, so there is always a winner. Change it as often as you like until puck drop." },
-                { title: "Collect points", text: "10 for the exact score, 6 for the right goal difference, 3 for the right winner." },
-              ]}
-              onStart={() => setIntroOpen(false)}
-            />
-            : fan === undefined || matches === null ? <p className="py-10 text-paper/75">Loading …</p>
-            : <>
-              <div className="flex items-start justify-between gap-4">
-                <div className="pd-days" role="tablist" aria-label="Match days">
-                  {days.map(([key, dayGames]) => <button key={key} type="button" role="tab" aria-selected={key === shownDay} onClick={() => setDay(key)} className="pd-day" data-selected={key === shownDay || undefined}>
-                    {dayLabel(dayGames[0].starts_at)}
-                  </button>)}
-                </div>
-                <HowToPlayButton game="Prediction of the Day" onClick={() => setIntroOpen(true)} />
-              </div>
-
-              {!games.length && <div className="py-10 text-paper/75">
-                <p role={error ? "alert" : undefined}>{error || "No games scheduled yet."}</p>
-                {error && <button type="button" className="mt-4 min-h-11 rounded-md border border-white/25 px-5 font-bold hover:bg-white/10" onClick={() => void load()}>Try again</button>}
-              </div>}
-              <ul className="mt-5 grid gap-4">
-                {games.map((game) => {
-                  const score = scoreOf(game);
-                  const unsaved = drafts[game.match_id] != null;
-                  const tie = score.home_score === score.away_score;
-                  const points = game.prediction?.points;
-                  const look = teamLook(team);
-                  return <li key={game.match_id} className="pk-frame pd-game" style={cardStyle(look)}>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-paper/70">
-                      <span>Game {String(game.game_number).padStart(2, "0")} · {timeLabel(game.starts_at)}</span>
-                      <span className="pd-state" data-state={game.result ? "final" : game.open ? "open" : "locked"}>
-                        {game.result ? "Final" : game.open ? "Open until puck drop" : game.teams_known ? "Locked" : "Teams not known yet"}
-                      </span>
-                    </div>
-
-                    <div className="pd-matchup">
-                      <TeamName name={game.home_team} />
-                      {game.result
-                        ? <span className="pd-result" aria-label={`Final score ${game.result.home_score} to ${game.result.away_score}`}>{game.result.home_score}:{game.result.away_score}</span>
-                        : <span className="pd-vs" aria-hidden="true">vs</span>}
-                      <TeamName name={game.away_team} />
-                    </div>
-
-                    {game.open && player ? <div className="pd-predict">
-                      <Stepper label={game.home_team} value={score.home_score} onChange={(value) => change(game, "home_score", value)} disabled={saving === game.match_id} />
-                      <span className="pd-colon" aria-hidden="true">:</span>
-                      <Stepper label={game.away_team} value={score.away_score} onChange={(value) => change(game, "away_score", value)} disabled={saving === game.match_id} />
-                      <button type="button" disabled={tie || saving === game.match_id || (!unsaved && game.prediction != null)} onClick={() => void save(game)} className="pd-save min-h-12 rounded-md bg-[var(--accent)] px-5 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-50">
-                        {saving === game.match_id ? "Saving …" : game.prediction && !unsaved ? "Saved" : game.prediction ? "Update" : "Save"}
-                      </button>
-                      {tie && unsaved && <p className="pd-note">Overtime always decides: pick a winner.</p>}
-                    </div>
-                    : game.prediction ? <p className="mt-3 text-sm">
-                      Your prediction: <strong>{game.prediction.home_score}:{game.prediction.away_score}</strong>
-                      {points != null && <span className="pd-points" data-hit={points > 0 || undefined}>+{points} pts</span>}
-                    </p>
-                    : game.open && <p className="mt-3 text-sm text-paper/70">{unverified ? "Verify your email address" : "Sign up or log in"} to predict this game.</p>}
-                  </li>;
-                })}
-              </ul>
-
-              {fan !== null && !player && games.some((game) => game.open) && <div className="mt-5 flex flex-wrap gap-3">
-                {unverified ? <button type="button" onClick={verify} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Verify email</button> : <>
-                  <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to predict</button>
-                  <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
-                </>}
-              </div>}
-              {fan === null && <div className="mt-5 flex flex-wrap gap-3">
-                <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to predict</button>
-                <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
-                <button type="button" onClick={() => void watchAsGuest()} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Just watch</button>
-              </div>}
-            </>}
-            {error && games.length > 0 && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
-            {fan && !introOpen && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm text-paper/60">
-              <p role="status">{status || hint}</p>
-              <button type="button" onClick={() => void endSession()} className="font-semibold text-paper/75 underline-offset-4 hover:text-paper hover:underline">{fan?.registered ? "Log out" : "End preview"}</button>
+      <GameFrame game="predict" onHelp={introOpen ? undefined : () => setIntroOpen(true)}>
+        {introOpen ? <ChallengeIntro
+          teamId={teamId}
+          pose={2}
+          poseAlt="Hitsch thinking about tonight's score"
+          lead="Who wins tonight, and by how much? Put your prediction in before the puck drops."
+          steps={[
+            { title: "Pick a game", text: "Every Spengler Cup day has its own games. Knockout games open once both teams are known." },
+            { title: "Predict the final score", text: "Overtime and shootout count, so there is always a winner. Change it as often as you like until puck drop." },
+            { title: "Collect points", text: "10 for the exact score, 6 for the right goal difference, 3 for the right winner." },
+          ]}
+          onStart={() => setIntroOpen(false)}
+        />
+        : fan === undefined || matches === null ? <p className="gf-text">Loading …</p>
+        : <>
+          <div>
+            <h2 className="gf-question">Who wins, and by how much?</h2>
+            {days.length > 0 && <div className="rd-segmented pd-days" role="tablist" aria-label="Match days">
+              {days.map(([key, dayGames]) => <button key={key} type="button" role="tab" aria-selected={key === shownDay} onClick={() => setDay(key)}>
+                {dayLabel(dayGames[0].starts_at)}
+              </button>)}
             </div>}
-          </section>
 
-          <div className="ck-sidebar">
-            <section aria-labelledby="pd-leaders" className="pk-frame ck-panel p-5" style={cardStyle(teamLook(team))}>
-              <h3 id="pd-leaders" className="text-lg font-extrabold">Top predictors</h3>
-              <p className="mt-1 text-sm text-paper/70">Total prediction points. A tie goes to more exact scores.</p>
-              {board?.top.length ? <ol className="mt-4 space-y-1.5">{board.top.map((row) => <li key={`${row.place}-${row.nickname}`} className="pk-box flex items-center justify-between gap-3 px-3 py-2 text-sm">
-                <span className="flex min-w-0 items-center gap-2 font-bold"><span className="font-mono text-[var(--card-accent)]">{row.place}</span><span className="[overflow-wrap:anywhere]">{row.nickname}</span></span>
-                <span className="shrink-0 text-right font-mono text-xs leading-tight text-paper/75">{row.points} pts<br />{row.exact_scores} exact</span>
-              </li>)}</ol> : <p className="mt-4 text-sm text-paper/75">No game has been scored yet.</p>}
-              {board?.me && board.me.place > board.top.length && <p className="mt-3 font-mono text-xs text-paper/75">You: #{board.me.place} · {board.me.points} pts</p>}
+            {!games.length && <div className="gf-lead">
+              <p className="gf-text" role={error ? "alert" : undefined}>{error || "No games scheduled yet."}</p>
+              {error && <button type="button" className="rd-btn is-ghost mt-4" onClick={() => void load()}>Try again</button>}
+            </div>}
+            <ul className="pd-games">
+              {games.map((game) => {
+                const score = scoreOf(game);
+                const unsaved = drafts[game.match_id] != null;
+                const tie = score.home_score === score.away_score;
+                const points = game.prediction?.points;
+                return <li key={game.match_id} className="pd-game">
+                  <div className="pd-meta">
+                    <span>Game {game.game_number} · {timeLabel(game.starts_at)}</span>
+                    <span className="pd-state" data-state={game.result ? "final" : game.open ? "open" : "locked"}>
+                      {game.result ? "Final" : game.open ? "Open until puck drop" : game.teams_known ? "Locked" : "Teams not known yet"}
+                    </span>
+                  </div>
+
+                  <div className="pd-matchup">
+                    <TeamName name={game.home_team} />
+                    {game.result
+                      ? <span className="pd-result" aria-label={`Final score ${game.result.home_score} to ${game.result.away_score}`}>{game.result.home_score}:{game.result.away_score}</span>
+                      : <span className="pd-vs" aria-hidden="true">vs</span>}
+                    <TeamName name={game.away_team} />
+                  </div>
+
+                  {game.open && player ? <div className="pd-predict">
+                    <Stepper label={game.home_team} value={score.home_score} onChange={(value) => change(game, "home_score", value)} disabled={saving === game.match_id} />
+                    <span className="pd-colon" aria-hidden="true">:</span>
+                    <Stepper label={game.away_team} value={score.away_score} onChange={(value) => change(game, "away_score", value)} disabled={saving === game.match_id} />
+                    <button type="button" disabled={tie || saving === game.match_id || (!unsaved && game.prediction != null)} onClick={() => void save(game)} className={`rd-btn pd-save ${unsaved && !tie ? "" : "is-ghost"}`}>
+                      {saving === game.match_id ? "Saving …" : game.prediction && !unsaved ? "Saved" : game.prediction ? "Update" : "Save"}
+                    </button>
+                    {tie && unsaved && <p className="pd-note">Overtime always decides: pick a winner.</p>}
+                  </div>
+                  : game.prediction ? <p className="pd-mine">
+                    Your prediction: <strong>{game.prediction.home_score}:{game.prediction.away_score}</strong>
+                    {points != null && <span className="pd-points" data-hit={points > 0 || undefined}>+{points} pts</span>}
+                  </p>
+                  : game.open && <p className="pd-mine">{unverified ? "Verify your email address" : "Sign up or log in"} to predict this game.</p>}
+                </li>;
+              })}
+            </ul>
+            {error && games.length > 0 && <GameError>{error}</GameError>}
+
+            <section aria-labelledby="pd-leaders" className="gf-section">
+              <h3 id="pd-leaders" className="gf-section-title">Top predictors</h3>
+              <p className="gf-note mt-0">Total prediction points. A tie goes to more exact scores.</p>
+              {board?.top.length ? <ol className="pd-leaders">{board.top.map((row) => <li key={`${row.place}-${row.nickname}`} className="rd-row">
+                <span className="pd-place">{row.place}</span>
+                <span className="rd-row-main"><span className="rd-row-title [overflow-wrap:anywhere]">{row.nickname}</span><span className="rd-row-meta">{row.exact_scores} exact</span></span>
+                <span className="pd-total">{row.points} pts</span>
+              </li>)}</ol> : <p className="gf-note">No game has been scored yet.</p>}
+              {board?.me && board.me.place > board.top.length && <p className="gf-note">You: #{board.me.place} · {board.me.points} pts</p>}
             </section>
           </div>
-        </div>
-        {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
-      </div>
+
+          {fan !== null && !player && games.some((game) => game.open) && <GameFoot>
+            {unverified ? <PrimaryButton onClick={verify} arrow={false}>Verify email</PrimaryButton> : <>
+              <PrimaryButton onClick={signUp} arrow={false}>Sign up to predict</PrimaryButton>
+              <button type="button" onClick={logIn} className="rd-btn is-ghost">Log in</button>
+            </>}
+          </GameFoot>}
+          {fan === null && <GameFoot>
+            <PrimaryButton onClick={signUp} arrow={false}>Sign up to predict</PrimaryButton>
+            <div className="gf-pair">
+              <button type="button" onClick={logIn} className="rd-btn is-ghost">Log in</button>
+              <button type="button" onClick={() => void watchAsGuest()} className="rd-btn is-ghost">Just watch</button>
+            </div>
+          </GameFoot>}
+        </>}
+        {error && fan === null && <GameError>{error}</GameError>}
+        {fan && !introOpen && <GameStatus text={status || hint} registered={Boolean(fan?.registered)} onEnd={() => void endSession()} />}
+      </GameFrame>
       <GameThanks play={thanks} team={team} teamId={teamId} delay={500} />
     </FanQuestLayout>
   );

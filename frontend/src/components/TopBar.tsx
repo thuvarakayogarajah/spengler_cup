@@ -1,12 +1,12 @@
-import { useState, type ReactNode } from "react";
-import { readFanProfile } from "../lib/fanProfile";
-import EventBrandHeader from "./EventBrandHeader";
-import FanQuestHeader from "./FanQuestHeader";
+import type { ReactNode } from "react";
+import { Link } from "react-router";
 
-/** Landing-page branding and the same two-row header on standalone pages. */
-export default function TopBar({ aside, showBack = true }: { aside?: ReactNode; showBack?: boolean }) {
-  const [profile] = useState(readFanProfile);
-  return showBack
-    ? <div className="event-standalone-header"><FanQuestHeader profile={profile} /></div>
-    : <div className="quest-landing-header-space"><header className="event-landing-header"><EventBrandHeader aside={aside} /></header></div>;
+/** Slim bar for the landing page and the onboarding steps: wordmark, plus an optional action on the right. */
+export default function TopBar({ aside }: { aside?: ReactNode; showBack?: boolean }) {
+  return <div className="rd-header-space"><header className="rd-header rd-header--slim">
+    <Link to="/home" className="rd-wordmark" aria-label="Hitsch Fan Quest, home">
+      <span className="rd-wordmark-full">Hitsch<span className="rd-dot">.</span>Fan Quest</span>
+    </Link>
+    {aside && <div className="rd-actions">{aside}</div>}
+  </header></div>;
 }

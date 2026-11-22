@@ -1,82 +1,76 @@
-/* Photo-led quest dashboard, matching the supplied reference. */
-.fanquest-page .quest-home { max-width: none; }
-.quest-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 30%); align-items: center; gap: 32px; padding-block: 34px; }
-.quest-intro-copy { min-width: 0; }
-.quest-intro h1 { font-size: var(--quest-title-size); line-height: 1.03; letter-spacing: -.045em; }
-.quest-intro h1 > span { color: var(--accent-dark); }
-.quest-intro p { margin-top: 12px; font: clamp(12px, 1.3vw, 20px)/1.5 var(--font-mono); }
-.quest-team { display: flex; min-width: 0; max-width: 100%; align-items: center; gap: 20px; padding-left: 28px; border-left: 1px solid #ecebe670; text-decoration: none; }
-.quest-team img { flex-shrink: 0; width: clamp(60px, 7.5vw, 125px); height: clamp(72px, 8vw, 135px); object-fit: contain; }
-.quest-team span { flex: 1; min-width: 0; font-size: clamp(16px, 1.5vw, 25px); line-height: 1.2; overflow-wrap: normal; }
-.quest-card-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1vw, 18px); }
-.quest-card { position: relative; display: flex; align-items: end; isolation: isolate; container-type: inline-size; min-width: 0; aspect-ratio: 3 / 4; overflow: hidden; background: #26282c; color: var(--color-paper); text-decoration: none; animation: quest-reveal .6s both; }
-.quest-card > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; filter: saturate(.65); transition: transform .65s var(--ease-out), filter .65s; z-index: -2; }
-.quest-card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #0003, transparent 35%, #11121444 55%, #111214ed); }
-.quest-card-number { position: absolute; top: 16px; left: 18px; font: 600 20px var(--font-mono); }
-.quest-card-content { width: 100%; padding: clamp(14px, 1.3vw, 24px); }
-.quest-card h2 { font-size: clamp(14px, 8.2cqw, 36px); line-height: 1.05; overflow-wrap: normal; hyphens: manual; word-break: normal; }
-.quest-card-bottom { display: flex; align-items: center; margin-top: 10px; }
-.quest-card-cta { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: fit-content; max-width: 100%; min-height: 28px; padding: 5px 9px; background: var(--color-volt); color: var(--color-ink); font: 700 11px var(--font-mono); letter-spacing: .04em; text-transform: uppercase; }
-.quest-card-arrow { margin-left: auto; font: 400 18px/1 var(--font-sans); transition: transform .25s; }
-.quest-stats { display: grid; grid-template-columns: 1fr 1fr 1.5fr; align-items: center; margin-top: 28px; padding-block: 17px; border-block: 1px solid #ecebe685; }
-.quest-stats > a { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 20px; min-width: 0; padding-inline: 20px; text-decoration: none; }
-.quest-stats > a + a { border-left: 1px solid #ecebe685; }
-.quest-stats > a > span { font: 600 clamp(12px, 1.35vw, 22px) var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
-.quest-stats strong { color: var(--color-volt); font: 800 clamp(22px, 2.6vw, 40px)/1.1 var(--font-sans); text-transform: uppercase; }
-.quest-stats > a:last-child strong { font-size: clamp(16px, 1.65vw, 26px); }
-@media (hover: hover) {
-  .quest-card:hover > img { filter: saturate(1); }
-  .quest-card:hover .quest-card-arrow { transform: translateX(5px); }
-  .quest-stats a:hover, .quest-team:hover { color: var(--color-volt); }
-}
-@media (max-width: 1100px) {
-  .quest-intro { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-  .quest-team { width: 100%; gap: 14px; padding-left: 0; border-left: 0; }
-  .quest-team img { width: 60px; height: 65px; }
-  .quest-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 600px) {
-  .quest-intro { align-items: start; gap: 22px; padding-block: 24px; }
-  .quest-intro h1 { font-size: var(--quest-title-size); max-width: 520px; }
-  .quest-team { flex-basis: auto; padding-left: 0; border: 0; gap: 14px; }
-  .quest-team img { width: 48px; height: 55px; }
-  .quest-team span { font-size: clamp(16px, 4.6vw, 19px); }
-  .quest-card-number { top: 12px; left: 12px; font-size: 14px; }
-  .quest-card-content { padding: 12px; }
-  .quest-card h2 { font-size: clamp(20px, 12cqw, 28px); }
-  .quest-card-cta { padding: 5px 7px; font-size: 9px; letter-spacing: 0; }
-  .quest-card-arrow { font-size: 16px; }
-  .quest-stats { grid-template-columns: 1fr 1fr; margin-top: 22px; padding-block: 15px; row-gap: 16px; }
-  .quest-stats > a { gap: 10px; padding-inline: 8px; }
-  .quest-stats > a:last-child { grid-column: 1 / -1; border-left: 0; border-top: 1px solid #ecebe630; padding-top: 16px; }
-}
-@keyframes quest-reveal { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) { .quest-card { animation: none; } .quest-card > img, .quest-card-arrow { transition: none; } }
+/* Home: the challenge open now as one volt panel, the next match and the other open challenges beside it. */
+.home-grid { align-items: stretch; }
 
-/* Keep both headline phrases intact and leave room for team identity. */
-.quest-intro { grid-template-columns: minmax(0, 1fr) minmax(240px, 27%); gap: 20px; padding-block: 20px; }
-.quest-intro h1 { display: flex; flex-wrap: wrap; column-gap: .25em; font-size: var(--quest-title-size); line-height: 1.08; }
-.quest-intro h1 > .quest-heading-group:first-child { color: var(--color-paper); }
-.quest-intro h1 > .quest-heading-accent { color: var(--accent-dark); }
-/* Nicknames can be up to 40 characters without spaces; let them wrap instead of overflowing. */
-.quest-intro h1 > .quest-heading-name { overflow-wrap: anywhere; }
-.quest-intro p { margin-top: 8px; font-size: var(--quest-body-size); }
-.quest-team { gap: 14px; padding-left: 18px; }
-.quest-team img { width: clamp(52px, 5vw, 80px); height: clamp(60px, 5.5vw, 90px); }
-.quest-team span { font-size: clamp(15px, 1.4vw, 22px); }
-.quest-stats { margin-top: 16px; padding-block: 12px; }
-.quest-home .quest-footer { margin-top: 12px; padding-block: 10px; }
-@media (max-width: 1100px) {
-  .quest-intro { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .quest-intro h1 { font-size: var(--quest-title-size); }
-  .quest-team { padding-left: 0; }
-  .quest-team img { width: 46px; height: 50px; }
+/* ---- Open now (volt panel) ------------------------------------------------ */
+.home-open {
+  position: relative; display: flex; flex-direction: column; overflow: hidden;
+  min-height: max(520px, calc(100svh - var(--rd-header) - 88px));
+  padding: 48px; border-radius: 24px;
+  background: var(--color-volt); color: var(--color-ink);
 }
-@media (max-width: 600px) {
-  .quest-intro { padding-block: 20px; gap: 14px; }
-  .quest-intro h1 { font-size: var(--quest-title-size); }
-  .quest-stats { margin-top: 18px; }
+.home-open-kicker { margin: 0 0 16px; font: 600 15px/20px var(--font-sans); }
+.home-open-title {
+  position: relative; z-index: 1; max-width: 9ch; margin: 0;
+  font: 900 72px/0.92 var(--font-display); font-stretch: 125%; letter-spacing: -0.02em; text-transform: uppercase;
+  overflow-wrap: break-word;
+}
+.home-open-text { position: relative; z-index: 1; max-width: 330px; margin: 24px 0 0; font: 400 18px/27px var(--font-sans); }
+.home-open-actions { position: relative; z-index: 1; display: flex; align-items: center; gap: 24px; margin-top: auto; padding-top: 32px; }
+.home-play { min-height: 56px; padding: 0 28px; font-size: 17px; }
+.rd-btn.home-play:hover { background: #26282c; }
+.home-play:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+.home-open-meta { display: flex; gap: 6px; margin: 0; font: 600 16px/20px var(--font-sans); font-feature-settings: "tnum"; }
+.home-open-meta > span + span::before { content: "·"; margin-right: 6px; }
+.home-open-mascot {
+  position: absolute; right: 0; bottom: 0; width: min(46%, 420px); height: auto;
+  pointer-events: none; user-select: none;
 }
 
-/* The title stands alone; no team element beside it. */
-.quest-intro { grid-template-columns: minmax(0, 1fr); }
+/* ---- Side column ------------------------------------------------------------ */
+.home-side { display: flex; flex-direction: column; gap: 36px; padding-top: 10px; }
+.home-side-title { margin-bottom: 0; padding-bottom: 16px; border-bottom: 1px solid var(--color-line); font-size: 18px; line-height: 22px; }
+
+.home-match {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px;
+  padding: 22px 0; border-bottom: 1px solid var(--color-line); color: var(--color-paper); text-decoration: none;
+}
+.home-match:hover .home-team-name { text-decoration: underline; text-underline-offset: 3px; }
+.home-match:focus-visible, .home-row:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 2px; }
+.home-team { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; text-align: center; }
+.home-team img, .home-team-blank { width: 44px; height: 44px; object-fit: contain; }
+.home-team-blank { border: 1px solid var(--color-edge); border-radius: 999px; }
+.home-team-name { font: 700 15px/18px var(--font-sans); }
+.home-match-time { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.home-match-time strong { font: 900 30px/1 var(--font-display); font-stretch: 125%; font-feature-settings: "tnum"; }
+.home-match-time small { color: var(--color-fog); font: 400 13px/16px var(--font-sans); white-space: nowrap; }
+
+.home-also ul { margin: 0; padding: 0; list-style: none; }
+.home-row { min-height: 60px; padding: 10px 0; color: inherit; text-decoration: none; }
+.home-row:hover .rd-row-title { text-decoration: underline; text-underline-offset: 3px; }
+
+.home .quest-footer { margin-inline: 0; }
+
+/* ---- Tablet and phone --------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .home-open { min-height: 0; padding: 20px; border-radius: 20px; }
+  .home-open-kicker, .home-open-mascot { display: none; }
+  .home-open-title { max-width: none; font-size: 32px; line-height: 32px; }
+  .home-open-text { max-width: none; margin-top: 10px; font-size: 15px; line-height: 20px; }
+  .home-open-actions { flex-direction: row-reverse; justify-content: space-between; gap: 12px; padding-top: 28px; }
+  .home-play { min-height: 48px; padding: 0 20px; font-size: 16px; }
+  .home-open-meta { gap: 12px; font-size: 13px; }
+  .home-open-meta > span + span { opacity: .75; }
+  .home-open-meta > span + span::before { content: none; }
+  .home-side { gap: 28px; padding-top: 0; }
+  .home-side-title { font-size: 16px; padding-bottom: 12px; }
+  /* One row on phones: logo, name, time, name, logo. */
+  .home-match { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding: 16px 0; }
+  .home-team { flex-direction: row; gap: 10px; text-align: left; }
+  .home-match > .home-team:last-child { flex-direction: row-reverse; text-align: right; }
+  .home-team img, .home-team-blank { flex-shrink: 0; width: 32px; height: 32px; }
+  .home-team-name { font-size: 14px; }
+  .home-match-time strong { font-size: 22px; }
+}
+@media (min-width: 1024px) and (max-width: 1200px) {
+  .home-open-title { font-size: 56px; }
+}

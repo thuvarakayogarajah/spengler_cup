@@ -150,7 +150,9 @@ export function getFanTheme(team: TeamId | null): FanTheme {
   return team ? TEAM_THEMES[team] : NEUTRAL_THEME;
 }
 
-export function fanThemeStyle(theme: FanTheme): CSSProperties {
+export function fanThemeStyle(teamTheme: FanTheme): CSSProperties {
+  // One palette for every fan: the team shows in logos and names, not in page colours.
+  const theme: FanTheme = { ...NEUTRAL_THEME, name: teamTheme.name };
   return {
     "--page": theme.page,
     "--sidebar": theme.sidebar,

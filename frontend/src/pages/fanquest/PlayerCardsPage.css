@@ -1,29 +1,47 @@
-.fanquest-page .players-page { max-width: none; padding-top: 28px; }
-.players-heading { margin-block: 12px; font-size: var(--quest-title-size); line-height: 1.06; letter-spacing: -.035em; }
-.players-heading span { color: var(--accent-dark); }
-.players-team-filter { display: flex; flex-wrap: wrap; gap: 10px; padding-block: 18px; border-block: 1px solid #ecebe650; }
-.fanquest-page .players-team-filter button { border-radius: 0; }
-.players-back-link { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; color: var(--accent); font-size: 13px; font-weight: 700; text-underline-offset: 4px; }
-@media (max-width: 600px) { .players-heading { font-size: var(--quest-title-size); } .players-team-filter button { font-size: 11px; } }
+/* Players tab inside Match: team pills, hairline player rows, expandable stats. */
+.players-team-filter { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.fanquest-page .players-page .players-team-filter button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; min-width: 44px; min-height: 44px; padding: 0 8px;
+  border: 1px solid var(--color-edge); border-radius: 999px; background: none; box-shadow: none;
+  color: var(--color-paper); font: 700 15px var(--font-sans); letter-spacing: 0; text-transform: none;
+}
+.fanquest-page .players-page .players-team-filter button.is-active { padding: 0 18px 0 8px; border-color: var(--color-paper); background: var(--color-paper); color: var(--color-ink); }
+.players-team-filter img { width: 26px; height: 26px; object-fit: contain; }
+.players-team-initial { width: 26px; text-align: center; }
+.players-status { padding: 18px 0; border-bottom: 1px solid var(--color-line); color: var(--color-fog); font-size: 14px; }
+.players-list { margin: 0; padding: 0; list-style: none; }
+.players-row { border-bottom: 1px solid var(--color-line); }
+.players-row summary { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 58px; cursor: pointer; list-style: none; }
+.players-row summary::-webkit-details-marker { display: none; }
+.players-number { font: 900 26px/1 var(--font-display); font-stretch: 125%; color: var(--color-volt); font-feature-settings: "tnum"; }
+.players-name { font: 600 16px/20px var(--font-sans); color: var(--color-paper); overflow-wrap: anywhere; }
+.players-meta { font: 400 14px/18px var(--font-sans); color: var(--color-fog); text-align: right; }
+.players-meta b { font-weight: 700; color: var(--color-volt); }
+.players-row[open] summary .players-meta { color: var(--color-paper); }
+.players-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; margin: 0 0 16px 70px; }
+.players-stats div { display: flex; flex-direction: column; gap: 2px; }
+.players-stats dt { font-size: 12px; line-height: 16px; color: var(--color-fog); }
+.players-stats dd { margin: 0; font: 700 17px/22px var(--font-sans); color: var(--color-paper); font-feature-settings: "tnum"; }
+.players-note { margin: 16px 0 0; color: var(--color-fog); font-size: 13px; line-height: 18px; }
+@media (max-width: 480px) { .players-stats { margin-left: 0; } }
 
-/* Collected cards (Figma design): card images in a grid; selecting one lifts it with a gold ring. */
-.collected-cards { display: grid; gap: 16px; padding-top: 22px; border-top: 1px solid #ecebe650; }
+/* Collected cards: card images in a grid; selecting one lifts it with a volt ring. */
+.collected-cards { display: grid; gap: 16px; margin-top: 40px; }
 .collected-cards-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.collected-cards-head h2 { font-size: clamp(24px, 2.4vw, 34px); line-height: 1.1; }
-.collected-cards-head span { font: 600 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: #ecebe6b3; }
+.collected-cards-head h2 { margin: 0; font: 700 15px/18px var(--font-sans); text-transform: none; letter-spacing: 0; color: var(--color-paper); }
+.collected-cards-head h3 { margin: 0; font: 700 15px/18px var(--font-sans); text-transform: none; letter-spacing: 0; color: var(--color-paper); }
+.collected-cards-head span { font: 400 13px var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--color-fog); }
 .collected-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 42vw), 1fr)); gap: clamp(.8rem, 2vw, 1.5rem); }
 .collected-cards-grid li { min-width: 0; perspective: 70rem; }
-.collected-card { display: block; width: 100%; aspect-ratio: 1064 / 1478; border-radius: 4.7% / 3.4%; box-shadow: 0 1.2rem 2.2rem #00000054, 0 0 0 1px #ffffff14; transition: transform 220ms ease, filter 220ms ease, box-shadow 220ms ease; -webkit-tap-highlight-color: transparent; }
+.collected-card { display: block; width: 100%; aspect-ratio: 1064 / 1478; border-radius: 4.7% / 3.4%; box-shadow: 0 0 0 1px var(--color-line); transition: transform 220ms ease, filter 220ms ease, box-shadow 220ms ease; -webkit-tap-highlight-color: transparent; }
 .collected-card img { display: block; width: 100%; height: auto; border-radius: inherit; user-select: none; pointer-events: none; }
-.collected-card[data-selected] { position: relative; z-index: 2; filter: brightness(1.06) saturate(1.08); box-shadow: 0 1.8rem 3rem #0000007a, 0 0 0 3px #ffd814, 0 0 2rem #ffd81457; transform: translateY(-.5rem) scale(1.035); }
-.collected-card:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
+.collected-card[data-selected] { position: relative; z-index: 2; box-shadow: 0 0 0 3px var(--color-volt); transform: translateY(-.5rem) scale(1.035); }
+.collected-card:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 6px; }
 @media (hover: hover) {
-  .collected-card:hover { filter: brightness(1.05) saturate(1.04); transform: translateY(-.45rem) rotateX(1.5deg); box-shadow: 0 1.6rem 2.8rem #0000006b, 0 0 0 1px #ffffff29; }
+  .collected-card:hover { filter: brightness(1.05) saturate(1.04); transform: translateY(-.45rem) rotateX(1.5deg); box-shadow: 0 0 0 1px var(--color-edge); }
   .collected-card[data-selected]:hover { transform: translateY(-.6rem) scale(1.035); }
 }
 @media (prefers-reduced-motion: reduce) { .collected-card { transition: none; } }
 
-/* A card the fan collected by playing. */
 .collected-card { position: relative; }
-.collected-card-mark { position: absolute; left: 6%; top: 4%; padding: 3px 9px; border-radius: 999px; background: var(--accent); font: 800 10px var(--font-sans); letter-spacing: .04em; text-transform: uppercase; color: var(--color-ink); box-shadow: 0 4px 10px #0006; }
-.collected-cards-head h3 { font-size: clamp(18px, 1.8vw, 24px); line-height: 1.1; }
+.collected-card-mark { position: absolute; left: 6%; top: 4%; padding: 3px 9px; border-radius: 999px; background: var(--color-volt); font: 700 12px var(--font-sans); color: var(--color-ink); }
