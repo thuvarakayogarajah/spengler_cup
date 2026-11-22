@@ -5,10 +5,11 @@ import { useNavigate } from "react-router";
 import { readFanProfile } from "../../../lib/fanProfile";
 import { TOKEN_KEY, errorText, fetchFan as apiFetchFan, guestToken, logout as apiLogout, profileFromStorage, request as apiRequest, startWatching, watchParams, type Fan } from "../../../lib/fanApi";
 import RoundClip from "./RoundClip";
-import { ChallengeTitle, ChallengeIntro, HowToPlayButton } from "./ChallengeKit";
+import { ChallengeIntro, EmptyState, GameError, GameFoot, GameFrame, GameStatus, GuestPrompt, HitschSays, JoinGate, PrimaryButton } from "./ChallengeKit";
+import { openSteps, useRunningPoints, useTrail } from "./gameSteps";
 import GameThanks from "./GameThanks";
 import { RevealLine, ShotCallButtons } from "./ShotCall";
-import { RATINGS, type ShotAnswer, type ShotResolution as Resolution } from "./shotScoring";
+import { revealText, type ShotAnswer, type ShotResolution as Resolution } from "./shotScoring";
 
 type Round = {
   round_id: number;
@@ -158,6 +159,8 @@ export default function ConnectedGoalOrNotPage({ preview }: { preview?: PreviewT
   const locked = Boolean(round?.question.has_clip && !watched && !resolution);
   const expert = level === "expert";
   const question = expert ? "How does this shot end?" : "Will this shot be a goal?";
+  const points = useRunningPoints(resolution && round ? round.round_id : null, resolution?.points);
+  const trail = useTrail(resolution && round ? round.round_id : null, resolution ? (resolution.correct ? "right" : "wrong") : null);
   const facts = round ? [
     round.period ? `Period ${round.period}` : null,
     round.question.shooting_team ? `${round.question.shooting_team} shooting` : null,
@@ -168,99 +171,65 @@ export default function ConnectedGoalOrNotPage({ preview }: { preview?: PreviewT
 
   return (
     <FanQuestLayout profile={personalization} pageId="challenges" pageTitle="Goal or Not?">
-      <div className="fanquest-body ck-game-page gn-page stagger mx-auto max-w-[1180px]">
-        <div className="ck-game-header">
-          <div className="min-w-0">
-            <button type="button" onClick={() => navigate("/challenges")} className="text-sm font-semibold text-paper/75 hover:text-paper">← All challenges</button>
-            <ChallengeTitle game="goal" />
+      <GameFrame game="goal" points={player ? points : null} steps={!introOpen && fan && round ? openSteps(trail, round.round_id) : null} onHelp={introOpen ? undefined : () => setIntroOpen(true)}>
+        {introOpen ? <ChallengeIntro
+          teamId={teamId}
+          pose={2}
+          poseAlt="Hitsch waving hello"
+          lead="Every scene stops just before the shot. Will the puck go in? Trust your hockey instinct and make the call."
+          steps={[
+            { title: "Watch the scene", text: "A real attack from the 2025 Spengler Cup. The clip stops just before the shot." },
+            { title: "Make your call", text: expert ? "Goal, saved, blocked or missed? Decide before you see what happens." : "Goal or no goal? Decide before you see what happens." },
+            { title: "See the reveal", text: `Watch how the scene ends. A right call is worth 10 points for ${team}, a wrong one earns nothing.` },
+          ]}
+          note={level === "expert"
+            ? "Expert mode: you call the exact outcome and see the shot distance, angle and team strength. After the reveal you also get the shot's expected goals (xG)." : undefined}
+          onStart={() => setIntroOpen(false)}
+        />
+        : fan === undefined ? <p className="gf-text">Loading …</p>
+        : fan === null ? <JoinGate title="Ready for a round?" text={`Sign up or log in to make your calls and score for ${team}. Or just watch the scenes first.`} busy={busy} onSignUp={signUp} onLogIn={logIn} onWatch={() => void watchAsGuest()} />
+        : round ? <>
+          <div>
+            {round.question.has_clip ? (resolution
+              ? <RoundClip key={`reveal-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/reveal`} token={token} label="Reveal of the scene" withSound />
+              : <RoundClip key={`clip-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/clip?${watchParams()}`} token={token} label="Game scene up to just before the shot" withSound={false} onEnded={() => setWatched(true)} />
+            ) : <div className="gf-rink">
+              <svg viewBox="0 0 600 255" role="img" aria-label="Rink with shot and goalie">
+                <rect x="13" y="13" width="574" height="229" rx="52" fill="#F6FCFE" stroke="#739FB7" strokeWidth="4" />
+                <path d="M300 15v225M153 20v215M447 20v215" stroke="#9ABBC8" strokeWidth="4" />
+                <circle cx="300" cy="128" r="40" fill="none" stroke="#D55561" strokeWidth="3" />
+                <path d="M33 98h9v60h-9M558 98h9v60h-9" fill="none" stroke="#D55561" strokeWidth="5" />
+                <circle cx={goalieX} cy={goalieY} r="13" fill="#E6B93D" stroke="#704B08" strokeWidth="4" />
+                <circle cx={shotX} cy={shotY} r="11" fill="#DA515C" stroke="white" strokeWidth="4" />
+                <text x="300" y="231" textAnchor="middle" fontSize="11" fill="#476278">Shot · Goalie</text>
+              </svg>
+            </div>}
+            <h2 className="gf-question">{question}</h2>
+            {facts && <p className="gf-facts">{facts}</p>}
+            {resolution && <div className="mt-5"><RevealLine resolution={resolution} expert={expert} team={round.question.shooting_team} /></div>}
+            {error && <GameError>{error}</GameError>}
           </div>
-        </div>
 
-        <div className="ck-game-layout" data-stage={introOpen ? "rules" : "playing"}>
-          <section className="ck-main fan-glass rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
-            {introOpen ? <ChallengeIntro
-              teamId={teamId}
-              pose={2}
-              poseAlt="Hitsch waving hello"
-              lead="Every scene stops just before the shot. Will the puck go in? Trust your hockey instinct and make the call."
-              steps={[
-                { title: "Watch the scene", text: "A real attack from the 2025 Spengler Cup. The clip stops just before the shot." },
-                { title: "Make your call", text: expert ? "Goal, saved, blocked or missed? Decide before you see what happens." : "Goal or no goal? Decide before you see what happens." },
-                { title: "See the reveal", text: `Watch how the scene ends. A right call is worth 10 points for ${team}, a wrong one earns nothing.` },
-              ]}
-              note={level === "expert"
-                ? "Expert mode: you call the exact outcome and see the shot distance, angle and team strength. After the reveal you also get the shot's expected goals (xG)." : undefined}
-              onStart={() => setIntroOpen(false)}
-            />
-            : fan === undefined ? <p className="py-10 text-paper/75">Loading …</p>
-            : fan === null ? <div className="py-10">
-              <div className="flex items-start justify-between gap-4">
-                <h3 className="display text-2xl sm:text-3xl">Ready for a round?</h3>
-                <HowToPlayButton game="Goal or Not" onClick={() => setIntroOpen(true)} />
-              </div>
-              <p className="mt-3 max-w-md text-paper/75">Sign up or log in to make your calls and score for {team}. Or just watch the scenes first.</p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
-                <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
-                <button type="button" onClick={() => void watchAsGuest()} disabled={busy} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10 disabled:opacity-60">{busy ? "Connecting …" : "Just watch"}</button>
-              </div>
-            </div> : round ? <>
-              <div className="flex items-start justify-between gap-4">
-                <h3 className="display text-2xl sm:text-3xl">{question}</h3>
-                <HowToPlayButton game="Goal or Not" onClick={() => setIntroOpen(true)} />
-              </div>
-              {facts && <p className="mt-2 text-sm text-paper/70">{facts}</p>}
-              {round.question.has_clip ? (resolution
-                ? <RoundClip key={`reveal-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/reveal`} token={token} label="Reveal of the scene" withSound />
-                : <RoundClip key={`clip-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/clip?${watchParams()}`} token={token} label="Game scene up to just before the shot" withSound={false} onEnded={() => setWatched(true)} />
-              ) : <div className="ck-rink-preview mt-5 overflow-hidden rounded-md border border-white/20 bg-paper p-3 sm:p-5">
-                <svg viewBox="0 0 600 255" role="img" aria-label="Rink with shot and goalie" className="h-auto w-full">
-                  <rect x="13" y="13" width="574" height="229" rx="52" fill="#F6FCFE" stroke="#739FB7" strokeWidth="4" />
-                  <path d="M300 15v225M153 20v215M447 20v215" stroke="#9ABBC8" strokeWidth="4" />
-                  <circle cx="300" cy="128" r="40" fill="none" stroke="#D55561" strokeWidth="3" />
-                  <path d="M33 98h9v60h-9M558 98h9v60h-9" fill="none" stroke="#D55561" strokeWidth="5" />
-                  <circle cx={goalieX} cy={goalieY} r="13" fill="#E6B93D" stroke="#704B08" strokeWidth="4" />
-                  <circle cx={shotX} cy={shotY} r="11" fill="#DA515C" stroke="white" strokeWidth="4" />
-                  <text x="300" y="231" textAnchor="middle" fontSize="11" fill="#476278">Shot · Goalie</text>
-                </svg>
-              </div>}
-
-              {!resolution && guest && !locked ? <div className="mt-6 rounded-md border border-white/15 bg-white/5 p-5">
-                <p className="font-bold">{expert ? "Goal, saved, blocked or missed?" : "Goal or no goal?"}</p>
-                <p className="mt-1 text-sm text-paper/75">{unverified ? "Verify your email address to make" : "Sign up or log in to make"} your call, score for {team} and see how the scene ends.</p>
-                <div className="mt-4 flex flex-wrap gap-3">
-                  {unverified ? <button type="button" onClick={verify} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Verify email</button> : <>
-                    <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
-                    <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
-                  </>}
-                  <button type="button" disabled={busy} onClick={() => setSkip((value) => value + 1)} className="min-h-12 rounded-md bg-white/10 px-5 font-bold hover:bg-white/15 disabled:opacity-60">Next scene</button>
-                </div>
-              </div>
-              : !resolution ? <>
-                <ShotCallButtons expert={expert} disabled={busy || locked} onAnswer={(answer, label) => void submitAnswer(answer, label)} />
-                {locked && <p className="mt-3 text-center text-sm text-paper/70">Watch the scene to the end, then make your call.</p>}
-              </>
-              : <div className="mt-6 flex flex-wrap items-center justify-between gap-4" aria-live="polite">
-                <p className="w-full font-mono text-sm text-[var(--accent)]">{RATINGS[resolution.points] ?? "Answered"} · +{resolution.points} points</p>
-                <RevealLine resolution={resolution} choice={choice} expert={expert} team={round.question.shooting_team} />
-                <button type="button" disabled={busy} onClick={() => void loadRound(0)} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">Next scene</button>
-              </div>}
-            </> : <div className="py-10">
-              <h3 className="display text-2xl">No scene to play yet</h3>
-              <p className="mt-3 max-w-md text-paper/75">{error || "You have played every scene for now."}</p>
-              <button type="button" onClick={() => void loadRound(guest ? skip : 0)} disabled={busy} className="mt-5 min-h-12 rounded-md border border-white/25 px-5 font-bold hover:bg-white/10">Try again</button>
-            </div>}
-            {error && round && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
-            {fan && !introOpen && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm text-paper/60">
-              <p role="status">{status || hint}</p>
-              <button type="button" onClick={() => void endSession()} className="font-semibold text-paper/75 underline-offset-4 hover:text-paper hover:underline">{fan?.registered ? "Log out" : "End preview"}</button>
-            </div>}
-          </section>
-
-        </div>
-        {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
-      </div>
-      <GameThanks play={resolution && round ? { key: round.round_id, game: "goal", points: resolution.points } : null} finished={finished} team={team} teamId={teamId} />
+          {!resolution && guest && !locked ? <GuestPrompt
+            title={expert ? "Goal, saved, blocked or missed?" : "Goal or no goal?"}
+            text={`${unverified ? "Verify your email address to make" : "Sign up or log in to make"} your call, score for ${team} and see how the scene ends.`}
+            unverified={unverified} busy={busy} onVerify={verify} onSignUp={signUp} onLogIn={logIn}
+            skipLabel="Next scene" onSkip={() => setSkip((value) => value + 1)}
+          />
+          : !resolution ? <GameFoot>
+            <ShotCallButtons expert={expert} disabled={busy || locked} onAnswer={(answer, label) => void submitAnswer(answer, label)} />
+            {locked && <p className="gf-calls-note">Watch the scene to the end, then make your call.</p>}
+          </GameFoot>
+          : <GameFoot>
+            <HitschSays tone={resolution.correct ? "right" : "wrong"} title={resolution.correct ? `Right. +${resolution.points}` : "Not this time."}>{revealText(resolution, choice, expert)}</HitschSays>
+            <PrimaryButton disabled={busy} onClick={() => void loadRound(0)}>Next scene</PrimaryButton>
+          </GameFoot>}
+        </> : <EmptyState title="No scene to play yet" text={error || "You have played every scene for now."}
+          action={<button type="button" onClick={() => void loadRound(guest ? skip : 0)} disabled={busy} className="rd-btn is-ghost">Try again</button>} />}
+        {error && fan === null && <GameError>{error}</GameError>}
+        {fan && !introOpen && <GameStatus text={status || hint} registered={Boolean(fan?.registered)} onEnd={() => void endSession()} />}
+      </GameFrame>
+      <GameThanks play={resolution && round ? { key: round.round_id, game: "goal", points: resolution.points, right: resolution.correct ? 1 : 0 } : null} finished={finished} team={team} teamId={teamId} />
     </FanQuestLayout>
   );
 }

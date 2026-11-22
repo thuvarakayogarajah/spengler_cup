@@ -1,0 +1,217 @@
+/* ---------------------------------------------------------------------------
+   Redesign layer (Paper file "Hitsch Fan Quest", pages 06 Mobile and 07 Desktop).
+   Loaded last (see main.tsx). One palette, one type family, flat surfaces:
+   ink page, rink panels, hairline rows, volt for the one primary action.
+   --------------------------------------------------------------------------- */
+:root {
+  --color-ink: #111214;
+  --color-rink: #1a1b1e;
+  --color-line: #2c2e33;
+  --color-paper: #ecebe6;
+  --color-fog: #a2a4a9;
+  --color-edge: #6a6d74;
+  --color-volt: #facb0e;
+  --color-ice: #78bae6;
+  --color-signal: #ff5a4e;
+  /* No monospace "tech look": labels use the body face. */
+  --font-mono: var(--font-sans);
+  --rd-gutter: 48px;
+  --rd-header: 72px;
+}
+@media (max-width: 1023px) {
+  :root { --rd-gutter: 20px; --rd-header: 64px; }
+}
+
+body { background: var(--color-ink); }
+
+/* Flat surfaces: no grain, glows, rink backdrop or glass. */
+.grain::after { display: none; }
+.fanquest-page > .rink-backdrop, .fanquest-page > [data-rink-backdrop] { display: none; }
+main.fanquest-page { background: var(--color-ink) !important; }
+.fan-glass, .fan-glass-nav { backdrop-filter: none !important; background-image: none !important; box-shadow: none !important; }
+
+/* Labels: sentence case, body face, readable size. */
+.tag { font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+
+/* ---- Top bar ------------------------------------------------------------- */
+.rd-header-space { height: calc(var(--rd-header) + env(safe-area-inset-top)); }
+.rd-header {
+  position: fixed; inset: 0 0 auto; z-index: 60;
+  display: flex; align-items: stretch; gap: 48px;
+  height: calc(var(--rd-header) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) var(--rd-gutter) 0;
+  background: var(--color-ink);
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-paper);
+}
+.fanquest-page .fanquest-content { max-width: none; padding: 0 0 24px; }
+.rd-wordmark { display: flex; align-items: center; flex-shrink: 0; color: var(--color-paper); text-decoration: none; }
+.rd-wordmark > span { font: 900 20px/1 var(--font-display); font-stretch: 125%; letter-spacing: -0.01em; text-transform: uppercase; white-space: nowrap; }
+.rd-dot { color: var(--color-volt); }
+.rd-wordmark-page { display: none; }
+
+.rd-nav { display: flex; align-items: stretch; gap: 32px; }
+.rd-nav button {
+  position: relative; display: flex; align-items: center; padding: 0; min-height: 44px;
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+  color: var(--color-fog); font: 500 15px var(--font-sans); letter-spacing: 0; text-transform: none; white-space: nowrap;
+}
+.rd-nav button:hover { color: var(--color-paper); }
+.rd-nav button[aria-current="page"] { color: var(--color-paper); font-weight: 700; }
+.rd-nav button[aria-current="page"]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--color-volt); }
+
+.rd-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.rd-points {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px;
+  border: 1px solid var(--color-line); border-radius: 999px; background: var(--color-rink);
+  color: var(--color-paper); font: 700 14px var(--font-sans); font-feature-settings: "tnum";
+}
+.rd-points svg { color: var(--color-volt); }
+.rd-icon-button {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 999px;
+  background: none; color: var(--color-fog); box-shadow: none;
+}
+.rd-icon-button:hover { color: var(--color-paper); background: var(--color-rink); }
+.rd-unread { position: absolute; top: 9px; right: 10px; width: 8px; height: 8px; border-radius: 999px; background: var(--color-signal); }
+.rd-hitsch {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; min-height: 40px; padding: 0 16px 0 6px;
+  border: 1px solid var(--color-edge); border-radius: 999px; background: none; box-shadow: none;
+  color: var(--color-paper); font: 700 14px var(--font-sans); letter-spacing: 0; text-transform: none;
+}
+.rd-hitsch img { width: 28px; height: 28px; border-radius: 999px; }
+.rd-hitsch:hover { border-color: var(--color-paper); }
+.rd-header :is(a, button):focus-visible, .rd-tabbar button:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 3px; }
+
+/* The floating Hitsch button is replaced by "Ask Hitsch" in the top bar. */
+.hc-toggle { display: none !important; }
+
+/* ---- Bottom tab bar (phones) --------------------------------------------- */
+.rd-tabbar { display: none; }
+@media (max-width: 1023px) {
+  .rd-header { gap: 12px; }
+  .rd-nav { display: none; }
+  .rd-wordmark > span { font-size: 22px; }
+  .rd-wordmark-full { display: none; }
+  .rd-wordmark-page { display: inline; }
+  .rd-hitsch { width: 40px; padding: 0; justify-content: center; border: 0; }
+  .rd-hitsch img { width: 36px; height: 36px; }
+  .rd-hitsch span { display: none; }
+  .rd-points { height: 32px; padding: 0 12px; }
+  .rd-tabbar {
+    position: fixed; inset: auto 0 0; z-index: 60;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    background: var(--color-ink); border-top: 1px solid var(--color-line);
+  }
+  .rd-tabbar button {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 52px; padding: 6px 2px;
+    border: 0; border-radius: 0; background: none; box-shadow: none;
+    color: var(--color-fog); font: 500 11px var(--font-sans); letter-spacing: 0; text-transform: none;
+  }
+  .rd-tabbar button[aria-current="page"] { color: var(--color-volt); font-weight: 700; }
+  .fanquest-page .fanquest-content { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 380px) { .rd-wordmark > span { font-size: 18px; } }
+
+/* ---- Footer: quiet, one line ---------------------------------------------- */
+.quest-footer { margin: 40px var(--rd-gutter) 0; border-top: 1px solid var(--color-line); color: var(--color-fog); font: 12px/1.5 var(--font-sans); text-transform: none; letter-spacing: 0; }
+.quest-footer-match { color: var(--color-fog); }
+
+/* ---- Shared page building blocks ------------------------------------------ */
+.rd-page { padding: 40px var(--rd-gutter) 0; }
+.rd-title { margin: 0; font: 900 34px/42px var(--font-display); font-stretch: 125%; letter-spacing: -0.02em; text-transform: uppercase; color: var(--color-paper); }
+.rd-sub { margin: 4px 0 0; color: var(--color-fog); font-size: 14px; line-height: 18px; }
+.rd-section-title { margin: 0 0 6px; font: 700 15px/18px var(--font-sans); color: var(--color-paper); }
+.rd-row { display: flex; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--color-line); }
+.rd-row-main { display: flex; flex-direction: column; gap: 2px; flex: 1 1 0%; min-width: 0; }
+.rd-row-title { font: 600 15px/18px var(--font-sans); color: var(--color-paper); }
+.rd-row-meta { font: 400 13px/16px var(--font-sans); color: var(--color-fog); }
+.rd-points-plus { font: 700 15px/18px var(--font-sans); color: var(--color-volt); font-feature-settings: "tnum"; }
+.rd-panel { padding: 22px; border-radius: 16px; background: var(--color-rink); }
+.rd-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px;
+  border: 0; border-radius: 999px; background: var(--color-volt); color: var(--color-ink);
+  font: 700 15px var(--font-sans); letter-spacing: 0; text-transform: none; text-decoration: none; box-shadow: none;
+}
+.rd-btn:hover { background: #ffd83d; }
+.rd-btn.is-dark { background: var(--color-ink); color: var(--color-paper); }
+.rd-btn.is-ghost { background: none; color: var(--color-paper); border: 1px solid var(--color-edge); }
+.rd-link { color: var(--color-paper); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.rd-segmented { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--color-rink); }
+.rd-segmented > :is(button, a) {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 96px; height: 36px; min-height: 36px; padding: 0 16px;
+  border: 0; border-radius: 999px; background: none; box-shadow: none;
+  color: var(--color-fog); font: 500 14px var(--font-sans); letter-spacing: 0; text-transform: none; text-decoration: none;
+}
+.rd-segmented > [aria-selected="true"], .rd-segmented > [aria-current="page"] { background: var(--color-paper); color: var(--color-ink); font-weight: 700; }
+.rd-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--color-line); }
+.rd-tabs > :is(button, a) {
+  position: relative; padding: 0 0 12px; min-height: 0; border: 0; background: none; box-shadow: none; border-radius: 0;
+  color: var(--color-fog); font: 500 15px var(--font-sans); letter-spacing: 0; text-transform: none; text-decoration: none;
+}
+.rd-tabs > [aria-selected="true"], .rd-tabs > [aria-current="page"] { color: var(--color-paper); font-weight: 700; }
+.rd-tabs > [aria-selected="true"]::after, .rd-tabs > [aria-current="page"]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--color-volt); }
+.rd-two-col { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; align-items: start; }
+@media (max-width: 1023px) {
+  .rd-page { padding-top: 20px; }
+  .rd-two-col { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .rd-title { font-size: 28px; line-height: 34px; }
+}
+
+/* ---- Onboarding, login and inbox (mobile spec 03–05, 13, 14) --------------------
+   Full-screen steps instead of a floating card: progress line, big title, fields,
+   one volt action. Selectors repeat .onboarding-card.auth-card to outrank AuthCard.css. */
+.ascii-scene, .auth-backdrop { display: none; }
+.rd-header--slim { justify-content: space-between; }
+.rd-header--slim .rd-wordmark-full { display: inline !important; }
+.rd-header--slim .rd-wordmark-page { display: none !important; }
+.onboarding-content:has(> .auth-card) { align-items: flex-start; padding: 32px var(--rd-gutter) 40px; }
+.onboarding-card.auth-card, .onboarding-card.auth-card.auth-card--steps {
+  max-width: 520px; padding: 0; border: 0; border-radius: 0; background: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; font-size: 15px;
+}
+.onboarding-card.auth-card .auth-head { margin-bottom: 24px; text-align: left; }
+.onboarding-card.auth-card .auth-head h1 {
+  font: 900 34px/38px var(--font-display); font-stretch: 125%; letter-spacing: -0.02em; text-transform: uppercase;
+}
+@media (max-width: 1023px) { .onboarding-card.auth-card .auth-head h1 { font-size: 30px; line-height: 34px; } }
+.onboarding-card.auth-card .auth-sub { color: var(--color-fog); font-size: 15px; }
+.onboarding-card.auth-card :is(.auth-label, .auth-hint, .auth-tile-name) { font-family: var(--font-sans); letter-spacing: 0; text-transform: none; }
+.onboarding-card.auth-card .auth-label { color: var(--color-paper); font-size: 13px; font-weight: 600; }
+.onboarding-card.auth-card .auth-hint { color: var(--color-fog); font-size: 13px; }
+.onboarding-card.auth-card .auth-field { height: 52px; border: 1.5px solid var(--color-edge); border-radius: 12px; background: none; }
+.onboarding-card.auth-card .auth-field:focus-within { border-color: var(--color-paper); box-shadow: none; }
+.onboarding-card.auth-card .auth-field input { font-size: 16px; }
+.onboarding-card.auth-card .auth-button { min-height: 52px; border-radius: 999px; font: 700 15px var(--font-sans); letter-spacing: 0; text-transform: none; }
+.onboarding-card.auth-card .auth-button--primary { background: var(--color-volt); color: var(--color-ink); border: 0; }
+.onboarding-card.auth-card .auth-button--primary:hover:not(:disabled) { background: #ffd83d; }
+.onboarding-card.auth-card .auth-tile { border: 1.5px solid var(--color-line); border-radius: 14px; background: var(--color-rink); box-shadow: none; }
+.onboarding-card.auth-card .auth-tile[aria-pressed="true"] { border-color: var(--color-volt); background: var(--color-rink); box-shadow: none; }
+.onboarding-card.auth-card .auth-tile-name { color: var(--color-paper); font-size: 13px; font-weight: 600; }
+.onboarding-card.auth-card .auth-footer { color: var(--color-fog); }
+
+/* Progress: one thin line per step instead of numbered circles. */
+.onboarding-card.auth-card nav[aria-label="Profile setup progress"] { margin: 0 0 28px; }
+nav[aria-label="Profile setup progress"] > div { display: none; }
+nav[aria-label="Profile setup progress"] ol { gap: 6px; }
+nav[aria-label="Profile setup progress"] button { min-height: 28px; padding: 0; gap: 6px; border-radius: 0; background: none !important; align-items: stretch; }
+nav[aria-label="Profile setup progress"] button > span:first-child {
+  width: 100%; height: 3px; border-radius: 999px; font-size: 0; color: transparent; background: var(--color-line);
+}
+nav[aria-label="Profile setup progress"] button[aria-current="step"] > span:first-child,
+nav[aria-label="Profile setup progress"] button > span.bg-paper:first-child { background: var(--color-volt); }
+nav[aria-label="Profile setup progress"] button > span:last-child { text-align: left; color: var(--color-fog); font-size: 11px; font-weight: 500; }
+nav[aria-label="Profile setup progress"] button[aria-current="step"] > span:last-child { color: var(--color-paper); font-weight: 700; }
+
+/* ---- Splash (mobile spec 01) --------------------------------------------- */
+.rd-splash { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: var(--color-ink); color: var(--color-paper); transition: opacity 500ms ease; }
+.rd-splash.is-leaving { opacity: 0; }
+.rd-splash-circle { display: grid; place-items: center; width: 220px; height: 220px; margin-bottom: -86px; border: 1.5px solid var(--color-line); border-radius: 999px; }
+.rd-splash-circle img { width: 96px; height: 96px; margin-top: -100px; }
+.rd-splash-word { position: relative; padding: 0 10px; background: var(--color-ink); font: 900 22px/1 var(--font-display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -0.01em; }
+.rd-splash-bar { width: 64px; height: 3px; margin-top: 12px; border-radius: 999px; background: var(--color-line); overflow: hidden; }
+.rd-splash-bar > span { display: block; height: 100%; background: var(--color-volt); }
+@media (prefers-reduced-motion: reduce) { .rd-splash { transition: none; } }
+/* On Home the phone title bar shows the brand, smaller so points and Hitsch still fit. */
+@media (max-width: 1023px) { .rd-wordmark > .rd-wordmark-page.is-brand { font-size: 15px; } }

@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { TOKEN_KEY, errorText, fetchFan, logout, profileFromStorage, request, startWatching, watchParams, type Fan } from "../../../lib/fanApi";
 import { readFanProfile } from "../../../lib/fanProfile";
-import { ChallengeIntro, ChallengeTitle, HowToPlayButton } from "./ChallengeKit";
+import { ChallengeIntro, EmptyState, GameError, GameFoot, GameFrame, GameStatus, GuestPrompt, JoinGate, PrimaryButton } from "./ChallengeKit";
+import { openSteps, useRunningPoints, useTrail } from "./gameSteps";
 import GameThanks from "./GameThanks";
 import { QuizOptions, QuizReveal, type QuizOption, type QuizResolution } from "./QuizParts";
 
@@ -131,85 +132,51 @@ export default function RuleFlashPage() {
   const level = fan?.level ?? profile.level;
   const question = round?.question;
 
+  const points = useRunningPoints(resolution && round ? round.round_id : null, resolution?.points);
+  const trail = useTrail(resolution && round ? round.round_id : null, resolution ? (resolution.correct ? "right" : "wrong") : null);
+  const playing = !introOpen && Boolean(fan && round);
+
   return (
     <FanQuestLayout profile={personalization} pageId="challenges" pageTitle="Rule Flash">
-      <div className="fanquest-body ck-game-page rf-page stagger mx-auto max-w-[1180px]">
-        <div className="ck-game-header">
-          <div className="min-w-0">
-            <button type="button" onClick={() => navigate("/challenges")} className="text-sm font-semibold text-paper/75 hover:text-paper">← All challenges</button>
-            <ChallengeTitle game="rules" />
+      <GameFrame game="rules" points={player ? points : null} steps={playing ? openSteps(trail, round?.round_id) : null} onHelp={introOpen ? undefined : () => setIntroOpen(true)}>
+        {introOpen ? <ChallengeIntro
+          teamId={teamId}
+          pose={2}
+          poseAlt="Hitsch thinking about the rules"
+          lead="Icing, faceoff, power play: ice hockey has a few rules worth knowing. Let's see how many you know already."
+          steps={[
+            { title: "Read the question", text: "One rule question with four answers." },
+            { title: "Tap your answer", text: "Your first tap counts: the answer locks straight away. No clock, only the break sets the limit." },
+            { title: "Learn the rule", text: `The solution explains the rule in a sentence or two. 10 points for every right answer, for ${team}.` },
+          ]}
+          note={level === "expert"
+            ? "Expert mode: the finer points, like the Coach's Challenge or slew-footing." : undefined}
+          onStart={() => setIntroOpen(false)}
+        />
+        : fan === undefined ? <p className="gf-text">Loading …</p>
+        : fan === null ? <JoinGate title="Ready for a rule?" text={`Sign up or log in to answer and score for ${team}. Or just have a look at the questions first.`} busy={busy} onSignUp={signUp} onLogIn={logIn} onWatch={() => void watchAsGuest()} />
+        : round && question ? <>
+          <div>
+            <h2 id="rf-question" className="gf-question">{question.text}</h2>
+            <QuizOptions labelledBy="rf-question" options={question.options} choice={choice} resolution={resolution} disabled={busy} onChoose={(option) => void answer(option)} />
+            {error && <GameError>{error}</GameError>}
           </div>
-        </div>
-
-        <div className="ck-game-layout" data-stage={introOpen ? "rules" : "playing"}>
-          <section className="ck-main fan-glass min-w-0 rounded-md border border-white/15 bg-[var(--surface)] p-5 sm:p-7">
-            {introOpen ? <ChallengeIntro
-              teamId={teamId}
-              pose={2}
-              poseAlt="Hitsch thinking about the rules"
-              lead="Icing, faceoff, power play: ice hockey has a few rules worth knowing. Let's see how many you know already."
-              steps={[
-                { title: "Read the question", text: "One rule question with four answers." },
-                { title: "Tap your answer", text: "Your first tap counts: the answer locks straight away. No clock, only the break sets the limit." },
-                { title: "Learn the rule", text: `The solution explains the rule in a sentence or two. 10 points for every right answer, for ${team}.` },
-              ]}
-              note={level === "expert"
-                ? "Expert mode: the finer points, like the Coach's Challenge or slew-footing." : undefined}
-              onStart={() => setIntroOpen(false)}
-            />
-            : fan === undefined ? <p className="py-10 text-paper/75">Loading …</p>
-            : fan === null ? <div className="py-10">
-              <div className="flex items-start justify-between gap-4">
-                <h3 className="display text-2xl sm:text-3xl">Ready for a rule?</h3>
-                <HowToPlayButton game="Rule Flash" onClick={() => setIntroOpen(true)} />
-              </div>
-              <p className="mt-3 max-w-md text-paper/75">Sign up or log in to answer and score for {team}. Or just have a look at the questions first.</p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <button type="button" onClick={signUp} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
-                <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
-                <button type="button" onClick={() => void watchAsGuest()} disabled={busy} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10 disabled:opacity-60">{busy ? "Connecting …" : "Just watch"}</button>
-              </div>
-            </div> : round && question ? <>
-              <div className="flex items-start justify-between gap-4">
-                <p className="tag text-[var(--accent-soft)]">Rule Flash · {level === "expert" ? "Expert" : "Beginner"}</p>
-                <HowToPlayButton game="Rule Flash" onClick={() => setIntroOpen(true)} />
-              </div>
-
-              <h3 id="rf-question" className="display mt-4 text-2xl sm:text-3xl">{question.text}</h3>
-              <QuizOptions labelledBy="rf-question" options={question.options} choice={choice} resolution={resolution} disabled={busy} onChoose={(option) => void answer(option)} />
-
-              {resolution && <QuizReveal resolution={resolution} />}
-
-              {guest ? <div className="mt-5 rounded-md border border-white/15 bg-white/5 p-5">
-                <p className="font-bold">{choice ? "Want to know if you were right?" : "Know the answer?"}</p>
-                <p className="mt-1 text-sm text-paper/75">{unverified ? "Verify your email address to answer" : "Sign up or log in to answer"}, score for {team} and see the rule explained.</p>
-                <div className="mt-4 flex flex-wrap gap-3">
-                  {unverified ? <button type="button" onClick={verify} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Verify email</button> : <>
-                    <button type="button" onClick={signUp} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
-                    <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
-                  </>}
-                  <button type="button" disabled={busy} onClick={() => setSkip((value) => value + 1)} className="min-h-12 rounded-md bg-white/10 px-5 font-bold hover:bg-white/15 disabled:opacity-60">Next rule</button>
-                </div>
-              </div>
-              : resolution && <div className="mt-6 flex justify-end">
-                <button type="button" disabled={busy} onClick={() => void loadRound(0)} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">Next rule</button>
-              </div>}
-            </> : <div className="py-10">
-              <h3 className="display text-2xl">All caught up</h3>
-              <p className="mt-3 max-w-md text-paper/75">{error || "You have answered every rule question for now."}</p>
-              <button type="button" onClick={() => void loadRound(guest ? skip : 0)} disabled={busy} className="mt-5 min-h-12 rounded-md border border-white/25 px-5 font-bold hover:bg-white/10">Try again</button>
-            </div>}
-            {error && round && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
-            {fan && !introOpen && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm text-paper/60">
-              <p role="status">{status || hint}</p>
-              <button type="button" onClick={() => void endSession()} className="font-semibold text-paper/75 underline-offset-4 hover:text-paper hover:underline">{fan?.registered ? "Log out" : "End preview"}</button>
-            </div>}
-          </section>
-
-        </div>
-        {error && fan === null && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
-      </div>
-      <GameThanks play={resolution && round ? { key: round.round_id, game: "rules", points: resolution.points } : null} finished={finished} team={team} teamId={teamId} />
+          {guest ? <GuestPrompt
+            title={choice ? "Want to know if you were right?" : "Know the answer?"}
+            text={`${unverified ? "Verify your email address to answer" : "Sign up or log in to answer"}, score for ${team} and see the rule explained.`}
+            unverified={unverified} busy={busy} onVerify={verify} onSignUp={signUp} onLogIn={logIn}
+            skipLabel="Next rule" onSkip={() => setSkip((value) => value + 1)}
+          />
+          : resolution && <GameFoot>
+            <QuizReveal resolution={resolution} />
+            <PrimaryButton disabled={busy} onClick={() => void loadRound(0)}>Next question</PrimaryButton>
+          </GameFoot>}
+        </> : <EmptyState title="All caught up" text={error || "You have answered every rule question for now."}
+          action={<button type="button" onClick={() => void loadRound(guest ? skip : 0)} disabled={busy} className="rd-btn is-ghost">Try again</button>} />}
+        {error && fan === null && <GameError>{error}</GameError>}
+        {fan && !introOpen && <GameStatus text={status || hint} registered={Boolean(fan?.registered)} onEnd={() => void endSession()} />}
+      </GameFrame>
+      <GameThanks play={resolution && round ? { key: round.round_id, game: "rules", points: resolution.points, right: resolution.correct ? 1 : 0 } : null} finished={finished} team={team} teamId={teamId} />
     </FanQuestLayout>
   );
 }

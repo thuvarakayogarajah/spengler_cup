@@ -130,3 +130,9 @@
   .tc-ice:has(.tc-input:active) .tc-puck { transform: none; }
   .tc-gap { animation: none; }
 }
+
+/* Paper redesign: flat ice in the game frame, upright numbers, no glow. */
+.gf .tc-readout-value { font-style: normal; font-stretch: 125%; }
+.gf .tc-readout-unit { letter-spacing: 0; text-transform: none; color: var(--color-fog); }
+.gf .tc-readout-label { color: var(--color-fog); }
+.gf .tc-ice { background: var(--ice); box-shadow: inset 0 0 0 2px var(--boards); }

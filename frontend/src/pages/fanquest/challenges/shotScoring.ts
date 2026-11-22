@@ -21,3 +21,15 @@ export function tiersFor(level: "beginner" | "expert") {
     { label: `Wrong ${call}`, points: 0 },
   ];
 }
+
+export function resultOf(resolution: ShotResolution, expert: boolean): string {
+  const { solution } = resolution;
+  return expert && solution.shot_result ? solution.shot_result : solution.is_goal ? "Goal" : "No goal";
+}
+
+/** "Saved. You said goal. The puck flew at 92 km/h." for Hitsch's line after the reveal. */
+export function revealText(resolution: ShotResolution, choice: string | null, expert: boolean): string {
+  const result = resultOf(resolution, expert);
+  const speed = resolution.solution.shot_speed_kmh;
+  return `${result}${result === "Goal" ? "!" : "."}${choice != null ? ` You said ${choice}.` : ""}${speed != null ? ` The puck flew at ${speed} km/h.` : ""}`;
+}

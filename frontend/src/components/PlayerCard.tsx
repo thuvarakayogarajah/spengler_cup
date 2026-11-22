@@ -55,7 +55,7 @@ export default function PlayerCard({ player, theme, badge }: Props) {
     <article
       style={style}
       aria-label={`${player.full_name}, number ${number}, ${player.team_name}`}
-      className="player-card relative flex aspect-[5/7] min-w-0 flex-col overflow-hidden rounded-xl border-2 border-[var(--card-accent)] bg-[linear-gradient(160deg,var(--card-top)_0%,var(--card-bottom)_70%)] p-3 text-paper shadow-[0_10px_30px_rgba(0,0,0,0.35)] sm:p-4"
+      className="player-card relative flex aspect-[5/7] min-w-0 flex-col overflow-hidden rounded-xl border-2 border-[var(--card-accent)] bg-[var(--card-top)] p-3 text-paper sm:p-4"
     >
       {/* Big jersey number as card art */}
       <span
@@ -68,23 +68,23 @@ export default function PlayerCard({ player, theme, badge }: Props) {
       <header className="relative flex items-start justify-between gap-2">
         <div className="flex flex-col items-start">
           <span className="text-3xl font-black leading-none text-[var(--card-accent)] sm:text-4xl">{number}</span>
-          <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-paper/70">{theme.short}</span>
+          <span className="mt-1 text-xs font-semibold text-paper/75">{theme.short}</span>
         </div>
         <img src={theme.logo} alt="" className="h-10 w-10 shrink-0 rounded-md bg-white p-1 object-contain sm:h-12 sm:w-12" />
       </header>
 
       {badge && (
-        <span className="relative mt-3 self-start rounded-full bg-[var(--card-accent)] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-ink">
+        <span className="relative mt-3 self-start rounded-full bg-[var(--card-accent)] px-2.5 py-1 text-xs font-bold text-ink">
           {badge}
         </span>
       )}
 
       <div className="relative mt-auto">
-        <h3 className="text-lg font-black uppercase leading-tight [overflow-wrap:anywhere] sm:text-xl">{player.full_name}</h3>
+        <h3 className="text-lg font-bold leading-tight [overflow-wrap:anywhere] sm:text-xl">{player.full_name}</h3>
         <dl className="mt-3 grid grid-cols-3 gap-1.5">
           {stats.map((stat) => (
-            <div key={stat.short} title={stat.label} className="rounded-md bg-black/25 px-1 py-1.5 text-center">
-              <dt className="font-mono text-[10px] uppercase tracking-wider text-paper/65">
+            <div key={stat.short} title={stat.label} className="rounded-md bg-black/30 px-1 py-1.5 text-center">
+              <dt className="text-xs text-paper/75">
                 <abbr title={stat.label} className="no-underline">{stat.short}</abbr>
               </dt>
               <dd className="text-base font-black tabular-nums sm:text-lg">{stat.value}</dd>

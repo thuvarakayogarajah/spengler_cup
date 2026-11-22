@@ -1,18 +1,13 @@
-import { useEffect, useState, type ReactNode } from "react";
-import type { TeamStanding } from "../../../lib/fanApi";
-import { CHALLENGES, type ChallengeId } from "../../../lib/challengeCatalog";
-import { isTeamId, TEAM_THEMES } from "../../../lib/fanProfile";
+import type { ReactNode } from "react";
+import { useNavigate } from "react-router";
+import type { ChallengeId } from "../../../lib/challengeCatalog";
+import { challengeTitle, type Step } from "./gameSteps";
 import "../../../components/InfoQuest.css";
 import "./ChallengeKit.css";
-import "./PlayerCardKit.css";
-import { cardStyle, teamLook } from "./playerCardLook";
 
-// Pieces shared by the connected challenges (K1 Goal or Not, K2 Tempo Check, L2, L3).
-// The side panels use the player-card frame (PlayerCardKit.css) in the fan's team colours.
-
-function fanCard(teamId: string | undefined) {
-  return cardStyle(teamLook(teamId && isTeamId(teamId) ? TEAM_THEMES[teamId].name : undefined));
-}
+// The game frame shared by every challenge: a full-screen flow without the main navigation.
+// Top row (close, game name, points), a progress bar with one segment per question, one centred
+// column, and a foot that holds Hitsch's feedback and the one primary button.
 
 const CUP_MASCOT = "/images/mascots/cup_mascot3.png";
 
@@ -27,53 +22,140 @@ function Mascot({ teamId, pose, alt, className }: { teamId: string; pose: number
 
 /** Reopens Hitsch's intro; it shows by itself on the first visit. */
 export function HowToPlayButton({ game, onClick }: { game: string; onClick: () => void }) {
-  return <span className="info-quest ck-info">
-    <button type="button" onClick={onClick} className="info-quest-trigger" aria-label={`How to play ${game}`} title="How to play">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v6m0-10v.1" /></svg>
-    </button>
-  </span>;
+  return <button type="button" onClick={onClick} className="gf-icon" aria-label={`How to play ${game}`} title="How to play">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v6m0-10v.1" /></svg>
+  </button>;
 }
 
-/** Identical title typography on the rules and playing views of every challenge. */
-export function ChallengeTitle({ game }: { game: ChallengeId }) {
-  return <h1 className="ck-game-title display quest-page-title">{CHALLENGES.find((item) => item.id === game)!.title}</h1>;
+export const CloseIcon = () => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>;
+export const ArrowIcon = () => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>;
+
+const STEP_TEXT: Record<Step, string> = { right: "right", wrong: "wrong", current: "now", todo: "to come", done: "answered" };
+
+function Progress({ steps }: { steps: Step[] }) {
+  const now = Math.max(1, steps.findIndex((step) => step === "current") + 1 || steps.filter((step) => step !== "todo").length);
+  return <div className="gf-steps" role="progressbar" aria-label="Progress" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={now}
+    aria-valuetext={steps.map((step, index) => `${index + 1}: ${STEP_TEXT[step]}`).join(", ")}>
+    {steps.map((step, index) => <span key={index} data-step={step} />)}
+  </div>;
 }
 
-export function PlayingFor({ teamId, team, game }: { teamId: string; team: string; game: ChallengeId }) {
-  const challenge = CHALLENGES.find((item) => item.id === game)!;
-  const duration = /\b(sec|min)\b/.test(challenge.duration) ? challenge.duration : null;
-  return <div className="ck-playing-for fan-glass flex items-center gap-2 rounded-md border border-white/15 bg-[var(--surface)] px-3 py-2">
-    <img src={`/images/logos/${teamId}_logo.png`} alt="" className="h-9 w-9 shrink-0 object-contain" />
-    <div className="min-w-0"><p className="text-xs text-paper/75">Playing for</p><p className="text-sm font-bold">{team}</p><p className="ck-break-type">{challenge.unlock === "pre_game" ? "Before the Game" : challenge.unlock === "short_break" ? "Short Break" : "Intermission"}{duration && ` · ${duration}`}</p></div>
+/** The full-screen frame of every challenge. */
+export function GameFrame({ game, points, steps, onHelp, children }: {
+  game: ChallengeId;
+  /** Points of this sitting, top right. */
+  points?: number | null;
+  steps?: Step[] | null;
+  /** Shows the "How to play" button next to the points. */
+  onHelp?: () => void;
+  children: ReactNode;
+}) {
+  const navigate = useNavigate();
+  const title = challengeTitle(game);
+  return <div className="gf">
+    <header className="gf-top">
+      <button type="button" className="gf-icon gf-close" onClick={() => navigate("/challenges")} aria-label={`Close ${title}, back to all challenges`}><CloseIcon /></button>
+      <h1 className="gf-title">{title}</h1>
+      <div className="gf-top-end">
+        {points != null && <span className="gf-points">{points} pts</span>}
+        {onHelp && <HowToPlayButton game={title} onClick={onHelp} />}
+      </div>
+    </header>
+    {steps && steps.length > 0 && <Progress steps={steps} />}
+    <div className="gf-body">{children}</div>
+  </div>;
+}
+
+/** The bottom of the column: Hitsch's feedback and the primary button. Sticks to the bottom on phones. */
+export function GameFoot({ children }: { children: ReactNode }) {
+  return <div className="gf-foot">{children}</div>;
+}
+
+/** Hitsch's one-line feedback: "Right. +10" and one sentence. */
+export function HitschSays({ tone, title, children }: { tone?: "right" | "wrong"; title: ReactNode; children?: ReactNode }) {
+  return <div className="gf-say" data-tone={tone} aria-live="polite">
+    <img src="/images/mascots/chatbot.png" alt="" width={36} height={36} />
+    <div className="min-w-0">
+      <p className="gf-say-title">{title}</p>
+      {children && <p className="gf-say-text">{children}</p>}
+    </div>
+  </div>;
+}
+
+/** The volt button of the screen. */
+export function PrimaryButton({ children, onClick, disabled, arrow = true }: { children: ReactNode; onClick: () => void; disabled?: boolean; arrow?: boolean }) {
+  return <button type="button" className="rd-btn gf-primary" onClick={onClick} disabled={disabled}>{children}{arrow && <ArrowIcon />}</button>;
+}
+
+/** Status line and "Log out" / "End preview" under the game. */
+export function GameStatus({ text, registered, onEnd }: { text: string; registered: boolean; onEnd: () => void }) {
+  return <div className="gf-status">
+    <p role="status">{text}</p>
+    <button type="button" onClick={onEnd}>{registered ? "Log out" : "End preview"}</button>
+  </div>;
+}
+
+export function GameError({ children }: { children: ReactNode }) {
+  return <p role="alert" className="gf-error">{children}</p>;
+}
+
+/** Before a visitor has chosen: sign up, log in or just watch. */
+export function JoinGate({ title, text, busy, onSignUp, onLogIn, onWatch, signUpLabel = "Sign up to play" }: {
+  title: string;
+  text: ReactNode;
+  busy: boolean;
+  onSignUp: () => void;
+  onLogIn: () => void;
+  onWatch: () => void;
+  signUpLabel?: string;
+}) {
+  return <>
+    <div className="gf-lead">
+      <h2 className="gf-question">{title}</h2>
+      <p className="gf-text">{text}</p>
+    </div>
+    <GameFoot>
+      <PrimaryButton onClick={onSignUp} arrow={false}>{signUpLabel}</PrimaryButton>
+      <div className="gf-pair">
+        <button type="button" onClick={onLogIn} className="rd-btn is-ghost">Log in</button>
+        <button type="button" onClick={onWatch} disabled={busy} className="rd-btn is-ghost">{busy ? "Connecting …" : "Just watch"}</button>
+      </div>
+    </GameFoot>
+  </>;
+}
+
+/** A watching guest after a look at the question: sign up to answer, or skip to the next one. */
+export function GuestPrompt({ title, text, unverified, busy, onVerify, onSignUp, onLogIn, skipLabel, onSkip }: {
+  title: string;
+  text: ReactNode;
+  unverified: boolean;
+  busy: boolean;
+  onVerify: () => void;
+  onSignUp: () => void;
+  onLogIn?: () => void;
+  skipLabel: string;
+  onSkip: () => void;
+}) {
+  return <GameFoot>
+    <HitschSays title={title}>{text}</HitschSays>
+    {unverified ? <PrimaryButton onClick={onVerify} arrow={false}>Verify email</PrimaryButton> : <PrimaryButton onClick={onSignUp} arrow={false}>Sign up to play</PrimaryButton>}
+    <div className="gf-pair">
+      {!unverified && onLogIn && <button type="button" onClick={onLogIn} className="rd-btn is-ghost">Log in</button>}
+      <button type="button" disabled={busy} onClick={onSkip} className="rd-btn is-ghost">{skipLabel}</button>
+    </div>
+  </GameFoot>;
+}
+
+/** Nothing to play: the reason and a way to try again. */
+export function EmptyState({ title, text, action }: { title: string; text: ReactNode; action?: ReactNode }) {
+  return <div className="gf-lead">
+    <h2 className="gf-question">{title}</h2>
+    <p className="gf-text">{text}</p>
+    {action && <div className="mt-6">{action}</div>}
   </div>;
 }
 
 export type IntroStep = { title: string; text: string };
-
-const GREETING = "Hoi! I'm Hitsch.";
-
-function GreetingBubble() {
-  const [length, setLength] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? GREETING.length : 0);
-  useEffect(() => {
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (preference.matches) return;
-    let position = 0;
-    const timer = window.setInterval(() => {
-      position += 1;
-      setLength(Math.min(position, GREETING.length));
-      if (position >= GREETING.length) window.clearInterval(timer);
-    }, 65);
-    const finish = () => {
-      if (preference.matches) { window.clearInterval(timer); setLength(GREETING.length); }
-    };
-    preference.addEventListener("change", finish);
-    return () => { window.clearInterval(timer); preference.removeEventListener("change", finish); };
-  }, []);
-  return <h3 className="ck-greeting-bubble" aria-label={GREETING} data-typing={length < GREETING.length || undefined}>
-    <span className="ck-greeting-measure" aria-hidden="true">{GREETING}</span>
-    <span className="ck-greeting-typed" aria-hidden="true">{GREETING.slice(0, length)}</span>
-  </h3>;
-}
 
 /** Hitsch introduces a challenge before the first round. */
 export function ChallengeIntro({ teamId, pose, poseAlt, lead, steps, note, onStart }: {
@@ -85,69 +167,23 @@ export function ChallengeIntro({ teamId, pose, poseAlt, lead, steps, note, onSta
   note?: string;
   onStart: () => void;
 }) {
-  return (
-    <div className="ck-intro">
-      <div className="ck-greeting">
-        <GreetingBubble />
-        <Mascot teamId={teamId} pose={pose} alt={poseAlt} className="ck-intro-mascot" />
+  return <>
+    <div className="gf-intro">
+      <div className="gf-intro-head">
+        <Mascot teamId={teamId} pose={pose} alt={poseAlt} className="gf-intro-mascot" />
+        <div className="min-w-0">
+          <p className="gf-intro-hello">Hoi! I'm Hitsch.</p>
+          <p className="gf-intro-lead">{lead}</p>
+        </div>
       </div>
-      <div className="ck-bubble">
-        <p className="mt-3 text-base leading-relaxed text-paper/85">{lead}</p>
-        <ol className="ck-steps">
-          {steps.map((step, index) => <li key={step.title}>
-            <span className="ck-step-number" aria-hidden="true">{index + 1}</span>
-            <span><strong className="block text-paper">{step.title}</strong>{step.text}</span>
-          </li>)}
-        </ol>
-        {note && <p className="mt-4 text-sm text-paper/70">{note}</p>}
-        <button type="button" onClick={onStart} className="mt-6 min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Let's play</button>
-      </div>
+      <ol className="gf-intro-steps">
+        {steps.map((step, index) => <li key={step.title}>
+          <span className="gf-intro-number" aria-hidden="true">{index + 1}</span>
+          <span><strong>{step.title}</strong>{step.text}</span>
+        </li>)}
+      </ol>
+      {note && <p className="gf-intro-note">{note}</p>}
     </div>
-  );
-}
-
-export type Tier = { label: string; points: number };
-
-/** "How points work" before an answer; afterwards the reached tier lights up next to Hitsch. */
-export function ScoringPanel({ tiers, intro, result, teamId, team, children }: {
-  tiers: Tier[];
-  intro: string;
-  result?: { points: number; rating: string; pose: number };
-  teamId: string;
-  team: string;
-  children?: ReactNode;
-}) {
-  return <section aria-labelledby="ck-scoring" className="pk-frame ck-panel p-5" style={fanCard(teamId)}>
-    {result ? <div className="flex items-end justify-between gap-3">
-      <div>
-        <h3 id="ck-scoring" className="display text-3xl">{result.rating}</h3>
-        <p className="mt-1 font-mono text-sm text-[var(--accent-soft)]">{result.points ? `+${result.points} points for ${team}` : "No points this time"}</p>
-      </div>
-      <Mascot teamId={teamId} pose={result.pose} alt="" className="ck-mascot -mb-5 h-28 w-auto shrink-0 object-contain" />
-    </div> : <>
-      <h3 id="ck-scoring" className="text-lg font-extrabold">How points work</h3>
-      <p className="mt-1 text-sm text-paper/70">{intro}</p>
-    </>}
-    <ol className="ck-tiers">
-      {tiers.map((tier) => <li key={tier.label} className="ck-tier pk-box" data-hit={result?.points === tier.points || undefined}>
-        <span>{tier.label}</span><span className="ck-tier-points">{tier.points} pts</span>
-      </li>)}
-    </ol>
-    {children}
-  </section>;
-}
-
-export function FanDuelPanel({ standings, teamId }: { standings: TeamStanding[]; teamId?: string }) {
-  return <section aria-labelledby="ck-standings" className="pk-frame ck-panel p-5" style={fanCard(teamId)}>
-    <h3 id="ck-standings" className="text-lg font-extrabold">Fan Duel</h3>
-    <p className="mt-1 text-sm text-paper/70">Average points per fan and team.</p>
-    {standings.length ? <ol className="mt-4 space-y-1.5">{standings.map((row, index) => <li key={row.team} className="pk-box flex items-center justify-between gap-3 px-3 py-2 text-sm">
-      <span className="flex min-w-0 items-center gap-2 font-bold">
-        <span className="font-mono text-[var(--card-accent)]">{index + 1}</span>
-        {teamLook(row.team).logo && <img src={teamLook(row.team).logo!} alt="" className="h-6 w-6 shrink-0 rounded bg-white p-0.5 object-contain" />}
-        <span className="[overflow-wrap:anywhere]">{row.team}</span>
-      </span>
-      <span className="shrink-0 text-right font-mono text-xs leading-tight text-paper/75">{Number(row.avg_points).toFixed(1)} pts<br />{row.participants} fans</span>
-    </li>)}</ol> : <p className="mt-4 text-sm text-paper/75">No answers yet. Yours could be the first.</p>}
-  </section>;
+    <GameFoot><PrimaryButton onClick={onStart}>Let's play</PrimaryButton></GameFoot>
+  </>;
 }

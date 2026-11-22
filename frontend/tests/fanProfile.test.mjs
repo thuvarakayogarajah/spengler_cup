@@ -73,7 +73,9 @@ test("profile personalization resolves consistently for every chosen team", () =
     const profile = readFanProfile(storage({ nickname: "ExampleFan", team, level: "beginner" }));
     const theme = getFanTheme(profile.team);
     assert.notEqual(theme, NEUTRAL_THEME);
-    assert.equal(fanThemeStyle(theme)["--page"], theme.page);
+    // Redesign: one page palette for every fan; the team shows in logos, names and the mascot.
+    assert.equal(fanThemeStyle(theme)["--page"], "#111214");
+    assert.equal(fanThemeStyle(theme)["--accent"], "#facb0e");
     assert.equal(fanMascot(profile.team), `/images/mascots/${team}_mascot1.png`);
   }
 });
@@ -88,14 +90,16 @@ function contrast(a, b) {
   return (values[0] + .05) / (values[1] + .05);
 }
 
-test("USC uses red and blue accents; Ilves uses green and yellow", () => {
-  const usc = fanThemeStyle(getFanTheme("usc"));
-  assert.equal(usc["--accent"], "#85BDFF");
-  assert.equal(usc["--accent-dark"], "#BF334C");
-  assert.equal(usc["--color-volt"], usc["--accent"]);
-  const ilves = fanThemeStyle(getFanTheme("ilv"));
-  assert.equal(ilves["--accent"], "#FFE03C");
-  assert.equal(ilves["--accent-dark"], "#197444");
+test("team data keeps its colours; the page style uses the one volt accent for every team", () => {
+  assert.equal(getFanTheme("usc").accent, "#85BDFF");
+  assert.equal(getFanTheme("usc").accentDark, "#BF334C");
+  assert.equal(getFanTheme("ilv").accent, "#FFE03C");
+  assert.equal(getFanTheme("ilv").accentDark, "#197444");
+  for (const team of ["usc", "ilv"]) {
+    const style = fanThemeStyle(getFanTheme(team));
+    assert.equal(style["--accent"], "#facb0e");
+    assert.equal(style["--color-volt"], style["--accent"]);
+  }
 });
 
 test("every team's bright accent is readable on anthracite and dark text; dark badges support white text", () => {

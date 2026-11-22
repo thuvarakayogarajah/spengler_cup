@@ -1,14 +1,14 @@
-import { CHALLENGES, MAX_POINTS, PHASE_LABEL, type BreakPhase, type ChallengeId, type MatchPhase } from "../../lib/challengeCatalog";
+import { CHALLENGES, MAX_POINTS, type BreakPhase, type ChallengeId, type MatchPhase } from "../../lib/challengeCatalog";
 import QuestPhoto, { type QuestPhotoKind } from "../../components/QuestPhoto";
 import type { ChallengeNotification } from "../../components/FanQuestHeader";
 import FanQuestLayout from "../../components/FanQuestLayout";
 import QuestFooter from "../../components/QuestFooter";
 import LeaderboardPage from "./LeaderboardPage";
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router";
-import { getFanTheme, readFanProfile } from "../../lib/fanProfile";
+import { readFanProfile } from "../../lib/fanProfile";
 import { useSignedIn } from "../../lib/useSignedIn";
-import { useFanProgress } from "../../lib/fanPoints";
+import { useFanProgress, type FanProgress } from "../../lib/fanPoints";
 import "./ChallengesPage.css";
 
 const GAME_ROUTES: Partial<Record<ChallengeId, string>> = {
@@ -22,6 +22,18 @@ const CARD_PHOTOS: Record<ChallengeId, QuestPhotoKind> = {
   predict: "prediction", goal: "goal-or-not", tempo: "tempo-check", rules: "rule-flash", period: "period-quiz",
   duel: "fan-duel", chronicle: "game-chronicle",
 };
+/** Backend game codes of the rounds a fan answered (see PersonalProgress); predictions are scored apart. */
+const GAME_CODES: Partial<Record<ChallengeId, string>> = { goal: "K1", tempo: "K2", rules: "K3", period: "L1", duel: "L2", chronicle: "L3" };
+/** Three short steps per challenge, taken from the catalog's longer description. */
+const RULES: Record<ChallengeId, [string, string, string]> = {
+  predict: ["Predict the final score of each game.", "Change it as often as you like until puck drop.", "10 pts exact, 6 for the goal difference, 3 for the winner."],
+  goal: ["A shot scene stops before the puck arrives.", "Call Goal or No goal.", `See what happened. Up to ${MAX_POINTS.goal} pts a round.`],
+  tempo: ["Watch a shot without its speed.", "Set your guess between 60 and 180 km/h.", `The closer you are, the more points. Up to ${MAX_POINTS.tempo}.`],
+  rules: ["One question about an ice hockey rule.", "Your first tap locks the answer.", `A short explanation follows. Up to ${MAX_POINTS.rules} pts.`],
+  period: ["8–10 questions about the last period.", "Your first tap locks each answer.", `Every question shows the solution. Up to ${MAX_POINTS.period} pts.`],
+  duel: ["Call five shot scenes in the break.", "Your points count for your team's average.", `Winning team and top fans at the end. Up to ${MAX_POINTS.duel} pts.`],
+  chronicle: ["Goals and penalties come as cards without their time.", "Sort them from first to last.", `Points per card in place, a bonus for all. Up to ${MAX_POINTS.chronicle}.`],
+};
 const loginPath = (next: string) => `/register?mode=login&next=${encodeURIComponent(next)}`;
 
 type Filter = "all" | MatchPhase;
@@ -32,6 +44,22 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: "intermission", label: "Intermissions" },
 ];
 
+const WIDE = "(min-width: 1024px)";
+function useWide(): boolean {
+  return useSyncExternalStore(
+    (onChange) => { const query = window.matchMedia(WIDE); query.addEventListener("change", onChange); return () => query.removeEventListener("change", onChange); },
+    () => window.matchMedia(WIDE).matches,
+    () => true,
+  );
+}
+
+/** Points the fan earned in one challenge, or null when no round of it was answered yet. */
+function earnedIn(progress: FanProgress | null, id: ChallengeId): number | null {
+  const code = GAME_CODES[id];
+  const moments = code ? progress?.moments.filter((moment) => moment.game_code === code) ?? [] : [];
+  return moments.length ? moments.reduce((sum, moment) => sum + moment.points, 0) : null;
+}
+
 export default function ChallengesPage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -39,21 +67,14 @@ export default function ChallengesPage() {
   const [profile] = useState(readFanProfile);
   const signedIn = useSignedIn();
   const { progress } = useFanProgress();
-  const theme = getFanTheme(profile.team);
+  const wide = useWide();
   const [filter, setFilter] = useState<Filter>(() => location.state?.demoPhase === "intermission" ? "intermission" : "all");
   const [notification, setNotification] = useState<ChallengeNotification | null>(null);
-  const activeTab = new URLSearchParams(location.search).get("tab") === "leaderboard" ? "leaderboard" : "challenges";
-  const selectedChallenge = CHALLENGES.find((item) => item.id === challengeId);
+  const ranking = !challengeId && new URLSearchParams(location.search).get("tab") === "leaderboard";
+  const routeChallenge = CHALLENGES.find((item) => item.id === challengeId);
   const visible = CHALLENGES.filter((item) => filter === "all" || item.unlock === filter);
-  const [featured, ...more] = visible;
-
-  function handleTabKeys(event: KeyboardEvent<HTMLButtonElement>) {
-    if (!["Home", "End", "ArrowRight", "ArrowLeft"].includes(event.key)) return;
-    event.preventDefault();
-    const next = event.key === "Home" ? "challenges" : event.key === "End" ? "leaderboard" : activeTab === "challenges" ? "leaderboard" : "challenges";
-    navigate(next === "challenges" ? "/challenges" : "/challenges?tab=leaderboard");
-    event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next === "challenges" ? 0 : 1]?.focus();
-  }
+  // On wide screens the detail column always shows one challenge; phones open it as a sheet.
+  const selected = routeChallenge ?? (wide ? visible[0] ?? CHALLENGES[0] : undefined);
 
   /** Choosing a break simulates that phase of a match: its challenges open and the bell announces them. */
   function selectFilter(next: Filter) {
@@ -70,89 +91,96 @@ export default function ChallengesPage() {
     }));
   }
 
-  function action(id: ChallengeId) {
-    const route = GAME_ROUTES[id];
-    if (!route) return null;
-    return { to: signedIn ? route : loginPath(route), label: signedIn ? "Play challenge" : "Log in to play" };
-  }
+  if (challengeId && !routeChallenge) return <Navigate to="/challenges" replace />;
 
-  if (challengeId && !selectedChallenge) return <Navigate to="/challenges" replace />;
-  const featuredAction = featured ? action(featured.id) : null;
+  if (ranking) return <FanQuestLayout profile={profile} pageId="challenges" notification={notification}>
+    <LeaderboardPage embedded />
+    <QuestFooter />
+  </FanQuestLayout>;
 
   return <FanQuestLayout profile={profile} pageId="challenges" notification={notification}>
-    <div className="fanquest-body challenges-hub ch">
-      <header className="ch-head">
-        <div>
-          <h1 className="display quest-page-title">{activeTab === "leaderboard" ? "Leaderboard" : "Challenges"}</h1>
-          <p className="ch-lead">{activeTab === "leaderboard" ? "Every fan counts. Teams are ranked by average points per participating fan." : `Play in the breaks. Correct calls add points to ${profile.team ? `your ${theme.name} fan rank` : "your fan rank"}.`}</p>
-        </div>
-        <Link to="/profile?tab=team" className="ch-progress">
-          <span><small>Challenges</small><strong>{CHALLENGES.length}</strong></span>
-          <span><small>Your points</small>{signedIn && progress ? <strong>{progress.total_points}</strong> : <strong aria-label={signedIn ? "Loading your points" : "Log in to see your points"}>—</strong>}</span>
-        </Link>
-      </header>
-
-      <div className="ch-tabs" role="tablist" aria-label="Challenge sections">
-        {(["challenges", "leaderboard"] as const).map((tab) => <button type="button" key={tab} role="tab" id={`${tab}-tab`} aria-controls={`${tab}-panel`} aria-selected={activeTab === tab} tabIndex={activeTab === tab ? 0 : -1} onClick={() => navigate(tab === "challenges" ? "/challenges" : "/challenges?tab=leaderboard")} onKeyDown={handleTabKeys}>{tab === "challenges" ? "Challenges" : "Leaderboard"}</button>)}
-      </div>
-
-      {!selectedChallenge && <div id="leaderboard-panel" role="tabpanel" aria-labelledby="leaderboard-tab" hidden={activeTab !== "leaderboard"}><LeaderboardPage embedded /></div>}
-
-      <div id="challenges-panel" role="tabpanel" aria-labelledby="challenges-tab" hidden={activeTab !== "challenges"}>
-        {!signedIn && <section className="ch-auth" aria-label="Sign in to play">
-          <p>Log in to play, earn points and support your team.</p>
-          <div><Link className="ch-button" to={loginPath("/challenges")}>Log in</Link><Link className="ch-text-link" to="/register?next=%2Fchallenges">Sign up</Link></div>
-        </section>}
-
-        {selectedChallenge ? <section className="ch-preview">
-          <span className="ch-tag">Coming soon</span>
-          <h2 className="display">{selectedChallenge.title}</h2>
-          <p>{selectedChallenge.detail}</p>
-          <p>This challenge is in development. No rounds or points are available yet.</p>
-          <Link to="/challenges" className="ch-button">Back to challenges</Link>
-        </section> : <>
+    <div className="rd-page ch">
+      <div className="ch-layout">
+        <section className="ch-list-col" aria-labelledby="ch-title">
+          <h1 id="ch-title" className="rd-title ch-title">Challenges</h1>
+          {!signedIn && <p className="ch-auth">Log in to play and earn points. <Link className="rd-link" to={loginPath(location.pathname)}>Log in</Link> or <Link className="rd-link" to={`/register?next=${encodeURIComponent(location.pathname)}`}>sign up</Link></p>}
           <div className="ch-filters">
             <div className="ch-pills" role="group" aria-label="Show challenges">
               {FILTERS.map((item) => <button type="button" key={item.id} aria-pressed={filter === item.id} onClick={() => selectFilter(item.id)}>{item.label}</button>)}
             </div>
-            <Link to="/profile?tab=knowledge" className="ch-level">Level · <strong>{profile.level}</strong></Link>
+            <Link to="/profile?tab=knowledge" className="ch-level">Level: <strong>{profile.level}</strong></Link>
           </div>
-          {(filter === "short_break" || filter === "intermission") && <p className="ch-demo-note">Simulated {filter === "short_break" ? "short break" : "intermission"} · Demo. The bell shows what opens now.</p>}
-
-          {featured && <article className="ch-featured" aria-labelledby="featured-title">
-            <div className="ch-featured-photo">
-              <QuestPhoto team={profile.team} kind={CARD_PHOTOS[featured.id]} alt="" />
-              <span className="ch-tag">{PHASE_LABEL[featured.unlock]}</span>
-              <span className="ch-points">Up to {MAX_POINTS[featured.id]} pts</span>
-            </div>
-            <div className="ch-featured-copy">
-              <p className="ch-meta"><span>{featured.kicker.toLowerCase()}</span><span>{featured.duration}</span></p>
-              <h2 id="featured-title" className="display">{featured.title}</h2>
-              <p className="ch-featured-summary">{featured.summary}</p>
-              {featuredAction && <Link className="ch-button ch-button-wide" to={featuredAction.to}>{featuredAction.label} <span aria-hidden="true">→</span></Link>}
-            </div>
-          </article>}
-
-          {more.length > 0 && <section className="ch-more" aria-labelledby="more-title">
-            <div className="ch-more-head"><h2 id="more-title" className="ch-section-title">More challenges</h2><span>{more.length} more</span></div>
-            <div className="ch-grid">
-              {more.map((challenge) => {
-                const go = action(challenge.id);
-                return <article key={challenge.id} className="ch-card">
-                  <div className="ch-card-photo"><QuestPhoto team={profile.team} kind={CARD_PHOTOS[challenge.id]} alt="" /><span className="ch-points">Up to {MAX_POINTS[challenge.id]} pts</span></div>
-                  <div className="ch-card-body">
-                  <p className="ch-meta"><span>{PHASE_LABEL[challenge.unlock]}</span><span>{challenge.duration}</span></p>
-                  <h3 className="display">{challenge.title}</h3>
-                  <p className="ch-card-summary">{challenge.summary}</p>
-                  {go ? <Link className="ch-card-link" to={go.to} aria-label={`${go.label}: ${challenge.title}`}>{go.label} <span aria-hidden="true">→</span></Link> : <span className="ch-card-link ch-card-link-muted">Coming soon</span>}
-                  </div>
-                </article>;
-              })}
-            </div>
-          </section>}
-        </>}
+          {(filter === "short_break" || filter === "intermission") && <p className="ch-demo-note">Demo: simulated {filter === "short_break" ? "short break" : "intermission"}. The bell shows what opens now.</p>}
+          <ul className="ch-list">
+            {visible.map((challenge, index) => {
+              const earned = earnedIn(progress, challenge.id);
+              const current = selected ? selected.id === challenge.id : index === 0;
+              return <li key={challenge.id}>
+                <Link
+                  to={`/challenges/${challenge.id}`}
+                  replace={wide}
+                  className="ch-row"
+                  data-played={earned != null || undefined}
+                  data-current={current || undefined}
+                  aria-current={selected?.id === challenge.id ? "true" : undefined}
+                >
+                  <span className="rd-row-main">
+                    <span className="rd-row-title">{challenge.title}</span>
+                    <span className="rd-row-meta">{earned != null ? `Played · ${earned} pts` : challenge.when}</span>
+                  </span>
+                  {earned != null
+                    ? <svg className="ch-check" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Played"><circle cx="12" cy="12" r="9.5" /><path d="m8.5 12.2 2.4 2.3 4.6-4.8" /></svg>
+                    : <span className="ch-plus" aria-label={`Up to ${MAX_POINTS[challenge.id]} points`}>+{MAX_POINTS[challenge.id]}</span>}
+                </Link>
+              </li>;
+            })}
+          </ul>
+        </section>
+        {wide && selected && <ChallengeDetail id={selected.id} team={profile.team} signedIn={signedIn} />}
       </div>
-      <QuestFooter />
+      {!wide && routeChallenge && <ChallengeSheet onClose={() => navigate("/challenges")}>
+        <ChallengeDetail id={routeChallenge.id} team={profile.team} signedIn={signedIn} sheet />
+      </ChallengeSheet>}
     </div>
+    <QuestFooter />
   </FanQuestLayout>;
+}
+
+function ChallengeDetail({ id, team, signedIn, sheet = false }: { id: ChallengeId; team: ReturnType<typeof readFanProfile>["team"]; signedIn: boolean; sheet?: boolean }) {
+  const challenge = CHALLENGES.find((item) => item.id === id)!;
+  const route = GAME_ROUTES[id];
+  return <section className="ch-detail" aria-labelledby="ch-detail-title">
+    {!sheet && <div className="ch-preview"><QuestPhoto team={team} kind={CARD_PHOTOS[id]} alt="" /></div>}
+    <div className="ch-detail-copy">
+      <h2 id="ch-detail-title" className="rd-title ch-detail-title">{challenge.title}</h2>
+      <ol className="ch-rules">{RULES[id].map((rule) => <li key={rule}>{rule}</li>)}</ol>
+      {route
+        ? <Link className="rd-btn ch-start" to={signedIn ? route : loginPath(route)}>{signedIn ? "Start" : "Log in to start"} <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link>
+        : <p className="rd-row-meta">Coming soon. No rounds or points yet.</p>}
+    </div>
+  </section>;
+}
+
+/** Bottom sheet on phones: a modal dialog, closed by Escape, the handle or a tap outside. */
+function ChallengeSheet({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  // Live while the sheet is shown; leaving the page (Start, a tab) must not navigate back to the list.
+  const live = useRef(false);
+  useEffect(() => {
+    live.current = true;
+    const element = dialog.current;
+    if (element && !element.open) element.showModal();
+    return () => { live.current = false; };
+  }, []);
+  // Dismiss by routing back to the list, which unmounts the sheet; the dialog's own close event is
+  // not relied on (it does not always fire before the route changes).
+  const dismiss = () => { if (!live.current) return; live.current = false; onClose(); };
+  return <dialog ref={dialog} className="ch-sheet" aria-labelledby="ch-detail-title" onCancel={dismiss} onClose={dismiss} onClick={(event) => {
+    // Only a tap on the backdrop: the dialog's own padding is the dialog as well.
+    const box = event.currentTarget.getBoundingClientRect();
+    if (event.target === event.currentTarget && event.clientY < box.top) dismiss();
+  }}>
+    <button type="button" className="ch-sheet-handle" aria-label="Close" onClick={dismiss}><span aria-hidden="true" /></button>
+    {children}
+  </dialog>;
 }

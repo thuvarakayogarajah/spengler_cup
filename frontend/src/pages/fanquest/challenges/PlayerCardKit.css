@@ -113,3 +113,7 @@
   .pk-tile { transition: none; }
   .pk-shooter .pk-card { animation: none; }
 }
+
+/* Paper redesign: in the game frame the shooter card is a flat rink row with a hairline. */
+.gf .pk-shooter-label { font: 600 13px var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--color-fog); }
+.gf .pk-card-short, .gf .pk-card-label { letter-spacing: 0; }
