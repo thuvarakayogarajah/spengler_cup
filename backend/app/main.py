@@ -28,7 +28,9 @@ from sqlalchemy.exc import IntegrityError
 from .apertus_chat import router as chat_router
 from .auth import optional_fan, registered_fan
 from .auth import router as auth_router
+from .daily import router as daily_router
 from .database import get_engine
+from .fan_points import FAN_POINTS
 from .predictions import admin_router as predictions_admin_router
 from .predictions import router as predictions_router
 from .supabase_auth import router as supabase_router
@@ -37,6 +39,7 @@ app = FastAPI(title="Hitsch Fan Quest API", version="0.1.0")
 app.include_router(auth_router, prefix="/api/v1")  # → /api/v1/auth/me, /auth/logout usw.
 app.include_router(supabase_router, prefix="/api/v1")  # → /api/v1/auth/session, /auth/config
 app.include_router(predictions_router, prefix="/api/v1")
+app.include_router(daily_router, prefix="/api/v1")  # → /api/v1/daily (Today on the home page)
 app.include_router(predictions_admin_router, prefix="/api/v1")
 app.include_router(chat_router, prefix="/api/v1")  # → POST /api/v1/chat (Apertus fan chatbot)
 
@@ -409,12 +412,12 @@ def round_reveal(
 @app.get("/api/v1/leaderboard/teams")
 def team_leaderboard(engine: Engine = Depends(get_engine)) -> list[dict[str, Any]]:
     with engine.connect() as connection:
-        rows = connection.execute(text("""
+        # Challenge answers, daily tasks and scored predictions all count (see fan_points).
+        rows = connection.execute(text(f"""
             SELECT f.team, COUNT(DISTINCT f.fan_id) AS participants,
                    ROUND(AVG(COALESCE(a.total_points, 0)), 1) AS avg_points
             FROM fans f
-            LEFT JOIN (SELECT fan_id, SUM(points) AS total_points FROM answers GROUP BY fan_id) a
-              USING (fan_id)
+            LEFT JOIN ({FAN_POINTS}) a USING (fan_id)
             GROUP BY f.team ORDER BY avg_points DESC, f.team
         """)).mappings().all()
     return [dict(row) for row in rows]
@@ -486,11 +489,10 @@ def period_quiz_summary(
 
 def _top_fans(engine: Engine, team: str | None = None) -> list[dict[str, Any]]:
     with engine.connect() as connection:
-        rows = connection.execute(text("""
-            SELECT f.nickname, f.team, COALESCE(SUM(a.points), 0) AS points
-            FROM fans f LEFT JOIN answers a USING (fan_id)
+        rows = connection.execute(text(f"""
+            SELECT f.nickname, f.team, COALESCE(a.total_points, 0) AS points
+            FROM fans f LEFT JOIN ({FAN_POINTS}) a USING (fan_id)
             WHERE CAST(:team AS TEXT) IS NULL OR f.team = :team
-            GROUP BY f.fan_id, f.nickname, f.team
             ORDER BY points DESC, f.nickname, f.fan_id LIMIT 10
         """), {"team": team}).mappings().all()
     return [dict(row) for row in rows]
