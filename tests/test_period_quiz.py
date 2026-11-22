@@ -226,6 +226,9 @@ def engine() -> Iterator[Engine]:
         connection.execute(text(
             "CREATE TABLE answers (fan_id INTEGER, round_id INTEGER, points INTEGER)"
         ))
+        # Team standings also count daily tasks and scored predictions (fan_points).
+        connection.execute(text("CREATE TABLE daily_tasks (fan_id INTEGER, points INTEGER)"))
+        connection.execute(text("CREATE TABLE predictions (fan_id INTEGER, points INTEGER)"))
         connection.execute(text("INSERT INTO rounds VALUES (:id, 'L1', :level, 1)"), [
             {"id": base + i, "level": level}
             for base, level in ((1, "beginner"), (11, "expert")) for i in range(3)

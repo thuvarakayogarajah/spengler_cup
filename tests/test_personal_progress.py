@@ -21,6 +21,9 @@ class PersonalProgressTests(unittest.TestCase):
                     "(round_id INTEGER, fan_id INTEGER, points INTEGER, answered_at TEXT)"
                 )
             )
+            # The total also counts daily tasks and scored predictions (fan_points).
+            connection.execute(text("CREATE TABLE daily_tasks (fan_id INTEGER, points INTEGER)"))
+            connection.execute(text("CREATE TABLE predictions (fan_id INTEGER, points INTEGER)"))
             connection.execute(text("INSERT INTO rounds VALUES (1, 'K1', 1), (2, 'K2', 2)"))
             connection.execute(
                 text(

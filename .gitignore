@@ -49,3 +49,6 @@ report*.html
 
 # Videos und geschnittene Clips (gross, reproduzierbar)
 Video/
+
+# Local design-tool screenshots
+.taste-skill/

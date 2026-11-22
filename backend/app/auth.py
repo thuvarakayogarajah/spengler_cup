@@ -17,6 +17,7 @@ from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import IntegrityError
 
 from .database import get_engine
+from .fan_points import FAN_POINTS
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -220,9 +221,11 @@ def personal_progress(
     if not fan.get("registered"):
         raise HTTPException(status_code=403, detail="Log in to view your personal results")
     with engine.connect() as connection:
-        totals = connection.execute(text("""
-            SELECT COALESCE(SUM(points), 0) AS total_points, COUNT(*) AS answered_challenges
-            FROM answers WHERE fan_id = :id
+        # The total also counts daily tasks and scored predictions, like the rankings.
+        totals = connection.execute(text(f"""
+            SELECT COALESCE((SELECT total_points FROM ({FAN_POINTS}) earned
+                             WHERE fan_id = :id), 0) AS total_points,
+                   (SELECT COUNT(*) FROM answers WHERE fan_id = :id) AS answered_challenges
         """), {"id": fan["fan_id"]}).mappings().one()
         moments = connection.execute(text("""
             SELECT a.round_id, r.game_code, r.period, a.points, a.answered_at

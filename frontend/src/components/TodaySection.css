@@ -1,0 +1,53 @@
+/* Today on the home page. The cards reuse the Challenges cards (ChallengesPage.css); this file only
+   keeps them shorter on Home and styles the Learn dialog in the same panel look. */
+.quest-today { margin-block: 4px 22px; }
+.quest-today .ch-more-head { margin-bottom: 0; }
+.today-note { margin-top: 14px; color: var(--ch-muted); font: 400 15px/1.5 var(--font-sans); }
+
+/* Three cards in a row on desktop, so the photo cards below stay in view. */
+.quest-today .today-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; }
+.today-card .ch-card-photo { aspect-ratio: 21 / 9; }
+.today-card .ch-card-body { gap: 10px; padding: clamp(16px, 1.5vw, 22px); }
+.today-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.today-card-button { width: 100%; border-inline: 0; border-bottom: 0; background: none; cursor: pointer; text-align: left; }
+.today-card:has(.today-card-button:focus-visible) { outline: 3px solid var(--color-volt); outline-offset: 4px; }
+.today-card-button:focus-visible { outline: none; }
+.today-card-button::after { content: ""; position: absolute; inset: 0; z-index: 2; }
+
+.today-games { display: grid; gap: 6px; }
+.today-games li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 10px; font: 400 15px/1.4 var(--font-sans); }
+.today-game-time { color: var(--ch-muted); font-variant-numeric: tabular-nums; }
+.today-game-teams { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.today-game-state { color: var(--ch-muted); font: 800 12px/1 var(--font-sans); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+.today-game-state[data-open] { color: var(--color-volt); }
+
+/* Learn dialog: the featured-challenge panel as a centred modal, a bottom sheet on phones. */
+.today-dialog { width: min(640px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); margin: auto; padding: 0; overflow-y: auto; border: 1px solid color-mix(in srgb, var(--color-volt) 55%, transparent); border-radius: var(--ch-radius); background: var(--ch-panel); color: var(--color-paper); box-shadow: 0 24px 80px #000a; }
+.today-dialog::backdrop { background: #0009; backdrop-filter: blur(3px); }
+.today-dialog[open] { animation: today-in 320ms var(--ch-spring); }
+body:has(.today-dialog[open]) { overflow: hidden; }
+.today-dialog-inner { display: grid; gap: 14px; padding: var(--ch-pad); }
+.today-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.today-dialog-close { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; border: 1px solid var(--ch-line); border-radius: 999px; background: none; color: var(--color-paper); font-size: 24px; line-height: 1; cursor: pointer; }
+.today-dialog-close:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 3px; }
+.today-dialog h2 { font-size: clamp(28px, 3vw, 40px); line-height: .95; letter-spacing: -.02em; }
+.today-dialog-text { display: grid; gap: 10px; color: color-mix(in srgb, var(--color-paper) 82%, transparent); font: 400 16px/1.6 var(--font-sans); }
+.today-dialog-question { margin-top: 6px; padding-top: 16px; border-top: 1px solid var(--ch-line); font: 800 17px/1.35 var(--font-sans); }
+.today-dialog .qz-options { margin-top: 0; }
+.today-error { color: #ff8a80; font: 400 14px/1.4 var(--font-sans); }
+@keyframes today-in { from { opacity: 0; transform: translateY(16px) scale(.98); } }
+
+@media (hover: hover) and (pointer: fine) {
+  .today-dialog-close:hover { border-color: var(--color-paper); }
+}
+@media (max-width: 900px) {
+  .quest-today .today-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .quest-today .ch-more-head { flex-direction: column; gap: 6px; }
+  /* Shorter photos on phones, so the main cards below are not pushed far down. */
+  .today-card .ch-card-photo { aspect-ratio: 16 / 5; }
+  .today-dialog { width: 100%; max-width: none; max-height: 88dvh; margin: auto 0 0; border-radius: 16px 16px 0 0; border-bottom: 0; }
+  .today-dialog-inner { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) { .today-dialog[open] { animation: none; } }

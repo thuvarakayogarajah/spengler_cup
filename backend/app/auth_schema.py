@@ -12,6 +12,7 @@ from .database import get_engine
 # 015 links fans to Supabase users and ends sessions of accounts that never verified.
 AUTO_MIGRATIONS = (
     "010_auth_bootstrap", "012_predictions", "013_team_choice", "015_supabase_login",
+    "016_daily_tasks",
 )
 MIGRATIONS_DIR = Path(__file__).resolve().parents[1] / "migrations"
 
