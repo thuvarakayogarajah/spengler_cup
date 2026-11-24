@@ -3,7 +3,7 @@
 .pd-days { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
 .pd-day {
   flex-shrink: 0; min-height: 40px; padding: 0 14px; border: 1px solid #ffffff26; border-radius: 999px;
-  font: 600 13px var(--font-mono); color: color-mix(in srgb, var(--color-paper) 80%, transparent);
+  font: 600 13px var(--font-sans); color: color-mix(in srgb, var(--color-paper) 80%, transparent);
 }
 .pd-day:hover { background: #ffffff14; }
 .pd-day[data-selected] { border-color: var(--accent); background: var(--accent); color: var(--color-ink); }
@@ -17,8 +17,8 @@
 .pd-team { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .pd-logo { width: 32px; height: 32px; flex-shrink: 0; border-radius: 6px; background: #fff; padding: 2px; object-fit: contain; }
 .pd-logo-empty { background: #ffffff1a; }
-.pd-vs { font: 600 12px var(--font-mono); color: color-mix(in srgb, var(--color-paper) 60%, transparent); }
-.pd-result { font: 800 24px var(--font-mono); color: var(--accent); }
+.pd-vs { font: 600 12px var(--font-sans); color: color-mix(in srgb, var(--color-paper) 60%, transparent); }
+.pd-result { font: 800 24px var(--font-sans); color: var(--accent); }
 
 .pd-predict { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; }
 .pd-stepper { display: flex; align-items: center; gap: 4px; }

@@ -65,8 +65,8 @@ export default function RoundClip({ path, token, label, withSound, onEnded }: {
     return <div role="alert" className="mt-5 rounded-md border border-white/20 bg-red-950/40 p-4 text-sm text-red-100">
       <p>The clip could not be loaded.</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={() => { setFailed(false); setAttempt((value) => value + 1); }} className="rounded-md bg-white/10 px-3 py-2 font-bold hover:bg-white/15">Try again</button>
-        {onEnded && <button type="button" onClick={onEnded} className="rounded-md border border-white/25 px-3 py-2 font-bold hover:bg-white/10">Answer without video</button>}
+        <button type="button" onClick={() => { setFailed(false); setAttempt((value) => value + 1); }} className="rounded-full bg-white/10 px-3 py-2 font-bold hover:bg-white/15">Try again</button>
+        {onEnded && <button type="button" onClick={onEnded} className="rounded-full border border-white/25 px-3 py-2 font-bold hover:bg-white/10">Answer without video</button>}
       </div>
     </div>;
   }
@@ -77,6 +77,6 @@ export default function RoundClip({ path, token, label, withSound, onEnded }: {
         ? <video ref={videoRef} src={src} controls playsInline muted={!withSound} onEnded={handleEnded} aria-label={label} className="h-full w-full object-contain" />
         : <p className="grid h-full place-items-center text-sm text-paper/75">Loading clip …</p>}
     </div>
-    {ended && <button type="button" onClick={replay} className="ck-clip-replay rounded-md border border-white/30 bg-ink/90 px-4 py-2 text-sm font-bold text-paper hover:bg-ink">Watch again</button>}
+    {ended && <button type="button" onClick={replay} className="ck-clip-replay rounded-full border border-white/30 bg-ink/90 px-4 py-2 text-sm font-bold text-paper hover:bg-ink">Watch again</button>}
   </div>;
 }

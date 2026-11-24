@@ -1,11 +1,11 @@
 /* Points tab of the profile: level, points, daily check-in, ways to earn and the levels.
    Flat ink panels with thin borders and volt accents, like the rest of the redesign. */
 .pp { display: grid; gap: clamp(36px, 4vw, 60px); padding-top: 8px; }
-.pp-label { font: 600 12px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: #ecebe6b3; }
+.pp-label { font: 600 12px var(--font-sans); letter-spacing: .01em; color: #ecebe6b3; }
 .pp-muted { color: #ecebe6b3; font-size: 15px; line-height: 1.45; }
 .pp-muted b { color: var(--color-volt); }
 .pp-heading { font: 900 clamp(24px, 2.6vw, 38px)/1.05 var(--font-display); text-transform: uppercase; letter-spacing: -.02em; }
-.pp-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--color-paper); font: 700 13px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
+.pp-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--color-paper); font: 700 13px var(--font-sans); letter-spacing: .01em; text-decoration: none; }
 .pp-link span { transition: transform .25s; }
 .pp-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 6px 24px; margin-bottom: 18px; }
 .pp-head .pp-muted { max-width: 60ch; }
@@ -27,18 +27,18 @@
 .pp-summary .pp-link { min-height: 36px; margin-top: 4px; }
 .pp-summary .pp-points-value { margin-top: 4px; }
 .pp-points-value { color: var(--color-volt); font: 900 clamp(40px, 4vw, 60px)/1 var(--font-display); }
-.pp-points-value small { margin-left: .15em; font: 700 .25em var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.pp-points-value small { margin-left: .15em; font: 700 .25em var(--font-mono); letter-spacing: .01em; }
 
 .pp-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 .pp-day { display: grid; justify-items: center; gap: 8px; padding: 10px 4px; border: 1px solid #ecebe633; text-align: center; }
 .pp-day-points { font: 700 13px var(--font-mono); white-space: nowrap; }
 .pp-day-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid currentColor; font: 800 15px/1 var(--font-sans); }
-.pp-day-date { font: 500 11px var(--font-mono); color: #ecebe6b3; white-space: nowrap; }
+.pp-day-date { font: 500 11px var(--font-sans); color: #ecebe6b3; white-space: nowrap; }
 .pp-day[data-state="done"] { border-color: #facb0e66; color: var(--color-volt); }
 .pp-day[data-state="done"] .pp-day-mark { background: var(--color-volt); border-color: var(--color-volt); color: var(--color-ink); }
 .pp-day[data-state="today"] { background: var(--color-volt); border-color: var(--color-volt); color: var(--color-ink); }
 .pp-day[data-state="today"] .pp-day-mark { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-volt); }
-.pp-day[data-state="today"] .pp-day-date { color: var(--color-ink); font-weight: 800; text-transform: uppercase; }
+.pp-day[data-state="today"] .pp-day-date { color: var(--color-ink); font-weight: 800; }
 .pp-day[data-state="upcoming"] { color: #ecebe680; }
 /* Today, not checked in yet: outlined in the accent, waiting for the button. */
 .pp-day[data-state="due"] { border-color: var(--color-volt); color: var(--color-volt); }
@@ -68,20 +68,20 @@
 .pp-earn-copy { display: grid; gap: 4px; min-width: 0; }
 .pp-earn-copy strong { font: 900 clamp(18px, 1.7vw, 26px)/1.05 var(--font-display); text-transform: uppercase; overflow-wrap: anywhere; }
 .pp-earn-copy .pp-muted { font-size: 14px; }
-.pp-earn-phase { width: fit-content; padding: 3px 7px; background: var(--color-volt); color: var(--color-ink); font: 700 10px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.pp-earn-phase { width: fit-content; padding: 3px 7px; background: var(--color-volt); color: var(--color-ink); font: 700 10px var(--font-sans); letter-spacing: .01em; }
 .pp-earn-points { align-self: end; padding: 7px 11px; background: var(--color-volt); color: var(--color-ink); font: 800 15px var(--font-mono); white-space: nowrap; }
 
 .pp-level-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1vw, 16px); }
 .pp-level-tile { position: relative; display: grid; align-content: start; gap: 8px; min-width: 0; padding: 22px 18px; border: 1px solid #ecebe640; background: #1b1c1f; }
 .pp-level-tile[data-reached] { border-color: #facb0e66; }
 .pp-level-tile[data-current] { border: 2px solid var(--color-volt); }
-.pp-level-current { position: absolute; top: -1px; right: 12px; padding: 4px 9px; background: var(--color-volt); color: var(--color-ink); font: 700 11px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.pp-level-current { position: absolute; top: -1px; right: 12px; padding: 4px 9px; background: var(--color-volt); color: var(--color-ink); font: 700 11px var(--font-sans); letter-spacing: .01em; }
 .pp-level-number { font: 600 13px var(--font-mono); color: var(--color-volt); }
 .pp-level-tile strong { font-size: clamp(24px, 2.4vw, 36px); line-height: 1; }
-.pp-level-from { font: 600 13px var(--font-mono); letter-spacing: .04em; text-transform: uppercase; color: #ecebe6b3; }
+.pp-level-from { font: 600 13px var(--font-sans); letter-spacing: .04em; color: #ecebe6b3; }
 .pp-level-tile ul { display: grid; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px solid #ecebe633; font-size: 14px; line-height: 1.35; }
 .pp-level-tile ul li { padding-left: 16px; background: linear-gradient(var(--color-volt), var(--color-volt)) 0 .55em / 7px 2px no-repeat; }
-.pp-note { font: 500 12px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: #ecebe680; }
+.pp-note { font: 500 12px var(--font-sans); letter-spacing: .01em; color: #ecebe680; }
 
 @media (hover: hover) {
   .pp-link:hover { color: var(--color-volt); }

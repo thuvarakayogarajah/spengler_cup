@@ -11,5 +11,5 @@
 }
 .stamp-art[data-tone="gold"] .stamp-art-ink { border-radius: 28%; border-style: solid; }
 .stamp-art:not([data-collected]) .stamp-art-ink { border: max(1.5px, .8cqw) dashed #ecebe64d; color: #ecebe666; background: none; }
-.stamp-art-ink small { font: 700 6.6cqw var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.stamp-art-ink small { font: 700 6.6cqw var(--font-sans); letter-spacing: .01em; }
 .stamp-art-ink b { font: 900 25cqw/1 var(--font-display); }

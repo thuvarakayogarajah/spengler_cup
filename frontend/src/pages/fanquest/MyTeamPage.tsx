@@ -112,7 +112,7 @@ export default function MyTeamPage({ embedded = false }: { embedded?: boolean })
               </div>
               <p className="text-sm font-medium text-paper">{teamId ? team.country : "Every fan is welcome."}</p>
               <p className="mt-2 max-w-md text-sm leading-relaxed text-paper/75">{teamId ? "Every Fan Quest challenge you play supports your team. Explore the player cards to get to know the players." : "Choose your nickname, team and knowledge level to make Fan Quest your own."}</p>
-              <button type="button" onClick={() => navigate("/players")} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md border border-white/20 bg-[var(--raised)] px-4 py-3 text-sm font-bold text-paper hover:brightness-110">
+              <button type="button" onClick={() => navigate("/players")} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-[var(--raised)] px-4 py-3 text-sm font-bold text-paper hover:brightness-110">
                 View player cards <Icon name="users" size={18} />
               </button>
             </div>

@@ -18,7 +18,7 @@
 .today-games li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 10px; font: 400 15px/1.4 var(--font-sans); }
 .today-game-time { color: var(--ch-muted); font-variant-numeric: tabular-nums; }
 .today-game-teams { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
-.today-game-state { color: var(--ch-muted); font: 800 12px/1 var(--font-sans); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+.today-game-state { color: var(--ch-muted); font: 800 12px/1 var(--font-sans); letter-spacing: .05em; white-space: nowrap; }
 .today-game-state[data-open] { color: var(--color-volt); }
 
 /* Learn dialog: the featured-challenge panel as a centred modal, a bottom sheet on phones. */

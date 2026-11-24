@@ -113,7 +113,7 @@
   background: var(--color-ink);
   color: var(--color-paper);
 }
-.bm-status { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; padding: 1em 1.8em .4em; background: #111214; font: 600 .95em var(--font-mono); color: #ffffffb3; }
+.bm-status { display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; padding: 1em 1.8em .4em; background: #111214; font: 600 .95em var(--font-sans); color: #ffffffb3; }
 .bm-island { width: 7em; height: 2em; border-radius: 1em; background: #000; }
 /* The screen is a real screenshot of the app, top-aligned under the status bar. */
 .bm-screenshot { display: block; flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: top; user-select: none; }
@@ -124,7 +124,7 @@
 .bm-block[data-in] .bm-ticker { opacity: 1; translate: 0 0; }
 .bm-ticker-plus { display: grid; place-items: center; width: 1.1rem; height: 1.1rem; margin-top: .05rem; border-radius: 50%; background: var(--color-paper); color: var(--color-ink); font: 800 .85rem / 1 var(--font-mono); }
 .bm-ticker-points { font: 700 .95rem / 1.2 var(--font-mono); color: var(--color-volt); }
-.bm-ticker-text { display: grid; font: 600 .8rem / 1.25 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--color-paper); }
+.bm-ticker-text { display: grid; font: 600 .8rem / 1.25 var(--font-sans); letter-spacing: .04em; color: var(--color-paper); }
 
 /* Small screens: phones side by side under the lines, tickers as a list */
 @media (max-width: 1023px) {

@@ -14,7 +14,7 @@
 .fd-steps-bars { display: flex; gap: 6px; }
 .fd-steps-bars span { flex: 1; height: 3px; border-radius: 2px; background: #ffffff1f; transition: background 300ms var(--ease-out); }
 .fd-steps-bars span[data-done] { background: var(--accent); }
-.fd-steps-label { margin-top: 10px; text-align: center; font: 600 11px / 1 var(--font-mono); letter-spacing: .22em; color: color-mix(in srgb, var(--color-paper) 60%, transparent); }
+.fd-steps-label { margin-top: 10px; text-align: center; font: 600 11px / 1 var(--font-sans); letter-spacing: .22em; color: color-mix(in srgb, var(--color-paper) 60%, transparent); }
 
 /* Heading: big step word, battle title in the accent, one line under it. */
 .fd-head { text-align: center; }
@@ -48,7 +48,7 @@
 .fd-art-card img { width: 100%; height: 100%; object-fit: cover; }
 .fd-card-badge {
   position: absolute; top: 10px; left: 10px; padding: 4px 10px; border-radius: 999px; background: var(--card-accent);
-  color: var(--color-ink, #0b0d12); font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--color-ink, #0b0d12); font-size: 10px; font-weight: 800; letter-spacing: .01em;
 }
 
 .fd-vs {
@@ -74,11 +74,11 @@
 .fd-duo-player[data-picked] { opacity: 1; }
 .fd-duo-player strong { font: 800 14px / 1.15 var(--font-display); letter-spacing: .05em; text-transform: uppercase; }
 .fd-duo-player .fd-avatar { box-shadow: 0 0 0 3px var(--side); }
-.fd-winner-tag { padding: 3px 8px; border-radius: 999px; background: var(--color-paper); color: var(--color-ink, #0b0d12); font: 800 10px / 1 var(--font-mono); letter-spacing: .12em; }
-.fd-legend-tag { margin-left: 4px; padding: 2px 7px; border-radius: 999px; background: #ffffff1a; font: 700 10px / 1.4 var(--font-mono); font-style: normal; letter-spacing: .06em; text-transform: uppercase; }
-.fd-picked-tag { padding: 3px 8px; border-radius: 999px; background: var(--accent); color: var(--color-ink, #0b0d12); font: 800 10px / 1 var(--font-mono); letter-spacing: .12em; }
+.fd-winner-tag { padding: 3px 8px; border-radius: 999px; background: var(--color-paper); color: var(--color-ink, #0b0d12); font: 800 10px / 1 var(--font-sans); letter-spacing: .12em; }
+.fd-legend-tag { margin-left: 4px; padding: 2px 7px; border-radius: 999px; background: #ffffff1a; font: 700 10px / 1.4 var(--font-sans); font-style: normal; letter-spacing: .01em; }
+.fd-picked-tag { padding: 3px 8px; border-radius: 999px; background: var(--accent); color: var(--color-ink, #0b0d12); font: 800 10px / 1 var(--font-sans); letter-spacing: .12em; }
 
-.fd-deciding { margin-left: 10px; padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); font: 700 10px / 1 var(--font-mono); letter-spacing: .1em; vertical-align: middle; }
+.fd-deciding { margin-left: 10px; padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); font: 700 10px / 1 var(--font-sans); letter-spacing: .1em; vertical-align: middle; }
 .fd-stat-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: color-mix(in srgb, var(--color-paper) 62%, transparent); }
 .fd-stat-num { display: flex; align-items: center; gap: 6px; margin-top: 4px; font: 800 28px / 1 var(--font-display); font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--color-paper) 70%, transparent); }
 .fd-stat-side[data-lead] .fd-stat-num { color: var(--color-paper); }
@@ -133,7 +133,7 @@
 .fd-link:disabled { opacity: .4; }
 
 /* Your pick in numbers. */
-.fd-collected { margin-top: 16px; font: 600 12px / 1.3 var(--font-mono); color: var(--accent); }
+.fd-collected { margin-top: 16px; font: 600 12px / 1.3 var(--font-sans); color: var(--accent); }
 
 /* Final result: one row per battle. */
 .fd-recap { display: grid; gap: 8px; margin-top: 24px; }
@@ -182,7 +182,7 @@
 .fd-moment-rink .rink3d-disc { pointer-events: none; }
 .fd-moment-flash {
   position: absolute; top: 10px; left: 50%; translate: -50% 0; padding: 5px 12px; border-radius: 999px;
-  background: #0b0d12d9; color: #fff; font: 800 12px / 1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase;
+  background: #0b0d12d9; color: #fff; font: 800 12px / 1 var(--font-sans); letter-spacing: .01em;
   animation: fd-enter 300ms var(--ease-out) both;
 }
 .fd-moment-flash[data-role="goal"] { background: var(--accent); color: var(--color-ink, #0b0d12); }
@@ -220,7 +220,7 @@
   text-align: left;
 }
 .fd-flip-mark { position: absolute; top: 50%; left: 50%; width: 92%; translate: -50% -50%; rotate: -12deg; opacity: .14; object-fit: contain; pointer-events: none; }
-.fd-flip-team { position: relative; align-self: flex-start; font: 800 11px / 1 var(--font-mono); letter-spacing: .2em; color: var(--card-accent); }
+.fd-flip-team { position: relative; align-self: flex-start; font: 800 11px / 1 var(--font-sans); letter-spacing: .2em; color: var(--card-accent); }
 .fd-flip-stamp {
   position: relative; align-self: center; padding: 8px 14px; rotate: -8deg; border: 3px solid var(--card-accent); border-radius: 8px;
   font: 900 clamp(34px, 11vw, 46px) / .9 var(--font-display); letter-spacing: .04em; text-align: center; color: var(--card-accent);
@@ -245,11 +245,11 @@
 .fd-team-name { display: flex; min-width: 0; align-items: center; gap: 8px; }
 .fd-team-name img { width: 24px; height: 24px; flex: none; border-radius: 5px; background: #fff; padding: 1px; object-fit: contain; }
 .fd-team-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
-.fd-team-name em { flex: none; padding: 2px 7px; border-radius: 999px; background: var(--card-accent); color: var(--color-ink, #0b0d12); font: 700 10px / 1.4 var(--font-mono); font-style: normal; text-transform: uppercase; }
+.fd-team-name em { flex: none; padding: 2px 7px; border-radius: 999px; background: var(--card-accent); color: var(--color-ink, #0b0d12); font: 700 10px / 1.4 var(--font-sans); font-style: normal; }
 .fd-team-track { display: block; height: 8px; overflow: hidden; border-radius: 4px; background: #ffffff14; }
 .fd-team-track span { display: block; height: 100%; border-radius: 4px; background: var(--card-accent); animation: fd-grow 700ms var(--ease-out) both; }
 .fd-team-value { display: grid; justify-items: end; font: 800 18px / 1 var(--font-display); font-variant-numeric: tabular-nums; }
-.fd-team-value small { margin-top: 3px; font: 500 11px / 1 var(--font-mono); color: color-mix(in srgb, var(--color-paper) 60%, transparent); }
+.fd-team-value small { margin-top: 3px; font: 500 11px / 1 var(--font-sans); color: color-mix(in srgb, var(--color-paper) 60%, transparent); }
 .fd-team-note { margin-top: 10px; font-size: 13px; color: color-mix(in srgb, var(--color-paper) 70%, transparent); }
 .fd-teams-loading { aspect-ratio: auto; height: 96px; }
 
@@ -299,7 +299,7 @@
 
 /* Compare: the stats that decide the battle, kept back until the result. */
 .fd-hidden { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; }
-.fd-hidden-title { width: 100%; text-align: center; font: 700 11px / 1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: color-mix(in srgb, var(--color-paper) 60%, transparent); }
+.fd-hidden-title { width: 100%; text-align: center; font: 700 11px / 1 var(--font-sans); letter-spacing: .01em; color: color-mix(in srgb, var(--color-paper) 60%, transparent); }
 .fd-hidden-chip { display: inline-flex; min-height: 34px; align-items: center; gap: 8px; padding: 0 12px 0 5px; border-radius: 999px; border: 1px dashed #ffffff40; font-size: 13px; font-weight: 700; }
 .fd-hidden-chip b { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: var(--accent); color: var(--color-ink, #0b0d12); font: 900 14px / 1 var(--font-display); }
 
@@ -313,14 +313,14 @@
 .fd-conf-scale li { display: grid; gap: 3px; padding: 6px 2px; border-radius: 10px; opacity: .5; transition: opacity 160ms var(--ease-out), background 160ms var(--ease-out); }
 .fd-conf-scale li[data-reached] { opacity: .8; }
 .fd-conf-scale li[data-current] { opacity: 1; background: color-mix(in srgb, var(--accent) 18%, transparent); }
-.fd-conf-scale strong { font: 800 13px / 1 var(--font-display); letter-spacing: .06em; text-transform: uppercase; }
+.fd-conf-scale strong { font: 800 13px / 1 var(--font-display); letter-spacing: .01em; }
 .fd-conf-scale span { font: 600 11px / 1 var(--font-mono); color: color-mix(in srgb, var(--color-paper) 70%, transparent); }
-.fd-flip-stamp small { display: block; margin-top: 6px; font: 800 12px / 1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; }
+.fd-flip-stamp small { display: block; margin-top: 6px; font: 800 12px / 1 var(--font-sans); letter-spacing: .01em; }
 
 /* Result: the bet and what it earned. */
 .fd-bet { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; margin-top: 14px; padding: 8px 14px; border-radius: 999px; background: #ffffff12; }
 .fd-bet span { font-size: 14px; color: color-mix(in srgb, var(--color-paper) 75%, transparent); }
-.fd-bet strong { font: 800 15px / 1 var(--font-display); letter-spacing: .04em; text-transform: uppercase; }
+.fd-bet strong { font: 800 15px / 1 var(--font-display); letter-spacing: .04em; }
 .fd-bet[data-right] { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .fd-bet[data-right] strong { color: var(--accent); }
 .fd-total { margin-top: 12px; font: 800 18px / 1 var(--font-display); letter-spacing: .06em; text-transform: uppercase; }

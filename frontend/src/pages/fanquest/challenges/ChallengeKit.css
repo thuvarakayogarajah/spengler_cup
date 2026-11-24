@@ -78,13 +78,13 @@
 }
 /* Shared rule views retain their exact text and callbacks, using the redesigned shell. */
 .fanquest-page .ck-intro { gap: 20px; align-items: center; }
-.fanquest-page .ck-bubble { border-radius: 0; border-color: #ecebe650; background: #111214; box-shadow: none; padding: clamp(20px, 3vw, 36px); }
+.fanquest-page .ck-bubble { border-color: #ecebe650; background: #111214; box-shadow: none; padding: clamp(20px, 3vw, 36px); }
 .fanquest-page .ck-bubble::before { display: none; }
 .fanquest-page .ck-bubble h3.display { font-size: clamp(26px, 3vw, 40px); line-height: 1.1; }
 .fanquest-page .ck-steps li { font-size: 13px; line-height: 1.8; }
-.fanquest-page .ck-step-number { border-radius: 0; background: var(--accent-tint); box-shadow: inset 0 0 0 1px var(--accent); }
-.fanquest-page .ck-bubble > button { border-radius: 0; min-height: 48px; letter-spacing: .05em; text-transform: uppercase; }
-.fanquest-page section.fan-glass:has(> .ck-intro) { border-radius: 0; background: #1b1c1f; border-color: #ecebe650; }
+.fanquest-page .ck-step-number { background: var(--accent-tint); box-shadow: inset 0 0 0 1px var(--accent); }
+.fanquest-page .ck-bubble > button { min-height: 48px; letter-spacing: .05em; }
+.fanquest-page section.fan-glass:has(> .ck-intro) { background: #1b1c1f; border-color: #ecebe650; }
 @media (max-width: 639px) { .fanquest-page .ck-intro-mascot { width: 120px; height: 150px; justify-self: end; } }
 
 /* The same compact shell is used by every rule view and active game. */
@@ -94,17 +94,17 @@
 .ck-game-header .ck-game-title { margin-top: 8px; font-family: var(--font-display); font-size: var(--quest-title-size); font-weight: 900; font-style: normal; letter-spacing: -.02em; text-transform: uppercase; text-wrap: balance; overflow-wrap: normal; }
 .ck-game-header > div > p { font-size: var(--quest-body-size); }
 .ck-game-meta { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; max-width: 100%; }
-.ck-playing-for { max-width: 100%; border-radius: 0; }
-.ck-playing-for .ck-break-type { margin-top: 4px; font: 600 var(--quest-label-size)/1.5 var(--font-mono); color: var(--accent-soft); }
+.ck-playing-for { max-width: 100%; }
+.ck-playing-for .ck-break-type { margin-top: 4px; font: 600 var(--quest-label-size)/1.5 var(--font-sans); color: var(--accent-soft); }
 .ck-game-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: stretch; }
 .ck-game-layout > * { min-width: 0; }
-.ck-game-layout > .ck-main { padding: clamp(14px, 1.4vw, 22px); border: 1px solid #ecebe650; border-radius: 0; background: #1b1c1f; }
+.ck-game-layout > .ck-main { padding: clamp(14px, 1.4vw, 22px); border: 1px solid #ecebe650; background: #1b1c1f; }
 .ck-game-layout .ck-sidebar { display: grid; gap: 10px; padding: 0; border: 0; background: transparent; }
-.ck-sidebar .ck-panel { border-radius: 0; padding: 12px; box-shadow: none; }
+.ck-sidebar .ck-panel { padding: 12px; box-shadow: none; }
 .ck-sidebar .ck-panel h3 { font-size: clamp(16px, 1.3vw, 20px); line-height: 1.2; }
 .ck-sidebar .ck-panel h3.display { font-size: var(--quest-section-size); }
 .ck-sidebar .ck-panel p, .ck-sidebar .ck-panel li { font-size: var(--quest-label-size); line-height: 1.6; }
-.ck-sidebar .pk-box, .ck-sidebar img, .ck-sidebar .fd-track, .ck-sidebar .fd-bar { border-radius: 0; }
+.ck-sidebar .pk-box, .ck-sidebar img, .ck-sidebar .fd-track, .ck-sidebar .fd-bar { }
 .ck-sidebar .ck-tiers { margin-top: 10px; }
 .ck-sidebar .ck-tier { padding: 7px 8px; gap: 8px; }
 .ck-sidebar .ck-tier-points { font-size: var(--quest-label-size); white-space: nowrap; }
@@ -122,7 +122,6 @@
 .fanquest-page .ck-steps li { grid-template-columns: 28px minmax(0, 1fr); gap: 10px; }
 .fanquest-page .ck-step-number { width: 28px; height: 28px; font-size: var(--quest-label-size); }
 .fanquest-page .ck-bubble > button { margin-top: 16px; min-height: 44px; font-size: var(--quest-body-size); }
-.fanquest-page .ck-main button { border-radius: 0; }
 @media (min-width: 1000px) {
   .ck-game-layout { grid-template-columns: minmax(0, 1fr) clamp(230px, 20vw, 280px); }
   /* All rule and game views share aligned outer edges without fixed heights. */
@@ -145,7 +144,7 @@
 }
 .ck-sidebar .fd-left, .ck-sidebar .fd-right { position: static; order: 0; }
 .ck-sidebar .ck-panel h3.display { font-size: clamp(20px, 1.8vw, 26px); }
-.ck-game-meta > .fan-glass { border-radius: 0; }
+.ck-game-meta > .fan-glass { }
 
 /* The balloon follows its text width; the hidden copy prevents typing layout shifts. */
 .ck-greeting-bubble > span { grid-area: 1 / 1; }

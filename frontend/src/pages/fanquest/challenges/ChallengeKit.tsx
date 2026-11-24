@@ -100,7 +100,7 @@ export function ChallengeIntro({ teamId, pose, poseAlt, lead, steps, note, onSta
           </li>)}
         </ol>
         {note && <p className="mt-4 text-sm text-paper/70">{note}</p>}
-        <button type="button" onClick={onStart} className="mt-6 min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Let's play</button>
+        <button type="button" onClick={onStart} className="mt-6 min-h-12 rounded-full bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Let's play</button>
       </div>
     </div>
   );
@@ -121,7 +121,7 @@ export function ScoringPanel({ tiers, intro, result, teamId, team, children }: {
     {result ? <div className="flex items-end justify-between gap-3">
       <div>
         <h3 id="ck-scoring" className="display text-3xl">{result.rating}</h3>
-        <p className="mt-1 font-mono text-sm text-[var(--accent-soft)]">{result.points ? `+${result.points} points for ${team}` : "No points this time"}</p>
+        <p className="mt-1 font-bold text-sm text-[var(--accent-soft)]">{result.points ? `+${result.points} points for ${team}` : "No points this time"}</p>
       </div>
       <Mascot teamId={teamId} pose={result.pose} alt="" className="ck-mascot -mb-5 h-28 w-auto shrink-0 object-contain" />
     </div> : <>

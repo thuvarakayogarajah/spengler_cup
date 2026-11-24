@@ -201,9 +201,9 @@ export default function TempoCheckPage({ preview }: { preview?: PreviewTransport
               </div>
               <p className="mt-3 max-w-md text-paper/75">Sign up or log in to lock in guesses and score for {team}. Or just watch the shots first.</p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
-                <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
-                <button type="button" onClick={() => void watchAsGuest()} disabled={busy} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10 disabled:opacity-60">{busy ? "Connecting …" : "Just watch"}</button>
+                <button type="button" onClick={signUp} className="min-h-12 rounded-full bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
+                <button type="button" onClick={logIn} className="min-h-12 rounded-full border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
+                <button type="button" onClick={() => void watchAsGuest()} disabled={busy} className="min-h-12 rounded-full border border-white/25 px-6 font-bold hover:bg-white/10 disabled:opacity-60">{busy ? "Connecting …" : "Just watch"}</button>
               </div>
             </div> : round && scale ? <>
               <div className="flex items-start justify-between gap-4">
@@ -232,17 +232,17 @@ export default function TempoCheckPage({ preview }: { preview?: PreviewTransport
                 <p className="font-bold">Want to lock in {formatKmh(guess, scale.step)} km/h?</p>
                 <p className="mt-1 text-sm text-paper/75">{unverified ? "Verify your email address to lock" : "Sign up or log in to lock"} in your guess, score for {team} and see the real speed.</p>
                 <div className="mt-4 flex flex-wrap gap-3">
-                  {unverified ? <button type="button" onClick={verify} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Verify email</button> : <>
-                    <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
-                    <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
+                  {unverified ? <button type="button" onClick={verify} className="min-h-12 rounded-full bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Verify email</button> : <>
+                    <button type="button" onClick={signUp} className="min-h-12 rounded-full bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
+                    <button type="button" onClick={logIn} className="min-h-12 rounded-full border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
                   </>}
-                  <button type="button" disabled={busy} onClick={() => setSkip((value) => value + 1)} className="min-h-12 rounded-md bg-white/10 px-5 font-bold hover:bg-white/15 disabled:opacity-60">Next shot</button>
+                  <button type="button" disabled={busy} onClick={() => setSkip((value) => value + 1)} className="min-h-12 rounded-full bg-white/10 px-5 font-bold hover:bg-white/15 disabled:opacity-60">Next shot</button>
                 </div>
               </div>
               : !resolution
-                ? <button type="button" disabled={busy || locked} onClick={() => void submitGuess()} className="mt-5 min-h-12 w-full rounded-md bg-[var(--accent)] text-base font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-50">{busy ? "Sending …" : locked ? "Watch the shot first" : `Lock in ${formatKmh(guess, scale.step)} km/h`}</button>
+                ? <button type="button" disabled={busy || locked} onClick={() => void submitGuess()} className="mt-5 min-h-12 w-full rounded-full bg-[var(--accent)] text-base font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-50">{busy ? "Sending …" : locked ? "Watch the shot first" : `Lock in ${formatKmh(guess, scale.step)} km/h`}</button>
                 : <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                  <p className="w-full font-mono text-sm text-[var(--accent)]">{RATINGS[resolution.points] ?? "Guessed"} · {resolution.points ? `+${resolution.points} points` : "no points"}</p>
+                  <p className="w-full font-bold text-sm text-[var(--accent)]">{RATINGS[resolution.points] ?? "Guessed"} · {resolution.points ? `+${resolution.points} points` : "no points"}</p>
                   <p className="text-base text-paper/80">You guessed <strong className="text-paper">{formatKmh(guess, scale.step)} km/h</strong>{resolution.deviation_kmh === 0 ? ", exactly right." : <>, <strong className="text-paper">{resolution.deviation_kmh} km/h</strong> off.</>}</p>
                   <ShooterCard
                     team={round.question.shooting_team}
@@ -254,12 +254,12 @@ export default function TempoCheckPage({ preview }: { preview?: PreviewTransport
                       ...(fastest ? [{ label: "Fastest", value: fastest.speed_kmh, title: `Fastest shot of the game: ${fastest.speed_kmh} km/h` }] : []),
                     ]}
                   />
-                  <button type="button" disabled={busy} onClick={() => void loadRound(0)} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">Next shot</button>
+                  <button type="button" disabled={busy} onClick={() => void loadRound(0)} className="min-h-12 rounded-full bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">Next shot</button>
                 </div>}
             </> : <div className="py-10">
               <h3 className="display text-2xl">No shot to play yet</h3>
               <p className="mt-3 max-w-md text-paper/75">{error || "You have played every shot for now."}</p>
-              <button type="button" onClick={() => void loadRound(guest ? skip : 0)} disabled={busy} className="mt-5 min-h-12 rounded-md border border-white/25 px-5 font-bold hover:bg-white/10">Try again</button>
+              <button type="button" onClick={() => void loadRound(guest ? skip : 0)} disabled={busy} className="mt-5 min-h-12 rounded-full border border-white/25 px-5 font-bold hover:bg-white/10">Try again</button>
             </div>}
             {error && round && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
             {fan && !introOpen && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm text-paper/60">

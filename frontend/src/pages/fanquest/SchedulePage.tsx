@@ -234,7 +234,7 @@ export default function SchedulePage() {
       <div className="rise mx-auto max-w-[1400px] rounded-[28px] bg-white p-5 shadow-[0_20px_80px_rgba(8,28,54,0.10)] sm:p-8 lg:p-10">
         <Link
           to="/home"
-          className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-sm font-bold hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-volt"
+          className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-full px-2 text-sm font-bold hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-volt"
         >
           <span aria-hidden="true">←</span> Back to Home
         </Link>

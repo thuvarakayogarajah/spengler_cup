@@ -50,6 +50,6 @@ export function QuizReveal({ resolution }: { resolution: QuizResolution }) {
   return <div className="qz-reveal" data-correct={resolution.correct || undefined} aria-live="polite">
     <p className="font-extrabold">{resolution.correct ? `Right! +${resolution.points} points` : `Not quite. It was ${solution.answer}.`}</p>
     <p className="mt-1 text-paper/80">{solution.explanation}</p>
-    {solution.rule && <p className="mt-2 font-mono text-xs text-paper/60">IIHF {solution.rule}</p>}
+    {solution.rule && <p className="mt-2 font-bold text-xs text-paper/60">IIHF {solution.rule}</p>}
   </div>;
 }
