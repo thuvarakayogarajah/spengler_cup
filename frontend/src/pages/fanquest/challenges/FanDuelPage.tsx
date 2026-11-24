@@ -471,12 +471,12 @@ export default function FanDuelPage() {
     : players === null ? <div className="py-10">
       <h3 className="display text-2xl">The players did not load</h3>
       <p className="mt-3 max-w-md text-paper/75">{error || "Please try again."}</p>
-      <button type="button" onClick={() => { setPlayers(undefined); setError(""); void load(); }} className="mt-5 min-h-12 rounded-md border border-white/25 px-5 font-bold hover:bg-white/10">Try again</button>
+      <button type="button" onClick={() => { setPlayers(undefined); setError(""); void load(); }} className="mt-5 min-h-12 rounded-full border border-white/25 px-5 font-bold hover:bg-white/10">Try again</button>
     </div>
     : battles.length === 0 ? <div className="py-10">
       <h3 className="display text-2xl sm:text-3xl">No Fan Duel right now</h3>
       <p className="mt-3 max-w-md text-paper/75">There are not enough player stats for a duel yet. Warm up with Goal or Not until then.</p>
-      <button type="button" onClick={() => navigate("/challenges/goal-or-not")} className="mt-6 min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Play Goal or Not</button>
+      <button type="button" onClick={() => navigate("/challenges/goal-or-not")} className="mt-6 min-h-12 rounded-full bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Play Goal or Not</button>
     </div>
     : finished ? <div className="fd-stage" aria-live="polite">
       <header className="fd-head">

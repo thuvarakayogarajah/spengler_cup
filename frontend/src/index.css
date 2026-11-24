@@ -63,11 +63,10 @@ body {
 
   /* Small mono label, e.g. "● Challenge" (Off Brand style). */
   .tag {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.72rem;
     font-weight: 500;
     letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
 
   /* Text link with an arrow that slides on hover. */
@@ -76,7 +75,6 @@ body {
     align-items: center;
     gap: 0.6em;
     font-weight: 800;
-    text-transform: uppercase;
     letter-spacing: 0.02em;
   }
   .arrow-link .arrow {

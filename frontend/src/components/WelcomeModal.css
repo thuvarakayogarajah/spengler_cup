@@ -31,7 +31,7 @@
 .wm-badge > img { width: 112px; height: 112px; object-fit: contain; filter: drop-shadow(0 8px 18px #0009) drop-shadow(0 0 22px color-mix(in srgb, var(--color-volt) 35%, transparent)); }
 .wm-badge-ring { display: grid; place-items: center; width: 104px; height: 104px; border: 3px solid var(--color-volt); border-radius: 50%; background: #ecebe6; box-shadow: 0 0 0 5px #121316, 0 0 0 6px var(--wm-line), 0 10px 24px #0009; }
 .wm-badge-ring img { width: 70%; height: 70%; object-fit: contain; }
-.wm-badge figcaption { text-align: center; font: 600 11px/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--color-volt); }
+.wm-badge figcaption { text-align: center; font: 600 11px/1.3 var(--font-sans); letter-spacing: .01em; color: var(--color-volt); }
 .wm-badge figcaption b { color: var(--color-paper); }
 
 /* Title: three lines rising one after another. */

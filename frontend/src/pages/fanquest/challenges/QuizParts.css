@@ -17,7 +17,7 @@
 .qz-option:disabled { cursor: default; }
 .qz-option-id {
   display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 6px;
-  background: color-mix(in srgb, var(--color-paper) 10%, transparent); font: 700 13px var(--font-mono); color: var(--accent-soft);
+  background: color-mix(in srgb, var(--color-paper) 10%, transparent); font: 700 13px var(--font-sans); color: var(--accent-soft);
 }
 @media (hover: hover) and (pointer: fine) {
   .qz-option:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: color-mix(in srgb, var(--color-paper) 12%, transparent); }

@@ -2,7 +2,7 @@
 .fanquest-page .pv { max-width: 78ch; padding-top: 28px; }
 .pv-head { display: grid; gap: 10px; padding-bottom: 8px; }
 .pv-head h1 { font-size: var(--quest-title-size); line-height: 1.05; letter-spacing: -.035em; }
-.pv-updated { font: 600 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: #ecebe6a0; }
+.pv-updated { font: 600 12px var(--font-sans); letter-spacing: .01em; color: #ecebe6a0; }
 .pv-lead { font-size: 17px; line-height: 1.6; color: #ecebe6dd; }
 
 .pv-summary { margin-block: 22px 8px; padding: 18px 22px; border: 1px solid var(--apple-hairline, #ecebe624); border-radius: var(--apple-radius, 20px); background: var(--apple-material, #1c1d20cc); -webkit-backdrop-filter: var(--apple-blur, blur(20px)); backdrop-filter: var(--apple-blur, blur(20px)); }
@@ -23,7 +23,7 @@
 .pv-table-wrap { margin-block: 12px; overflow-x: auto; border: 1px solid var(--apple-hairline, #ecebe624); border-radius: 14px; }
 .pv-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
 .pv-table th, .pv-table td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid #ecebe61a; color: #ecebe6d9; }
-.pv-table thead th { font: 600 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: #ecebe6a0; }
+.pv-table thead th { font: 600 11px var(--font-sans); letter-spacing: .01em; color: #ecebe6a0; }
 .pv-table tbody th { font: 700 14px/1.5 var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--color-paper); }
 .pv-table tr:last-child > * { border-bottom: 0; }
 

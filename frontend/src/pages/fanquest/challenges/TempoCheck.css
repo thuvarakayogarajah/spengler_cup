@@ -24,7 +24,7 @@
   transition: color 300ms var(--ease-out);
 }
 .tc-play[data-revealed] .tc-readout-value { color: var(--accent); }
-.tc-readout-unit { font: 600 14px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent-soft); }
+.tc-readout-unit { font: 600 14px var(--font-sans); letter-spacing: .01em; color: var(--accent-soft); }
 .tc-readout-label { margin-top: 8px; text-align: center; font-size: 15px; color: color-mix(in srgb, var(--color-paper) 72%, transparent); }
 
 /* Rink: flags above, ice, scale below */
@@ -120,7 +120,7 @@
 .tc-flags { position: absolute; top: 0; left: var(--end); right: var(--end); height: calc(28px + 12px); pointer-events: none; }
 .tc-flag { position: absolute; top: 0; bottom: 0; }
 .tc-flag::after { content: ""; position: absolute; top: 18px; bottom: 0; left: -1px; width: 2px; background: var(--rink-red); }
-.tc-flag-label { position: absolute; top: 0; left: 0; white-space: nowrap; padding: 1px 7px; border-radius: 3px; background: var(--rink-red); color: #fff; font: 600 11px/16px var(--font-mono); }
+.tc-flag-label { position: absolute; top: 0; left: 0; white-space: nowrap; padding: 1px 7px; border-radius: 3px; background: var(--rink-red); color: #fff; font: 600 11px/16px var(--font-sans); }
 
 
 @media (prefers-reduced-motion: reduce) {

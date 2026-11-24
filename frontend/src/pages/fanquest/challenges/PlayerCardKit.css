@@ -38,9 +38,9 @@
 }
 .pk-tile-art { right: -4px; top: 50%; transform: translateY(-50%); font-size: 5.5rem; opacity: .18; }
 .pk-tile[data-goal] .pk-tile-art { -webkit-text-stroke-color: var(--accent); opacity: .3; }
-.pk-tile-label { position: relative; font: 900 20px / 1 var(--font-display); text-transform: uppercase; }
+.pk-tile-label { position: relative; font: 900 20px / 1 var(--font-display); }
 .pk-tile[data-goal] .pk-tile-label { color: var(--accent); }
-.pk-tile-hint { position: relative; padding: 3px 8px; font: 500 11px var(--font-mono); letter-spacing: .06em; color: color-mix(in srgb, var(--color-paper) 75%, transparent); }
+.pk-tile-hint { position: relative; padding: 3px 8px; font: 500 11px var(--font-sans); letter-spacing: .06em; color: color-mix(in srgb, var(--color-paper) 75%, transparent); }
 @media (hover: hover) and (pointer: fine) {
   .pk-tile:hover:not(:disabled) { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 16px 36px #00000073; }
 }
@@ -77,20 +77,20 @@
 }
 .pk-card-id { position: relative; display: flex; flex-direction: column; align-items: flex-start; width: 46px; flex-shrink: 0; }
 .pk-card-number { font: 900 30px / 1 var(--font-display); color: var(--card-accent); }
-.pk-card-short { margin-top: 4px; font: 500 10px var(--font-mono); letter-spacing: .14em; color: color-mix(in srgb, var(--color-paper) 70%, transparent); }
+.pk-card-short { margin-top: 4px; font: 500 10px var(--font-sans); letter-spacing: .14em; color: color-mix(in srgb, var(--color-paper) 70%, transparent); }
 .pk-card-logo { position: relative; width: 40px; height: 40px; flex-shrink: 0; padding: 4px; border-radius: 8px; background: #fff; object-fit: contain; }
 .pk-card-name { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .pk-card-name strong { font: 900 17px / 1.15 var(--font-display); text-transform: uppercase; color: var(--color-paper); overflow-wrap: anywhere; }
 .pk-card-name span { margin-top: 2px; font-size: 13px; color: color-mix(in srgb, var(--color-paper) 70%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pk-card-stats { position: relative; display: flex; gap: 5px; flex-shrink: 0; }
 .pk-card-stats > span { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 58px; padding: 5px 6px; border-radius: 6px; background: #00000040; }
-.pk-card-label { font: 500 10px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; color: color-mix(in srgb, var(--color-paper) 65%, transparent); }
+.pk-card-label { font: 500 10px var(--font-sans); letter-spacing: .01em; white-space: nowrap; color: color-mix(in srgb, var(--color-paper) 65%, transparent); }
 .pk-card-value { font: 900 16px var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--color-paper); }
 .pk-card-stats > [data-highlight] .pk-card-value { color: var(--card-accent); }
 
 /* Shooter after a reveal */
 .pk-shooter { flex-basis: 100%; width: 100%; }
-.pk-shooter-label { margin-bottom: 6px; font: 600 12px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent-soft); }
+.pk-shooter-label { margin-bottom: 6px; font: 600 12px var(--font-sans); letter-spacing: .01em; color: var(--accent-soft); }
 .pk-shooter .pk-card { animation: rise 420ms var(--ease-out) backwards; }
 
 @media (max-width: 639px) {

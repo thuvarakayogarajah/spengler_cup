@@ -203,9 +203,9 @@ export default function GameChroniclePage({ preview }: { preview?: PreviewTransp
               </div>
               <p className="mt-3 max-w-md text-paper/75">Sign up or log in to lock in your order and score for {team}. Or just try sorting first.</p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <button type="button" onClick={signUp} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
-                <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
-                <button type="button" onClick={() => void watchAsGuest()} disabled={busy} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10 disabled:opacity-60">{busy ? "Connecting …" : "Just watch"}</button>
+                <button type="button" onClick={signUp} className="ck-primary min-h-12 rounded-full bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
+                <button type="button" onClick={logIn} className="min-h-12 rounded-full border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
+                <button type="button" onClick={() => void watchAsGuest()} disabled={busy} className="min-h-12 rounded-full border border-white/25 px-6 font-bold hover:bg-white/10 disabled:opacity-60">{busy ? "Connecting …" : "Just watch"}</button>
               </div>
             </div> : round ? <>
               <div className="flex items-start justify-between gap-4">
@@ -223,7 +223,7 @@ export default function GameChroniclePage({ preview }: { preview?: PreviewTransp
               {resolution && <div className="mt-6 flex flex-wrap items-center justify-between gap-4" aria-live="polite">
                   {revealDone && <>
                     <p className="gc-total"><span className="gc-total-points">+<CountUp value={resolution.points} /></span> points · {resolution.correct ? "every card in the right place" : `${hits} of ${cards.length} in the right place`}</p>
-                    <button type="button" disabled={busy} onClick={() => void loadRound(0)} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">Next chronicle</button>
+                    <button type="button" disabled={busy} onClick={() => void loadRound(0)} className="ck-primary min-h-12 rounded-full bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">Next chronicle</button>
                   </>}
                 </div>}
 
@@ -240,21 +240,21 @@ export default function GameChroniclePage({ preview }: { preview?: PreviewTransp
                 <p className="font-bold">Happy with your order?</p>
                 <p className="mt-1 text-sm text-paper/75">{unverified ? "Verify your email address to lock" : "Sign up or log in to lock"} in your order, score for {team} and see when everything happened.</p>
                 <div className="mt-4 flex flex-wrap gap-3">
-                  {unverified ? <button type="button" onClick={verify} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Verify email</button> : <>
-                    <button type="button" onClick={signUp} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
-                    <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
+                  {unverified ? <button type="button" onClick={verify} className="ck-primary min-h-12 rounded-full bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Verify email</button> : <>
+                    <button type="button" onClick={signUp} className="ck-primary min-h-12 rounded-full bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
+                    <button type="button" onClick={logIn} className="min-h-12 rounded-full border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
                   </>}
-                  <button type="button" disabled={busy} onClick={() => setSkip((value) => value + 1)} className="min-h-12 rounded-md bg-white/10 px-5 font-bold hover:bg-white/15 disabled:opacity-60">Next chronicle</button>
+                  <button type="button" disabled={busy} onClick={() => setSkip((value) => value + 1)} className="min-h-12 rounded-full bg-white/10 px-5 font-bold hover:bg-white/15 disabled:opacity-60">Next chronicle</button>
                 </div>
               </div>
               : !resolution
-                ? <button type="button" disabled={busy} onClick={() => void submitOrder()} className="gc-submit mt-5 min-h-12 w-full rounded-md bg-[var(--accent)] text-base font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-50" data-locking={locking || undefined}>{locking ? "Locking in …" : busy ? "Sending …" : "Lock in my order"}</button>
+                ? <button type="button" disabled={busy} onClick={() => void submitOrder()} className="gc-submit mt-5 min-h-12 w-full rounded-full bg-[var(--accent)] text-base font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-50" data-locking={locking || undefined}>{locking ? "Locking in …" : busy ? "Sending …" : "Lock in my order"}</button>
                 : null}
               <ChroniclePlayers cards={cards} collect={Boolean(resolution && revealDone && !preview)} />
             </> : <div className="py-10">
               <h3 className="display text-2xl">All caught up</h3>
               <p className="mt-3 max-w-md text-paper/75">{error || "You have sorted every chronicle for now."}</p>
-              <button type="button" onClick={() => void loadRound(guest ? skip : 0)} disabled={busy} className="mt-5 min-h-12 rounded-md border border-white/25 px-5 font-bold hover:bg-white/10">Try again</button>
+              <button type="button" onClick={() => void loadRound(guest ? skip : 0)} disabled={busy} className="mt-5 min-h-12 rounded-full border border-white/25 px-5 font-bold hover:bg-white/10">Try again</button>
             </div>}
             {error && round && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
             {fan && !introOpen && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm text-paper/60">

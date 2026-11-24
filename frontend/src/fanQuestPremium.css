@@ -71,7 +71,7 @@ main.fanquest-page .fan-glass[class~="border-[var(--accent)]"] { border-color: v
 .fanquest-page [data-podium="1"] > td:first-child { color: var(--accent); }
 .fanquest-page [data-podium="2"] > td:first-child { color: #c9ddeb; }
 .fanquest-page [data-podium="3"] > td:first-child { color: #e5a776; }
-.fanquest-page table th { color: var(--accent-soft); font: 11px var(--font-mono); letter-spacing: .05em; }
+.fanquest-page table th { color: var(--accent-soft); font: 11px var(--font-sans); letter-spacing: .05em; }
 .fanquest-page table td { padding-block: 16px; }
 .fanquest-team-mark { width: clamp(80px, 10vw, 132px); height: clamp(80px, 10vw, 132px); background: color-mix(in srgb, var(--raised) 70%, transparent); border: 1px solid var(--glass-border); border-radius: 14px; }
 .fanquest-team-mark + div { overflow-wrap: anywhere; }

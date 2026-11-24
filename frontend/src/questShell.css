@@ -11,10 +11,9 @@ main.fanquest-page, main.fanquest-page[data-team-theme] { display: block; backgr
 .quest-header-space .event-header-second-row { height: 60px; padding-block: 6px; border-color: #ecebe680; flex-wrap: nowrap; gap: 12px; }
 .quest-header-space .event-header-details { color: var(--color-paper); font-size: clamp(11px, .95vw, 15px); letter-spacing: .12em; }
 .quest-header-space .event-header-details > a, .quest-header-space .event-header-divider { display: none; }
+/* The countdown looks as on the landing page (EventBrandHeader.css); only its spacing differs. */
 .quest-header-space .event-countdown { margin-right: 20px; gap: 16px; }
 .quest-header-space .event-countdown-intro { display: inline; color: var(--color-paper); }
-.quest-header-space .event-countdown-number { color: var(--color-volt); font-weight: 800; font-size: 22px; }
-.quest-header-space .event-countdown-label { font-size: 13px; }
 .quest-header-space .fanquest-profile-button { display: none; }
 .quest-header-space .fanquest-notifications, .quest-header-space .back-to-start { border: 1px solid #ecebe680; border-radius: 50%; background: transparent; width: 44px; min-width: 44px; min-height: 44px; height: 44px; padding: 0; }
 .quest-header-space .back-to-start-label { display: none; }
@@ -40,14 +39,10 @@ main.fanquest-page, main.fanquest-page[data-team-theme] { display: block; backgr
   .fanquest-page .fanquest-content { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
   .quest-header-space .event-countdown { margin-right: 4px; gap: 8px; }
   .quest-header-space .event-countdown-intro { display: none; }
-  .quest-header-space .event-countdown-number { font-size: 18px; }
   .quest-header-space .event-header-details { max-width: 45%; font-size: 9px; }
 }
 @media (max-width: 400px) {
   .quest-header-space .event-header-details { font-size: 8px; letter-spacing: .04em; }
-  .quest-header-space .event-countdown-values { gap: 4px; }
-  .quest-header-space .event-countdown-number { font-size: 15px; }
-  .quest-header-space .event-countdown-label { font-size: 10px; }
   .quest-header-space .fanquest-header-actions { gap: 6px; }
 }
 /* Keep the landing brand bar visible without covering its animated hero. */
@@ -59,10 +54,10 @@ main.fanquest-page, main.fanquest-page[data-team-theme] { display: block; backgr
   .quest-header-space .fanquest-mobile-nav,
   .quest-landing-header-space .event-landing-header { background: #111214; backdrop-filter: none; }
 }
-.quest-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-block: 14px; border-top: 1px solid #ecebe685; color: #ecebe699; font: 12px/1.5 var(--font-mono); text-transform: uppercase; letter-spacing: .08em; }
+.quest-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-block: 14px; border-top: 1px solid #ecebe685; color: #ecebe699; font: 12px/1.5 var(--font-sans); letter-spacing: .01em; }
 @media (max-width: 600px) { .quest-footer { font-size: 11px; } }
 .preview-safety-banner { padding: 16px 20px; margin-block: 20px; border: 1px solid var(--accent); background: var(--accent-tint); }
-.preview-safety-banner strong { display: block; font-size: 14px; text-transform: uppercase; }
+.preview-safety-banner strong { display: block; font-size: 14px; }
 .preview-safety-banner p { margin-top: 8px; font-size: 12px; line-height: 1.8; }
 .preview-safety-banner a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 12px; font-weight: 800; }
 .period-preview { padding-top: 24px; }

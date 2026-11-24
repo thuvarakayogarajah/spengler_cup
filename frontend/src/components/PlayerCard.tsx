@@ -70,13 +70,13 @@ export default function PlayerCard({ player, theme, badge, showStats = true }: P
       <header className="relative flex items-start justify-between gap-2">
         <div className="flex flex-col items-start">
           <span className="text-3xl font-black leading-none text-[var(--card-accent)] sm:text-4xl">{number}</span>
-          <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-paper/70">{theme.short}</span>
+          <span className="mt-1 font-sans font-bold text-[10px] tracking-[0.12em] text-paper/70">{theme.short}</span>
         </div>
         <img src={theme.logo} alt="" className="h-10 w-10 shrink-0 rounded-md bg-white p-1 object-contain sm:h-12 sm:w-12" />
       </header>
 
       {badge && (
-        <span className="relative mt-3 self-start rounded-full bg-[var(--card-accent)] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-ink">
+        <span className="relative mt-3 self-start rounded-full bg-[var(--card-accent)] px-2.5 py-1 text-[10px] font-extrabold tracking-normal text-ink">
           {badge}
         </span>
       )}
@@ -86,7 +86,7 @@ export default function PlayerCard({ player, theme, badge, showStats = true }: P
         {showStats && <dl className="mt-3 grid grid-cols-3 gap-1.5">
           {stats.map((stat) => (
             <div key={stat.short} title={stat.label} className="rounded-md bg-black/25 px-1 py-1.5 text-center">
-              <dt className="font-mono text-[10px] uppercase tracking-wider text-paper/65">
+              <dt className="font-sans font-bold text-[10px] tracking-normal text-paper/65">
                 <abbr title={stat.label} className="no-underline">{stat.short}</abbr>
               </dt>
               <dd className="text-base font-black tabular-nums sm:text-lg">{stat.value}</dd>

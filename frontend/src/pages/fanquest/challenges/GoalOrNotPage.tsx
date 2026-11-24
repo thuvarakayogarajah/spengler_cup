@@ -144,7 +144,7 @@ export default function GoalOrNotPage() {
         <nav aria-label="Main navigation" className="mb-5 flex gap-1 overflow-x-auto pb-2 lg:hidden">{nav}</nav>
 
         <div className="mx-auto max-w-[1040px]">
-          <button type="button" onClick={() => navigate("/challenges")} className="mb-4 flex min-h-11 items-center gap-2 rounded-md px-2 text-sm font-semibold text-paper hover:bg-white/10">
+          <button type="button" onClick={() => navigate("/challenges")} className="mb-4 flex min-h-11 items-center gap-2 rounded-full px-2 text-sm font-semibold text-paper hover:bg-white/10">
             <span aria-hidden="true">←</span> Back to Challenges
           </button>
 
@@ -257,12 +257,12 @@ export default function GoalOrNotPage() {
                 <div className="mt-2 flex items-center justify-between gap-3 text-sm">
                   <span className="text-paper/75">Demo points</span><span className="font-bold text-[var(--accent)]">{demoPoints}</span>
                 </div>
-                <button type="button" onClick={() => resolved ? setConfirmReset(true) : navigate("/challenges")} className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-white/25 px-3 text-sm font-bold hover:bg-white/10">
+                <button type="button" onClick={() => resolved ? setConfirmReset(true) : navigate("/challenges")} className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-white/25 px-3 text-sm font-bold hover:bg-white/10">
                   {resolved ? <><Icon name="refresh" size={17} /> Reset demo round</> : "Return to hub"}
                 </button>
                 {confirmReset && <div className="mt-3 rounded-md border border-white/20 bg-black/15 p-3 text-sm">
                   <p>Reset this local practice answer?</p>
-                  <div className="mt-3 flex gap-2"><button type="button" onClick={resetDemo} className="min-h-10 rounded-md bg-[var(--accent)] px-4 font-bold text-ink">Reset</button><button type="button" onClick={() => setConfirmReset(false)} className="min-h-10 rounded-md border border-white/25 px-4">Cancel</button></div>
+                  <div className="mt-3 flex gap-2"><button type="button" onClick={resetDemo} className="min-h-10 rounded-full bg-[var(--accent)] px-4 font-bold text-ink">Reset</button><button type="button" onClick={() => setConfirmReset(false)} className="min-h-10 rounded-full border border-white/25 px-4">Cancel</button></div>
                 </div>}
               </section>
             </aside>

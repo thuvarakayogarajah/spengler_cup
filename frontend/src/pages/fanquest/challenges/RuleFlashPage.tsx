@@ -165,9 +165,9 @@ export default function RuleFlashPage() {
               </div>
               <p className="mt-3 max-w-md text-paper/75">Sign up or log in to answer and score for {team}. Or just have a look at the questions first.</p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <button type="button" onClick={signUp} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
-                <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
-                <button type="button" onClick={() => void watchAsGuest()} disabled={busy} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10 disabled:opacity-60">{busy ? "Connecting …" : "Just watch"}</button>
+                <button type="button" onClick={signUp} className="ck-primary min-h-12 rounded-full bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
+                <button type="button" onClick={logIn} className="min-h-12 rounded-full border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
+                <button type="button" onClick={() => void watchAsGuest()} disabled={busy} className="min-h-12 rounded-full border border-white/25 px-6 font-bold hover:bg-white/10 disabled:opacity-60">{busy ? "Connecting …" : "Just watch"}</button>
               </div>
             </div> : round && question ? <>
               <div className="flex items-start justify-between gap-4">
@@ -184,20 +184,20 @@ export default function RuleFlashPage() {
                 <p className="font-bold">{choice ? "Want to know if you were right?" : "Know the answer?"}</p>
                 <p className="mt-1 text-sm text-paper/75">{unverified ? "Verify your email address to answer" : "Sign up or log in to answer"}, score for {team} and see the rule explained.</p>
                 <div className="mt-4 flex flex-wrap gap-3">
-                  {unverified ? <button type="button" onClick={verify} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Verify email</button> : <>
-                    <button type="button" onClick={signUp} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
-                    <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
+                  {unverified ? <button type="button" onClick={verify} className="ck-primary min-h-12 rounded-full bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Verify email</button> : <>
+                    <button type="button" onClick={signUp} className="ck-primary min-h-12 rounded-full bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to play</button>
+                    <button type="button" onClick={logIn} className="min-h-12 rounded-full border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
                   </>}
-                  <button type="button" disabled={busy} onClick={() => setSkip((value) => value + 1)} className="min-h-12 rounded-md bg-white/10 px-5 font-bold hover:bg-white/15 disabled:opacity-60">Next rule</button>
+                  <button type="button" disabled={busy} onClick={() => setSkip((value) => value + 1)} className="min-h-12 rounded-full bg-white/10 px-5 font-bold hover:bg-white/15 disabled:opacity-60">Next rule</button>
                 </div>
               </div>
               : resolution && <div className="mt-6 flex justify-end">
-                <button type="button" disabled={busy} onClick={() => void loadRound(0)} className="ck-primary min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">Next rule</button>
+                <button type="button" disabled={busy} onClick={() => void loadRound(0)} className="ck-primary min-h-12 rounded-full bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-60">Next rule</button>
               </div>}
             </> : <div className="py-10">
               <h3 className="display text-2xl">All caught up</h3>
               <p className="mt-3 max-w-md text-paper/75">{error || "You have answered every rule question for now."}</p>
-              <button type="button" onClick={() => void loadRound(guest ? skip : 0)} disabled={busy} className="mt-5 min-h-12 rounded-md border border-white/25 px-5 font-bold hover:bg-white/10">Try again</button>
+              <button type="button" onClick={() => void loadRound(guest ? skip : 0)} disabled={busy} className="mt-5 min-h-12 rounded-full border border-white/25 px-5 font-bold hover:bg-white/10">Try again</button>
             </div>}
             {error && round && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}
             {fan && !introOpen && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm text-paper/60">

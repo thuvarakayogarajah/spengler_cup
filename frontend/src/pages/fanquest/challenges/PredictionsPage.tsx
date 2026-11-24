@@ -204,7 +204,7 @@ export default function PredictionsPage() {
 
               {!games.length && <div className="py-10 text-paper/75">
                 <p role={error ? "alert" : undefined}>{error || "No games scheduled yet."}</p>
-                {error && <button type="button" className="mt-4 min-h-11 rounded-md border border-white/25 px-5 font-bold hover:bg-white/10" onClick={() => void load()}>Try again</button>}
+                {error && <button type="button" className="mt-4 min-h-11 rounded-full border border-white/25 px-5 font-bold hover:bg-white/10" onClick={() => void load()}>Try again</button>}
               </div>}
               <ul className="mt-5 grid gap-4">
                 {games.map((game) => {
@@ -214,7 +214,7 @@ export default function PredictionsPage() {
                   const points = game.prediction?.points;
                   const look = teamLook(team);
                   return <li key={game.match_id} className="pk-frame pd-game" style={cardStyle(look)}>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-paper/70">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-paper/70">
                       <span>Game {String(game.game_number).padStart(2, "0")} · {timeLabel(game.starts_at)}</span>
                       <span className="pd-state" data-state={game.result ? "final" : game.open ? "open" : "locked"}>
                         {game.result ? "Final" : game.open ? "Open until puck drop" : game.teams_known ? "Locked" : "Teams not known yet"}
@@ -233,7 +233,7 @@ export default function PredictionsPage() {
                       <Stepper label={game.home_team} value={score.home_score} onChange={(value) => change(game, "home_score", value)} disabled={saving === game.match_id} />
                       <span className="pd-colon" aria-hidden="true">:</span>
                       <Stepper label={game.away_team} value={score.away_score} onChange={(value) => change(game, "away_score", value)} disabled={saving === game.match_id} />
-                      <button type="button" disabled={tie || saving === game.match_id || (!unsaved && game.prediction != null)} onClick={() => void save(game)} className="pd-save min-h-12 rounded-md bg-[var(--accent)] px-5 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-50">
+                      <button type="button" disabled={tie || saving === game.match_id || (!unsaved && game.prediction != null)} onClick={() => void save(game)} className="pd-save min-h-12 rounded-full bg-[var(--accent)] px-5 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-50">
                         {saving === game.match_id ? "Saving …" : game.prediction && !unsaved ? "Saved" : game.prediction ? "Update" : "Save"}
                       </button>
                       {tie && unsaved && <p className="pd-note">Overtime always decides: pick a winner.</p>}
@@ -248,15 +248,15 @@ export default function PredictionsPage() {
               </ul>
 
               {fan !== null && !player && games.some((game) => game.open) && <div className="mt-5 flex flex-wrap gap-3">
-                {unverified ? <button type="button" onClick={verify} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Verify email</button> : <>
-                  <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to predict</button>
-                  <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
+                {unverified ? <button type="button" onClick={verify} className="min-h-12 rounded-full bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Verify email</button> : <>
+                  <button type="button" onClick={signUp} className="min-h-12 rounded-full bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to predict</button>
+                  <button type="button" onClick={logIn} className="min-h-12 rounded-full border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
                 </>}
               </div>}
               {fan === null && <div className="mt-5 flex flex-wrap gap-3">
-                <button type="button" onClick={signUp} className="min-h-12 rounded-md bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to predict</button>
-                <button type="button" onClick={logIn} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
-                <button type="button" onClick={() => void watchAsGuest()} className="min-h-12 rounded-md border border-white/25 px-6 font-bold hover:bg-white/10">Just watch</button>
+                <button type="button" onClick={signUp} className="min-h-12 rounded-full bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Sign up to predict</button>
+                <button type="button" onClick={logIn} className="min-h-12 rounded-full border border-white/25 px-6 font-bold hover:bg-white/10">Log in</button>
+                <button type="button" onClick={() => void watchAsGuest()} className="min-h-12 rounded-full border border-white/25 px-6 font-bold hover:bg-white/10">Just watch</button>
               </div>}
             </>}
             {error && games.length > 0 && <p role="alert" className="mt-4 rounded-md bg-red-950/50 p-3 text-sm text-red-200">{error}</p>}

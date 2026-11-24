@@ -32,10 +32,10 @@ export default function SignedInPage() {
     {error
       ? <div className="max-w-sm text-center">
         <p role="alert" className="mb-4 text-base font-medium">{error}</p>
-        <Link to="/register?mode=login" className="inline-flex min-h-11 items-center rounded-md bg-volt px-6 font-extrabold text-ink hover:bg-volt-2">
+        <Link to="/register?mode=login" className="inline-flex min-h-11 items-center rounded-full bg-volt px-6 font-extrabold text-ink hover:bg-volt-2">
           Back to log in
         </Link>
       </div>
-      : <p role="status" className="font-mono text-sm tracking-[0.08em] uppercase text-paper/70">Signing you in…</p>}
+      : <p role="status" className="font-sans font-semibold text-sm tracking-[0.08em] text-paper/70">Signing you in…</p>}
   </main>;
 }

@@ -9,7 +9,7 @@ import "./BreakModeShowcase.css";
 // The screenshots live in public/images/landing/app (390 x 844 iPhone viewport, preview mode, demo data).
 // When a screen changes noticeably, take them again so the landing page shows what fans actually get.
 
-const MONO = "font-mono text-[11px] tracking-[0.08em] uppercase";
+const MONO = "font-sans font-semibold text-[11px] tracking-[0.08em]";
 
 type Ticker = { points: string; title: string; game: string; when: string; className: string };
 

@@ -2,7 +2,7 @@
 
 /* Round details */
 .gc-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.gc-strip li { padding: 5px 10px; border-radius: 999px; background: #ffffff12; font: 600 12px var(--font-mono); letter-spacing: .04em; color: color-mix(in srgb, var(--color-paper) 78%, transparent); }
+.gc-strip li { padding: 5px 10px; border-radius: 999px; background: #ffffff12; font: 600 12px var(--font-sans); letter-spacing: .04em; color: color-mix(in srgb, var(--color-paper) 78%, transparent); }
 .gc-strip li[data-locked] { background: var(--accent); color: var(--color-ink); }
 
 /* The cards themselves come from PlayerCardKit.css. */
@@ -18,13 +18,13 @@
 /* Expert: cards in ordinal slots along a game-clock rail */
 .gc-timeline { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; }
 .gc-rail { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 6px; }
-.gc-rail-end { writing-mode: vertical-rl; transform: rotate(180deg); font: 600 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent-soft); }
+.gc-rail-end { writing-mode: vertical-rl; transform: rotate(180deg); font: 600 11px var(--font-sans); letter-spacing: .01em; color: var(--accent-soft); }
 .gc-rail-end:last-child { transform: none; }
 .gc-rail-line { width: 3px; border-radius: 2px; background: linear-gradient(var(--accent-soft), var(--accent)); opacity: .7; }
 
 .gc-slots { display: grid; gap: 10px; }
 .gc-slot { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 10px; }
-.gc-slot-label { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 700 13px var(--font-mono); color: var(--accent); }
+.gc-slot-label { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 700 13px var(--font-sans); color: var(--accent); }
 .gc-slot-puck { width: 22px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #3a3c42, #0b0c0e 70%); box-shadow: 0 0 0 2px var(--accent), 0 3px 6px #0008; }
 
 .gc-slot[data-dragging] { z-index: 2; }
@@ -60,9 +60,9 @@
 .gc-reveal-item .pk-card { grid-area: card; }
 .gc-reveal-item .gc-slot[data-right] .pk-card { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
 .gc-verdict-row { grid-area: verdict; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
-.gc-details { font: 500 12px var(--font-mono); color: color-mix(in srgb, var(--color-paper) 70%, transparent); }
+.gc-details { font: 500 12px var(--font-sans); color: color-mix(in srgb, var(--color-paper) 70%, transparent); }
 .gc-minirink { width: 100px; height: auto; margin-left: auto; border-radius: 6px; }
-.gc-verdict { font: 600 13px var(--font-mono); color: color-mix(in srgb, var(--color-paper) 70%, transparent); }
+.gc-verdict { font: 600 13px var(--font-sans); color: color-mix(in srgb, var(--color-paper) 70%, transparent); }
 .gc-verdict[data-right] { color: var(--accent); }
 
 /* Whole-game timeline after the reveal */

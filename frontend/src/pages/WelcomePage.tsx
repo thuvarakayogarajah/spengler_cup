@@ -187,7 +187,7 @@ function HeroVideo() {
           type="button"
           onClick={togglePause}
           aria-label={paused ? "Play background video" : "Pause background video"}
-          className="absolute top-4 right-4 z-30 flex items-center gap-2 rounded-full border border-white/25 bg-ink/60 px-4 backdrop-blur-xl py-2 font-mono text-[11px] tracking-[0.08em] text-paper/80 uppercase hover:text-volt sm:right-10 lg:right-14"
+          className="absolute top-4 right-4 z-30 flex items-center gap-2 rounded-full border border-white/25 bg-ink/60 px-4 backdrop-blur-xl py-2 font-sans font-semibold text-[11px] tracking-[0.08em] text-paper/80 hover:text-volt sm:right-10 lg:right-14"
         >
           <span aria-hidden="true">{paused ? "▶" : "❚❚"}</span>
           {paused ? "Play" : "Pause"}
@@ -198,7 +198,7 @@ function HeroVideo() {
 }
 
 const GIANT = "font-[Inter_Tight,var(--font-sans)] font-medium uppercase tracking-[-0.05em] leading-[0.84]";
-const MONO = "font-mono text-[11px] tracking-[0.08em] uppercase";
+const MONO = "font-sans font-semibold text-[11px] tracking-[0.08em]";
 
 // Click-to-play: the YouTube player (and its cookies) only loads once the visitor asks for it.
 function Trailer() {
