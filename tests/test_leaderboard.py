@@ -39,14 +39,14 @@ def engine() -> Iterator[Engine]:
     with engine.begin() as connection:
         connection.execute(text("CREATE TABLE fans (fan_id INTEGER PRIMARY KEY, nickname TEXT, team TEXT)"))
         connection.execute(text("CREATE TABLE answers (fan_id INTEGER, points INTEGER)"))
-        connection.execute(text("CREATE TABLE daily_tasks (fan_id INTEGER, points INTEGER)"))
+        connection.execute(text("CREATE TABLE daily_tasks (fan_id INTEGER, task TEXT, points INTEGER)"))
         connection.execute(text("CREATE TABLE predictions (fan_id INTEGER, points INTEGER)"))
         connection.execute(text("INSERT INTO fans VALUES (:id, :nick, :team)"),
                            [{"id": i, "nick": n, "team": t} for i, n, t, _ in FANS])
         # Points come from more than one source, as in the app.
         connection.execute(text("INSERT INTO answers VALUES (:id, :points)"),
                            [{"id": i, "points": p - 10} for i, _, _, p in FANS if p])
-        connection.execute(text("INSERT INTO daily_tasks VALUES (:id, 10)"),
+        connection.execute(text("INSERT INTO daily_tasks VALUES (:id, 'learn', 10)"),
                            [{"id": i} for i, _, _, p in FANS if p])
     current.clear()
     current.update(fan_id=4, nickname="Mia", team=SCL, level="beginner",
@@ -110,6 +110,14 @@ def test_a_fan_without_points_is_last(engine: Engine) -> None:
     me = client().get("/api/v1/leaderboard/me").json()
     assert me["points"] == 0 and me["overall"]["place"] == 5
     assert me["overall"]["ahead"] == {"place": 4, "points_needed": 90}
+
+
+def test_top_fans_say_how_many_challenges_they_played(engine: Engine) -> None:
+    with engine.begin() as connection:
+        # The demo seed's top-up row is points, not a challenge.
+        connection.execute(text("INSERT INTO daily_tasks VALUES (1, 'demo', 5)"))
+    top = {row["nickname"]: row["played"] for row in client().get("/api/v1/leaderboard/fans/top").json()}
+    assert top["Zoe"] == 2 and top["Noah"] == 0
 
 
 def test_guests_get_no_standing(engine: Engine) -> None:

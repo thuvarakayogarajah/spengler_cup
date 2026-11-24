@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router";
 import ThanksWindow, { type ThanksContent } from "../../../components/ThanksWindow";
-import { CHALLENGES } from "../../../lib/challengeCatalog";
+import { CHALLENGES, CHALLENGE_ROUTES, NEXT_CHALLENGE } from "../../../lib/challengeCatalog";
+import { useSignedIn } from "../../../lib/useSignedIn";
 import { recordPlay, type Played } from "../../../lib/fanStamps";
 import { findStamp, toneOf } from "../../../lib/passStamps";
 
@@ -37,6 +39,8 @@ export default function GameThanks({ play, finished, team, teamId, preview = fal
   const [shown, setShown] = useState<Thanks | null>(null);
   const key = play?.key ?? null;
   const byRound = finished !== undefined;
+  const signedIn = useSignedIn();
+  const { pathname } = useLocation();
   useEffect(() => { latest.current = play; });
 
   useEffect(() => {
@@ -71,6 +75,10 @@ export default function GameThanks({ play, finished, team, teamId, preview = fal
   const unlocked = outcome.unlocked.map((item) => ({ ...item, stamp: findStamp(item.id) })).filter((item) => item.stamp);
   const first = unlocked[0];
   const next = !first && outcome.next ? findStamp(outcome.next) : undefined;
+  // Go straight on to another game (not in the admin preview).
+  const nextId = NEXT_CHALLENGE[done.game];
+  const nextRoute = CHALLENGE_ROUTES[nextId];
+  const nextGame = !preview && nextRoute ? { label: CHALLENGES.find((item) => item.id === nextId)?.title ?? "Next game", to: nextRoute } : undefined;
   const content: ThanksContent = {
     key: done.key,
     lines: ["Thank you", "for playing!"],
@@ -87,6 +95,8 @@ export default function GameThanks({ play, finished, team, teamId, preview = fal
     passTo: first && !preview ? `/profile?tab=pass&stamp=${first.id}` : "/profile?tab=pass",
     passLabel: first ? "See it in my pass" : "View my pass",
     continueLabel: "Keep playing",
+    next: nextGame,
+    guest: signedIn || preview ? undefined : <>You're playing as a guest, so your points don't count. <Link to={`/register?next=${encodeURIComponent(pathname)}`}>Sign up</Link> to play for {team}.</>,
     note: preview ? "Preview · Stamps are not saved" : undefined,
   };
   return <ThanksWindow content={content} teamId={teamId} />;

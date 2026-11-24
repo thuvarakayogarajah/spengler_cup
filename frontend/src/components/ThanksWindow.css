@@ -13,3 +13,12 @@
 .tw-card .wm-badge[data-quiet]::before { display: none; }
 .tw-note { position: relative; z-index: 1; text-align: center; color: #ecebe680; font: 500 12px var(--font-sans); }
 @media (prefers-reduced-transparency: reduce) { .tw::backdrop { background: #0a0b0d; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+/* Next game as the main action (a link styled as the button); staying is the quieter choice. */
+.tw-next { display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; }
+.tw-more { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 20px; }
+.tw-stay { min-height: 44px; padding: 0 4px; border: 0; background: none; color: color-mix(in srgb, var(--color-paper) 80%, transparent); font: 700 15px var(--font-sans); cursor: pointer; }
+.tw-stay:hover { color: var(--color-paper); }
+.tw-stay:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 3px; border-radius: 999px; }
+/* Guests: their points do not count until they sign up. */
+.tw-guest { position: relative; z-index: 1; margin-top: -4px; padding: 10px 14px; border-radius: 12px; background: #ffffff10; color: color-mix(in srgb, var(--color-paper) 85%, transparent); font: 500 13px/1.45 var(--font-sans); text-align: center; }
+.tw-guest a { color: var(--color-volt); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

@@ -1,4 +1,4 @@
-import { CHALLENGES, MAX_POINTS, PHASE_LABEL, type BreakPhase, type ChallengeId, type MatchPhase } from "../../lib/challengeCatalog";
+import { CHALLENGES, CHALLENGE_ROUTES, MAX_POINTS, PHASE_LABEL, type BreakPhase, type ChallengeId, type MatchPhase } from "../../lib/challengeCatalog";
 import QuestPhoto, { type QuestPhotoKind } from "../../components/QuestPhoto";
 import type { ChallengeNotification } from "../../components/FanQuestHeader";
 import FanQuestLayout from "../../components/FanQuestLayout";
@@ -11,13 +11,7 @@ import { useSignedIn } from "../../lib/useSignedIn";
 import { useFanProgress } from "../../lib/fanPoints";
 import "./ChallengesPage.css";
 
-const GAME_ROUTES: Partial<Record<ChallengeId, string>> = {
-  predict: "/challenges/predictions",
-  goal: "/challenges/goal-or-not", tempo: "/challenges/tempo-check",
-  rules: "/challenges/rule-flash",
-  duel: "/challenges/fan-duel", chronicle: "/challenges/game-chronicle",
-  period: "/challenges/period-quiz",
-};
+const GAME_ROUTES = CHALLENGE_ROUTES;
 const CARD_PHOTOS: Record<ChallengeId, QuestPhotoKind> = {
   predict: "prediction", goal: "goal-or-not", tempo: "tempo-check", rules: "rule-flash", period: "period-quiz",
   duel: "fan-duel", chronicle: "game-chronicle",
@@ -82,12 +76,13 @@ export default function ChallengesPage() {
       <header className="ch-head">
         <div>
           <h1 className="display quest-page-title">{activeTab === "leaderboard" ? "Leaderboard" : "Challenges"}</h1>
-          <p className="ch-lead">{activeTab === "leaderboard" ? "Every fan counts. Teams are ranked by average points per participating fan." : `Play in the breaks. Correct calls add points to ${profile.team ? `your ${theme.name} fan rank` : "your fan rank"}.`}</p>
+          <p className="ch-lead">{activeTab === "leaderboard" ? "Every fan counts." : `Play in the breaks. Correct calls add points to ${profile.team ? `your ${theme.name} fan rank` : "your fan rank"}.`}</p>
         </div>
-        <Link to="/profile?tab=team" className="ch-progress">
+        {/* On the leaderboard the "Your place" card shows the points: no second box. */}
+        {activeTab !== "leaderboard" && <Link to="/profile?tab=team" className="ch-progress">
           <span><small>Challenges</small><strong>{CHALLENGES.length}</strong></span>
           <span><small>Your points</small>{signedIn && progress ? <strong>{progress.total_points}</strong> : <strong aria-label={signedIn ? "Loading your points" : "Log in to see your points"}>—</strong>}</span>
-        </Link>
+        </Link>}
       </header>
 
       <div className="ch-tabs" role="tablist" aria-label="Challenge sections">

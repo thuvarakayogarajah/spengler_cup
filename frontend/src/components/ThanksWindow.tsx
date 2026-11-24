@@ -25,6 +25,10 @@ export type ThanksContent = {
   passTo: string;
   passLabel: string;
   continueLabel: string;
+  /** The next game, offered as the main action; "continue" then becomes the quieter choice. */
+  next?: { label: string; to: string };
+  /** Shown to guests: their points do not count until they sign up. */
+  guest?: ReactNode;
   note?: string;
 };
 
@@ -135,8 +139,19 @@ export default function ThanksWindow({ content, teamId = "cup" }: { content: Tha
       <p id="tw-text" className="wm-text">{content.text}</p>
       {content.extra}
 
-      <button type="button" className="wm-button" onClick={() => dialogRef.current?.close()}>{content.continueLabel}</button>
-      <Link to={content.passTo} className="wm-pass" onClick={() => dialogRef.current?.close()}>{content.passLabel} <span aria-hidden="true">→</span></Link>
+      {content.guest && <p className="tw-guest">{content.guest}</p>}
+      {content.next
+        ? <>
+          <Link to={content.next.to} className="wm-button tw-next" onClick={() => dialogRef.current?.close()}>Next: {content.next.label} <span aria-hidden="true">→</span></Link>
+          <div className="tw-more">
+            <button type="button" className="tw-stay" onClick={() => dialogRef.current?.close()}>{content.continueLabel}</button>
+            <Link to={content.passTo} className="wm-pass" onClick={() => dialogRef.current?.close()}>{content.passLabel} <span aria-hidden="true">→</span></Link>
+          </div>
+        </>
+        : <>
+          <button type="button" className="wm-button" onClick={() => dialogRef.current?.close()}>{content.continueLabel}</button>
+          <Link to={content.passTo} className="wm-pass" onClick={() => dialogRef.current?.close()}>{content.passLabel} <span aria-hidden="true">→</span></Link>
+        </>}
       {content.note && <p className="tw-note">{content.note}</p>}
     </section>}
     <canvas ref={canvasRef} className="tw-confetti" aria-hidden="true" />
