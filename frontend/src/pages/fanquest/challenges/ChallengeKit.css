@@ -245,3 +245,12 @@
 /* Challenges without a sidebar use the full width in every stage. */
 .ck-game-page.ck-game-page .ck-game-layout:not(:has(> .ck-sidebar)),
 .fanquest-page .ck-game-page.ck-game-page .ck-game-layout[data-stage]:not(:has(> .ck-sidebar)) { grid-template-columns: minmax(0, 1fr); }
+/* Goal or Not lives on its clip: on a laptop the scene gets most of the screen height. */
+@media (min-width: 1000px) {
+  .gn-page { --ck-scene-height: clamp(300px, calc(100svh - 420px), 560px); }
+}
+/* On a phone the clip takes the full width at its own 16:9 shape, as big as it gets without bars. */
+@media (max-width: 600px) {
+  .gn-page { --ck-scene-height: 190px; }
+  .gn-page .ck-round-clip .ck-clip-media { height: auto; aspect-ratio: 16 / 9; }
+}
