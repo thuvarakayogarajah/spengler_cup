@@ -555,19 +555,28 @@ def period_quiz_summary(
 
 
 def _top_fans(engine: Engine, team: str | None = None) -> list[dict[str, Any]]:
-    """The ten best fans with their place; within a shared place the order is only by name."""
+    """The ten best fans with their place and how many challenges they played; within a shared
+    place the order is only by name. Played counts answers, daily tasks and scored predictions;
+    the demo seed's top-up row (task 'demo') is not a challenge."""
     with engine.connect() as connection:
         rows = connection.execute(text(f"""
-            SELECT nickname, team, points, place, ties > 1 AS tied FROM (
+            SELECT nickname, team, points, place, ties > 1 AS tied, COALESCE(p.played, 0) AS played FROM (
                 SELECT fan_id, nickname, team, points,
                        RANK() OVER (ORDER BY points DESC) AS place,
                        COUNT(*) OVER (PARTITION BY points) AS ties
                 FROM ({FAN_TOTALS}) totals
                 WHERE CAST(:team AS TEXT) IS NULL OR team = :team
             ) ranked
+            LEFT JOIN (
+                SELECT fan_id, COUNT(*) AS played FROM (
+                    SELECT fan_id FROM answers
+                    UNION ALL SELECT fan_id FROM daily_tasks WHERE task <> 'demo'
+                    UNION ALL SELECT fan_id FROM predictions WHERE points IS NOT NULL
+                ) games GROUP BY fan_id
+            ) p USING (fan_id)
             ORDER BY place, nickname, fan_id LIMIT 10
         """), {"team": team}).mappings().all()
-    return [{**dict(row), "tied": bool(row["tied"])} for row in rows]
+    return [{**dict(row), "tied": bool(row["tied"]), "played": int(row["played"])} for row in rows]
 
 
 # CURRENT_TIMESTAMP instead of now(): the same SQL then also runs in the SQLite tests.

@@ -88,3 +88,17 @@ export const CHALLENGES: {
   },
 ];
 
+
+/** Where each playable challenge lives. */
+export const CHALLENGE_ROUTES: Partial<Record<ChallengeId, string>> = {
+  predict: "/challenges/predictions",
+  goal: "/challenges/goal-or-not", tempo: "/challenges/tempo-check",
+  rules: "/challenges/rule-flash",
+  duel: "/challenges/fan-duel", chronicle: "/challenges/game-chronicle",
+  period: "/challenges/period-quiz",
+};
+
+/** The game suggested after each one, so a fan can go straight on (idea from the Paper redesign). */
+export const NEXT_CHALLENGE: Record<ChallengeId, ChallengeId> = {
+  rules: "goal", goal: "tempo", tempo: "rules", period: "chronicle", chronicle: "duel", duel: "period", predict: "goal",
+};
