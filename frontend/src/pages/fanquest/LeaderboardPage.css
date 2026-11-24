@@ -8,8 +8,6 @@
 .lb-team-ranking { border-left: 1px solid #ecebe680; padding-left: clamp(24px, 2.4vw, 40px); }
 .lb-ranking-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
 .lb-page h2.display { font-size: clamp(24px, 2.5vw, 42px); line-height: 1.05; }
-.lb-ranking-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-.lb-demo-label { font: 10px var(--font-sans); letter-spacing: .01em; color: #ecebe6b0; }
 .lb-fan-table { width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; }
 .lb-fan-table tr { border-bottom: 1px solid #ecebe670; }
 .lb-page .lb-fan-table thead th { padding: 12px 10px; color: var(--color-paper); font: 600 12px var(--font-sans); letter-spacing: .01em; }
@@ -20,10 +18,9 @@
 .lb-fan-table tr > :nth-child(3) { width: 16%; }
 .lb-fan-table tr > :last-child { width: 22%; text-align: right; }
 .lb-page abbr { text-decoration: none; }
-.lb-demo-note { max-width: 580px; margin-top: 14px; color: #ecebe699; font: 10px/1.7 var(--font-sans); }
 .lb-team-explainer { margin-top: 10px; color: #ecebe6b0; font: 10px/1.7 var(--font-sans); letter-spacing: .01em; }
 .lb-team-list { list-style: none; margin: 18px 0 0; padding: 0; }
-.lb-team-list li { display: grid; grid-template-columns: 45px 48px minmax(0, 1fr) 52px; align-items: center; gap: 12px; min-height: 55px; padding: 4px 8px; border-bottom: 1px solid #ecebe670; }
+.lb-team-list li { display: grid; grid-template-columns: 34px 45px 48px minmax(0, 1fr) 52px; align-items: center; gap: 12px; min-height: 55px; padding: 4px 8px; border-bottom: 1px solid #ecebe670; }
 .lb-team-list img { width: 42px; height: 42px; object-fit: contain; }
 .lb-team-list abbr { font-size: 17px; font-weight: 800; }
 .lb-team-list strong { text-align: right; font: 600 17px var(--font-sans); font-variant-numeric: tabular-nums; }
@@ -45,7 +42,6 @@
 @media (max-width: 560px) {
   .lb-rankings-grid { padding-top: 22px; }
   .lb-ranking-heading { gap: 18px; }
-  .lb-ranking-controls { width: 100%; justify-content: space-between; }
   .lb-page .lb-fan-table thead th { padding: 12px 4px; font-size: 10px; letter-spacing: .03em; }
   .lb-page .lb-fan-table tbody :is(td, th) { padding: 15px 4px; font-size: 12px; }
   .lb-page .lb-fan-table tbody th { font-size: 11px; }
@@ -68,3 +64,29 @@
   .lb-team-filter img { width: 28px; height: 30px; }
   .lb-team-filter button > span { display: none; }
 }
+
+/* Places are numbers: mono, like every number in the app. A shared place repeats its number. */
+.lb-fan-table tbody td:first-child, .lb-team-place, .lb-me-place { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.lb-team-place { font-size: 15px; color: color-mix(in srgb, var(--color-paper) 75%, transparent); }
+
+/* The fan's own row: highlighted in the list, or its own row under it. */
+.lb-fan-table tbody tr[data-me] { background: var(--accent-tint, #facb0e1f); box-shadow: inset 3px 0 var(--color-volt); }
+.lb-you { margin-left: 8px; padding: 2px 8px; border-radius: var(--radius-button, 999px); background: var(--color-volt); color: var(--color-ink); font: 800 11px/1.4 var(--font-sans); vertical-align: middle; }
+.lb-me { margin-top: 14px; }
+.lb-me-row {
+  display: grid; grid-template-columns: 13% minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 14px 10px;
+  border-radius: var(--radius-small, 12px); background: var(--accent-tint, #facb0e1f); box-shadow: inset 3px 0 var(--color-volt);
+  font: 500 clamp(14px, 1.4vw, 20px) var(--font-sans);
+}
+.lb-me-row strong { overflow-wrap: anywhere; font-weight: 800; }
+.lb-me-points { font-variant-numeric: tabular-nums; }
+.lb-me-summary, .lb-me-note { margin-top: 10px; color: color-mix(in srgb, var(--color-paper) 80%, transparent); font: 500 14px/1.5 var(--font-sans); }
+.lb-me-summary strong { color: var(--color-paper); }
+.lb-me-note a { color: var(--color-volt); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Loading, empty and error states. */
+.lb-loading { height: 220px; margin-top: 8px; border-radius: var(--radius-small, 12px); background: linear-gradient(90deg, #ffffff0a, #ffffff17, #ffffff0a); background-size: 200% 100%; animation: lb-shimmer 1.2s linear infinite; }
+@keyframes lb-shimmer { to { background-position: -200% 0; } }
+.lb-empty { margin-top: 12px; padding: 18px; border-radius: var(--radius-small, 12px); background: #ffffff0a; color: color-mix(in srgb, var(--color-paper) 80%, transparent); font: 500 14px/1.5 var(--font-sans); }
+.lb-retry { margin-top: 10px; min-height: 44px; padding: 0 18px; border: 1px solid #ecebe650; border-radius: var(--radius-button, 999px); background: transparent; color: var(--color-paper); font-weight: 700; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .lb-loading { animation: none; } }

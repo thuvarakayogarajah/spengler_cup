@@ -3,6 +3,12 @@
 This script never reads raw match files. It is idempotent: it only owns fans
 whose deterministic session token starts with ``fanquest-demo:`` and inserts
 answers with ``ON CONFLICT DO NOTHING``. Use ``--apply`` to write records.
+
+Every demo fan ends on a different total, so the leaderboard shows no shared places among
+them: one ``daily_tasks`` row (task ``demo``) tops each fan up to its own total. The Learn
+and goalscorer tasks never read that task. Older hand-made guest fans named ``Demo_...``
+are removed (guests only, never an account); their points go with them (ON DELETE CASCADE).
+It prints counts only, never fan data.
 """
 
 from __future__ import annotations
@@ -25,6 +31,20 @@ TEAMS = (
     ("Ilves Tampere", "ILV"),
 )
 FANS_PER_TEAM = 5
+# Made-up fan names, five per team in the order of TEAMS. They look like real players' nicknames
+# on purpose; the fans stay demo data, owned through their fanquest-demo: session token.
+NICKNAMES = {
+    "HCD": ("BuendnerBlitz", "Jakobshorn88", "Landwasser_Lena", "SchanzaFan", "Davoser_Eisbaer"),
+    "SCL": ("Langnau_Tiger", "IlfisPuck", "EmmentalRoar", "TigerTatze7", "Ilfis_Max"),
+    "MAN": ("Quadrat_Adler", "Neckar_Nina", "AdlerHorst", "RheinPuck", "Mannem_Mo"),
+    "USC": ("CollegePuck", "StarsStripes19", "Campus_Captain", "FrozenFourFan", "Selects_Sam"),
+    "FHC": ("Gothenburg_Gus", "Frolunda_Freja", "WestCoastIce", "Scandi_Stick", "Hisingen_Hugo"),
+    "ILV": ("Tampere_Tuuli", "Hakametsa_Hanna", "Lynx_Lauri", "Pyynikki_Puck", "IlvesForever"),
+}
+# Spread of the demo totals: one different total per demo fan, from low to high.
+TOTAL_RANGE = (12, 98)
+DEMO_TASK = "demo"
+DEMO_DAY = "2026-01-01"
 
 
 def database_engine() -> Engine:
@@ -59,7 +79,7 @@ def demo_fans(connection: Connection, apply: bool) -> dict[str, int]:
                     SET nickname = EXCLUDED.nickname, team = EXCLUDED.team, level = EXCLUDED.level
                     RETURNING fan_id
                 """), {
-                    "nickname": f"Demo {short} Fan {position:02d}", "team": team, "token": token,
+                    "nickname": NICKNAMES[short][position - 1], "team": team, "token": token,
                 })
                 fan_ids[token] = int(result.scalar_one())
             inserted += 1
@@ -94,6 +114,54 @@ def insert_answers(
     return count
 
 
+def target_totals(count: int) -> list[int]:
+    """`count` different totals across TOTAL_RANGE, shuffled the same way on every run."""
+    low, high = TOTAL_RANGE
+    values = [round(low + index * (high - low) / max(1, count - 1)) for index in range(count)]
+    # A fixed interleave, so each team gets high and low fans rather than one block.
+    return [values[(index * 7) % count] for index in range(count)] if count % 7 else values
+
+
+def remove_legacy_demo_fans(connection: Connection, apply: bool) -> int:
+    """Hand-made guest fans named Demo_... from before this script; accounts are never touched."""
+    where = "nickname LIKE 'Demo\\_%' ESCAPE '\\' AND email_normalized IS NULL"
+    if not apply:
+        return int(connection.execute(text(f"SELECT COUNT(*) FROM fans WHERE {where}")).scalar_one())
+    return connection.execute(text(f"DELETE FROM fans WHERE {where}")).rowcount
+
+
+def spread_totals(connection: Connection, fan_ids: list[int], apply: bool) -> int:
+    """Tops every demo fan up to a total no other demo fan has."""
+    if not apply or not fan_ids:
+        return 0
+    if not connection.execute(text("SELECT to_regclass('public.daily_tasks')")).scalar():
+        return 0
+    connection.execute(text("DELETE FROM daily_tasks WHERE task = :task AND fan_id = ANY(:ids)"),
+                       {"task": DEMO_TASK, "ids": fan_ids})
+    sources = ["SELECT fan_id, points FROM answers", "SELECT fan_id, points FROM daily_tasks"]
+    if connection.execute(text("SELECT to_regclass('public.predictions')")).scalar():
+        sources.append("SELECT fan_id, points FROM predictions WHERE points IS NOT NULL")
+    earned = dict(connection.execute(text(f"""
+        SELECT fan_id, SUM(points) FROM ({" UNION ALL ".join(sources)}) earned
+        WHERE fan_id = ANY(:ids) GROUP BY fan_id
+    """), {"ids": fan_ids}).all())
+    used: set[int] = set()
+    topped = 0
+    for fan_id, target in zip(fan_ids, target_totals(len(fan_ids))):
+        current = int(earned.get(fan_id) or 0)
+        total = max(target, current)
+        while total in used:
+            total += 1
+        used.add(total)
+        if total > current:
+            connection.execute(text("""
+                INSERT INTO daily_tasks (fan_id, task, day, points)
+                VALUES (:fan_id, :task, CAST(:day AS DATE), :points)
+            """), {"fan_id": fan_id, "task": DEMO_TASK, "day": DEMO_DAY, "points": total - current})
+            topped += 1
+    return topped
+
+
 def seed_demo_data(engine: Engine, apply: bool) -> dict[str, int | str]:
     if engine.dialect.name != "postgresql":
         return {"status": "skipped: PostgreSQL is required"}
@@ -108,6 +176,7 @@ def seed_demo_data(engine: Engine, apply: bool) -> dict[str, int | str]:
         if not rounds:
             return {"status": "skipped: no playable rounds are available"}
 
+        legacy = remove_legacy_demo_fans(connection, apply)
         fan_result = demo_fans(connection, apply)
         tokens = [demo_token(team, position) for team, _ in TEAMS for position in range(1, FANS_PER_TEAM + 1)]
         rows = connection.execute(text("""
@@ -132,10 +201,12 @@ def seed_demo_data(engine: Engine, apply: bool) -> dict[str, int | str]:
                     text("SELECT team FROM fans WHERE fan_id = :fan_id"), {"fan_id": fan_id},
                 ).scalar() in {duel["team_left"], duel["team_right"]}]
                 duel_answers = insert_answers(connection, duel_fans, duel_rounds, apply, int(duel["session_id"]))
+        topped = spread_totals(connection, [int(fan_id) for _, fan_id in rows], apply)
         return {
             "status": "applied" if apply else "dry-run",
+            "legacy_demo_fans_removed": legacy,
             "demo_fans": fan_result["fans"], "demo_answers": answers,
-            "demo_duel_answers": duel_answers,
+            "demo_duel_answers": duel_answers, "demo_totals_spread": topped,
         }
 
 
