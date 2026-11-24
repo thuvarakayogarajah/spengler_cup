@@ -4,7 +4,7 @@ import type { ChallengeNotification } from "../../components/FanQuestHeader";
 import FanQuestLayout from "../../components/FanQuestLayout";
 import QuestFooter from "../../components/QuestFooter";
 import LeaderboardPage from "./LeaderboardPage";
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { getFanTheme, readFanProfile } from "../../lib/fanProfile";
 import { useSignedIn } from "../../lib/useSignedIn";
@@ -45,7 +45,6 @@ export default function ChallengesPage() {
   const activeTab = new URLSearchParams(location.search).get("tab") === "leaderboard" ? "leaderboard" : "challenges";
   const selectedChallenge = CHALLENGES.find((item) => item.id === challengeId);
   const visible = CHALLENGES.filter((item) => filter === "all" || item.unlock === filter);
-  const [featured, ...more] = visible;
 
   function handleTabKeys(event: KeyboardEvent<HTMLButtonElement>) {
     if (!["Home", "End", "ArrowRight", "ArrowLeft"].includes(event.key)) return;
@@ -77,7 +76,6 @@ export default function ChallengesPage() {
   }
 
   if (challengeId && !selectedChallenge) return <Navigate to="/challenges" replace />;
-  const featuredAction = featured ? action(featured.id) : null;
 
   return <FanQuestLayout profile={profile} pageId="challenges" notification={notification}>
     <div className="fanquest-body challenges-hub ch">
@@ -119,40 +117,131 @@ export default function ChallengesPage() {
           </div>
           {(filter === "short_break" || filter === "intermission") && <p className="ch-demo-note">Simulated {filter === "short_break" ? "short break" : "intermission"} · Demo. The bell shows what opens now.</p>}
 
-          {featured && <article className="ch-featured" aria-labelledby="featured-title">
-            <div className="ch-featured-photo">
-              <QuestPhoto team={profile.team} kind={CARD_PHOTOS[featured.id]} alt="" />
-              <span className="ch-tag">{PHASE_LABEL[featured.unlock]}</span>
-              <span className="ch-points">{MAX_POINTS[featured.id] ? `Up to ${MAX_POINTS[featured.id]} pts` : "No points · just instinct"}</span>
-            </div>
-            <div className="ch-featured-copy">
-              <p className="ch-meta"><span>{featured.kicker.toLowerCase()}</span><span>{featured.duration}</span></p>
-              <h2 id="featured-title" className="display">{featured.title}</h2>
-              <p className="ch-featured-summary">{featured.summary}</p>
-              {featuredAction && <Link className="ch-button ch-button-wide" to={featuredAction.to}>{featuredAction.label} <span aria-hidden="true">→</span></Link>}
-            </div>
-          </article>}
-
-          {more.length > 0 && <section className="ch-more" aria-labelledby="more-title">
-            <div className="ch-more-head"><h2 id="more-title" className="ch-section-title">More challenges</h2><span>{more.length} more</span></div>
-            <div className="ch-grid">
-              {more.map((challenge) => {
-                const go = action(challenge.id);
-                return <article key={challenge.id} className="ch-card">
-                  <div className="ch-card-photo"><QuestPhoto team={profile.team} kind={CARD_PHOTOS[challenge.id]} alt="" /><span className="ch-points">{MAX_POINTS[challenge.id] ? `Up to ${MAX_POINTS[challenge.id]} pts` : "No points · just instinct"}</span></div>
-                  <div className="ch-card-body">
-                  <p className="ch-meta"><span>{PHASE_LABEL[challenge.unlock]}</span><span>{challenge.duration}</span></p>
-                  <h3 className="display">{challenge.title}</h3>
-                  <p className="ch-card-summary">{challenge.summary}</p>
-                  {go ? <Link className="ch-card-link" to={go.to} aria-label={`${go.label}: ${challenge.title}`}>{go.label} <span aria-hidden="true">→</span></Link> : <span className="ch-card-link ch-card-link-muted">Coming soon</span>}
-                  </div>
-                </article>;
-              })}
-            </div>
-          </section>}
+          {/* key: a new filter starts the row at its first game. */}
+          {visible.length > 0 && <ChallengeCarousel key={filter} challenges={visible} team={profile.team} action={action} />}
         </>}
       </div>
       <QuestFooter />
     </div>
   </FanQuestLayout>;
+}
+
+type Challenge = (typeof CHALLENGES)[number];
+
+/** How long each game stays before the row moves on by itself. */
+const AUTO_MS = 6000;
+const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+
+/**
+ * The games as one row of big cards: swipe on a phone, arrows on a laptop, dots for where you are.
+ * The row scrolls natively with scroll snap, so touch, trackpad and keyboard all work. It moves on
+ * by itself every AUTO_MS, and holds while a fan points at it, touches it, has focus in it or the
+ * tab is hidden; a button pauses it for good (paused from the start with reduced motion).
+ */
+function ChallengeCarousel({ challenges, team, action }: {
+  challenges: Challenge[];
+  team: Parameters<typeof QuestPhoto>[0]["team"];
+  action: (id: ChallengeId) => { to: string; label: string } | null;
+}) {
+  const track = useRef<HTMLDivElement>(null);
+  const frame = useRef(0);
+  const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(reducedMotion);
+  const [pointing, setPointing] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [hidden, setHidden] = useState(() => document.hidden);
+  const running = !paused && !pointing && !focused && !hidden && challenges.length > 1;
+
+  // The slide whose centre is nearest the centre of the row is the current one.
+  function onScroll() {
+    window.cancelAnimationFrame(frame.current);
+    frame.current = window.requestAnimationFrame(() => {
+      const row = track.current;
+      if (!row) return;
+      const middle = row.scrollLeft + row.clientWidth / 2;
+      let nearest = 0;
+      [...row.children].forEach((slide, index) => {
+        const box = slide as HTMLElement;
+        const best = row.children[nearest] as HTMLElement;
+        if (Math.abs(box.offsetLeft + box.offsetWidth / 2 - middle) < Math.abs(best.offsetLeft + best.offsetWidth / 2 - middle)) nearest = index;
+      });
+      setCurrent(nearest);
+    });
+  }
+  useEffect(() => () => window.cancelAnimationFrame(frame.current), []);
+
+  useEffect(() => {
+    const onVisibility = () => setHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  // A fresh timer for every card; after the last game the row starts over.
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setTimeout(() => show((current + 1) % challenges.length), AUTO_MS);
+    return () => window.clearTimeout(timer);
+    // show only reads the row; the timer depends on where it is and whether it may run.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current, running, challenges.length]);
+
+  function show(index: number) {
+    const row = track.current;
+    const slide = row?.children[Math.max(0, Math.min(challenges.length - 1, index))] as HTMLElement | undefined;
+    if (!row || !slide) return;
+    const smooth = !reducedMotion();
+    row.scrollTo({ left: slide.offsetLeft - (row.clientWidth - slide.offsetWidth) / 2, behavior: smooth ? "smooth" : "auto" });
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    event.preventDefault();
+    show(current + (event.key === "ArrowRight" ? 1 : -1));
+  }
+
+  return <section
+    className="ch-carousel"
+    aria-roledescription="carousel"
+    aria-label="Challenges"
+    data-running={running || undefined}
+    style={{ "--ch-auto": `${AUTO_MS}ms` } as CSSProperties}
+    onPointerEnter={(event) => { if (event.pointerType === "mouse") setPointing(true); }}
+    onPointerLeave={(event) => { if (event.pointerType === "mouse") setPointing(false); }}
+    onTouchStart={() => setPointing(true)}
+    onTouchEnd={() => setPointing(false)}
+    onFocus={(event) => { if (event.target.matches(":focus-visible")) setFocused(true); }}
+    onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false); }}
+  >
+    <div ref={track} className="ch-carousel-track" onScroll={onScroll} onKeyDown={onKeyDown}>
+      {challenges.map((challenge, index) => {
+        const go = action(challenge.id);
+        return <article key={challenge.id} className="ch-featured ch-slide" role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${challenges.length}: ${challenge.title}`} data-current={index === current || undefined} onClick={index === current ? undefined : () => show(index)}>
+          <div className="ch-featured-photo">
+            <QuestPhoto team={team} kind={CARD_PHOTOS[challenge.id]} alt="" />
+            <span className="ch-tag">{PHASE_LABEL[challenge.unlock]}</span>
+            <span className="ch-points">{MAX_POINTS[challenge.id] ? `Up to ${MAX_POINTS[challenge.id]} pts` : "No points · just instinct"}</span>
+          </div>
+          <div className="ch-featured-copy">
+            <p className="ch-meta"><span>{challenge.kicker.toLowerCase()}</span><span>{challenge.duration}</span></p>
+            <h2 className="display">{challenge.title}</h2>
+            <p className="ch-featured-summary">{challenge.summary}</p>
+            {go ? <Link className="ch-button ch-button-wide" to={go.to} tabIndex={index === current ? 0 : -1}>{go.label} <span aria-hidden="true">→</span></Link>
+              : <span className="ch-card-link ch-card-link-muted">Coming soon</span>}
+          </div>
+        </article>;
+      })}
+    </div>
+    {challenges.length > 1 && <div className="ch-carousel-nav">
+      <button type="button" className="ch-carousel-arrow" onClick={() => show(current - 1)} disabled={current === 0} aria-label="Previous challenge">←</button>
+      <div className="ch-dots">
+        {challenges.map((challenge, index) => <button type="button" key={challenge.id} aria-label={`Show ${challenge.title}`} aria-current={index === current || undefined} onClick={() => show(index)}><span /></button>)}
+      </div>
+      <button type="button" className="ch-carousel-arrow" onClick={() => show(current + 1)} disabled={current === challenges.length - 1} aria-label="Next challenge">→</button>
+      <button type="button" className="ch-carousel-pause" onClick={() => setPaused((value) => !value)} aria-label={paused ? "Play the challenges by themselves" : "Pause the challenges"} aria-pressed={paused}>
+        {paused
+          ? <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor" /></svg>
+          : <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z" fill="currentColor" /></svg>}
+      </button>
+    </div>}
+  </section>;
 }

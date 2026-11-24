@@ -57,6 +57,10 @@ export default function RinkBackdrop() {
       <svg viewBox="0 0 100 200" fill="none" className="absolute top-[78%] right-0 h-56">
         <path d="M100 10a90 90 0 0 0 0 180" stroke="var(--color-ice)" strokeOpacity="0.16" strokeWidth="1.5" />
       </svg>
+
+      {/* A veil in the header's colour (ink, like its glass) over everything above, so the page
+          and the header read as one surface and glass cards stand out. */}
+      <div className="absolute inset-0 bg-[var(--color-ink)]/75" />
     </div>
   );
 }
