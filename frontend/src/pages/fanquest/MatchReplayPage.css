@@ -1,158 +1,201 @@
-/* Match workspace follows the shared photo-led Quest shell. */
+/* Match Center (Paper redesign d16 / mobile 16): scoreboard head, rink, replay bar, side column with Events, Schedule, Players.
+   The global redesign layer (redesign.css) is not loaded: page background, header and the page heading stay as before.
+   The tokens and building blocks the Match Center needs from it are scoped to this page below. */
+.mc-page {
+  --color-rink: #1a1b1e;
+  --color-line: #2c2e33;
+  --color-fog: #a2a4a9;
+  --color-edge: #6a6d74;
+  --color-signal: #ff5a4e;
+  --font-mono: var(--font-sans);
+  --rd-header: 72px;
+}
+@media (max-width: 1023px) { .mc-page { --rd-header: 64px; } }
+
+/* Page heading, unchanged from the previous Match Center. */
 .fanquest-page[data-fan-page="match-center"] .fanquest-content { max-width: 1800px; }
-.fanquest-page .replay-content { width: 100%; max-width: none; --replay-border: #ecebe660; }
+.fanquest-page .replay-content { width: 100%; max-width: none; }
 .replay-heading { padding-block: 28px 16px; }
 .replay-heading h1 { font-size: var(--quest-title-size); line-height: 1.05; letter-spacing: -.04em; }
 .replay-heading h1 span { color: var(--accent-dark); }
-.replay-heading p { margin-top: 10px; font: 11px/1.6 var(--font-mono); text-transform: uppercase; letter-spacing: .16em; }
-.match-center-stream-notice { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; padding: 14px 18px; margin-bottom: 22px; border: 1px solid var(--replay-border); border-left: 3px solid var(--color-volt); background: #ffffff04; }
-.match-center-stream-icon { font-size: 30px; color: var(--color-volt); }
-.match-center-stream-notice > div { flex: 1; min-width: min(100%, 200px); }
-.match-center-stream-notice h2 { font-size: 14px; font-weight: 800; }
-.match-center-stream-notice p { margin-top: 4px; color: #ecebe6a0; font: 11px/1.6 var(--font-mono); }
-.replay-badge { padding: 7px 10px; border: 1px solid var(--replay-border); font: 9px/1.5 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; }
-.replay-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 28%); grid-template-areas: "score roster" "viewer roster" "timeline roster"; align-items: start; gap: 18px 24px; }
-.replay-scoreboard { grid-area: score; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 18px; padding: 14px 18px; border: 1px solid var(--replay-border); }
-.replay-score-team { display: flex; align-items: center; gap: 16px; min-width: 0; }
-.replay-score-team h2 { font-size: clamp(14px, 1.7vw, 28px); line-height: 1.1; overflow-wrap: anywhere; }
-.replay-team-logo { width: 46px; height: 48px; flex-shrink: 0; object-fit: contain; }
-.replay-score-team .replay-team-logo { width: clamp(40px, 4.5vw, 75px); height: clamp(50px, 5vw, 85px); }
-.replay-team-placeholder { font-size: 30px; color: #ecebe680; }
-.replay-away-team { text-align: right; justify-content: end; }
-.replay-score { text-align: center; padding-inline: 20px; border-inline: 1px solid var(--replay-border); }
-.replay-score strong { display: flex; justify-content: center; gap: 12px; font-size: clamp(30px, 4vw, 60px); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
-.replay-game-clock { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; max-width: 190px; font: 9px/1.6 var(--font-mono); text-transform: uppercase; }
-main.fanquest-page .replay-layout :is(.replay-viewer, .replay-roster, .replay-timeline-panel).fan-glass { background: transparent; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; }
-.replay-viewer { grid-area: viewer; min-width: 0; }
-.replay-viewer-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-bottom: 10px; }
-.replay-viewer-header h2 { font-size: 10px; }
-.replay-snapshot-status { color: #ecebe699; font: 10px/1.6 var(--font-mono); }
-.replay-ice-wrap { position: relative; scroll-margin-top: 170px; }
-.replay-rink { display: block; width: 100%; height: auto; }
-.replay-marker { cursor: pointer; outline: none; }
-.replay-puck, .replay-shot-trace { pointer-events: none; }
-.replay-marker:focus-visible .replay-marker-focus { opacity: 1; stroke-width: .24; }
-.replay-overlay { position: absolute; inset: 20%; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 16px; background: #f2f8fbf2; color: #243c53; text-align: center; font-size: 12px; line-height: 1.6; }
-.replay-overlay strong { font-size: 15px; }
-.replay-goal-badge { position: absolute; top: 15px; right: 20px; padding: 7px 12px; background: var(--color-volt); color: var(--color-ink); font-weight: 900; text-transform: uppercase; }
+.replay-heading p { margin-top: 10px; font: 11px/1.6 "JetBrains Mono", ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: .16em; }
+
+/* Building blocks from the redesign layer, limited to the Match Center. */
+.mc-page .rd-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px;
+  border: 0; border-radius: 999px; background: var(--color-volt); color: var(--color-ink);
+  font: 700 15px var(--font-sans); letter-spacing: 0; text-transform: none; text-decoration: none; box-shadow: none;
+}
+.mc-page .rd-btn:hover { background: #ffd83d; }
+.mc-page .rd-btn.is-ghost { background: none; color: var(--color-paper); border: 1px solid var(--color-edge); }
+.mc-page .rd-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--color-line); }
+.mc-page .rd-tabs > :is(button, a) {
+  position: relative; padding: 0 0 12px; min-height: 0; border: 0; background: none; box-shadow: none; border-radius: 0;
+  color: var(--color-fog); font: 500 15px var(--font-sans); letter-spacing: 0; text-transform: none; text-decoration: none;
+}
+.mc-page .rd-tabs > [aria-selected="true"], .mc-page .rd-tabs > [aria-current="page"] { color: var(--color-paper); font-weight: 700; }
+.mc-page .rd-tabs > [aria-selected="true"]::after, .mc-page .rd-tabs > [aria-current="page"]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--color-volt); }
+.mc-page .rd-two-col { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; align-items: start; }
+@media (max-width: 1023px) { .mc-page .rd-two-col { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+.mc-page .tag { font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+
+.fanquest-page .replay-content { --replay-border: var(--color-line); color: var(--color-paper); }
 .replay-content button { cursor: pointer; }
 .replay-content button:disabled { opacity: .4; cursor: not-allowed; }
-.replay-transport { display: grid; grid-template-columns: auto minmax(80px, 1fr) auto; align-items: center; gap: 12px; margin-top: 8px; }
-.replay-play-buttons { display: flex; gap: 8px; }
-.replay-content .replay-play, .replay-content .replay-restart { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border: 1px solid var(--replay-border); border-radius: 0; font-size: 12px; font-weight: 800; }
-.replay-play { background: var(--color-volt); color: var(--color-ink); gap: 8px; }
-.replay-restart { font-size: 24px !important; }
-.replay-scrubber { display: grid; gap: 3px; min-width: 0; }
-.replay-scrubber .tag { font-size: 9px; font-variant-numeric: tabular-nums; }
-.replay-scrubber-label, .replay-snapshot-label { display: inline-flex; align-items: center; gap: 5px; }
-.replay-scrubber-label .info-quest .info-quest-trigger, .replay-snapshot-label .info-quest .info-quest-trigger { width: 22px; height: 22px; min-height: 22px; }
-.replay-scrubber-label .info-quest svg, .replay-snapshot-label .info-quest svg { width: 13px; height: 13px; }
-.replay-scrubber-track { position: relative; min-width: 0; padding-top: 14px; }
-.replay-scrubber input { width: 100%; min-width: 0; min-height: 28px; accent-color: var(--color-volt); cursor: pointer; }
-.replay-highlight-markers { position: absolute; inset: 0 8px auto; height: 14px; pointer-events: none; }
-.replay-highlight-marker { position: absolute; top: -5px; width: 18px; height: 18px; transform: translateX(-50%); border: 0; background: transparent; padding: 0; pointer-events: auto; z-index: 1; }
-.replay-highlight-marker::before { content: ""; display: block; width: 9px; height: 9px; margin: auto; border: 1px solid #f2f5fa; border-radius: 50%; background: #facb0e; box-shadow: 0 0 0 1px #08152680, 0 0 7px #facb0e; }
-.replay-highlight-marker.is-goal::before { box-shadow: 0 0 0 1px #08152680, 0 0 9px #facb0e; }
-.replay-highlight-marker.is-penalty::before { background: #ff777d; box-shadow: 0 0 0 1px #08152680, 0 0 6px #ff777d; }
-.replay-highlight-marker:focus-visible { outline: 2px solid #f2f5fa; outline-offset: 3px; }
-.replay-speed { display: grid; gap: 3px; font: 9px var(--font-mono); text-transform: uppercase; }
-.replay-speed select { max-width: 125px; min-height: 44px; padding: 6px 8px; background: var(--color-ink); color: var(--color-paper); border: 1px solid var(--replay-border); font-size: 11px; }
-.replay-period-picker { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
-.replay-content .replay-period-picker button { flex: 1; min-height: 44px; padding: 6px 12px; border: 1px solid var(--replay-border); border-radius: 0; font-size: 11px; text-transform: uppercase; }
-.replay-period-picker button[aria-pressed="true"] { background: var(--color-volt); color: var(--color-ink); }
-.replay-legend { display: flex; flex-wrap: wrap; gap: 10px 18px; padding-block: 12px; color: #ecebe699; font: 9px/1.5 var(--font-mono); }
-.replay-legend > span { display: flex; align-items: center; gap: 6px; }
-.replay-puck-key { width: 9px; height: 7px; border-radius: 50%; background: #111214; border: 1px solid #ecebe6; }
-.replay-shot-key { width: 20px; height: 1px; background: #ecebe6; }
-.replay-goal-key { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--color-volt); }
-.replay-controls { border-top: 1px solid #ecebe630; padding-top: 10px; }
-.replay-event-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; font: 11px/1.6 var(--font-mono); }
-.replay-event-label .tag { font-size: 9px; color: #ecebe699; }
-.replay-event-label strong { font-size: 13px; }
-.replay-timing-note { margin-top: 6px; color: #ecebe680; font: 10px/1.6 var(--font-mono); }
-.replay-sidebar { grid-area: roster; min-width: 0; align-self: stretch; padding-left: 20px; border-left: 1px solid var(--replay-border); }
-.replay-roster-heading { display: flex; align-items: center; gap: 8px; }
-.replay-roster-heading h2 { flex: 1; font-size: clamp(21px, 2vw, 32px); line-height: 1.1; }
-.replay-roster-intro { margin-top: 10px; color: #ecebe699; font: 10px/1.6 var(--font-mono); }
-.replay-team-columns { display: grid; grid-template-columns: minmax(0, 1fr); }
-.replay-team-list { padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--replay-border); }
-.replay-team-list h3 { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; font-size: 15px; font-weight: 800; text-transform: uppercase; }
-.replay-team-list ul { list-style: none; margin: 0; padding: 0; }
-.replay-content .replay-team-list button { display: grid; grid-template-columns: 32px minmax(0, 1fr) 12px; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px; border-radius: 0; border-bottom: 1px solid #ecebe630; text-align: left; color: var(--color-paper); font: 11px/1.5 var(--font-mono); }
-.replay-team-list button[aria-pressed="true"] { background: var(--color-volt); color: var(--color-ink); }
-.replay-jersey { display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
-.replay-no-players { color: #ecebe680; font: 11px/1.7 var(--font-mono); }
-.replay-selected-player { padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--replay-border); }
-.replay-selected-player .tag { font-size: 10px; }
-.replay-selected-player h3 { margin-top: 10px; font-size: 19px; font-weight: 900; text-transform: uppercase; }
-.replay-selected-player p:not(.tag) { margin-top: 8px; font: 11px/1.6 var(--font-mono); color: #ecebe6a0; }
-.replay-timeline-panel { grid-area: timeline; min-width: 0; }
-.replay-timeline-panel .event-timeline { padding: 14px 0 0; }
-.replay-timeline-panel .event-timeline h2 { font-size: 23px; font-weight: 900; text-transform: uppercase; }
-.replay-timeline-panel .event-timeline-intro { margin-block: 8px 12px; font-size: 10px; }
-.replay-timeline-panel .event-timeline-header .tag { display: none; }
-.replay-timeline-panel .event-timeline-list { border-radius: 0; }
-.replay-timeline-panel .event-timeline-select { padding: 8px 10px; gap: 10px; }
-.replay-timeline-panel .event-timeline-title { font-size: 12px; text-transform: uppercase; }
-.replay-timeline-panel .event-timeline-detail { gap: 3px; font: 10px/1.5 var(--font-mono); }
-.replay-timeline-panel .event-timeline-clock strong { font-size: 12px; }
-.replay-timeline-panel .event-timeline-row:is(.is-current, .is-selected) { background: var(--color-volt); color: var(--color-ink); box-shadow: none; }
-.replay-timeline-panel .event-timeline-row:is(.is-current, .is-selected) :is(.event-timeline-title, .event-timeline-detail, .event-timeline-description, .event-timeline-status, .event-timeline-icon, .event-timeline-clock > span) { color: var(--color-ink); }
-.replay-content .event-timeline-expand { border-radius: 0; background: transparent; font-size: 10px !important; }
-.replay-notice { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; padding: 16px; background: #b6385110; border: 1px solid #b63851; font-size: 12px; }
-.replay-notice button { padding: 8px 14px; border: 1px solid var(--replay-border); min-height: 44px; }
-main.fanquest-page .match-center-extras.fan-glass { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 18px; margin-top: 22px; padding: 14px 0; background: transparent; border-radius: 0; box-shadow: none; border-top: 1px solid var(--replay-border); }
-.match-center-extras summary { cursor: pointer; min-height: 44px; padding-block: 10px; font-size: 12px; font-weight: 700; }
-.match-center-extras p { margin-top: 8px; font: 11px/1.6 var(--font-mono); color: #ecebe699; }
-.match-center-extras a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-volt); font-size: 12px; }
-.replay-footnote { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 12px; color: #ecebe680; font: 10px/1.7 var(--font-mono); }
-.replay-footnote p { max-width: 850px; }
-.replay-content :is(button, a, input, select):focus-visible { outline: 2px solid var(--color-volt); outline-offset: 3px; }
-@media (max-width: 1100px) {
-  .replay-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "score" "viewer" "timeline" "roster"; }
-  .replay-sidebar { border-left: 0; padding-left: 0; padding-top: 18px; border-top: 1px solid var(--replay-border); }
-  .replay-team-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-  .replay-score-team h2 { font-size: 20px; }
-}
-@media (max-width: 600px) {
-  .replay-heading h1 { font-size: var(--quest-title-size); }
-  .replay-heading p { font-size: 9px; }
-  .match-center-stream-notice { padding: 12px; gap: 10px; }
-  .match-center-stream-notice h2 { font-size: 12px; }
-  .match-center-stream-notice .replay-badge { margin-left: 30px; }
-  .replay-scoreboard { gap: 8px; padding: 12px 8px; }
-  .replay-score-team { flex-direction: column; gap: 8px; text-align: center; }
-  .replay-away-team { flex-direction: column-reverse; }
-  .replay-score-team h2 { font-size: 12px; }
-  .replay-score-team .replay-team-logo { width: 36px; height: 42px; }
-  .replay-score { padding-inline: 8px; }
-  .replay-score strong { font-size: 30px; gap: 7px; }
-  .replay-game-clock { max-width: 110px; font-size: 8px; flex-wrap: wrap; }
-  .replay-transport { grid-template-columns: auto minmax(0, 1fr); }
-  .replay-scrubber { grid-column: 1 / -1; grid-row: 2; }
-  .replay-speed { justify-self: end; }
-  .replay-overlay { inset: 8% 10%; font-size: 10px; padding: 10px; }
-  .replay-overlay strong { font-size: 12px; }
-  .replay-team-columns { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .replay-ice-wrap { scroll-margin-top: 150px; }
-}
+.replay-content :is(button, a, input, select, summary):focus-visible { outline: 2px solid var(--color-volt); outline-offset: 3px; }
+.mc-main { min-width: 0; }
 
-/* Use the same rounded surfaces as Home and Challenges. */
-.replay-content { --replay-radius: clamp(12px, 1vw, 16px); }
-.replay-scoreboard, .match-center-stream-notice, .replay-notice,
-.replay-overlay, .replay-badge { border-radius: var(--replay-radius); }
-main.fanquest-page .replay-layout :is(.replay-viewer, .replay-timeline-panel).fan-glass {
-  padding: 16px; border: 1px solid var(--replay-border); border-radius: var(--replay-radius); background: #ffffff04;
-}
-.replay-content :is(.replay-play, .replay-restart, .replay-period-picker button, .replay-team-list button, .replay-speed select, .replay-notice button) { border-radius: 8px; }
-.replay-timeline-panel .event-timeline-list { border-radius: var(--replay-radius); overflow: hidden; }
+/* Small InfoQuest triggers inline with text. */
+.replay-content .info-quest .info-quest-trigger { width: 22px; height: 22px; min-height: 22px; border: 0; background: none; color: var(--color-fog); }
+.replay-content .info-quest .info-quest-trigger:hover { color: var(--color-paper); background: none; }
+.replay-content .info-quest svg { width: 15px; height: 15px; }
+
+/* ---- Scoreboard head ------------------------------------------------------ */
+.replay-scoreboard { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; }
+.replay-score-team { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.replay-score-team h2 { margin: 0; min-width: 0; font: 700 20px/24px var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--color-paper); }
+.replay-away-team { justify-content: flex-end; text-align: right; }
+.mc-team-code { display: none; }
+.replay-team-logo { flex-shrink: 0; width: 40px; height: 40px; object-fit: contain; }
+.replay-team-placeholder { display: inline-block; flex-shrink: 0; border: 1px dashed var(--color-edge); border-radius: 999px; }
+.replay-score { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.replay-score strong { display: flex; align-items: center; gap: 2px; font: 900 56px/1 var(--font-display); font-stretch: 125%; letter-spacing: -0.02em; color: var(--color-paper); font-feature-settings: "tnum"; }
+.replay-score strong > span[aria-hidden] { color: var(--color-fog); }
+.replay-game-clock { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0; margin: 0; color: var(--color-ice); font: 600 13px/18px var(--font-sans); white-space: nowrap; }
+.mc-status-part::before { content: "·"; margin: 0 5px; }
+
+/* ---- Viewer -------------------------------------------------------------- */
+.replay-viewer { margin-top: 32px; min-width: 0; }
+.replay-viewer-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+.replay-snapshot-status { color: var(--color-fog); font-size: 13px; line-height: 18px; }
+.replay-mode-switch { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--color-rink); }
+.replay-content .replay-mode-switch button { min-height: 32px; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: none; box-shadow: none; color: var(--color-fog); font: 500 13px var(--font-sans); letter-spacing: 0; text-transform: none; }
+.replay-content .replay-mode-switch button[aria-pressed="true"] { background: var(--color-paper); color: var(--color-ink); font-weight: 700; }
+.replay-ice-wrap { position: relative; margin-top: 12px; scroll-margin-top: calc(var(--rd-header) + 24px); }
+.replay-ice-wrap:focus { outline: none; }
+
+/* 3D rink (components/Rink3D.tsx) */
+.rink3d { position: relative; user-select: none; -webkit-user-select: none; }
+.rink3d.is-orbit { cursor: grab; touch-action: pan-y; }
+.rink3d.is-orbit:active { cursor: grabbing; }
+.rink3d-svg { display: block; width: 100%; height: auto; overflow: hidden; }
+.rink3d-scene { pointer-events: none; }
+.rink3d-disc { cursor: pointer; outline: none; }
+.rink3d-disc text { font-family: var(--font-sans); font-weight: 800; pointer-events: none; font-feature-settings: "tnum"; }
+.rink3d-disc:focus-visible .rink3d-disc-ring { opacity: 1; stroke: var(--color-volt); }
+
+.replay-overlay { position: absolute; inset: 30% 20%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; margin: 0; padding: 16px; border-radius: 16px; background: var(--color-rink); color: var(--color-fog); font-size: 14px; line-height: 20px; text-align: center; }
+.replay-overlay strong { color: var(--color-paper); font-size: 15px; }
+.replay-goal-badge { position: absolute; top: 12px; right: 12px; padding: 6px 14px; border-radius: 999px; background: var(--color-volt); color: var(--color-ink); font: 700 14px var(--font-sans); }
 
 /* On-ice label: who made the play and what it was, pinned above that player. */
-.rink-callout { position: absolute; z-index: 2; display: inline-flex; align-items: baseline; gap: 0; max-width: min(70%, 320px); padding: 5px 9px; transform: translate(-50%, calc(-100% - 14px)); background: var(--color-ink); color: var(--color-paper); font: 700 10px/1.3 var(--font-mono); white-space: nowrap; pointer-events: none; box-shadow: 0 4px 14px #0000004d; animation: rink-callout-in 220ms var(--ease-out) both; }
-.rink-callout::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; background: inherit; transform: translateX(-50%) rotate(45deg); z-index: -1; }
-.rink-callout b { color: var(--color-volt); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.rink-callout { position: absolute; z-index: 2; display: inline-block; max-width: min(70%, 320px); padding: 5px 10px; transform: translate(-50%, calc(-100% - 16px)); border-radius: 8px; background: var(--color-ink); color: var(--color-paper); font: 500 12px/16px var(--font-sans); white-space: nowrap; pointer-events: none; animation: rink-callout-in 220ms var(--ease-out) both; }
+.rink-callout b { color: var(--color-volt); font-weight: 700; }
 .rink-callout.is-goal { background: var(--color-volt); color: var(--color-ink); }
 .rink-callout.is-goal b { color: var(--color-ink); }
-.rink-callout.is-miss b { color: var(--color-flare); }
-@keyframes rink-callout-in { from { opacity: 0; transform: translate(-50%, calc(-100% - 8px)); } }
+@keyframes rink-callout-in { from { opacity: 0; transform: translate(-50%, calc(-100% - 10px)); } }
 @media (prefers-reduced-motion: reduce) { .rink-callout { animation: none; } }
+
+/* ---- Replay bar ----------------------------------------------------------- */
+.replay-transport { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: start; gap: 18px; margin-top: 28px; }
+.replay-content .replay-play { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; min-height: 48px; padding: 0; border: 0; border-radius: 999px; background: var(--color-paper); color: var(--color-ink); box-shadow: none; }
+.replay-scrubber { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-top: 14px; }
+.replay-scrubber-track { position: relative; height: 20px; }
+.replay-scrubber-track::before, .replay-scrubber-track::after { content: ""; position: absolute; top: 9px; left: 0; height: 3px; border-radius: 2px; pointer-events: none; }
+.replay-scrubber-track::before { right: 0; background: var(--color-line); }
+.replay-scrubber-track::after { width: var(--progress, 0%); background: var(--color-paper); }
+.replay-scrubber-track input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 20px; min-height: 0; margin: 0; padding: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.replay-scrubber-track input::-webkit-slider-runnable-track { height: 20px; background: transparent; }
+.replay-scrubber-track input::-moz-range-track { height: 20px; background: transparent; }
+.replay-scrubber-track input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: 3px; border: 2px solid var(--color-ink); border-radius: 999px; background: var(--color-volt); }
+.replay-scrubber-track input::-moz-range-thumb { width: 10px; height: 10px; border: 2px solid var(--color-ink); border-radius: 999px; background: var(--color-volt); }
+.replay-scrubber-track input:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 4px; border-radius: 4px; }
+.replay-highlight-markers { position: absolute; inset: 0 7px; z-index: 2; pointer-events: none; }
+.replay-content .replay-highlight-marker { position: absolute; top: 0; width: 20px; height: 20px; min-height: 0; padding: 0; transform: translateX(-50%); border: 0; background: transparent; box-shadow: none; pointer-events: auto; }
+.replay-highlight-marker::before { content: ""; display: block; width: 8px; height: 8px; margin: auto; border-radius: 999px; background: var(--color-volt); box-shadow: 0 0 0 2px var(--color-ink); }
+.replay-highlight-marker.is-away::before { background: var(--color-paper); }
+.replay-highlight-marker.is-penalty::before { border-radius: 2px; background: var(--color-signal); }
+.replay-scrubber-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.replay-period-picker { display: flex; gap: 4px; }
+.replay-content .replay-period-picker button { min-height: 28px; height: 28px; padding: 0 8px; border: 0; border-radius: 999px; background: none; box-shadow: none; color: var(--color-fog); font: 500 12px var(--font-sans); letter-spacing: 0; text-transform: none; }
+.replay-content .replay-period-picker button:first-child { margin-left: -8px; }
+.replay-content .replay-period-picker button[aria-pressed="true"] { background: var(--color-rink); color: var(--color-paper); font-weight: 700; }
+.replay-scrubber-label { display: inline-flex; align-items: center; gap: 2px; color: var(--color-fog); font: 500 12px var(--font-sans); font-feature-settings: "tnum"; white-space: nowrap; }
+.replay-transport-end { display: flex; align-items: center; gap: 2px; height: 48px; }
+.replay-content .replay-restart { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; min-height: 36px; padding: 0; border: 0; border-radius: 999px; background: none; box-shadow: none; color: var(--color-fog); }
+.replay-content .replay-restart:hover:not(:disabled) { color: var(--color-paper); background: var(--color-rink); }
+.replay-speed select { min-height: 36px; padding: 0 6px; border: 0; border-radius: 999px; background: none; color: var(--color-paper); font: 700 14px var(--font-sans); font-feature-settings: "tnum"; -webkit-appearance: none; appearance: none; cursor: pointer; text-align: center; }
+.replay-speed select:hover:not(:disabled) { background: var(--color-rink); }
+.replay-speed option { background: var(--color-rink); color: var(--color-paper); }
+
+/* ---- Current event row ---------------------------------------------------- */
+.mc-now { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: start; gap: 14px; margin-top: 28px; padding: 18px 0; border-top: 1px solid var(--color-line); }
+.mc-dot { width: 8px; height: 8px; margin-top: 7px; border-radius: 999px; border: 1.5px solid var(--color-edge); }
+.mc-dot.is-goal { border: 0; background: var(--color-volt); }
+.mc-dot.is-penalty { border: 0; border-radius: 2px; background: var(--color-signal); }
+.mc-now-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mc-now-main strong { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; font: 700 17px/22px var(--font-sans); color: var(--color-paper); }
+.mc-now-main span { color: var(--color-fog); font-size: 14px; line-height: 19px; }
+.mc-now-clock { color: var(--color-fog); font: 500 14px/22px var(--font-sans); font-feature-settings: "tnum"; }
+.replay-footnote { max-width: 720px; margin: 4px 0 0; color: var(--color-fog); font-size: 12px; line-height: 17px; }
+
+/* ---- Notices --------------------------------------------------------------- */
+.replay-notice { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; padding: 14px 16px 14px 18px; border-radius: 16px; background: var(--color-rink); box-shadow: inset 3px 0 var(--color-signal); color: var(--color-paper); font-size: 14px; }
+.replay-notice p { margin: 0; }
+.replay-content .replay-notice .rd-btn { min-height: 40px; }
+
+/* ---- Side column ----------------------------------------------------------- */
+.mc-side { min-width: 0; }
+.mc-side-tabs { margin-bottom: 10px; }
+.mc-side-tabs > button:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 3px; }
+.mc-panel:not(.is-active) { display: none; }
+.mc-panel.is-schedule { padding-top: 14px; }
+.mc-panel.is-schedule .mc-schedule-row { grid-template-columns: 64px minmax(0, 1fr); }
+.mc-panel.is-players { padding-top: 14px; }
+@media (min-width: 1024px) {
+  .mc-side .event-timeline-heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .mc-side .event-timeline-header { justify-content: flex-end; margin-bottom: 0; }
+  .mc-side .event-timeline-header + .event-timeline-intro { margin: -30px 0 6px; max-width: calc(100% - 120px); }
+}
+.mc-side .event-timeline-heading { margin: 0; font: 700 15px/18px var(--font-sans); color: var(--color-paper); }
+
+/* On-ice players (components/ReplayPlayersPanel.tsx) */
+.replay-roster-heading { display: flex; align-items: center; gap: 4px; }
+.replay-roster-heading h2 { margin: 0; font: 700 15px/18px var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--color-paper); }
+.replay-roster-intro { margin: 2px 0 0; color: var(--color-fog); font-size: 13px; line-height: 18px; }
+.replay-team-list { margin-top: 18px; }
+.replay-team-list h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font: 700 14px/18px var(--font-sans); text-transform: none; color: var(--color-paper); }
+.replay-team-list ul { margin: 0; padding: 0; list-style: none; }
+.replay-content .replay-team-list button { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--color-line); border-radius: 0; background: none; box-shadow: none; color: var(--color-paper); font: 500 14px var(--font-sans); letter-spacing: 0; text-align: left; text-transform: none; }
+.replay-team-list button[aria-pressed="true"] { font-weight: 700; }
+.replay-jersey { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #0B2A6B; box-shadow: inset 0 0 0 2px #F2C230; color: #FFFFFF; font: 700 12px var(--font-sans); font-feature-settings: "tnum"; }
+.replay-jersey.away { background: #FFFFFF; box-shadow: inset 0 0 0 2px #C8102E; color: #C8102E; }
+.replay-team-list button[aria-pressed="true"] .replay-jersey { outline: 2px solid var(--color-volt); outline-offset: 2px; }
+.replay-no-players { margin: 6px 0 0; color: var(--color-fog); font-size: 13px; }
+.replay-selected-player { margin-top: 16px; color: var(--color-fog); font-size: 13px; line-height: 18px; }
+.replay-selected-player p { margin: 0; }
+.replay-selected-player b { color: var(--color-paper); }
+
+/* ---- Phones and narrow screens ------------------------------------------- */
+@media (max-width: 1023px) {
+  .mc-side-tabs { display: none; }
+  .mc-panel, .mc-panel:not(.is-active) { display: block; }
+  .mc-panel.is-schedule { display: none; }
+  .mc-panel.is-players { margin-top: 32px; padding-top: 0; }
+}
+@media (max-width: 640px) {
+  .mc-team-full { display: none; }
+  .mc-team-code { display: inline; }
+  .replay-scoreboard { gap: 8px; }
+  .replay-score-team { gap: 10px; }
+  .replay-score-team h2 { font-size: 17px; }
+  .replay-team-logo { width: 34px; height: 34px; }
+  .replay-score strong { font-size: 48px; }
+  .mc-badge { padding: 2px 8px; border-radius: 4px; background: var(--color-ice); color: var(--color-ink); font-size: 12px; font-weight: 700; }
+  .replay-game-clock { gap: 8px; color: var(--color-fog); }
+  .mc-status-part::before { content: none; }
+  .mc-status-clock { display: none; }
+  .replay-viewer { margin-top: 24px; }
+  .replay-transport { gap: 12px; margin-top: 20px; }
+  .mc-now { margin-top: 20px; }
+}

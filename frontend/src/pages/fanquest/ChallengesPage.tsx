@@ -123,7 +123,7 @@ export default function ChallengesPage() {
             <div className="ch-featured-photo">
               <QuestPhoto team={profile.team} kind={CARD_PHOTOS[featured.id]} alt="" />
               <span className="ch-tag">{PHASE_LABEL[featured.unlock]}</span>
-              <span className="ch-points">Up to {MAX_POINTS[featured.id]} pts</span>
+              <span className="ch-points">{MAX_POINTS[featured.id] ? `Up to ${MAX_POINTS[featured.id]} pts` : "No points · just instinct"}</span>
             </div>
             <div className="ch-featured-copy">
               <p className="ch-meta"><span>{featured.kicker.toLowerCase()}</span><span>{featured.duration}</span></p>
@@ -139,7 +139,7 @@ export default function ChallengesPage() {
               {more.map((challenge) => {
                 const go = action(challenge.id);
                 return <article key={challenge.id} className="ch-card">
-                  <div className="ch-card-photo"><QuestPhoto team={profile.team} kind={CARD_PHOTOS[challenge.id]} alt="" /><span className="ch-points">Up to {MAX_POINTS[challenge.id]} pts</span></div>
+                  <div className="ch-card-photo"><QuestPhoto team={profile.team} kind={CARD_PHOTOS[challenge.id]} alt="" /><span className="ch-points">{MAX_POINTS[challenge.id] ? `Up to ${MAX_POINTS[challenge.id]} pts` : "No points · just instinct"}</span></div>
                   <div className="ch-card-body">
                   <p className="ch-meta"><span>{PHASE_LABEL[challenge.unlock]}</span><span>{challenge.duration}</span></p>
                   <h3 className="display">{challenge.title}</h3>

@@ -13,6 +13,7 @@ import QuestFooter from "../../components/QuestFooter";
 import { fetchFan } from "../../lib/fanApi";
 import { TEAM_IDS, TEAM_THEMES } from "../../lib/fanProfile";
 import "./FanPassPage.css";
+import "./ProfileForged.css";
 
 const TABS = ["team", "knowledge", "pass"] as const;
 type ProfileTab = typeof TABS[number];

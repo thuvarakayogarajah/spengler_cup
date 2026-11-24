@@ -18,7 +18,7 @@ export const STAMPS: Stamp[] = [
   { id: "break", top: "First", main: "+10", bottom: "Break game", collected: false, title: "First break game", how: "Play a break game during a game: Goal or Not?, Tempo Check or Rule Flash." },
   { id: "streak", top: "Check-in", main: "7", bottom: "Day streak", collected: false, title: "7-day streak", how: "Check in on Fan Quest seven days in a row." },
   { id: "quiz", top: "Perfect", main: "10/10", bottom: "Period Quiz", collected: false, title: "Perfect Period Quiz", how: "Answer all 10 questions of a Period Quiz correctly." },
-  { id: "duel", top: "Won", main: "VS", bottom: "Fan Duel", collected: false, title: "Fan Duel won", how: "Win a Fan Duel against another fan during an intermission." },
+  { id: "duel", top: "Won", main: "VS", bottom: "Fan Duel", collected: false, title: "Fan Duel won", how: "Match the stats in most battles of a Fan Duel." },
   { id: "sniper", top: "Level", main: "03", bottom: "Sniper", collected: false, title: "Level 03 · Sniper", how: "Collect 1,000 Fan Quest points to reach the Sniper level." },
 ];
 

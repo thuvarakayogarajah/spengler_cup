@@ -16,7 +16,7 @@ function fanCard(teamId: string | undefined) {
 
 const CUP_MASCOT = "/images/mascots/cup_mascot3.png";
 
-function Mascot({ teamId, pose, alt, className }: { teamId: string; pose: number; alt: string; className: string }) {
+export function Mascot({ teamId, pose, alt, className }: { teamId: string; pose: number; alt: string; className: string }) {
   return <img
     src={`/images/mascots/${teamId}_mascot${pose}.png`}
     onError={(event) => { const img = event.currentTarget; if (!img.src.endsWith(CUP_MASCOT)) img.src = CUP_MASCOT; }}

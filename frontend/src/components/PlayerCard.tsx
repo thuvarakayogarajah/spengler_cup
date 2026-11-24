@@ -32,9 +32,11 @@ type Props = {
   player: PlayerStats;
   theme: CardTheme;
   badge?: string;
+  // false hides the stat boxes, e.g. before a Fan Duel pick: the stats come after the choice.
+  showStats?: boolean;
 };
 
-export default function PlayerCard({ player, theme, badge }: Props) {
+export default function PlayerCard({ player, theme, badge, showStats = true }: Props) {
   const number = player.jersey_number ?? "–";
   const style = {
     "--card-top": theme.surfaceRaised,
@@ -81,7 +83,7 @@ export default function PlayerCard({ player, theme, badge }: Props) {
 
       <div className="relative mt-auto">
         <h3 className="text-lg font-black uppercase leading-tight [overflow-wrap:anywhere] sm:text-xl">{player.full_name}</h3>
-        <dl className="mt-3 grid grid-cols-3 gap-1.5">
+        {showStats && <dl className="mt-3 grid grid-cols-3 gap-1.5">
           {stats.map((stat) => (
             <div key={stat.short} title={stat.label} className="rounded-md bg-black/25 px-1 py-1.5 text-center">
               <dt className="font-mono text-[10px] uppercase tracking-wider text-paper/65">
@@ -90,7 +92,7 @@ export default function PlayerCard({ player, theme, badge }: Props) {
               <dd className="text-base font-black tabular-nums sm:text-lg">{stat.value}</dd>
             </div>
           ))}
-        </dl>
+        </dl>}
       </div>
     </article>
   );

@@ -1,42 +1,346 @@
-/* L2 Fan Duel: team left, scene in the middle, team right. */
+/* L2 Fan Duel: Choose → Compare → Hold to vote → Your pick in numbers, one centred stage. */
 
-/* Side colors instead of team colors: several teams share a red accent. Validated as a pair
-   against every team surface (CVD ΔE ≈ 25); team names label every bar, so color is never alone. */
+/* Side colours instead of team colours: several teams share a red accent. Validated as a pair
+   against every team surface (CVD ΔE ≈ 25); names and numbers label every value, so colour is never alone. */
 .fd-side-left { --side: #C07E1A; }
 .fd-side-right { --side: #3E95DB; }
 
-.fd-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-.fd-left { order: 1; }
-.fd-right { order: 2; }
-.fd-scene { order: 3; grid-column: 1 / -1; }
-@media (min-width: 1024px) {
-  .fd-layout { grid-template-columns: 250px minmax(0, 1fr) 250px; gap: 20px; }
-  .fd-left, .fd-right, .fd-scene { order: 0; grid-column: auto; }
-  .fd-left, .fd-right { position: sticky; top: 24px; }
+.fd-screen { animation: fd-enter 380ms var(--ease-out) both; }
+.fd-stage { width: 100%; max-width: 620px; margin-inline: auto; }
+
+/* Progress: one bar per battle, "BATTLE 1 / 3" under it. */
+.fd-topline { display: flex; align-items: flex-start; gap: 16px; max-width: 620px; margin: 0 auto 8px; }
+.fd-steps { flex: 1; }
+.fd-steps-bars { display: flex; gap: 6px; }
+.fd-steps-bars span { flex: 1; height: 3px; border-radius: 2px; background: #ffffff1f; transition: background 300ms var(--ease-out); }
+.fd-steps-bars span[data-done] { background: var(--accent); }
+.fd-steps-label { margin-top: 10px; text-align: center; font: 600 11px / 1 var(--font-mono); letter-spacing: .22em; color: color-mix(in srgb, var(--color-paper) 60%, transparent); }
+
+/* Heading: big step word, battle title in the accent, one line under it. */
+.fd-head { text-align: center; }
+.fd-step-word { font: 900 clamp(40px, 7vw, 64px) / .95 var(--font-display); letter-spacing: .02em; text-transform: uppercase; }
+.fd-battle-title { margin-top: 12px; font: 800 clamp(18px, 2.4vw, 24px) / 1.2 var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+.fd-sub { margin-top: 10px; color: color-mix(in srgb, var(--color-paper) 72%, transparent); }
+
+/* Choose: two player cards with a VS seal between them. */
+.fd-cards { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 3vw, 28px); margin-top: 28px; }
+.fd-card-pick {
+  display: flex; flex-direction: column; gap: 10px; padding: 0; border: 0; background: none; color: inherit; text-align: center;
+  cursor: pointer; border-radius: 14px; transition: transform 200ms var(--ease-out), filter 200ms var(--ease-out);
+}
+.fd-card-pick > :first-child { transition: box-shadow 200ms var(--ease-out); border-radius: 12px; }
+@media (hover: hover) {
+  .fd-card-pick:hover { transform: translateY(-4px); }
+  .fd-card-pick:hover > :first-child { box-shadow: 0 18px 40px #00000066; }
+}
+.fd-card-pick:active { transform: scale(.98); }
+.fd-card-pick:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.fd-card-pick[data-picked] > :first-child { box-shadow: 0 0 0 3px var(--accent), 0 18px 40px #00000066; }
+.fd-card-caption { display: grid; gap: 2px; }
+.fd-card-caption strong { font: 800 clamp(15px, 1.8vw, 19px) / 1.15 var(--font-display); letter-spacing: .04em; text-transform: uppercase; overflow-wrap: anywhere; }
+.fd-card-caption span { font-size: 12px; color: color-mix(in srgb, var(--color-paper) 65%, transparent); }
+
+/* Designed card artwork (HC Davos), same frame as the stats card. */
+.fd-art-card {
+  position: relative; display: block; aspect-ratio: 5 / 7; overflow: hidden; border-radius: 12px;
+  border: 2px solid var(--card-accent); background: linear-gradient(160deg, var(--card-top) 0%, var(--card-bottom) 70%);
+}
+.fd-art-card img { width: 100%; height: 100%; object-fit: cover; }
+.fd-card-badge {
+  position: absolute; top: 10px; left: 10px; padding: 4px 10px; border-radius: 999px; background: var(--card-accent);
+  color: var(--color-ink, #0b0d12); font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
 }
 
+.fd-vs {
+  position: absolute; top: calc(50% - 22px); left: 50%; translate: -50% -50%; z-index: 1;
+  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+  background: var(--color-ink, #0b0d12); border: 2px solid #ffffff33; box-shadow: 0 6px 18px #00000066;
+  font: 900 15px / 1 var(--font-display); letter-spacing: .04em; pointer-events: none;
+}
 
-/* Average points as a bar from 0 to the maximum a player can reach. */
-.fd-track { height: 10px; border-radius: 4px; background: #ffffff14; overflow: hidden; }
-.fd-track-empty { background: repeating-linear-gradient(135deg, #ffffff14 0 6px, transparent 6px 12px); }
-.fd-bar { height: 100%; border-radius: 4px; background: var(--side); transition: width 500ms var(--ease-out); }
+/* Avatars: card art crop where drawn, initials otherwise. */
+.fd-avatar {
+  display: grid; place-items: center; flex: none; overflow: hidden; border-radius: 50%;
+  border: 2px solid var(--card-accent); background: linear-gradient(160deg, var(--card-top), var(--card-bottom));
+  font: 800 20px / 1 var(--font-display); letter-spacing: .02em;
+}
+.fd-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+.fd-avatar-md { width: 64px; height: 64px; }
+.fd-avatar-sm { width: 40px; height: 40px; font-size: 14px; }
 
-/* Experts: how many players got 0 to 5 calls right. */
-.fd-histogram { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; height: 56px; align-items: end; border-bottom: 1px solid #ffffff26; }
-.fd-column { height: 100%; display: flex; align-items: flex-end; cursor: default; }
-.fd-column:hover .fd-column-bar { filter: brightness(1.2); }
-.fd-column-bar { width: 100%; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--side); transition: height 500ms var(--ease-out); }
-.fd-histogram-axis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 4px; text-align: center; font: 500 11px var(--font-mono); color: color-mix(in srgb, var(--color-paper) 60%, transparent); }
+/* Compare: the two players, then the stat list. */
+.fd-duo { display: flex; justify-content: space-around; gap: 12px; margin-top: 18px; }
+.fd-duo-player { display: flex; width: 150px; flex-direction: column; align-items: center; gap: 6px; opacity: .6; transition: opacity 200ms var(--ease-out); }
+.fd-duo-player[data-picked] { opacity: 1; }
+.fd-duo-player strong { font: 800 14px / 1.15 var(--font-display); letter-spacing: .05em; text-transform: uppercase; }
+.fd-duo-player .fd-avatar { box-shadow: 0 0 0 3px var(--side); }
+.fd-winner-tag { padding: 3px 8px; border-radius: 999px; background: var(--color-paper); color: var(--color-ink, #0b0d12); font: 800 10px / 1 var(--font-mono); letter-spacing: .12em; }
+.fd-legend-tag { margin-left: 4px; padding: 2px 7px; border-radius: 999px; background: #ffffff1a; font: 700 10px / 1.4 var(--font-mono); font-style: normal; letter-spacing: .06em; text-transform: uppercase; }
+.fd-picked-tag { padding: 3px 8px; border-radius: 999px; background: var(--accent); color: var(--color-ink, #0b0d12); font: 800 10px / 1 var(--font-mono); letter-spacing: .12em; }
 
-.fd-list-heading { border-left: 3px solid var(--side); padding-left: 10px; }
+.fd-deciding { margin-left: 10px; padding: 3px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); font: 700 10px / 1 var(--font-mono); letter-spacing: .1em; vertical-align: middle; }
+.fd-stat-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: color-mix(in srgb, var(--color-paper) 62%, transparent); }
+.fd-stat-num { display: flex; align-items: center; gap: 6px; margin-top: 4px; font: 800 28px / 1 var(--font-display); font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--color-paper) 70%, transparent); }
+.fd-stat-side[data-lead] .fd-stat-num { color: var(--color-paper); }
+.fd-crown { color: var(--accent); }
 
-/* One dot per scene: answered, current, still to come. */
-.fd-progress { display: flex; gap: 6px; }
-.fd-progress li { width: 28px; height: 6px; border-radius: 3px; background: #ffffff1f; }
-.fd-progress li[data-current] { background: color-mix(in srgb, var(--accent) 45%, transparent); }
-.fd-progress li[data-done] { background: var(--accent); }
+/* Compare: the stat radar. Thin grid, both players as filled shapes with dots; the picked one on top. */
+.fd-radar { margin-top: 12px; }
+.fd-radar-chart { position: relative; width: min(100%, 380px); margin: 0 auto; aspect-ratio: 1; }
+.fd-radar-chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fd-radar-ring { fill: none; stroke: #ffffff26; stroke-width: 1; }
+.fd-radar-axis { stroke: #ffffff1f; stroke-width: 1; }
+.fd-radar-axis[data-active] { stroke: color-mix(in srgb, var(--accent) 55%, transparent); }
+.fd-radar-player polygon { fill: color-mix(in srgb, var(--side) 16%, transparent); stroke: var(--side); stroke-width: 1.5; stroke-linejoin: round; opacity: .75; }
+.fd-radar-player circle { fill: var(--side); opacity: .75; }
+.fd-radar-player[data-picked] polygon { fill: color-mix(in srgb, var(--side) 30%, transparent); stroke-width: 2.5; opacity: 1; }
+.fd-radar-player[data-picked] circle { opacity: 1; }
+.fd-radar-player { transform-origin: 50% 50%; transform-box: view-box; animation: fd-radar-in 700ms var(--ease-out) both; }
+.fd-radar-player[data-picked] { animation-delay: 120ms; }
+.fd-radar-label {
+  position: absolute; translate: -50% -50%; min-height: 36px; padding: 6px 8px; border-radius: 8px; white-space: nowrap;
+  font: 600 14px / 1 var(--font-body, inherit); color: color-mix(in srgb, var(--color-paper) 85%, transparent);
+  transition: color 160ms var(--ease-out), background 160ms var(--ease-out);
+}
+.fd-radar-label:hover { background: #ffffff12; }
+.fd-radar-label[data-active] { color: var(--accent); }
+.fd-radar-label:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fd-radar-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin-top: 6px; font-size: 13px; color: color-mix(in srgb, var(--color-paper) 75%, transparent); }
+.fd-radar-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.fd-radar-legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--side); }
+.fd-radar-detail { margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: #ffffff0d; box-shadow: inset 0 0 0 1px #ffffff17; animation: fd-enter 260ms var(--ease-out) both; }
+.fd-radar-detail-title { font: 800 18px / 1.1 var(--font-display); letter-spacing: .04em; text-transform: uppercase; }
+.fd-radar-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 10px; }
+.fd-radar-values .fd-side-right { text-align: right; }
+.fd-radar-values .fd-side-right .fd-stat-num { justify-content: flex-end; }
+@keyframes fd-radar-in { from { opacity: 0; scale: .2; } }
+@media (max-width: 420px) { .fd-radar-label { font-size: 12px; padding: 6px 4px; } }
+
+/* Still sure? Keep or switch. */
+.fd-sure { display: grid; gap: 10px; margin-top: 28px; }
+.fd-sure-title { text-align: center; font: 900 30px / 1 var(--font-display); letter-spacing: .04em; }
+.fd-pill, .fd-ghost {
+  display: inline-flex; min-height: 52px; align-items: center; justify-content: center; padding: 0 24px; border-radius: 999px;
+  font-weight: 800; text-align: center; transition: background 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.fd-pill { background: var(--accent); color: var(--color-ink, #0b0d12); }
+.fd-pill:hover { background: var(--accent-hover, var(--accent)); }
+.fd-ghost { border: 1px solid #ffffff38; }
+.fd-ghost:hover { background: #ffffff12; }
+.fd-pill:active, .fd-ghost:active { transform: scale(.98); }
+.fd-actions { display: grid; gap: 10px; margin-top: 28px; }
+.fd-link { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+.fd-link:disabled { opacity: .4; }
+
+/* Your pick in numbers. */
+.fd-collected { margin-top: 16px; font: 600 12px / 1.3 var(--font-mono); color: var(--accent); }
+
+/* Final result: one row per battle. */
+.fd-recap { display: grid; gap: 8px; margin-top: 24px; }
+.fd-recap li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #ffffff0d; }
+.fd-recap-mark { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: #ffffff1f; font-weight: 800; }
+.fd-recap li[data-right] .fd-recap-mark { background: var(--accent); color: var(--color-ink, #0b0d12); }
+
+@keyframes fd-enter { from { opacity: 0; translate: 0 10px; } }
+@keyframes fd-grow { from { width: 0; } }
+
+@media (max-width: 480px) {
+  .fd-vs { width: 38px; height: 38px; font-size: 13px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .fd-bar,
-  .fd-column-bar { transition: none; }
+  .fd-screen, .fd-radar-detail, .fd-radar-player { animation: none !important; }
+  .fd-card-pick, .fd-flip-inner, .fd-flip-meter span { transition: none !important; }
 }
+
+/* Rink look: the radar sits on a face-off circle on the ice, boards in the two side colours. */
+.fd-radar-chart::before {
+  content: ""; position: absolute; inset: 9%; z-index: -1; border-radius: 50%;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 1px), #d9434a40 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+    radial-gradient(circle at 50% 40%, #eaf4ff1f, #b9d6f00d 60%, transparent 72%);
+  box-shadow: inset 0 0 0 2px #d9434a33;
+}
+.fd-radar-chart::after {
+  content: ""; position: absolute; inset: 2%; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from 180deg, #C07E1A40 0 50%, #3E95DB40 50% 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+          mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+}
+.fd-radar-chart { isolation: isolate; }
+
+.fd-section-title { font: 800 18px / 1.1 var(--font-display); letter-spacing: .06em; text-transform: uppercase; }
+
+/* Key moments from the Match Center. */
+.fd-moments { margin-top: 24px; }
+.fd-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.fd-tab { display: inline-flex; min-height: 40px; align-items: center; gap: 8px; padding: 0 14px; border-radius: 999px; background: #ffffff0d; font-size: 14px; font-weight: 700; box-shadow: inset 0 0 0 1px #ffffff1f; }
+.fd-tab i { width: 10px; height: 10px; border-radius: 50%; background: var(--side); }
+.fd-tab[aria-selected="true"] { background: #ffffff1f; box-shadow: inset 0 0 0 2px var(--side); }
+.fd-moment { margin-top: 12px; }
+.fd-moment-rink { position: relative; overflow: hidden; border-radius: 14px; background: #eef3f7; }
+.fd-moment-rink .rink3d-disc { pointer-events: none; }
+.fd-moment-flash {
+  position: absolute; top: 10px; left: 50%; translate: -50% 0; padding: 5px 12px; border-radius: 999px;
+  background: #0b0d12d9; color: #fff; font: 800 12px / 1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase;
+  animation: fd-enter 300ms var(--ease-out) both;
+}
+.fd-moment-flash[data-role="goal"] { background: var(--accent); color: var(--color-ink, #0b0d12); }
+.fd-moment figcaption { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 13px; color: color-mix(in srgb, var(--color-paper) 72%, transparent); }
+.fd-moment-loading { aspect-ratio: 64 / 34; margin-top: 12px; border-radius: 14px; background: linear-gradient(90deg, #ffffff0a, #ffffff17, #ffffff0a); background-size: 200% 100%; animation: fd-shimmer 1.2s linear infinite; }
+.fd-moment-empty { margin-top: 12px; padding: 14px; border-radius: 14px; background: #ffffff0a; font-size: 14px; color: color-mix(in srgb, var(--color-paper) 70%, transparent); }
+.fd-moment-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.fd-chip { min-height: 36px; padding: 0 12px; border-radius: 999px; background: #ffffff0d; font-size: 13px; font-weight: 700; }
+.fd-chip[aria-pressed="true"] { background: var(--accent); color: var(--color-ink, #0b0d12); }
+
+/* Hitsch's remark before the vote. */
+.fd-hitsch { display: flex; align-items: flex-end; gap: 12px; margin-top: 28px; }
+.fd-hitsch-mascot { width: 76px; height: auto; flex: none; }
+.fd-hitsch-bubble { position: relative; flex: 1; padding: 14px 16px; border-radius: 18px 18px 18px 4px; background: #ffffff14; box-shadow: inset 0 0 0 1px #ffffff1f; line-height: 1.45; }
+.fd-hitsch-bubble strong { color: var(--accent); }
+
+/* Vote: hold the picked card until it flips; the back says MY VOTE. */
+.fd-flip {
+  --hold: 0; position: relative; display: block; width: min(240px, 70vw); margin: 22px auto 0; padding: 0; border: 0; background: none;
+  perspective: 1200px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.fd-flip:focus-visible { outline: 3px solid var(--accent); outline-offset: 8px; border-radius: 14px; }
+.fd-flip-inner { position: relative; display: block; transform-style: preserve-3d; transition: transform 700ms cubic-bezier(.2, .8, .2, 1.1); }
+.fd-flip[data-holding] .fd-flip-inner { transform: rotateY(calc(var(--hold) * -14deg)) scale(calc(1 - var(--hold) * .03)); transition: none; }
+.fd-flip[data-done] .fd-flip-inner { transform: rotateY(180deg); }
+.fd-flip-front, .fd-flip-back { display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+/* The back: team colours, the crest as a large watermark, MY VOTE stamped across, the player at the foot. */
+.fd-flip-back {
+  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 16px;
+  overflow: hidden; transform: rotateY(180deg); border-radius: 12px; border: 2px solid var(--card-accent);
+  background:
+    repeating-linear-gradient(135deg, #ffffff08 0 10px, transparent 10px 20px),
+    linear-gradient(160deg, var(--card-top) 0%, var(--card-bottom) 75%);
+  box-shadow: 0 18px 40px #00000066, inset 0 0 0 6px #00000033, inset 0 0 0 7px color-mix(in srgb, var(--card-accent) 45%, transparent);
+  text-align: left;
+}
+.fd-flip-mark { position: absolute; top: 50%; left: 50%; width: 92%; translate: -50% -50%; rotate: -12deg; opacity: .14; object-fit: contain; pointer-events: none; }
+.fd-flip-team { position: relative; align-self: flex-start; font: 800 11px / 1 var(--font-mono); letter-spacing: .2em; color: var(--card-accent); }
+.fd-flip-stamp {
+  position: relative; align-self: center; padding: 8px 14px; rotate: -8deg; border: 3px solid var(--card-accent); border-radius: 8px;
+  font: 900 clamp(34px, 11vw, 46px) / .9 var(--font-display); letter-spacing: .04em; text-align: center; color: var(--card-accent);
+  text-shadow: 0 2px 12px #00000066;
+}
+.fd-flip[data-done] .fd-flip-stamp { animation: fd-stamp 380ms cubic-bezier(.2, .8, .2, 1.2) 420ms both; }
+.fd-flip-player { position: relative; display: grid; gap: 4px; }
+.fd-flip-player b { font: 900 30px / 1 var(--font-display); color: var(--card-accent); }
+.fd-flip-player strong { font: 800 17px / 1.1 var(--font-display); letter-spacing: .04em; text-transform: uppercase; overflow-wrap: anywhere; }
+.fd-flip-meter { display: block; height: 6px; margin-top: 14px; overflow: hidden; border-radius: 3px; background: #ffffff1a; }
+.fd-flip-meter span { display: block; width: calc(var(--hold) * 100%); height: 100%; background: var(--accent); }
+.fd-flip[data-done] .fd-flip-meter { opacity: 0; transition: opacity 300ms; }
+.fd-hold-label { min-height: 28px; margin-top: 10px; text-align: center; font: 800 20px / 1.2 var(--font-display); letter-spacing: .14em; }
+
+/* Final: gold note and the team bar. */
+.fd-gold-note { margin-top: 18px; padding: 14px 16px; border-radius: 14px; background: linear-gradient(135deg, #f7dc6f2e, #c8961a2e); box-shadow: inset 0 0 0 1px #e8b92366; }
+.fd-gold-note strong { color: #f3cf55; }
+.fd-teams { margin-top: 28px; }
+.fd-team-list { display: grid; gap: 8px; margin-top: 12px; }
+.fd-team-list li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #ffffff0a; }
+.fd-team-list li[data-own] { box-shadow: inset 0 0 0 2px var(--card-accent); }
+.fd-team-name { display: flex; min-width: 0; align-items: center; gap: 8px; }
+.fd-team-name img { width: 24px; height: 24px; flex: none; border-radius: 5px; background: #fff; padding: 1px; object-fit: contain; }
+.fd-team-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.fd-team-name em { flex: none; padding: 2px 7px; border-radius: 999px; background: var(--card-accent); color: var(--color-ink, #0b0d12); font: 700 10px / 1.4 var(--font-mono); font-style: normal; text-transform: uppercase; }
+.fd-team-track { display: block; height: 8px; overflow: hidden; border-radius: 4px; background: #ffffff14; }
+.fd-team-track span { display: block; height: 100%; border-radius: 4px; background: var(--card-accent); animation: fd-grow 700ms var(--ease-out) both; }
+.fd-team-value { display: grid; justify-items: end; font: 800 18px / 1 var(--font-display); font-variant-numeric: tabular-nums; }
+.fd-team-value small { margin-top: 3px; font: 500 11px / 1 var(--font-mono); color: color-mix(in srgb, var(--color-paper) 60%, transparent); }
+.fd-team-note { margin-top: 10px; font-size: 13px; color: color-mix(in srgb, var(--color-paper) 70%, transparent); }
+.fd-teams-loading { aspect-ratio: auto; height: 96px; }
+
+@keyframes fd-shimmer { to { background-position: -200% 0; } }
+@media (max-width: 480px) {
+  .fd-team-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .fd-team-track { grid-column: 1 / -1; grid-row: 2; }
+  .fd-hitsch-mascot { width: 60px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fd-moment-loading, .fd-team-track span, .fd-moment-flash { animation: none; }
+}
+
+/* Effects on the three moments that decide something; everything else stays calm. */
+/* 1. Vote locked in: a ring in the team colour leaves the card once the flip lands. */
+.fd-flip-ring { position: absolute; top: 0; left: 0; width: 100%; aspect-ratio: 5 / 7; pointer-events: none; }
+.fd-flip-ring::before, .fd-flip-ring::after {
+  content: ""; position: absolute; inset: 0; border-radius: 14px; opacity: 0;
+  border: 4px solid var(--accent); box-shadow: 0 0 24px var(--accent), inset 0 0 24px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+.fd-flip[data-done] .fd-flip-ring::before { animation: fd-ring 900ms var(--ease-out) 420ms both; }
+.fd-flip[data-done] .fd-flip-ring::after { animation: fd-ring 900ms var(--ease-out) 600ms both; }
+@keyframes fd-ring { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 1.6; } }
+
+/* 2. Result: a right call pops in, the stats-winner tag stamps on after the radar has drawn. */
+.fd-battle-title[data-right] { animation: fd-pop 420ms var(--ease-out) 120ms both; }
+.fd-winner-tag { animation: fd-stamp 360ms cubic-bezier(.2, .8, .2, 1.2) 650ms both; }
+@keyframes fd-pop { from { opacity: 0; scale: .86; } }
+@keyframes fd-stamp { from { opacity: 0; scale: 1.7; } }
+
+/* 3. Final: battles come in one after another, each tick stamps on; a perfect duel gets one gold sweep. */
+.fd-recap li { animation: fd-enter 320ms var(--ease-out) calc(var(--at, 0) * 90ms) both; }
+.fd-recap li[data-right] .fd-recap-mark { animation: fd-stamp 340ms cubic-bezier(.2, .8, .2, 1.2) calc(var(--at, 0) * 90ms + 220ms) both; }
+.fd-gold-note { position: relative; overflow: hidden; }
+.fd-gold-note::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; translate: -100% 0;
+  background: linear-gradient(105deg, transparent 30%, #fff3c466 50%, transparent 70%);
+  animation: fd-sweep 1100ms var(--ease-in-out) 500ms both;
+}
+@keyframes fd-sweep { to { translate: 100% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fd-flip-ring, .fd-gold-note::after { display: none; }
+  .fd-flip-stamp { animation: none !important; }
+  .fd-battle-title[data-right], .fd-winner-tag, .fd-recap li, .fd-recap li .fd-recap-mark { animation: none !important; }
+}
+
+/* Compare: the stats that decide the battle, kept back until the result. */
+.fd-hidden { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; }
+.fd-hidden-title { width: 100%; text-align: center; font: 700 11px / 1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: color-mix(in srgb, var(--color-paper) 60%, transparent); }
+.fd-hidden-chip { display: inline-flex; min-height: 34px; align-items: center; gap: 8px; padding: 0 12px 0 5px; border-radius: 999px; border: 1px dashed #ffffff40; font-size: 13px; font-weight: 700; }
+.fd-hidden-chip b { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: var(--accent); color: var(--color-ink, #0b0d12); font: 900 14px / 1 var(--font-display); }
+
+/* Vote: the meter shows the three bet stages; the scale under it names them and their stakes. */
+.fd-flip-meter { position: relative; height: 8px; }
+.fd-flip-meter::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent calc(33.33% - 1px), #0b0d12 calc(33.33% - 1px) calc(33.33% + 1px), transparent calc(33.33% + 1px) calc(66.66% - 1px), #0b0d12 calc(66.66% - 1px) calc(66.66% + 1px), transparent calc(66.66% + 1px));
+}
+.fd-conf-scale { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: min(240px, 70vw); margin: 8px auto 0; text-align: center; }
+.fd-conf-scale li { display: grid; gap: 3px; padding: 6px 2px; border-radius: 10px; opacity: .5; transition: opacity 160ms var(--ease-out), background 160ms var(--ease-out); }
+.fd-conf-scale li[data-reached] { opacity: .8; }
+.fd-conf-scale li[data-current] { opacity: 1; background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.fd-conf-scale strong { font: 800 13px / 1 var(--font-display); letter-spacing: .06em; text-transform: uppercase; }
+.fd-conf-scale span { font: 600 11px / 1 var(--font-mono); color: color-mix(in srgb, var(--color-paper) 70%, transparent); }
+.fd-flip-stamp small { display: block; margin-top: 6px; font: 800 12px / 1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; }
+
+/* Result: the bet and what it earned. */
+.fd-bet { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; margin-top: 14px; padding: 8px 14px; border-radius: 999px; background: #ffffff12; }
+.fd-bet span { font-size: 14px; color: color-mix(in srgb, var(--color-paper) 75%, transparent); }
+.fd-bet strong { font: 800 15px / 1 var(--font-display); letter-spacing: .04em; text-transform: uppercase; }
+.fd-bet[data-right] { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.fd-bet[data-right] strong { color: var(--accent); }
+.fd-total { margin-top: 12px; font: 800 18px / 1 var(--font-display); letter-spacing: .06em; text-transform: uppercase; }
+.fd-total strong { font-size: 34px; color: var(--accent); }
+.fd-total[data-negative] strong { color: var(--color-paper); }
+
+/* Result: how all fans voted on the pair. */
+.fd-crowd { margin-top: 24px; }
+.fd-crowd-bar { display: flex; height: 12px; margin-top: 12px; overflow: hidden; border-radius: 6px; background: #ffffff14; }
+.fd-crowd-bar span { height: 100%; background: var(--side); animation: fd-grow 700ms var(--ease-out) both; }
+.fd-crowd-bar span + span { border-left: 2px solid #0b0d12; }
+.fd-crowd-names { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 13px; }
+.fd-crowd-names span:last-child { text-align: right; }
+.fd-crowd-names strong { font: 800 18px / 1 var(--font-display); color: var(--side); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fd-crowd-bar span { animation: none; }
+  .fd-conf-scale li { transition: none; }
+}
+
+/* The battle's question: the headline of Choose and Compare. */
+.fd-question { margin: 10px auto 0; max-width: 18ch; font: 900 clamp(26px, 4.6vw, 40px) / 1.08 var(--font-display); letter-spacing: .01em; text-wrap: balance; }
+.fd-duo + .fd-question { margin-top: 18px; }

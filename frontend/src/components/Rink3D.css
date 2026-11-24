@@ -1,0 +1,9 @@
+/* 3D rink (components/Rink3D.tsx). No background of its own: the surrounding page shows through. */
+.rink3d { position: relative; user-select: none; -webkit-user-select: none; }
+.rink3d.is-orbit { cursor: grab; touch-action: pan-y; }
+.rink3d.is-orbit:active { cursor: grabbing; }
+.rink3d-svg { display: block; width: 100%; height: auto; overflow: hidden; }
+.rink3d-scene { pointer-events: none; }
+.rink3d-disc { cursor: pointer; outline: none; }
+.rink3d-disc text { font-family: var(--font-sans); font-weight: 800; pointer-events: none; font-feature-settings: "tnum"; }
+.rink3d-disc:focus-visible .rink3d-disc-ring { opacity: 1; stroke: var(--color-volt, var(--accent)); }

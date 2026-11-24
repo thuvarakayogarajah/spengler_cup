@@ -1,10 +1,8 @@
 .fanquest-page .players-page { max-width: none; padding-top: 28px; }
 .players-heading { margin-block: 12px; font-size: var(--quest-title-size); line-height: 1.06; letter-spacing: -.035em; }
 .players-heading span { color: var(--accent-dark); }
-.players-team-filter { display: flex; flex-wrap: wrap; gap: 10px; padding-block: 18px; border-block: 1px solid #ecebe650; }
-.fanquest-page .players-team-filter button { border-radius: 0; }
 .players-back-link { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; color: var(--accent); font-size: 13px; font-weight: 700; text-underline-offset: 4px; }
-@media (max-width: 600px) { .players-heading { font-size: var(--quest-title-size); } .players-team-filter button { font-size: 11px; } }
+@media (max-width: 600px) { .players-heading { font-size: var(--quest-title-size); } }
 
 /* Collected cards (Figma design): card images in a grid; selecting one lifts it with a gold ring. */
 .collected-cards { display: grid; gap: 16px; padding-top: 22px; border-top: 1px solid #ecebe650; }
@@ -14,7 +12,10 @@
 .collected-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 42vw), 1fr)); gap: clamp(.8rem, 2vw, 1.5rem); }
 .collected-cards-grid li { min-width: 0; perspective: 70rem; }
 .collected-card { display: block; width: 100%; aspect-ratio: 1064 / 1478; border-radius: 4.7% / 3.4%; box-shadow: 0 1.2rem 2.2rem #00000054, 0 0 0 1px #ffffff14; transition: transform 220ms ease, filter 220ms ease, box-shadow 220ms ease; -webkit-tap-highlight-color: transparent; }
-.collected-card img { display: block; width: 100%; height: auto; border-radius: inherit; user-select: none; pointer-events: none; }
+.collected-card img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; user-select: none; pointer-events: none; }
+/* One grid per team (HC Davos, U.S. Collegiate Selects). */
+.collected-cards-team { display: grid; gap: 12px; }
+.collected-cards-team + .collected-cards-team { margin-top: 12px; }
 .collected-card[data-selected] { position: relative; z-index: 2; filter: brightness(1.06) saturate(1.08); box-shadow: 0 1.8rem 3rem #0000007a, 0 0 0 3px #ffd814, 0 0 2rem #ffd81457; transform: translateY(-.5rem) scale(1.035); }
 .collected-card:focus-visible { outline: 3px solid #fff; outline-offset: 6px; }
 @media (hover: hover) {
@@ -27,3 +28,15 @@
 .collected-card { position: relative; }
 .collected-card-mark { position: absolute; left: 6%; top: 4%; padding: 3px 9px; border-radius: 999px; background: var(--accent); font: 800 10px var(--font-sans); letter-spacing: .04em; text-transform: uppercase; color: var(--color-ink); box-shadow: 0 4px 10px #0006; }
 .collected-cards-head h3 { font-size: clamp(18px, 1.8vw, 24px); line-height: 1.1; }
+
+/* Gold cards: a perfect Fan Duel (every pick matched the stats) turns the picked players' cards gold. */
+.collected-card[data-gold] { box-shadow: 0 1.2rem 2.2rem #00000054, 0 0 0 3px #e8b923, 0 0 1.6rem #e8b92366; }
+.collected-card[data-gold]::after, li[data-gold] > .player-card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, #fff4c466 45%, transparent 60%) no-repeat;
+  background-size: 250% 100%; animation: gold-shine 3.2s ease-in-out infinite; mix-blend-mode: screen;
+}
+.collected-card[data-gold] .collected-card-mark { background: linear-gradient(135deg, #f7dc6f, #c8961a); color: #2a1d00; }
+li[data-gold] > .player-card { border-color: #e8b923; box-shadow: 0 10px 30px rgba(0, 0, 0, .35), 0 0 1.4rem #e8b92355; }
+@keyframes gold-shine { from { background-position: 150% 0; } to { background-position: -150% 0; } }
+@media (prefers-reduced-motion: reduce) { .collected-card[data-gold]::after, li[data-gold] > .player-card::after { animation: none; } }

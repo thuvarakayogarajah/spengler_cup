@@ -27,6 +27,8 @@ const STATUS: Record<GameState, string> = {
 };
 const INK = "#111f35", VOLT = "#facb0e";
 const POPUP_MS = 2500;
+/** Size factor for the player discs and jersey numbers. */
+const PLAYER_SIZE = 1.4;
 
 export default function ReplayGameMode({ scenes, players, homeName, awayName, teamFill, teamTrim }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -52,7 +54,8 @@ export default function ReplayGameMode({ scenes, players, homeName, awayName, te
       dpr = window.devicePixelRatio || 1;
       if (r.width !== W || r.height !== H) { W = r.width; H = r.height; cv!.width = W * dpr; cv!.height = H * dpr; }
       u = W / 64;
-      markerScale = Math.max(1, 28 * 64 / (W * 1.72));
+      // Players a little larger than on the replay rink, so they are easy to follow while predicting passes.
+      markerScale = PLAYER_SIZE * Math.max(1, 28 * 64 / (W * 1.72));
     }
     const rinkUnits = () => ctx.setTransform(dpr * u, 0, 0, dpr * u, 2 * u * dpr, 2 * u * dpr);
     const pixels = () => ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -133,13 +136,13 @@ export default function ReplayGameMode({ scenes, players, homeName, awayName, te
       ctx.beginPath(); ctx.ellipse(0, -0.07, 0.3, 0.13, 0, 0, Math.PI * 2); ctx.fillStyle = "#3b4652"; ctx.fill();
       ctx.restore();
       if (v > 3) {
-        pixels(); ctx.font = `700 ${Math.max(10, 0.9 * u)}px "JetBrains Mono", ui-monospace, monospace`;
+        pixels(); ctx.font = `700 ${Math.max(10, 0.9 * u)}px Archivo, "Helvetica Neue", Arial, sans-serif`;
         ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = "#243c53";
         ctx.fillText(`${Math.round(v)} km/h`, px(p[0]), py(p[1]) + 0.9 * u);
       }
     }
     function tagAt(p: Vec, text: string) {
-      pixels(); ctx.font = `700 ${Math.max(11, 0.85 * u)}px "JetBrains Mono", ui-monospace, monospace`;
+      pixels(); ctx.font = `700 ${Math.max(11, 0.85 * u)}px Archivo, "Helvetica Neue", Arial, sans-serif`;
       const tw = ctx.measureText(text).width + 14, th = Math.max(22, 1.5 * u);
       const tx = Math.min(W - tw - 6, px(p[0]) + 12), ty = Math.max(4, py(p[1]) - th - 6);
       ctx.fillStyle = INK; ctx.beginPath(); ctx.roundRect(tx, ty, tw, th, 4); ctx.fill();
