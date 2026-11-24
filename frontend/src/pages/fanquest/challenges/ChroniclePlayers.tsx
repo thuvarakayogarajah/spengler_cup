@@ -1,55 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router";
-import PlayerCard, { type CardTheme, type PlayerStats } from "../../../components/PlayerCard";
 import { collectCards, designedCardImage, markCardImageMissing, samePlayerName, useMissingCardImages } from "../../../lib/collectedCards";
-import { CUP_LOGO } from "../../../lib/fanProfile";
 import type { Card } from "./ChronicleParts";
 import { teamLook } from "./playerCardLook";
 
-// The cards of everyone named on the chronicle's event cards: the designed card where one is
-// drawn, otherwise the stats card of the Players page. A finished round adds them to the
-// fan's collection.
-
-let allPlayers: Promise<PlayerStats[]> | undefined;
-/** GET /api/v1/players once per visit; an empty list when the stats are not available. */
-function loadPlayers(): Promise<PlayerStats[]> {
-  allPlayers ??= fetch("/api/v1/players")
-    .then((response) => response.ok ? response.json() as Promise<PlayerStats[]> : [])
-    .catch(() => []);
-  return allPlayers;
-}
-
-// Neutral card colours: on this page the team shows in its logo, not in a coloured frame.
-function cardTheme(team: string): CardTheme {
-  const look = teamLook(team);
-  return { short: look.short, logo: look.logo ?? CUP_LOGO, page: "#141518", surfaceRaised: "#2b2d32", accent: "#ecebe6", accentSoft: "#ecebe666" };
-}
-
-/** The stats of one named player: the same team and name, and the same number when both sides give one. */
-function statsFor(players: PlayerStats[], team: string, name: string, jersey: number | null): PlayerStats {
-  return players.find((player) => player.team_name === team && samePlayerName(player.full_name, name)
-    && (jersey == null || player.jersey_number == null || player.jersey_number === jersey))
-    // The API has a row for everyone with a shot or an assist; no row means none of either.
-    ?? { player_id: `${team}|${name}`, full_name: name, jersey_number: jersey, team_name: team, shot_attempts: 0, shots_on_goal: 0, goals: 0, assists: 0, points: 0, xg_total: 0 };
-}
-
-function usePlayers(): PlayerStats[] {
-  const [players, setPlayers] = useState<PlayerStats[]>([]);
-  useEffect(() => {
-    let active = true;
-    void loadPlayers().then((list) => { if (active) setPlayers(list); });
-    return () => { active = false; };
-  }, []);
-  return players;
-}
+// The drawn cards of the players named on the chronicle's event cards; a finished round adds
+// them to the fan's collection. Players without a drawn card show only their team logo.
 
 /**
- * The player on an event card, so a fan sees who is who: the face from the designed card where one
- * is drawn, otherwise the team logo. A tap opens the whole player card.
+ * The player on an event card, so a fan sees who is who: the face from the drawn card, which a tap
+ * opens whole. Without a drawn card only the team logo shows.
  */
 export function CardPeek({ card }: { card: Card }) {
-  const players = usePlayers();
   const isMissing = useMissingCardImages();
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -61,19 +24,16 @@ export function CardPeek({ card }: { card: Card }) {
   const logo = look.logo ? <img src={look.logo} alt="" className="pk-card-logo" /> : null;
   if (!card.player) return logo;
   const drawn = designedCardImage(card.team, card.player);
-  const image = isMissing(drawn) ? null : drawn;
-  // Without the stats there is no true card to open for a player without drawn art.
-  if (!image && !players.length) return logo;
+  const image = drawn && !isMissing(drawn) ? drawn : null;
+  if (!image) return logo;
 
   return <>
-    <button type="button" className="gc-thumb" data-photo={image ? true : undefined} aria-haspopup="dialog" aria-label={`Show the player card of ${card.player}`} title="Show player card" onClick={() => setOpen(true)}>
-      {image ? <img src={image} alt="" className="gc-thumb-photo" draggable={false} onError={() => markCardImageMissing(image)} /> : logo}
+    <button type="button" className="gc-thumb" data-photo aria-haspopup="dialog" aria-label={`Show the player card of ${card.player}`} title="Show player card" onClick={() => setOpen(true)}>
+      <img src={image} alt="" className="gc-thumb-photo" draggable={false} onError={() => markCardImageMissing(image)} />
     </button>
     {open && createPortal(<dialog ref={dialog} className="gc-peek" aria-label={`Player card of ${card.player}`} onClose={() => setOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div className="gc-peek-body">
-        {image
-          ? <img src={image} alt={`${card.player}, ${card.team}`} width="1064" height="1478" className="gc-peek-art" draggable={false} />
-          : <PlayerCard player={statsFor(players, card.team, card.player, card.jersey_number)} theme={cardTheme(card.team)} />}
+        <img src={image} alt={`${card.player}, ${card.team}`} width="1064" height="1478" className="gc-peek-art" draggable={false} />
         <button type="button" className="gc-peek-close" onClick={() => dialog.current?.close()}>Close</button>
       </div>
     </dialog>, document.body)}
@@ -97,7 +57,6 @@ function namedPlayers(cards: Card[]): Named[] {
 
 /** collect: the round is finished and counts, so its players go into the collection. */
 export default function ChroniclePlayers({ cards, collect }: { cards: Card[]; collect: boolean }) {
-  const players = usePlayers();
   const isMissing = useMissingCardImages();
   const [added, setAdded] = useState(0);
   const named = namedPlayers(cards);
@@ -111,14 +70,10 @@ export default function ChroniclePlayers({ cards, collect }: { cards: Card[]; co
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [collect, roundKey]);
 
-  const shown = named.flatMap((item): (Named & { image: string | null; stats: PlayerStats | null })[] => {
-    const drawn = designedCardImage(item.team, item.name);
-    const image = isMissing(drawn) ? null : drawn;
-    if (image) return [{ ...item, image, stats: null }];
-    // Without the API there is nothing true to print on a stats card.
-    if (!players.length) return [];
-    const stats = statsFor(players, item.team, item.name, item.jersey);
-    return [{ ...item, image: null, stats }];
+  // Only players with a drawn card: they are the ones the collection shows.
+  const shown = named.flatMap((item): (Named & { image: string })[] => {
+    const image = designedCardImage(item.team, item.name);
+    return image && !isMissing(image) ? [{ ...item, image }] : [];
   });
   if (!shown.length) return null;
 
@@ -132,12 +87,10 @@ export default function ChroniclePlayers({ cards, collect }: { cards: Card[]; co
     </div>
     <ul>
       {shown.map((item) => <li key={`${item.team}|${item.name}`}>
-        {item.image
-          ? <figure className="gc-designed-card">
-            <img src={item.image} alt={`${item.name}, ${item.team} card`} width="1064" height="1478" loading="lazy" decoding="async" draggable={false} onError={() => markCardImageMissing(item.image!)} />
-            <figcaption>{item.events.join(" + ")}</figcaption>
-          </figure>
-          : <PlayerCard player={item.stats!} theme={cardTheme(item.team)} badge={item.events.join(" + ")} />}
+        <figure className="gc-designed-card">
+          <img src={item.image} alt={`${item.name}, ${item.team} card`} width="1064" height="1478" loading="lazy" decoding="async" draggable={false} onError={() => markCardImageMissing(item.image)} />
+          <figcaption>{item.events.join(" + ")}</figcaption>
+        </figure>
       </li>)}
     </ul>
   </section>;

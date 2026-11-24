@@ -61,8 +61,8 @@ Fan Quest challenges (most points per round in brackets):
 - Before the game: Prediction of the Day - predict the final score (10)
 - Short breaks: Goal or Not? - will the shot go in (10); Tempo Check - guess the puck speed (10);
   Rule Flash - one question about a hockey rule (10)
-- Intermissions: Period Quiz - 8-10 questions about the last period (100); Fan Duel - call five
-  shot scenes for your team (50); Game Chronicle - put goals and penalties in order (16)
+- Intermissions: Period Quiz - 8-10 questions about the last period (100); Fan Duel - three player
+  battles: pick a player by instinct, then the real stats decide (no points); Game Chronicle - put goals and penalties in order (16)
 Teams are ranked by average points per participating fan (Leaderboard tab on the Challenges page).
 
 Levels by total points: Rookie from 0, Regular from 250, Superfan from 1000, Legend from 2500.

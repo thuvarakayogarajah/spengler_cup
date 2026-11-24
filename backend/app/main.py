@@ -29,6 +29,7 @@ from .apertus_chat import router as chat_router
 from .auth import optional_fan, registered_fan
 from .auth import router as auth_router
 from .daily import router as daily_router
+from .fan_duel_battles import router as fan_duel_router
 from .database import get_engine
 from .fan_points import FAN_POINTS
 from .predictions import admin_router as predictions_admin_router
@@ -40,6 +41,7 @@ app.include_router(auth_router, prefix="/api/v1")  # → /api/v1/auth/me, /auth/
 app.include_router(supabase_router, prefix="/api/v1")  # → /api/v1/auth/session, /auth/config
 app.include_router(predictions_router, prefix="/api/v1")
 app.include_router(daily_router, prefix="/api/v1")  # → /api/v1/daily (Today on the home page)
+app.include_router(fan_duel_router, prefix="/api/v1")  # → /api/v1/fan-duel (player battles)
 app.include_router(predictions_admin_router, prefix="/api/v1")
 app.include_router(chat_router, prefix="/api/v1")  # → POST /api/v1/chat (Apertus fan chatbot)
 

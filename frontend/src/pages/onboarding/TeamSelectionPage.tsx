@@ -77,7 +77,7 @@ export default function TeamSelectionPage() {
 
           <div className="auth-head">
             <h1>Choose your team</h1>
-            <p className="auth-sub">Collect points for your team in the Fan Duel. Your choice is locked after the final confirmation.</p>
+            <p className="auth-sub">Collect points for your team in the challenges. Your choice is locked after the final confirmation.</p>
           </div>
 
           <div className="auth-form">

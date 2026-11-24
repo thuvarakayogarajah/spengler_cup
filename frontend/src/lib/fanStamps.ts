@@ -76,7 +76,7 @@ export function recordPlay(play: Played, persist: boolean): { unlocked: { id: st
   }
   if (play.game === "predict") earned.push(["predict", play.detail ?? "You made your first Prediction of the Day."]);
   if (play.game === "period" && play.maxPoints && play.points >= play.maxPoints) earned.push(["quiz", "You answered every question of a Period Quiz correctly."]);
-  if (play.game === "duel" && play.won) earned.push(["duel", play.detail ?? "Your team won the Fan Duel."]);
+  if (play.game === "duel" && play.won) earned.push(["duel", play.detail ?? "Your instinct beat the stats in a Fan Duel."]);
 
   const unlocks = readUnlocks();
   const unlocked = earned.filter(([id]) => !unlocks[id]).map(([id, text]) => ({ id, earned: text }));

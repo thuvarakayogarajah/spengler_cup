@@ -5,7 +5,7 @@ export type MatchPhase = "pre_game" | BreakPhase;
 export const PHASE_LABEL: Record<MatchPhase, string> = { pre_game: "Before the game", short_break: "Short break", intermission: "Intermission" };
 export type ChallengeId = "predict" | "goal" | "tempo" | "rules" | "period" | "duel" | "chronicle";
 // The most points one round of each game can bring (scoring in backend/app/main.py and predictions.py).
-export const MAX_POINTS: Record<ChallengeId, number> = { predict: 10, goal: 10, tempo: 10, rules: 10, period: 100, duel: 50, chronicle: 16 };
+export const MAX_POINTS: Record<ChallengeId, number> = { predict: 10, goal: 10, tempo: 10, rules: 10, period: 100, duel: 0, chronicle: 16 };
 export const CHALLENGES: {
   id: ChallengeId;
   title: string;
@@ -69,12 +69,12 @@ export const CHALLENGES: {
   {
     id: "duel",
     title: "Fan Duel",
-    kicker: "INTERMISSION QUIZ",
-    summary: "Call five shot scenes and play for your team.",
+    kicker: "PLAYER BATTLES",
+    summary: "Player against player. Go with your instinct, the stats come next.",
     unlock: "intermission",
     when: "Intermissions",
-    duration: "5 scenes",
-    detail: "Five shot scenes during the break. Your points go into your team's average, so the team with the most fans doesn't win automatically. At the end of the break: winning team, top player and the top 20 of each team.",
+    duration: "3 battles",
+    detail: "Three battles between a player of your team and one of the opponent, like who scored the most goals tonight. Pick a player card by instinct, compare the stats while the deciding ones stay hidden, then hold the card to bet how sure you are. The result shows the stats and how all fans voted.",
   },
   {
     id: "chronicle",
