@@ -1,5 +1,5 @@
 import AboutDetails from "./AboutDetails";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import FanQuestLayout from "../../components/FanQuestLayout";
 import QuestFooter from "../../components/QuestFooter";
@@ -7,17 +7,10 @@ import { getFanTheme, readFanProfile } from "../../lib/fanProfile";
 import { fanProfileDestination } from "../../lib/fanProfileNavigation";
 import "./AboutFanQuestPage.css";
 
-const CUP_MASCOT = "/images/mascots/cup_mascot4.png";
+// About in the layout of the Paper redesign: one readable column, a short heading, the four steps
+// as numbered rows and the details as plain sections. Drawn in this app's style.
 
-function StepIcon({ children }: { children: ReactNode }) {
-  return <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
-}
-const STEPS = [
-  { title: "Pick your team", icon: <><path d="m5 3 12 17h4v2h-5L4 4M19 3 7 20H3v2h5L20 4" /></> },
-  { title: "Choose your level", icon: <><path d="M3 21v-7h4v7M10 21V8h4v13M17 21V2h4v19" /></> },
-  { title: "Play in the breaks", icon: <><circle cx="12" cy="13" r="9" /><path d="M10 1h4M12 1v3M12 7v6M18 5l2-2" /></> },
-  { title: "Every call counts", icon: <><path d="M8 3h8v8a4 4 0 0 1-8 0V3ZM8 5H3v3a5 5 0 0 0 5 5M16 5h5v3a5 5 0 0 1-5 5M12 15v6M8 22h8" /></> },
-];
+const STEPS = ["Pick your team", "Choose your level", "Play in the breaks", "Every call counts"];
 
 export default function AboutFanQuestPage() {
   const [profile] = useState(readFanProfile);
@@ -31,20 +24,16 @@ export default function AboutFanQuestPage() {
 
   return <FanQuestLayout profile={profile} pageId="about">
     <div className="fanquest-body about-page">
-      <section className="about-hero" aria-labelledby="about-title">
-        <div className="about-hero-copy">
-          <h1 id="about-title" className="display quest-page-title"><span className="about-headline-line">Hockey is <span className="about-outline">more</span></span>{" "}<span className="about-headline-line">than <span className="about-closing-phrase">a <span className="about-team-accent">score.</span></span></span></h1>
-          <p className="about-subheading">Feel the action. Understand the game.</p>
-          <p>Predict real moments. Learn the game. Back your team.</p>
-          <Link to="/challenges" className="about-cta">Explore challenges</Link>
-        </div>
-        <div className="about-hero-mascot"><img className="about-mascot about-hero-mascot-image" src={profile.team ? `/images/mascots/${profile.team}_mascot4.png` : CUP_MASCOT} alt={`Hitsch wearing ${theme.name} colours`} onError={(event) => { if (!event.currentTarget.src.endsWith(CUP_MASCOT)) event.currentTarget.src = CUP_MASCOT; }} /></div>
-      </section>
+      <header className="about-head">
+        <h1 id="about-title" className="display about-title">About</h1>
+        <p className="about-sub">Predict real moments. Learn the game. Back your team.</p>
+      </header>
 
       <section className="about-steps" aria-label="How Fan Quest works">
-        {STEPS.map((step, index) => <Link key={step.title} to={steps[index].to} className="about-step">
-          <StepIcon>{step.icon}</StepIcon>
-          <div><h2>{step.title}</h2><p>{steps[index].text}</p></div>
+        {STEPS.map((title, index) => <Link key={title} to={steps[index].to} className="about-step">
+          <span className="about-step-number" aria-hidden="true">{index + 1}</span>
+          <span className="about-step-main"><span className="about-step-title">{title}</span><span className="about-step-text">{steps[index].text}</span></span>
+          <span className="about-step-arrow" aria-hidden="true">›</span>
         </Link>)}
       </section>
 
