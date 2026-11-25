@@ -15,58 +15,6 @@
 
 .ck-mascot { animation: rise 500ms 800ms var(--ease-out) backwards; }
 
-/* Intro: Hitsch with a speech bubble */
-.ck-intro { display: grid; grid-template-columns: minmax(150px, 34%) minmax(0, 1fr); align-items: end; gap: 8px; }
-.ck-intro-mascot { width: 100%; max-height: 380px; object-fit: contain; object-position: bottom; filter: drop-shadow(0 18px 24px #00000055); animation: rise-far 600ms var(--ease-out) backwards; }
-.ck-bubble {
-  position: relative;
-  align-self: center;
-  padding: 24px;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--raised) 85%, transparent);
-  border: 1px solid #ffffff1f;
-  box-shadow: 0 16px 36px #00000038;
-  animation: rise 500ms 150ms var(--ease-out) backwards;
-}
-/* Tail pointing at Hitsch */
-.ck-bubble::before {
-  content: "";
-  position: absolute;
-  left: -9px;
-  top: 46%;
-  width: 16px;
-  height: 16px;
-  background: inherit;
-  border-left: 1px solid #ffffff1f;
-  border-bottom: 1px solid #ffffff1f;
-  transform: rotate(45deg);
-}
-.ck-steps { display: grid; gap: 14px; margin-top: 20px; }
-.ck-steps li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; font-size: 15px; line-height: 1.45; color: color-mix(in srgb, var(--color-paper) 75%, transparent); }
-.ck-step-number {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 34%, #383a40, #0d0e10 66%);
-  box-shadow: inset 0 0 0 2px var(--accent), 0 4px 8px #00000059;
-  font: 700 14px var(--font-mono);
-  color: var(--accent);
-}
-
-@media (max-width: 639px) {
-  .ck-intro { grid-template-columns: minmax(0, 1fr); }
-  .ck-intro-mascot { max-height: 190px; justify-self: start; width: auto; }
-  .ck-bubble { padding: 20px; }
-  .ck-bubble::before { left: 48px; top: -9px; border-left: 1px solid #ffffff1f; border-bottom: 0; border-top: 1px solid #ffffff1f; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ck-intro-mascot,
-  .ck-bubble { animation: none; }
-}
-
 /* "How to play" uses the app's info button; the page-wide 44px button height would stretch it. */
 .ck-info { flex-shrink: 0; margin-top: 2px; }
 .ck-info.info-quest .info-quest-trigger { width: 36px; height: 36px; min-height: 0; }
@@ -77,15 +25,6 @@
   .ck-mascot { animation: none; }
 }
 /* Shared rule views retain their exact text and callbacks, using the redesigned shell. */
-.fanquest-page .ck-intro { gap: 20px; align-items: center; }
-.fanquest-page .ck-bubble { border-color: #ecebe650; background: #111214; box-shadow: none; padding: clamp(20px, 3vw, 36px); }
-.fanquest-page .ck-bubble::before { display: none; }
-.fanquest-page .ck-bubble h3.display { font-size: clamp(26px, 3vw, 40px); line-height: 1.1; }
-.fanquest-page .ck-steps li { font-size: 13px; line-height: 1.8; }
-.fanquest-page .ck-step-number { background: var(--accent-tint); box-shadow: inset 0 0 0 1px var(--accent); }
-.fanquest-page .ck-bubble > button { min-height: 48px; letter-spacing: .05em; }
-.fanquest-page section.fan-glass:has(> .ck-intro) { background: #1b1c1f; border-color: #ecebe650; }
-@media (max-width: 639px) { .fanquest-page .ck-intro-mascot { width: 120px; height: 150px; justify-self: end; } }
 
 /* The same compact shell is used by every rule view and active game. */
 .fanquest-page .ck-game-page { max-width: none; }
@@ -110,18 +49,6 @@
 .ck-sidebar .ck-tier-points { font-size: var(--quest-label-size); white-space: nowrap; }
 .ck-sidebar .ck-mascot { max-width: 80px; height: 95px; margin-bottom: -12px; }
 .ck-sidebar .truncate { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
-.fanquest-page .ck-intro { display: grid; grid-template-columns: minmax(150px, 25%) minmax(0, 1fr); gap: 14px; align-items: stretch; }
-.ck-greeting { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; gap: 22px; padding: 20px 12px 0; border: 1px solid #ecebe650; background: #111214; }
-.ck-greeting .ck-greeting-bubble { position: relative; display: inline-grid; width: fit-content; min-width: 0; max-width: 100%; padding: 10px 12px; border-radius: 12px; font: 700 clamp(14px, 1.1vw, 17px)/1.4 var(--font-sans); color: var(--color-ink); background: var(--color-paper); }
-.ck-greeting-bubble::after { content: ""; position: absolute; right: 24px; bottom: -12px; width: 20px; height: 16px; background: var(--color-paper); clip-path: polygon(0 0, 100% 0, 100% 100%); }
-.fanquest-page .ck-intro-mascot { display: block; flex: 0 0 auto; width: 100%; height: 220px; max-height: none; object-fit: contain; object-position: center bottom; padding-top: 6px; transform-origin: 50% 90%; animation: ck-mascot-hello 2.2s ease-in-out 2; }
-.fanquest-page .ck-bubble { align-self: stretch; padding: 16px; animation: none; }
-.fanquest-page .ck-bubble > p:first-child { margin-top: 0; }
-.fanquest-page .ck-bubble p, .fanquest-page .ck-steps li { font-size: var(--quest-body-size); line-height: 1.55; }
-.fanquest-page .ck-steps { gap: 10px; margin-top: 14px; }
-.fanquest-page .ck-steps li { grid-template-columns: 28px minmax(0, 1fr); gap: 10px; }
-.fanquest-page .ck-step-number { width: 28px; height: 28px; font-size: var(--quest-label-size); }
-.fanquest-page .ck-bubble > button { margin-top: 16px; min-height: 44px; font-size: var(--quest-body-size); }
 @media (min-width: 1000px) {
   .ck-game-layout { grid-template-columns: minmax(0, 1fr) clamp(230px, 20vw, 280px); }
   /* All rule and game views share aligned outer edges without fixed heights. */
@@ -135,22 +62,11 @@
   .ck-playing-for { width: 100%; }
   .ck-game-meta { width: 100%; }
   .ck-game-meta .ck-playing-for { flex: 1; }
-  .fanquest-page .ck-intro { grid-template-columns: minmax(0, 1fr); }
-  .ck-greeting { flex-direction: row; justify-content: space-between; gap: 18px; padding: 10px 12px 0; }
-  .ck-greeting .ck-greeting-bubble { max-width: 60%; font-size: 14px; padding: 10px 12px; }
-  .ck-greeting-bubble::after { right: -12px; top: 50%; bottom: auto; width: 16px; height: 18px; clip-path: polygon(0 0, 100% 70%, 0 100%); }
-  .fanquest-page .ck-intro-mascot { width: 100px; height: 110px; }
-  .fanquest-page .ck-bubble { padding: 14px; }
 }
 .ck-sidebar .fd-left, .ck-sidebar .fd-right { position: static; order: 0; }
 .ck-sidebar .ck-panel h3.display { font-size: clamp(20px, 1.8vw, 26px); }
 .ck-game-meta > .fan-glass { }
 
-/* The balloon follows its text width; the hidden copy prevents typing layout shifts. */
-.ck-greeting-bubble > span { grid-area: 1 / 1; }
-.ck-greeting-measure { visibility: hidden; }
-.ck-greeting-typed { justify-self: start; }
-.ck-greeting-bubble[data-typing] .ck-greeting-typed::after { content: ""; display: inline-block; width: 1px; height: 1em; margin-left: 2px; vertical-align: -.1em; background: currentColor; animation: ck-caret .6s steps(1) infinite; }
 @keyframes ck-caret { 50% { opacity: 0; } }
 @keyframes ck-mascot-hello { 0%, 100% { transform: rotate(0); } 15%, 45% { transform: rotate(-3deg) translateY(-2px); } 30%, 60% { transform: rotate(2deg); } 75% { transform: rotate(-1deg); } }
 
@@ -183,9 +99,6 @@
   .ck-game-header > div > p { margin-top: 4px; }
   .ck-game-layout[data-stage="playing"] > .ck-main { padding: 12px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .fanquest-page .ck-intro-mascot, .ck-greeting-typed::after { animation: none; transform: none; }
-}
 .ck-round-clip { position: relative; }
 .ck-round-clip .ck-clip-replay { position: absolute; top: 8px; right: 8px; min-height: 44px; margin: 0; }
 .ck-game-header { margin-bottom: 12px; }
@@ -196,7 +109,6 @@
   .ck-game-layout[data-stage="playing"] .ck-main > .mt-6 { margin-top: 8px; }
   .ck-game-layout[data-stage="playing"] .gc-strip { margin-top: 8px; }
 }
-.ck-greeting-measure { padding-right: 6px; }
 .ck-main .tc-play { --end: 24px; --puck: 30px; }
 .ck-main .tc-readout-label { margin-top: 4px; font-size: 12px; }
 .ck-main .tc-play:not([data-revealed]) .tc-rink { padding-top: 8px; margin-top: 10px; }
@@ -225,8 +137,6 @@
 .fanquest-page .ck-game-layout { --ck-radius: clamp(12px, 1vw, 16px); }
 .fanquest-page .ck-game-layout > .ck-main,
 .fanquest-page .ck-panel,
-.fanquest-page .ck-greeting,
-.fanquest-page .ck-bubble,
 .fanquest-page .pd-game { border-radius: var(--ck-radius, 16px); }
 .fanquest-page .ck-panel .pk-box,
 .fanquest-page .ck-main button,
@@ -238,7 +148,6 @@
 @media (min-width: 1000px) {
   .ck-game-layout[data-stage="rules"] { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
   .ck-game-layout[data-stage="rules"] > .ck-main { display: flex; }
-  .ck-game-layout[data-stage="rules"] > .ck-main > .ck-intro { flex: 1; min-width: 0; grid-template-columns: minmax(110px, 25%) minmax(0, 1fr); }
 }
 
 /* Challenges without a sidebar use the full width in every stage. */
@@ -252,4 +161,49 @@
 @media (max-width: 600px) {
   .gn-page { --ck-scene-height: 190px; }
   .gn-page .ck-round-clip .ck-clip-media { height: auto; aspect-ratio: 16 / 9; }
+}
+
+/* ---- Game intro: the same for every game --------------------------------------------------
+   Hitsch with his greeting and the lead, the steps as numbered rows divided by hairlines, an
+   optional note and one full-width "Let's play". On the intro the page shows only this column:
+   no card around it and no side panel. Selectors carry extra weight to win over apple.css. */
+.fanquest-page .ck-game-page .ck-game-layout.ck-game-layout[data-stage="rules"] { grid-template-columns: minmax(0, 1fr); }
+.fanquest-page .ck-game-page .ck-game-layout.ck-game-layout[data-stage="rules"] > .ck-sidebar { display: none; }
+.fanquest-page .ck-game-layout[data-stage="rules"] > .ck-main:has(> .gi) {
+  width: 100%; max-width: 720px; margin-inline: auto; padding: clamp(8px, 2vw, 24px) 0 0;
+  border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.gi { display: flex; flex-direction: column; min-width: 0; }
+.gi-head { display: flex; align-items: flex-end; gap: clamp(16px, 2vw, 28px); }
+.gi-mascot { flex-shrink: 0; width: 104px; height: 128px; object-fit: contain; object-position: bottom; transform-origin: 50% 90%; animation: ck-mascot-hello 2.2s ease-in-out .3s 1; }
+.gi-head-text { min-width: 0; padding-bottom: 4px; }
+.gi-hello { display: inline-grid; margin: 0; color: var(--color-volt); font: 700 15px/1.3 var(--font-sans); }
+.gi-hello > span { grid-area: 1 / 1; }
+.gi-hello-measure { visibility: hidden; padding-right: 6px; }
+.gi-hello-typed { justify-self: start; }
+.gi-hello[data-typing] .gi-hello-typed::after { content: ""; display: inline-block; width: 1px; height: 1em; margin-left: 2px; vertical-align: -.1em; background: currentColor; animation: ck-caret .6s steps(1) infinite; }
+.gi-lead { margin: 8px 0 0; color: var(--color-paper); font: 600 clamp(18px, 1.6vw, 22px)/1.4 var(--font-sans); letter-spacing: -.01em; text-wrap: pretty; }
+.gi-steps { margin: 28px 0 0; padding: 0; list-style: none; border-top: 1px solid #ffffff1f; }
+.gi-steps li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; padding: 16px 0; border-bottom: 1px solid #ffffff1f; color: color-mix(in srgb, var(--color-paper) 65%, transparent); font: 400 15px/1.5 var(--font-sans); }
+.gi-steps strong { display: block; margin-bottom: 3px; color: var(--color-paper); font: 700 16px/1.35 var(--font-sans); }
+.gi-number { color: color-mix(in srgb, var(--color-paper) 55%, transparent); font: 600 15px/1.35 var(--font-mono); }
+.gi-note { margin: 16px 0 0; color: color-mix(in srgb, var(--color-paper) 60%, transparent); font: 400 14px/1.5 var(--font-sans); }
+.gi-foot { margin-top: clamp(32px, 7vh, 80px); padding-top: 20px; border-top: 1px solid #ffffff1f; }
+.fanquest-page .ck-game-layout .ck-main button.gi-start {
+  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; padding: 0 24px;
+  border: 0; border-radius: var(--radius-button, 999px); background: var(--color-volt); color: var(--color-ink);
+  font: 800 16px var(--font-sans); letter-spacing: 0; transition: background-color 200ms ease, scale 160ms ease;
+}
+.fanquest-page .ck-game-layout .ck-main button.gi-start:hover { background: var(--color-volt-2, #ffdb4d); }
+.fanquest-page .ck-game-layout .ck-main button.gi-start:active { scale: .98; }
+.fanquest-page .ck-game-layout .ck-main button.gi-start:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 3px; }
+@media (max-width: 639px) {
+  .gi-head { gap: 14px; }
+  .gi-mascot { width: 76px; height: 96px; }
+  .gi-steps li { grid-template-columns: 26px minmax(0, 1fr); gap: 10px; padding: 14px 0; font-size: 14px; }
+  .gi-steps strong { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gi-mascot, .gi-hello-typed::after { animation: none; }
+  .fanquest-page .ck-game-layout .ck-main button.gi-start { transition: none; }
 }

@@ -59,8 +59,6 @@ main.fanquest-page .fan-glass {
 /* ---- Panels: square editorial boxes become rounded surfaces ------------- */
 .onboarding-card { border-radius: var(--apple-radius-lg); corner-shape: squircle; }
 .knowledge-comparison,
-.fanquest-page .ck-bubble,
-.fanquest-page section.fan-glass:has(> .ck-intro),
 .ck-game-layout > .ck-main,
 .ck-sidebar .ck-panel,
 .ck-game-meta > .fan-glass {
@@ -68,7 +66,6 @@ main.fanquest-page .fan-glass {
   corner-shape: squircle;
 }
 .ck-sidebar .pk-box, .ck-sidebar img, .ck-sidebar .fd-track, .ck-sidebar .fd-bar { border-radius: var(--apple-radius-sm); }
-.fanquest-page .ck-step-number { border-radius: 10px; }
 .ck-playing-for { border-radius: 999px; }
 
 /* ---- Controls ----------------------------------------------------------- */
@@ -80,7 +77,6 @@ main.fanquest-page .fan-glass {
 /* Primary and secondary actions: capsules. */
 .profile-page .profile-save,
 .fanquest-page .knowledge-save,
-.fanquest-page .ck-bubble > button,
 .profile-page .profile-secondary,
 .challenges-hub .challenge-mode-buttons button,
 .challenges-hub .challenge-phase-buttons button {
@@ -162,16 +158,6 @@ main.fanquest-page .fan-glass {
   -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
   box-shadow: inset 0 1px 0 var(--apple-edge), 0 18px 44px -24px #000c;
 }
-/* Rule Flash intro: one sheet instead of boxes inside a box. Hitsch stands free on the left, the
-   steps are a plain list with hairlines, and the start button is the only filled element. */
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-greeting,
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-bubble { border: 0; background: transparent; box-shadow: none; }
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-bubble { padding: clamp(6px, 1vw, 16px); }
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-bubble > p:first-child { font-size: clamp(17px, 1.35vw, 21px); font-weight: 600; line-height: 1.4; letter-spacing: -.01em; color: var(--color-paper); }
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-steps { gap: 0; margin-top: 18px; border-top: 1px solid var(--apple-hairline); }
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-steps li { grid-template-columns: 26px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--apple-hairline); }
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-step-number { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); box-shadow: none; color: var(--color-ink); font-weight: 700; }
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-bubble > button { margin-top: 20px; min-height: 48px; padding-inline: 30px; border-radius: 999px; letter-spacing: 0; text-transform: none; }
 /* Rule Flash layout: the game card is the hero and every card is as tall as its content, so no
    panel ends in an empty half. */
 .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-game-layout { align-items: start; gap: 18px; }
@@ -181,27 +167,6 @@ main.fanquest-page .fan-glass {
 @media (min-width: 1000px) {
   .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-game-layout,
   .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-game-layout[data-stage] { grid-template-columns: minmax(0, 1fr) clamp(270px, 24vw, 340px); }
-}
-
-/* Intro: Hitsch large on a warm glow, the pitch as a headline, the three steps side by side. */
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-intro { align-items: center; gap: clamp(16px, 2.4vw, 40px); }
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-greeting {
-  align-self: stretch; justify-content: flex-end; gap: 14px; padding: 0;
-  background: radial-gradient(60% 46% at 50% 74%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 100%);
-}
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-bubble > p:first-child { font-size: clamp(22px, 2.1vw, 32px); font-weight: 700; line-height: 1.2; letter-spacing: -.022em; max-width: 24ch; }
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-bubble > ol + p { margin-top: 16px; }
-@media (min-width: 1000px) {
-  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-game-layout[data-stage="rules"] > .ck-main > .ck-intro { grid-template-columns: minmax(200px, 30%) minmax(0, 1fr); }
-  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-intro-mascot { height: clamp(260px, 26vw, 360px); }
-  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-greeting .ck-greeting-bubble { font-size: 17px; padding: 12px 16px; border-radius: 16px; }
-}
-@media (min-width: 1200px) {
-  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 26px; border-top: 0; }
-  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-steps li { display: block; padding: 2px 20px 2px 0; border-bottom: 0; }
-  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-steps li + li { padding-left: 20px; border-left: 1px solid var(--apple-hairline); }
-  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-steps .ck-step-number { display: grid; margin-bottom: 12px; }
-  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-steps strong { margin-bottom: 4px; font-size: 17px; letter-spacing: -.01em; }
 }
 
 /* Question: a real headline, roomy answers that arrive one after the other. */
@@ -232,8 +197,6 @@ main.fanquest-page .fan-glass {
 .gc-handle { border-radius: 999px; }
 .pd-stepper button { border-radius: 50%; }
 .pk-box { border-radius: 10px; }
-.ck-greeting { border-radius: var(--apple-radius); corner-shape: squircle; }
-.ck-bubble { border-radius: var(--apple-radius); }
 
 /* Game Chronicle: the event cards are neutral tiles. A team shows in its logo, and the accent
    only marks the order, the dragged card and the result. */

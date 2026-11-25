@@ -52,7 +52,7 @@ export type IntroStep = { title: string; text: string };
 
 const GREETING = "Hoi! I'm Hitsch.";
 
-function GreetingBubble() {
+function Greeting() {
   const [length, setLength] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? GREETING.length : 0);
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -69,13 +69,16 @@ function GreetingBubble() {
     preference.addEventListener("change", finish);
     return () => { window.clearInterval(timer); preference.removeEventListener("change", finish); };
   }, []);
-  return <h3 className="ck-greeting-bubble" aria-label={GREETING} data-typing={length < GREETING.length || undefined}>
-    <span className="ck-greeting-measure" aria-hidden="true">{GREETING}</span>
-    <span className="ck-greeting-typed" aria-hidden="true">{GREETING.slice(0, length)}</span>
-  </h3>;
+  return <p className="gi-hello" aria-label={GREETING} data-typing={length < GREETING.length || undefined}>
+    <span className="gi-hello-measure" aria-hidden="true">{GREETING}</span>
+    <span className="gi-hello-typed" aria-hidden="true">{GREETING.slice(0, length)}</span>
+  </p>;
 }
 
-/** Hitsch introduces a challenge before the first round. */
+/**
+ * Hitsch introduces a challenge before the first round. The same layout for every game: Hitsch with
+ * his greeting and the lead, the steps as numbered rows, an optional note and one "Let's play".
+ */
 export function ChallengeIntro({ teamId, pose, poseAlt, lead, steps, note, onStart }: {
   teamId: string;
   pose: number;
@@ -86,21 +89,23 @@ export function ChallengeIntro({ teamId, pose, poseAlt, lead, steps, note, onSta
   onStart: () => void;
 }) {
   return (
-    <div className="ck-intro">
-      <div className="ck-greeting">
-        <GreetingBubble />
-        <Mascot teamId={teamId} pose={pose} alt={poseAlt} className="ck-intro-mascot" />
+    <div className="gi">
+      <div className="gi-head">
+        <Mascot teamId={teamId} pose={pose} alt={poseAlt} className="gi-mascot" />
+        <div className="gi-head-text">
+          <Greeting />
+          <p className="gi-lead">{lead}</p>
+        </div>
       </div>
-      <div className="ck-bubble">
-        <p className="mt-3 text-base leading-relaxed text-paper/85">{lead}</p>
-        <ol className="ck-steps">
-          {steps.map((step, index) => <li key={step.title}>
-            <span className="ck-step-number" aria-hidden="true">{index + 1}</span>
-            <span><strong className="block text-paper">{step.title}</strong>{step.text}</span>
-          </li>)}
-        </ol>
-        {note && <p className="mt-4 text-sm text-paper/70">{note}</p>}
-        <button type="button" onClick={onStart} className="mt-6 min-h-12 rounded-full bg-[var(--accent)] px-6 font-extrabold text-ink hover:bg-[var(--accent-hover)]">Let's play</button>
+      <ol className="gi-steps">
+        {steps.map((step, index) => <li key={step.title}>
+          <span className="gi-number" aria-hidden="true">{index + 1}</span>
+          <span><strong>{step.title}</strong>{step.text}</span>
+        </li>)}
+      </ol>
+      {note && <p className="gi-note">{note}</p>}
+      <div className="gi-foot">
+        <button type="button" onClick={onStart} className="gi-start">Let's play <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
       </div>
     </div>
   );

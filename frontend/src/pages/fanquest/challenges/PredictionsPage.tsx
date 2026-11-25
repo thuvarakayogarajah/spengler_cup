@@ -1,10 +1,9 @@
 import FanQuestLayout from "../../../components/FanQuestLayout";
-import { FillText } from "../../../components/Motion";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { TOKEN_KEY, errorText, fetchFan, logout, profileFromStorage, request, startWatching, type Fan } from "../../../lib/fanApi";
 import { readFanProfile } from "../../../lib/fanProfile";
-import { ChallengeIntro, HowToPlayButton } from "./ChallengeKit";
+import { ChallengeIntro, ChallengeTitle, HowToPlayButton } from "./ChallengeKit";
 import GameThanks, { type FinishedGame } from "./GameThanks";
 import { cardStyle, teamLook } from "./playerCardLook";
 import "./PlayerCardKit.css";
@@ -169,11 +168,11 @@ export default function PredictionsPage() {
 
   return (
     <FanQuestLayout profile={personalization} pageId="challenges" pageTitle="Prediction of the Day">
-      <div className="fanquest-body stagger mx-auto max-w-[1180px]">
-        <div className="mb-6 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
+      <div className="fanquest-body ck-game-page pd-page stagger mx-auto max-w-[1180px]">
+        <div className="ck-game-header">
           <div className="min-w-0">
             <button type="button" onClick={() => navigate("/challenges")} className="text-sm font-semibold text-paper/75 hover:text-paper">← All challenges</button>
-            <h2 className="fanquest-page-title display mt-2 text-3xl sm:text-5xl"><span>Prediction</span>{" "}<FillText outline>of the Day.</FillText></h2>
+            <ChallengeTitle game="predict" />
           </div>
         </div>
 

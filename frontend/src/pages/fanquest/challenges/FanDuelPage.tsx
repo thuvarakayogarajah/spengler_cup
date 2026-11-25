@@ -526,7 +526,7 @@ export default function FanDuelPage() {
           <div className="min-w-0">
             <button type="button" onClick={() => navigate("/challenges")} className="text-sm font-semibold text-paper/75 hover:text-paper">← All challenges</button>
             <ChallengeTitle game="duel" />
-            {right && <p className="mt-2 text-base text-paper/75">{left} vs {right} · Player battles</p>}
+            {right && !introOpen && <p className="mt-2 text-base text-paper/75">{left} vs {right} · Player battles</p>}
           </div>
         </div>
         <div className="ck-game-layout ck-game-finished" data-stage={introOpen ? "rules" : "playing"}>
