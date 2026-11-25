@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { prefersReducedMotion } from "./motion";
 
-// The fixed page header shrinks into a compact bar once the page is scrolled.
+// The fixed page header slides away while the page scrolls down and returns as a compact bar
+// on the way up; back at the top it grows to full size.
 // Desktop morphs between the two states with a view transition; phones animate them with
 // Motion (FanQuestHeader), so here the state only changes inside a transition on desktop.
 
@@ -11,8 +12,6 @@ export const MOBILE_HEADER_QUERY = "(max-width: 1023px)";
 /** Two thresholds, so the header does not flicker while the page rests near one of them. */
 const COMPACT_AFTER = 72;
 const EXPAND_BEFORE = 24;
-/** Further down the bar slides away while the fan scrolls down, and returns on the way up. */
-const HIDE_AFTER = 260;
 /** Scroll distance in one direction before the bar hides or returns (ignores trackpad jitter). */
 const DIRECTION_TOLERANCE = 10;
 
@@ -42,9 +41,10 @@ export function useCompactHeader() {
     let turnY = window.scrollY;
     let lastY = turnY;
     let down = true;
-    const apply = (next: boolean) => {
+    let hiddenNow = false;
+    const apply = (next: boolean, animate = true) => {
       current.current = next;
-      const morph = "startViewTransition" in document && !window.matchMedia(MOBILE_HEADER_QUERY).matches && !prefersReducedMotion();
+      const morph = animate && "startViewTransition" in document && !window.matchMedia(MOBILE_HEADER_QUERY).matches && !prefersReducedMotion();
       if (!morph) { setCompact(next); return; }
       // Only the header takes part: the rest of the page keeps scrolling live underneath.
       const root = document.documentElement;
@@ -55,13 +55,16 @@ export function useCompactHeader() {
     const check = () => {
       frame = 0;
       const y = Math.max(0, window.scrollY);
-      if (!current.current && y > COMPACT_AFTER) apply(true);
-      else if (current.current && y < EXPAND_BEFORE) apply(false);
       // Remember where the scroll direction last turned, then compare the distance since.
       if (y !== lastY && (y > lastY) !== down) { down = y > lastY; turnY = lastY; }
       lastY = y;
-      if (y < HIDE_AFTER) setHidden(false);
-      else if (Math.abs(y - turnY) > DIRECTION_TOLERANCE) setHidden(down);
+      // Scrolling down past the full bar slides the whole header away; scrolling up brings it back.
+      if (y <= COMPACT_AFTER) hiddenNow = false;
+      else if (Math.abs(y - turnY) > DIRECTION_TOLERANCE) hiddenNow = down;
+      setHidden(hiddenNow);
+      // Out of view it turns compact without a morph, so it returns as the compact bar.
+      if (!current.current && y > COMPACT_AFTER) apply(true, !hiddenNow);
+      else if (current.current && y < EXPAND_BEFORE) apply(false);
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(check); };
     check();
