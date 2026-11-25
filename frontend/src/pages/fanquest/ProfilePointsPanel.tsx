@@ -1,10 +1,9 @@
 import { useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import ThanksWindow, { type ThanksContent } from "../../components/ThanksWindow";
-import { STREAK_GOAL, checkInToday, pointsForDay, useCheckIns } from "../../lib/fanCheckIn";
+import { checkInThanks } from "../../components/DailyCheckIn";
+import { checkInAndReward, pointsForDay, useCheckIns } from "../../lib/fanCheckIn";
 import { useFanProgress } from "../../lib/fanPoints";
-import { unlockStamp } from "../../lib/fanStamps";
-import { findStamp, toneOf } from "../../lib/passStamps";
 import "./ProfilePointsPanel.css";
 
 // Points summary and levels on the Profile & Team tab. The points are the account's real challenge
@@ -67,58 +66,26 @@ function LevelSummary({ points, signedIn, idPrefix }: { points: number; signedIn
   </section>;
 }
 
-/** What the window says after a check-in: a streak ring instead of a stamp, streak dots, confetti that rains. */
-function checkInThanks(streakDay: number, points: number, unlocked: boolean): ThanksContent {
-  const stamp = findStamp("streak");
-  const inCycle = ((streakDay - 1) % STREAK_GOAL) + 1;
-  const toGo = STREAK_GOAL - inCycle;
-  const circumference = 2 * Math.PI * 44;
-  return {
-    key: `check-in-${streakDay}-${Date.now()}`,
-    lines: [`Day ${streakDay}`, "checked in."],
-    headline: `+${points} points!`,
-    text: unlocked ? <>Seven days in a row. You unlocked the <b>7-day streak</b> stamp in your pass.</>
-      : <>Come back tomorrow for <b>+{pointsForDay(streakDay + 1)} points</b>{toGo > 0 && streakDay < STREAK_GOAL ? <> and keep going: {toGo} more {toGo === 1 ? "day" : "days"} to the <b>7-day streak</b> stamp.</> : "."}</>,
-    stamp: unlocked && stamp ? { stamp, tone: toneOf("streak"), collected: true } : undefined,
-    badge: unlocked ? undefined : <div className="pp-streak-ring">
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle cx="50" cy="50" r="44" />
-        <circle cx="50" cy="50" r="44" style={{ "--ring-c": circumference, "--ring-offset": circumference * (1 - inCycle / STREAK_GOAL) } as CSSProperties} />
-      </svg>
-      <span><small>Day</small>{streakDay}</span>
-    </div>,
-    caption: unlocked ? <><b>Stamp</b><br />unlocked</> : <><b>{streakDay}</b>-day<br />streak</>,
-    extra: <ol className="pp-streak-dots" aria-label={`Day ${inCycle} of ${STREAK_GOAL}`}>
-      {Array.from({ length: STREAK_GOAL }, (_, index) => <li key={index} data-done={index < inCycle || undefined} data-now={index === inCycle - 1 || undefined} />)}
-    </ol>,
-    confetti: "rain",
-    passTo: unlocked ? "/profile?tab=pass&stamp=streak" : "/profile?tab=pass",
-    passLabel: unlocked ? "See it in my pass" : "View my pass",
-    continueLabel: "Done",
-  };
-}
-
-function CheckInStreak({ idPrefix }: { idPrefix: string }) {
+/** signedIn: the streak continues by itself on every day the fan opens Fan Quest; guests check in by hand. */
+function CheckInStreak({ idPrefix, signedIn }: { idPrefix: string; signedIn: boolean }) {
   const { checkedToday, streakBefore } = useCheckIns();
   const [thanks, setThanks] = useState<ThanksContent | null>(null);
   const todaySlot = Math.min(streakBefore, TODAY_SLOT);
   const todayPoints = pointsForDay(streakBefore + 1);
 
   function checkIn() {
-    const done = checkInToday();
-    if (!done) return;
-    const unlocked = done.streakDay >= STREAK_GOAL && unlockStamp("streak", "You checked in on Fan Quest seven days in a row.");
-    setThanks(checkInThanks(done.streakDay, done.points, unlocked));
+    const done = checkInAndReward();
+    if (done) setThanks(checkInThanks(done.streakDay, done.points, done.unlocked));
   }
 
   return <section className="pp-panel" aria-labelledby={`${idPrefix}-streak-heading`}>
     <div className="pp-head">
       <div>
         <h2 id={`${idPrefix}-streak-heading`} className="pp-heading">Daily check-in</h2>
-        <p className="pp-muted">Check in every day. The longer your streak, the more points.</p>
+        <p className="pp-muted">{signedIn ? "Every day you open Fan Quest counts. The longer your streak, the more points." : "Check in every day. The longer your streak, the more points."}</p>
       </div>
       {checkedToday ? <p className="pp-checked" role="status"><span aria-hidden="true">✓</span> Checked in today</p>
-        : <button type="button" className="pp-checkin" onClick={checkIn}>Check in <span>+{todayPoints} pts</span></button>}
+        : !signedIn && <button type="button" className="pp-checkin" onClick={checkIn}>Check in <span>+{todayPoints} pts</span></button>}
     </div>
     <ol className="pp-days">
       {Array.from({ length: 7 }, (_, index) => {
@@ -163,7 +130,7 @@ export default function ProfilePointsPanel({ signedIn, idPrefix = "pp" }: { sign
   const points = usePoints();
   return <div className="pp">
     <LevelSummary points={points} signedIn={signedIn} idPrefix={idPrefix} />
-    <CheckInStreak idPrefix={idPrefix} />
+    <CheckInStreak idPrefix={idPrefix} signedIn={signedIn} />
   </div>;
 }
 

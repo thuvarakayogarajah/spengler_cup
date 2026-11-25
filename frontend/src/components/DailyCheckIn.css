@@ -1,0 +1,14 @@
+/* Check-in window: a streak ring where a game shows its stamp, and seven dots for the week. */
+.dc-streak-ring { position: relative; width: 108px; height: 108px; }
+.dc-streak-ring svg { display: block; width: 100%; height: 100%; rotate: -90deg; }
+.dc-streak-ring circle { fill: none; stroke: #ecebe61f; stroke-width: 7; }
+.dc-streak-ring circle + circle { stroke: var(--color-volt); stroke-linecap: round; stroke-dasharray: var(--ring-c); stroke-dashoffset: var(--ring-offset); animation: dc-ring-in 1.1s cubic-bezier(.32, .72, 0, 1) .9s both; }
+.dc-streak-ring span { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: var(--color-paper); font: 900 40px/1 var(--font-display); letter-spacing: -.03em; }
+.dc-streak-ring small { display: block; margin-bottom: 2px; color: #ecebe699; font: 600 11px var(--font-sans); letter-spacing: 0; }
+.dc-streak-dots { position: relative; z-index: 1; display: flex; gap: 8px; margin-top: 18px; animation: dc-line 600ms cubic-bezier(.32, .72, 0, 1) 1s both; }
+.dc-streak-dots li { flex: 1; height: 8px; border-radius: 999px; background: #ecebe61f; }
+.dc-streak-dots li[data-done] { background: var(--color-volt); }
+.dc-streak-dots li[data-now] { box-shadow: 0 0 12px color-mix(in srgb, var(--color-volt) 70%, transparent); }
+@keyframes dc-ring-in { from { stroke-dashoffset: var(--ring-c); } }
+@keyframes dc-line { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .dc-streak-ring circle + circle, .dc-streak-dots { animation: none; } }
