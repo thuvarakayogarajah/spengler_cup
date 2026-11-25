@@ -5,10 +5,12 @@ import { Link, useLocation, useNavigate } from "react-router";
 import type { FanProfile } from "../lib/fanProfile";
 import { fanProfileDestination } from "../lib/fanProfileNavigation";
 import BackToStart from "./BackToStart";
+import { motion, useReducedMotion } from "motion/react";
 import EventBrandHeader from "./EventBrandHeader";
 import EventCountdown from "./EventCountdown";
 import FanQuestNavigation from "./FanQuestNavigation";
 import { useSignedIn } from "../lib/useSignedIn";
+import { HEADER_EASE, MOBILE_HEADER_QUERY, PHONE_HEADER, useCompactHeader, useMediaQuery } from "../lib/useCompactHeader";
 
 export type ChallengeNotification = {
   sequence: number;
@@ -29,6 +31,12 @@ export default function FanQuestHeader({ profile, pageTitle, notification }: Pro
   const [expanded, setExpanded] = useState(false);
   const bell = useRef<HTMLButtonElement>(null);
   const signedIn = useSignedIn();
+  const { compact, hidden: scrolledAway } = useCompactHeader();
+  // Keyboard focus or the open notifications bring the bar back, so nothing focused is off screen.
+  const [focused, setFocused] = useState(false);
+  const hidden = scrolledAway && !focused && !expanded;
+  const phone = useMediaQuery(MOBILE_HEADER_QUERY);
+  const reduce = useReducedMotion();
   const [seen, setSeen] = useState<string[]>(() => {
     try { const saved: unknown = JSON.parse(sessionStorage.getItem("hitsch-fan-quest.read-notifications") ?? "[]"); return Array.isArray(saved) ? saved.filter((id): id is string => typeof id === "string") : []; }
     catch { return []; }
@@ -54,10 +62,13 @@ export default function FanQuestHeader({ profile, pageTitle, notification }: Pro
     return () => window.removeEventListener("keydown", dismiss);
   }, [expanded]);
   const destination = fanProfileDestination(profile);
-  return <div className="quest-header-space"><header className="fanquest-header event-page-header">
+  // Remounted at the breakpoint so Motion's inline phone sizes never reach the desktop layout.
+  return <div className="quest-header-space"><motion.header key={phone ? "phone" : "desktop"} className="fanquest-header event-page-header" data-compact={compact || undefined} data-hidden={hidden || undefined}
+    onFocus={() => setFocused(true)} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}
+    initial={false} transition={{ duration: reduce ? 0 : 0.3, ease: [...HEADER_EASE] }} animate={phone ? { y: hidden ? "-100%" : "0%" } : undefined}>
     {pageTitle && <h1 className="sr-only">{pageTitle}</h1>}
-    <EventBrandHeader aside={<FanQuestNavigation />} />
-    <div className="event-header-second-row">
+    <EventBrandHeader aside={<FanQuestNavigation />} compact={compact} animate={phone} />
+    <motion.div className="event-header-second-row" initial={false} transition={{ duration: reduce ? 0 : 0.28, ease: [...HEADER_EASE] }} animate={phone ? { height: PHONE_HEADER.secondRow[compact ? 1 : 0] } : undefined}>
       <div className="event-header-details">
         <span>Spengler Cup Davos · 26–31 Dec 2026</span>
         <span aria-hidden="true" className="event-header-divider">/</span>
@@ -75,7 +86,7 @@ export default function FanQuestHeader({ profile, pageTitle, notification }: Pro
           {!profile.hasProfile && <span className="fanquest-profile-alert" aria-hidden="true">!</span>}
         </button>
       </div>
-    </div>
+    </motion.div>
     {notification && <p className="sr-only" role="status">{notification.title}. {notification.items.map((item) => item.title).join(", ")}</p>}
     {expanded && createPortal(<section style={fanThemeStyle(getFanTheme(profile.team))} data-team-theme={profile.team ?? undefined} id="header-notifications" aria-label="Challenge notifications" className="fanquest-header-notice challenge-notifications">
       <div className="challenge-notifications-heading"><h2>{notification?.title ?? "Notifications"}</h2><button type="button" aria-label="Dismiss notifications" onClick={() => { setExpanded(false); bell.current?.focus(); }}>×</button></div>
@@ -93,5 +104,5 @@ export default function FanQuestHeader({ profile, pageTitle, notification }: Pro
         </li>)}</ul>
       </> : !guestNotice && <p>No notifications in this demo yet.</p>}
     </section>, document.body)}
-  </header><FanQuestNavigation mobile /></div>;
+  </motion.header><FanQuestNavigation mobile /></div>;
 }

@@ -45,6 +45,42 @@ main.fanquest-page, main.fanquest-page[data-team-theme] { display: block; backgr
   .quest-header-space .event-header-details { font-size: 8px; letter-spacing: .04em; }
   .quest-header-space .fanquest-header-actions { gap: 6px; }
 }
+/* Compact bar once the page is scrolled (lib/useCompactHeader.ts). The spacer keeps its height,
+   so the content never jumps; only the fixed bar shrinks. Phones animate it with Motion. */
+.quest-header-space .fanquest-header.event-page-header { transition: box-shadow .28s cubic-bezier(.2, .8, .2, 1), transform .3s cubic-bezier(.2, .8, .2, 1); }
+.quest-header-space .fanquest-header[data-compact] { box-shadow: 0 10px 30px -12px #000000b0; }
+/* Further down the bar slides out of view; phones slide it with Motion instead. */
+.quest-header-space .fanquest-header[data-hidden] { box-shadow: none; }
+@media (min-width: 1024px) {
+  .quest-header-space .fanquest-header[data-hidden] { transform: translateY(-100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quest-header-space .fanquest-header.event-page-header { transition: none; }
+}
+.quest-header-space .event-brand-header, .quest-header-space .event-header-second-row { overflow: hidden; }
+.quest-header-space .event-brand-wordmark { display: inline-block; }
+@media (min-width: 1024px) {
+  .quest-header-space [data-compact] .event-brand-header { height: 58px; padding-block: 6px; }
+  .quest-header-space [data-compact] .event-brand-mountain { display: none; }
+  .quest-header-space [data-compact] .event-brand-wordmark { font-size: clamp(14px, 1.15vw, 19px); }
+  .quest-header-space [data-compact] .event-brand-cup { width: 76px; height: 36px; padding-left: 14px; }
+  .quest-header-space [data-compact] .event-header-second-row { height: 48px; padding-block: 2px; }
+}
+/* Desktop morph: only the header is captured, so the page keeps scrolling live underneath. */
+html.header-morph { view-transition-name: none; }
+html.header-morph .quest-header-space .fanquest-header { view-transition-name: fq-header; }
+html.header-morph .quest-header-space .event-brand-lockup { view-transition-name: fq-brand; }
+html.header-morph .quest-header-space .event-brand-cup { view-transition-name: fq-cup; }
+html.header-morph .quest-header-space .fanquest-desktop-nav { view-transition-name: fq-nav; }
+html.header-morph .quest-header-space .event-header-second-row { view-transition-name: fq-row2; }
+html.header-morph::view-transition-group(*) { animation-duration: .28s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+html.header-morph::view-transition-old(*), html.header-morph::view-transition-new(*) { animation-duration: .28s; }
+/* The bar itself is one flat surface: stretch its new state instead of cross-fading two heights. */
+html.header-morph::view-transition-old(fq-header) { display: none; }
+html.header-morph::view-transition-new(fq-header) { animation: none; height: 100%; }
+/* The logo and cup keep their proportions while they scale; anchor them to their outer edge. */
+html.header-morph::view-transition-old(fq-brand), html.header-morph::view-transition-new(fq-brand) { height: 100%; width: auto; object-fit: contain; object-position: left center; }
+html.header-morph::view-transition-old(fq-cup), html.header-morph::view-transition-new(fq-cup) { height: 100%; width: auto; inset-inline: auto 0; }
 /* Keep the landing brand bar visible without covering its animated hero. */
 .quest-landing-header-space { height: calc(73px + env(safe-area-inset-top)); }
 .quest-landing-header-space .event-landing-header { position: fixed; inset: 0 0 auto; z-index: 60; padding-top: env(safe-area-inset-top); background: #111214f5; backdrop-filter: blur(18px); }
