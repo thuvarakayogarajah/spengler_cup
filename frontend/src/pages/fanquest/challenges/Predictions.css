@@ -1,39 +1,72 @@
-/* Prediction of the Day: match-day tabs, one card per game with score steppers. */
+/* Prediction of the Day: match-day tabs, one card per game with score steppers, and the top
+   predictors beside it. In the style of the other games: dark boxes with a thin line like the
+   quiz answers, light grey for the selected tab, yellow only for saving. */
 
-.pd-days { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
-.pd-day {
-  flex-shrink: 0; min-height: 40px; padding: 0 14px; border: 1px solid #ffffff26; border-radius: 999px;
-  font: 600 13px var(--font-sans); color: color-mix(in srgb, var(--color-paper) 80%, transparent);
+.pd-days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.fanquest-page .pd-day {
+  flex-shrink: 0; min-height: 40px; padding: 0 16px; border: 1px solid #ffffff26; border-radius: var(--radius-button, 999px); background: none;
+  color: color-mix(in srgb, var(--color-paper) 80%, transparent); font: 600 13px var(--font-sans); transition: background-color 200ms ease, border-color 200ms ease;
 }
-.pd-day:hover { background: #ffffff14; }
-.pd-day[data-selected] { border-color: var(--accent); background: var(--accent); color: var(--color-ink); }
+.fanquest-page .pd-day:hover { border-color: #ffffff4d; }
+.fanquest-page .pd-day[data-selected] { border-color: var(--color-paper); background: var(--color-paper); color: var(--color-ink); font-weight: 800; }
 
-.pd-game { padding: 16px; }
-.pd-state { padding: 3px 9px; border-radius: 999px; background: #ffffff14; }
-.pd-state[data-state="open"] { background: var(--accent); color: var(--color-ink); }
+/* One game: a quiet box, its time and state on top, the teams, then the score steppers. */
+.pd-game { padding: 18px 20px; border: 1px solid #ffffff1f; border-radius: var(--radius-card, 16px); background: #ffffff08; }
+.pd-game[data-state="open"] { border-color: #ffffff33; }
+.pd-state { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid #ffffff26; border-radius: 999px; color: color-mix(in srgb, var(--color-paper) 75%, transparent); font: 600 12px var(--font-sans); }
+.pd-state[data-state="open"] { border-color: color-mix(in srgb, var(--color-volt) 55%, transparent); color: var(--color-volt); }
+.pd-state[data-state="open"]::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 
-.pd-matchup { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; margin-top: 12px; font-weight: 800; }
+.pd-matchup { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; margin-top: 14px; font: 700 16px/1.3 var(--font-sans); }
 .pd-matchup > .pd-team:last-child { flex-direction: row-reverse; text-align: right; }
-.pd-team { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.pd-logo { width: 32px; height: 32px; flex-shrink: 0; border-radius: 6px; background: #fff; padding: 2px; object-fit: contain; }
-.pd-logo-empty { background: #ffffff1a; }
-.pd-vs { font: 600 12px var(--font-sans); color: color-mix(in srgb, var(--color-paper) 60%, transparent); }
-.pd-result { font: 800 24px var(--font-sans); color: var(--accent); }
+.pd-team { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pd-logo { width: 34px; height: 34px; flex-shrink: 0; border-radius: 8px; background: #fff; padding: 3px; object-fit: contain; }
+.pd-logo-empty { background: #ffffff14; }
+.pd-vs { color: color-mix(in srgb, var(--color-paper) 50%, transparent); font: 600 12px var(--font-sans); }
+.pd-result { color: var(--color-paper); font: 800 26px var(--font-mono); }
 
-.pd-predict { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; }
-.pd-stepper { display: flex; align-items: center; gap: 4px; }
-.pd-stepper button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; background: #ffffff14; font-size: 20px; font-weight: 700; }
-.pd-stepper button:hover:not(:disabled) { background: #ffffff26; }
-.pd-stepper button:disabled { opacity: .35; }
-.pd-stepper output { min-width: 36px; text-align: center; font: 800 26px var(--font-mono); }
-.pd-colon { font: 800 22px var(--font-mono); color: color-mix(in srgb, var(--color-paper) 60%, transparent); }
-.pd-save { margin-left: auto; }
-.pd-note { flex-basis: 100%; text-align: center; font-size: 13px; color: color-mix(in srgb, var(--color-paper) 70%, transparent); }
+.pd-predict { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px solid #ffffff14; }
+.pd-stepper { display: flex; align-items: center; gap: 6px; }
+.fanquest-page .pd-stepper button { display: grid; place-items: center; width: 40px; height: 40px; min-height: 0; padding: 0; border: 1px solid #ffffff26; border-radius: 50%; background: none; color: var(--color-paper); font: 600 20px/1 var(--font-sans); transition: background-color 200ms ease, border-color 200ms ease; }
+.fanquest-page .pd-stepper button:hover:not(:disabled) { border-color: #ffffff59; background: #ffffff0f; }
+.fanquest-page .pd-stepper button:disabled { opacity: .3; }
+.pd-stepper output { min-width: 34px; text-align: center; font: 800 28px var(--font-mono); }
+.pd-colon { color: color-mix(in srgb, var(--color-paper) 45%, transparent); font: 800 24px var(--font-mono); }
+.fanquest-page .pd-save { margin-left: auto; min-height: 46px; padding: 0 24px; border: 0; border-radius: var(--radius-button, 999px); background: var(--color-volt); color: var(--color-ink); font: 800 15px var(--font-sans); transition: background-color 200ms ease, scale 160ms ease; }
+.fanquest-page .pd-save:hover:not(:disabled) { background: var(--color-volt-2, #ffdb4d); }
+.fanquest-page .pd-save:active:not(:disabled) { scale: .97; }
+/* Not ready to save (e.g. a tie): neutral grey, not faded yellow. */
+.fanquest-page .pd-save:disabled { background: #ffffff14; color: color-mix(in srgb, var(--color-paper) 45%, transparent); cursor: default; }
+/* Saved: no action left, so the button goes quiet. */
+.fanquest-page .pd-save[data-saved]:disabled { opacity: 1; border: 1px solid #ffffff26; background: none; color: color-mix(in srgb, var(--color-paper) 75%, transparent); }
+.fanquest-page .pd-save[data-saved] span { color: var(--color-volt); }
+.pd-note { flex-basis: 100%; color: color-mix(in srgb, var(--color-paper) 70%, transparent); font-size: 13px; }
 
 .pd-points { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #ffffff14; font: 700 12px var(--font-mono); }
-.pd-points[data-hit] { background: var(--accent); color: var(--color-ink); }
+.pd-points[data-hit] { background: var(--color-volt); color: var(--color-ink); }
 
-/* On a phone the save button takes its own row under the score. */
+/* Top predictors: the same panel as the game, the places as rows divided by hairlines. */
+.fanquest-page .pd-leaders { padding: 20px; }
+.pd-leaders-title { font: 800 18px/1.3 var(--font-sans); }
+.pd-leaders-sub { margin-top: 4px; color: color-mix(in srgb, var(--color-paper) 65%, transparent); font-size: 14px; line-height: 1.5; }
+.pd-leader-list { margin: 14px 0 0; padding: 0; list-style: none; border-top: 1px solid #ffffff1f; }
+.pd-leader { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 11px 8px; border-bottom: 1px solid #ffffff1f; font-size: 14px; }
+.pd-leader[data-me] { margin-inline: -8px; padding-inline: 16px; border-radius: 10px; border-bottom-color: transparent; background: #ffffff0f; }
+.pd-leader-place { color: var(--color-volt); font: 700 14px var(--font-mono); }
+.pd-leader-name { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.pd-leader-points { display: grid; justify-items: end; color: color-mix(in srgb, var(--color-paper) 75%, transparent); font: 500 12px/1.3 var(--font-mono); }
+.pd-leader-points b { color: var(--color-paper); }
+.pd-leader-points small { color: color-mix(in srgb, var(--color-paper) 55%, transparent); font-size: 11px; }
+.pd-leaders-empty, .pd-leaders-me { margin-top: 14px; color: color-mix(in srgb, var(--color-paper) 70%, transparent); font-size: 14px; }
+.pd-leaders-me { font-family: var(--font-mono); font-size: 12px; }
+
 @media (max-width: 480px) {
-  .pd-save { flex-basis: 100%; margin-left: 0; }
+  .pd-game { padding: 16px; }
+  /* Both scores stay on one line, centred; saving takes its own row below. */
+  .pd-predict { justify-content: center; gap: 8px; }
+  .pd-stepper { gap: 4px; }
+  .fanquest-page .pd-stepper button { width: 36px; height: 36px; }
+  .pd-stepper output { min-width: 28px; font-size: 26px; }
+  .fanquest-page .pd-save { flex-basis: 100%; margin-left: 0; }
 }
+@media (prefers-reduced-motion: reduce) { .fanquest-page :is(.pd-day, .pd-stepper button, .pd-save) { transition: none; } }
