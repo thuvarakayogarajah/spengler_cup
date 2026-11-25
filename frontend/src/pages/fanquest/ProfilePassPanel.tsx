@@ -92,7 +92,9 @@ export default function ProfilePassPanel({ nickname, team, teamName, compact = f
     flipRef.current?.cancel();
     sourceRef.current = source;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      flipRef.current = card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease", fill: "both" });
+      // Without motion the details simply fade in. The fade runs on the dialog, not on the card:
+      // opacity on the card would flatten its 3D, so the front would show through, mirrored.
+      flipRef.current = dialog.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease", fill: "both" });
       return;
     }
     // Scale and move the card so that its front stamp sits exactly on the stamp in the booklet.
@@ -194,7 +196,7 @@ export default function ProfilePassPanel({ nickname, team, teamName, compact = f
               {/* Artwork badge: the light band is clipped to the badge's own shape through a mask. */}
               <img src={stamp.image} alt="" draggable={false} />
               {/* Outline that follows the badge's own contour: solid once collected, dashed while still to collect. */}
-              <svg className="ps-badge-outline" viewBox="0 0 512 512" aria-hidden="true"><path d={BADGE_OUTLINES[stamp.image.split("/").pop()!.replace(".png", "")]} /></svg>
+              <svg className="ps-badge-outline" viewBox="0 0 512 512" aria-hidden="true"><path d={BADGE_OUTLINES[stamp.image.split("/").pop()!.replace(/\.(png|svg)$/, "")]} /></svg>
               <span className="ps-badge-shine" aria-hidden="true" style={{ maskImage: `url(${stamp.image})`, WebkitMaskImage: `url(${stamp.image})` }} />
             </li> : <li key={stamp.id} className="ps-stamp" data-collected={stamp.collected || undefined} data-fresh={fresh.has(stamp.id) || undefined} onAnimationEnd={(event) => stampLanded(event, stamp.id)} style={{ rotate: `${tilt(index)}deg` }}>
               {stampButton(stamp, index)}

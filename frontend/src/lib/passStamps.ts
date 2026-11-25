@@ -25,7 +25,8 @@ export const STAMPS: Stamp[] = [
 // Second page: badges for what a fan achieves. Artwork from the Figma file (public/images/badges);
 // the two team badges count for fans of that team. Stamps and badges listed in EARNED_STAMPS (fanStamps.ts)
 // are earned by playing; the rest are example data.
-const art = (id: string) => `/images/badges/${id}.png`;
+// Badge artwork is a PNG from Figma; a badge drawn in code (Christmas Hitsch) is an SVG.
+const art = (id: string, type: "png" | "svg" = "png") => `/images/badges/${id}.${type}`;
 export function badgesFor(team: TeamId | null, teamName: string): Stamp[] {
   return [
     { id: "rookie", top: "Rookie", main: "", bottom: "Graduate", collected: true, image: art("rookie-graduate"), title: "Rookie Graduate", how: "Finish setting up your profile and play your first challenge.", earned: "You set up your profile and played Prediction of the Day.", on: "26 Dec 2026" },
@@ -51,7 +52,7 @@ export function toneOf(id: string): Tone {
 
 /** Secret badge from the easter egg in the Hitsch chat. It only appears in the pass once unlocked. */
 export const CHRISTMAS_STAMP: Stamp = {
-  id: "christmas-hitsch", top: "Christmas", main: "❄", bottom: "Hitsch", collected: false,
+  id: "christmas-hitsch", top: "", main: "", bottom: "", collected: false, image: art("christmas-hitsch", "svg"),
   title: "Christmas Hitsch", how: "A secret. Hitsch likes it when you say hello more than once.",
 };
 
