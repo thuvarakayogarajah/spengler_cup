@@ -13,12 +13,12 @@ type Thanks = { play: FinishedGame; outcome: ReturnType<typeof recordPlay> };
 
 const SEEN_KEY = "hitsch-fan-quest.thanked";
 
-// A finished game is thanked once per browser session, also after a reload on its result.
+// A finished game is thanked once on this device, also after a reload or in a later visit.
 function alreadyThanked(id: string) {
   try {
-    const seen: string[] = JSON.parse(sessionStorage.getItem(SEEN_KEY) ?? "[]");
+    const seen: string[] = JSON.parse(localStorage.getItem(SEEN_KEY) ?? "[]");
     if (seen.includes(id)) return true;
-    sessionStorage.setItem(SEEN_KEY, JSON.stringify([...seen, id].slice(-200)));
+    localStorage.setItem(SEEN_KEY, JSON.stringify([...seen, id].slice(-200)));
   } catch { /* storage unavailable: thank again rather than never */ }
   return false;
 }

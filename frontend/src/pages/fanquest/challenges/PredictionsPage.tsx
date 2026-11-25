@@ -141,7 +141,8 @@ export default function PredictionsPage() {
       await request(`/api/v1/predictions/${game.match_id}`, { method: "PUT", body: JSON.stringify(score) });
       setDrafts(({ [game.match_id]: _saved, ...rest }) => rest);
       setStatus(`Prediction saved: ${game.home_team} ${score.home_score}:${score.away_score} ${game.away_team}.`);
-      setThanks({ key: `${game.match_id}-${score.home_score}-${score.away_score}`, game: "predict", points: 0, message: "Your prediction is in. Points follow after the final whistle.", detail: `You predicted ${score.home_score}:${score.away_score} for ${game.home_team} vs. ${game.away_team}.` });
+      // Thanked once per game: for the first prediction, not when the fan changes the score later.
+      if (game.prediction == null) setThanks({ key: `${game.match_id}`, game: "predict", points: 0, message: "Your prediction is in. Points follow after the final whistle.", detail: `You predicted ${score.home_score}:${score.away_score} for ${game.home_team} vs. ${game.away_team}.` });
       await load();
     } catch (cause) {
       setError(errorText(cause, "Your prediction could not be saved.", {
