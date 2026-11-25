@@ -61,18 +61,30 @@
 }
 
 /* Inside: a paper page with the stamps. */
-.ps-pages { display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; gap: 10px; padding: 22px 22px 22px 26px; border-radius: 16px 6px 6px 16px;
+.ps-pages { position: relative; isolation: isolate; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; gap: 10px; padding: 20px 22px 16px 26px; border-radius: 16px 6px 6px 16px;
   background:
     linear-gradient(270deg, #1112142e, transparent 7%),
-    repeating-radial-gradient(circle at 50% 46%, transparent 0 9px, #1d3f8f0b 9px 10px),
-    repeating-linear-gradient(45deg, transparent 0 7px, #b3201a06 7px 8px),
-    linear-gradient(180deg, #f2f1ec, #e6e4dc);
+    repeating-radial-gradient(circle at 50% 52%, transparent 0 11px, #1d3f8f08 11px 12px),
+    repeating-linear-gradient(45deg, transparent 0 7px, #b3201a05 7px 8px),
+    linear-gradient(180deg, #f3f2ed, #e7e5dd);
   color: var(--color-ink); box-shadow: 0 30px 60px #0009, inset 0 0 0 1px #11121414; transform: rotateY(180deg); }
-.ps-pages-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid #11121433; font: 700 13px var(--font-sans); letter-spacing: .01em; }
-.ps-pages-head button { min-height: 36px; padding: 0 10px; border: 1px solid var(--color-ink); font: inherit; letter-spacing: .06em; }
+/* Watermark: the Spengler Cup mark printed faintly in the middle of every page. */
+.ps-pages-mark { position: absolute; inset: 28% 26% 24%; z-index: -1; background: #1d3f8f; opacity: .045; pointer-events: none;
+  -webkit-mask: url("/images/background/spengler_cup_white.png") center / contain no-repeat; mask: url("/images/background/spengler_cup_white.png") center / contain no-repeat; }
+/* Page head: the tournament line over the page title, the count and a round close button. */
+.ps-pages-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid #11121426; }
+.ps-pages-heading { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.ps-pages-heading small { overflow: hidden; color: #1112148c; font: 600 10px var(--font-sans); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; }
+.ps-pages-title { font: 900 clamp(18px, 1.6vw, 22px)/1 var(--font-display); letter-spacing: -.01em; text-transform: uppercase; }
+.ps-pages-count { color: #111214a6; font: 600 11px var(--font-mono); letter-spacing: .02em; white-space: nowrap; }
+.ps-pages-count b { color: #b3201a; }
+.ps-pages-close { display: grid; flex-shrink: 0; place-items: center; width: 40px; height: 40px; min-height: 0; padding: 0; border: 1px solid #11121433; border-radius: 50%; background: #ffffff80; color: var(--color-ink); font: 500 20px/1 var(--font-sans); transition: background-color 200ms ease, border-color 200ms ease; }
+.ps-pages-close:hover { border-color: var(--color-ink); background: #fff; }
 .ps-stamps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); min-height: 0; animation: ps-turn-next .35s var(--ease-out, cubic-bezier(.2, .8, .2, 1)); align-content: space-evenly; gap: 10px; }
-.ps-stamp { display: grid; justify-items: center; align-content: center; align-self: center; gap: 2px; height: 88%; max-width: 88%; aspect-ratio: 1; margin-inline: auto; border: 2px dashed #11121440; border-radius: 50%; color: #11121459; text-align: center; }
-.ps-stamp[data-collected] { border: 3px double #b3201a; color: #b3201a; background: radial-gradient(circle, transparent 58%, #b3201a14 60%); }
+.ps-stamp { display: grid; justify-items: center; align-content: center; align-self: center; gap: 2px; height: 88%; max-width: 88%; aspect-ratio: 1; margin-inline: auto; border: 1.5px dashed #11121433; border-radius: 50%; background: radial-gradient(circle, #1112140a 0 62%, transparent 63%); color: #1112144d; text-align: center; }
+/* Collected: printed in ink, slightly uneven and blended into the paper. */
+.ps-stamp[data-collected] { border: 3px double #b3201a; color: #b3201a; background: radial-gradient(circle, transparent 58%, #b3201a14 60%); mix-blend-mode: multiply; opacity: .92;
+  -webkit-mask: radial-gradient(circle at 30% 25%, #000 55%, #000c 75%, #000a); mask: radial-gradient(circle at 30% 25%, #000 55%, #000c 75%, #000a); }
 .ps-stamps[data-page="stamps"] .ps-stamp:nth-child(n + 7)[data-collected] { border-color: #1d3f8f; color: #1d3f8f; background: radial-gradient(circle, transparent 58%, #1d3f8f14 60%); }
 .ps-stamp-top, .ps-stamp-bottom { font: 700 clamp(7px, .7vw, 10px) var(--font-sans); letter-spacing: .01em; }
 /* Badges: rounded squares in gold, so they read differently from the round stamps. */
@@ -99,13 +111,15 @@
 @keyframes ps-turn-prev { from { opacity: 0; transform: translateX(-16px); } }
 
 /* Page footer: previous and next buttons around the page dots. */
-.ps-pages-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid #11121433; }
-.ps-pages-foot button { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--color-ink); border-radius: 50%; font: 700 16px var(--font-sans); }
-.ps-pages-foot button:disabled { opacity: .25; cursor: default; }
+.ps-pages-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid #11121426; }
+.ps-pages-foot button { display: grid; place-items: center; width: 40px; height: 40px; min-height: 0; padding: 0; border: 1px solid #11121440; border-radius: 50%; background: #ffffff80; font: 700 15px var(--font-sans); transition: background-color 200ms ease, border-color 200ms ease; }
+.ps-pages-foot button:not(:disabled):hover { border-color: var(--color-ink); background: #fff; }
+/* No way back on the first page, no way on from the last: the button steps aside. */
+.ps-pages-foot button:disabled { visibility: hidden; }
 .ps-page-dots { display: flex; align-items: center; gap: 6px; }
 .ps-page-dots > span[aria-hidden] { width: 8px; height: 8px; border-radius: 50%; background: #11121433; transition: width .25s, background-color .25s; }
 .ps-page-dots > span[data-active] { width: 22px; border-radius: 4px; background: var(--color-ink); }
-.ps-page-number { margin-left: 6px; font: 700 12px var(--font-mono); letter-spacing: .08em; }
+.ps-page-number { margin-left: 6px; color: #111214a6; font: 600 11px var(--font-mono); letter-spacing: .08em; }
 .ps-stamp-main { font: 900 clamp(18px, 2vw, 28px)/1 var(--font-display); }
 
 @media (hover: hover) {
@@ -239,3 +253,7 @@
 .ps[data-compact] .ps-cover { padding-top: 58px; }
 .ps[data-compact] .ps-cover-cup { width: clamp(90px, 8vw, 116px); margin-block: 6px; }
 .ps[data-compact] .ps-cover-year { font-size: clamp(52px, 5.2vw, 76px); }
+/* On the light paper the focus ring is ink, not yellow. */
+.ps-pages :is(.ps-pages-head, .ps-pages-foot) button:focus-visible { outline-color: var(--color-ink); }
+/* An empty badge slot is filled in its own rounded-square shape, not as a circle. */
+.ps-stamps[data-page="badges"] .ps-stamp:not(.ps-badge-art):not([data-collected]) { background: #1112140a; }

@@ -179,9 +179,14 @@ export default function ProfilePassPanel({ nickname, team, teamName, compact = f
           <span className="ps-cover-code" aria-hidden="true">{passCode(nickname, team).map((code) => <span key={code}>{code}</span>)}</span>
         </button>
         <section id="ps-stamps" className="ps-face ps-pages" aria-label="Your stamps and badges" aria-hidden={!open} onKeyDown={handleKeys} onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }} onTouchEnd={handleTouchEnd}>
+          <span className="ps-pages-mark" aria-hidden="true" />
           <header className="ps-pages-head">
-            <span>{current.title}</span>
-            <button type="button" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1}>Close <span aria-hidden="true">×</span></button>
+            <div className="ps-pages-heading">
+              <small>Spengler Cup · 2026</small>
+              <span className="ps-pages-title">{current.title}</span>
+            </div>
+            <span className="ps-pages-count"><b>{current.items.filter((stamp) => stamp.collected).length}</b> of {current.items.length} collected</span>
+            <button type="button" className="ps-pages-close" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1} aria-label="Close pass"><span aria-hidden="true">×</span></button>
           </header>
           <ol key={current.id} className="ps-stamps" data-page={current.id} data-direction={direction} aria-label={`Page ${page + 1} of ${PAGES.length}: ${current.title}`}>
             {current.items.map((stamp, index) => stamp.image ? <li key={stamp.id} className="ps-stamp ps-badge-art" data-collected={stamp.collected || undefined} data-fresh={fresh.has(stamp.id) || undefined} onAnimationEnd={(event) => stampLanded(event, stamp.id)} style={{ rotate: `${tilt(index)}deg` }}>
