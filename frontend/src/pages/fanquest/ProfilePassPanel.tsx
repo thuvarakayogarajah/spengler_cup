@@ -92,7 +92,9 @@ export default function ProfilePassPanel({ nickname, team, teamName, compact = f
     flipRef.current?.cancel();
     sourceRef.current = source;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      flipRef.current = card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease", fill: "both" });
+      // Without motion the details simply fade in. The fade runs on the dialog, not on the card:
+      // opacity on the card would flatten its 3D, so the front would show through, mirrored.
+      flipRef.current = dialog.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease", fill: "both" });
       return;
     }
     // Scale and move the card so that its front stamp sits exactly on the stamp in the booklet.
