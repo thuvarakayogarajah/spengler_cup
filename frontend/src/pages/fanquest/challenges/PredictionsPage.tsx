@@ -5,7 +5,7 @@ import { TOKEN_KEY, errorText, fetchFan, logout, profileFromStorage, request, st
 import { readFanProfile } from "../../../lib/fanProfile";
 import { ChallengeIntro, ChallengeTitle, HowToPlayButton } from "./ChallengeKit";
 import GameThanks, { type FinishedGame } from "./GameThanks";
-import { cardStyle, teamLook } from "./playerCardLook";
+import { teamLook } from "./playerCardLook";
 import "./PlayerCardKit.css";
 import "./Predictions.css";
 
@@ -211,8 +211,7 @@ export default function PredictionsPage() {
                   const unsaved = drafts[game.match_id] != null;
                   const tie = score.home_score === score.away_score;
                   const points = game.prediction?.points;
-                  const look = teamLook(team);
-                  return <li key={game.match_id} className="pk-frame pd-game" style={cardStyle(look)}>
+                  return <li key={game.match_id} className="pd-game" data-state={game.result ? "final" : game.open ? "open" : "locked"}>
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-paper/70">
                       <span>Game {String(game.game_number).padStart(2, "0")} · {timeLabel(game.starts_at)}</span>
                       <span className="pd-state" data-state={game.result ? "final" : game.open ? "open" : "locked"}>
@@ -232,8 +231,8 @@ export default function PredictionsPage() {
                       <Stepper label={game.home_team} value={score.home_score} onChange={(value) => change(game, "home_score", value)} disabled={saving === game.match_id} />
                       <span className="pd-colon" aria-hidden="true">:</span>
                       <Stepper label={game.away_team} value={score.away_score} onChange={(value) => change(game, "away_score", value)} disabled={saving === game.match_id} />
-                      <button type="button" disabled={tie || saving === game.match_id || (!unsaved && game.prediction != null)} onClick={() => void save(game)} className="pd-save min-h-12 rounded-full bg-[var(--accent)] px-5 font-extrabold text-ink hover:bg-[var(--accent-hover)] disabled:opacity-50">
-                        {saving === game.match_id ? "Saving …" : game.prediction && !unsaved ? "Saved" : game.prediction ? "Update" : "Save"}
+                      <button type="button" disabled={tie || saving === game.match_id || (!unsaved && game.prediction != null)} onClick={() => void save(game)} className="pd-save" data-saved={(game.prediction != null && !unsaved) || undefined}>
+                        {saving === game.match_id ? "Saving …" : game.prediction && !unsaved ? <><span aria-hidden="true">✓</span> Saved</> : game.prediction ? "Update" : "Save"}
                       </button>
                       {tie && unsaved && <p className="pd-note">Overtime always decides: pick a winner.</p>}
                     </div>
@@ -266,14 +265,15 @@ export default function PredictionsPage() {
           </section>
 
           <div className="ck-sidebar">
-            <section aria-labelledby="pd-leaders" className="pk-frame ck-panel p-5" style={cardStyle(teamLook(team))}>
-              <h3 id="pd-leaders" className="text-lg font-extrabold">Top predictors</h3>
-              <p className="mt-1 text-sm text-paper/70">Total prediction points. A tie goes to more exact scores.</p>
-              {board?.top.length ? <ol className="mt-4 space-y-1.5">{board.top.map((row) => <li key={`${row.place}-${row.nickname}`} className="pk-box flex items-center justify-between gap-3 px-3 py-2 text-sm">
-                <span className="flex min-w-0 items-center gap-2 font-bold"><span className="font-mono text-[var(--card-accent)]">{row.place}</span><span className="[overflow-wrap:anywhere]">{row.nickname}</span></span>
-                <span className="shrink-0 text-right font-mono text-xs leading-tight text-paper/75">{row.points} pts<br />{row.exact_scores} exact</span>
-              </li>)}</ol> : <p className="mt-4 text-sm text-paper/75">No game has been scored yet.</p>}
-              {board?.me && board.me.place > board.top.length && <p className="mt-3 font-mono text-xs text-paper/75">You: #{board.me.place} · {board.me.points} pts</p>}
+            <section aria-labelledby="pd-leaders" className="ck-panel pd-leaders fan-glass rounded-md border border-white/15 bg-[var(--surface)]">
+              <h3 id="pd-leaders" className="pd-leaders-title">Top predictors</h3>
+              <p className="pd-leaders-sub">Total prediction points. A tie goes to more exact scores.</p>
+              {board?.top.length ? <ol className="pd-leader-list">{board.top.map((row) => <li key={`${row.place}-${row.nickname}`} className="pd-leader" data-me={(board.me != null && row.place === board.me.place && row.nickname === board.me.nickname) || undefined}>
+                <span className="pd-leader-place">{row.place}</span>
+                <span className="pd-leader-name">{row.nickname}</span>
+                <span className="pd-leader-points"><span><b>{row.points}</b> pts</span><small>{row.exact_scores} exact</small></span>
+              </li>)}</ol> : <p className="pd-leaders-empty">No game has been scored yet.</p>}
+              {board?.me && board.me.place > board.top.length && <p className="pd-leaders-me">You: #{board.me.place} · {board.me.points} pts</p>}
             </section>
           </div>
         </div>

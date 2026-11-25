@@ -148,11 +148,11 @@ main.fanquest-page .fan-glass {
 .qz-option { border-radius: 14px; corner-shape: squircle; }
 /* Rule Flash and Period Quiz: no blue. The question card and the panels beside it are the same neutral dark
    glass, and the accent is the only colour; the light-blue secondary text turns a quiet grey. */
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) { --accent-soft: color-mix(in srgb, var(--color-paper) 62%, transparent); }
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-sidebar .ck-panel { --card-soft: color-mix(in srgb, var(--color-paper) 62%, transparent) !important; }
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-game-layout > .ck-main,
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-sidebar .ck-panel,
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-playing-for {
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) { --accent-soft: color-mix(in srgb, var(--color-paper) 62%, transparent); }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .ck-sidebar .ck-panel { --card-soft: color-mix(in srgb, var(--color-paper) 62%, transparent) !important; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .ck-game-layout > .ck-main,
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .ck-sidebar .ck-panel,
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .ck-playing-for {
   border: 1px solid var(--apple-hairline);
   background: var(--apple-material);
   -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
@@ -160,38 +160,38 @@ main.fanquest-page .fan-glass {
 }
 /* Rule Flash layout: the game card is the hero and every card is as tall as its content, so no
    panel ends in an empty half. */
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-game-layout { align-items: start; gap: 18px; }
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-game-layout > .ck-sidebar { align-self: start; grid-auto-rows: auto; gap: 14px; }
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-sidebar .ck-panel { padding: 18px; }
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-game-layout > .ck-main { padding: clamp(18px, 2.2vw, 36px); }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .ck-game-layout { align-items: start; gap: 18px; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .ck-game-layout > .ck-sidebar { align-self: start; grid-auto-rows: auto; gap: 14px; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .ck-sidebar .ck-panel { padding: 18px; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .ck-game-layout > .ck-main { padding: clamp(18px, 2.2vw, 36px); }
 @media (min-width: 1000px) {
-  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-game-layout,
-  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-game-layout[data-stage] { grid-template-columns: minmax(0, 1fr) clamp(270px, 24vw, 340px); }
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .ck-game-layout,
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .ck-game-layout[data-stage] { grid-template-columns: minmax(0, 1fr) clamp(270px, 24vw, 340px); }
 }
 
 /* Question: a real headline, roomy answers that arrive one after the other. */
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-game-layout[data-stage="playing"] .ck-main h3.display { margin-top: 18px; font-size: clamp(24px, 2.5vw, 38px); line-height: 1.08; max-width: 26ch; }
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .qz-options { gap: 12px; margin-top: clamp(20px, 2.2vw, 32px); }
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .qz-option { min-height: 68px; padding: 14px 18px; gap: 14px; border-radius: 18px; font-size: 17px; letter-spacing: -.01em; }
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .qz-option-id { width: 34px; height: 34px; font-size: 14px; }
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .qz-reveal { margin-top: 18px; padding: 18px 20px; border-radius: 18px; }
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .qz-reveal > p:first-child { font-size: 18px; letter-spacing: -.01em; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .ck-game-layout[data-stage="playing"] .ck-main h3.display { margin-top: 18px; font-size: clamp(24px, 2.5vw, 38px); line-height: 1.08; max-width: 26ch; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .qz-options { gap: 12px; margin-top: clamp(20px, 2.2vw, 32px); }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .qz-option { min-height: 68px; padding: 14px 18px; gap: 14px; border-radius: 18px; font-size: 17px; letter-spacing: -.01em; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .qz-option-id { width: 34px; height: 34px; font-size: 14px; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .qz-reveal { margin-top: 18px; padding: 18px 20px; border-radius: 18px; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .qz-reveal > p:first-child { font-size: 18px; letter-spacing: -.01em; }
 @media (prefers-reduced-motion: no-preference) {
-  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .qz-options > li { animation: rf-arrive 520ms var(--apple-spring) backwards; }
-  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .qz-options > li:nth-child(2) { animation-delay: 50ms; }
-  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .qz-options > li:nth-child(3) { animation-delay: 100ms; }
-  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .qz-options > li:nth-child(4) { animation-delay: 150ms; }
-  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .qz-reveal { animation: rf-arrive 460ms var(--apple-spring) backwards; }
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .qz-options > li { animation: rf-arrive 520ms var(--apple-spring) backwards; }
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .qz-options > li:nth-child(2) { animation-delay: 50ms; }
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .qz-options > li:nth-child(3) { animation-delay: 100ms; }
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .qz-options > li:nth-child(4) { animation-delay: 150ms; }
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .qz-reveal { animation: rf-arrive 460ms var(--apple-spring) backwards; }
 }
 @media (hover: hover) and (pointer: fine) {
-  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .qz-option:hover:not(:disabled) { transform: translateY(-2px); }
+  .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .qz-option:hover:not(:disabled) { transform: translateY(-2px); }
 }
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-info.info-quest .info-quest-trigger {
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .ck-info.info-quest .info-quest-trigger {
   border-color: var(--apple-hairline); border-radius: 50%; background: color-mix(in srgb, var(--color-paper) 8%, transparent); color: color-mix(in srgb, var(--color-paper) 75%, transparent);
 }
 @keyframes rf-arrive { from { opacity: 0; transform: translateY(10px); } }
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-main button.ck-primary { border-radius: 999px; padding-inline: 28px; }
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page) .ck-main > .border-t { border-color: var(--apple-hairline); }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .ck-main button.ck-primary { border-radius: 999px; padding-inline: 28px; }
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .ck-main > .border-t { border-color: var(--apple-hairline); }
 .qz-option-id { border-radius: 999px; }
 .qz-reveal, .pq-summary li, .ck-tier, .gc-game { border-radius: var(--apple-radius-sm); }
 .gc-handle { border-radius: 999px; }
