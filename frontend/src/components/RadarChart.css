@@ -1,0 +1,7 @@
+.radar-chart { display: block; width: 100%; height: auto; overflow: visible; }
+.radar-chart-grid { fill: none; stroke: #ffffff26; stroke-width: 1; }
+.radar-chart-axis { stroke: #ffffff1f; stroke-width: 1; }
+.radar-chart-shape { fill: color-mix(in srgb, var(--color-volt) 24%, transparent); stroke: var(--color-volt); stroke-width: 2; stroke-linejoin: round; }
+.radar-chart-dot { fill: var(--color-volt); }
+.radar-chart-label { fill: var(--color-paper); font: 600 13px var(--font-sans); }
+.radar-chart-label[data-highlight] { fill: var(--color-volt); }

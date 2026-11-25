@@ -1,23 +1,19 @@
-import QuestPhoto from "../../components/QuestPhoto";
 import { useEffect, useState, type FormEvent } from "react";
 import type { ReactNode } from "react";
-import { CUP_LOGO, TEAM_GROUPS, TEAM_THEMES, getFanTheme, type FanProfile, type TeamId } from "../../lib/fanProfile";
+import { TEAM_GROUPS, TEAM_THEMES, getFanTheme, type FanProfile, type TeamId } from "../../lib/fanProfile";
 import { isSignedIn, updateFanProfile } from "../../lib/fanApi";
 
-/** confirmTeam: a new Google account confirms nickname and team once, even when it keeps the defaults. */
-export default function ProfileTeamPanel({ profile, onSaved, teamLocked, confirmTeam = false, children }: { profile: FanProfile; teamLocked: boolean; confirmTeam?: boolean; onSaved: (next: FanProfile) => void; children?: ReactNode }) {
+/**
+ * confirmTeam: a new Google account confirms nickname and team once, even when it keeps the defaults.
+ * pass: the tournament pass, shown in the left column.
+ */
+export default function ProfileTeamPanel({ profile, onSaved, teamLocked, confirmTeam = false, pass, children }: { profile: FanProfile; teamLocked: boolean; confirmTeam?: boolean; onSaved: (next: FanProfile) => void; pass?: ReactNode; children?: ReactNode }) {
   const [nickname, setNickname] = useState(profile.nickname);
   const [team, setTeam] = useState<TeamId>(profile.team ?? "hcd");
-  const [pose, setPose] = useState(() => {
-    try { const value = Number(localStorage.getItem("hitsch-fan-quest.avatar")); return value >= 1 && value <= 6 ? value : 5; } catch { return 5; }
-  });
-  const [avatarOpen, setAvatarOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [failedMascot, setFailedMascot] = useState<string | null>(null);
   const theme = getFanTheme(team);
-  const mascot = `/images/mascots/${team}_mascot${pose}.png`;
   const dirty = confirmTeam || nickname.trim() !== profile.nickname || team !== profile.team;
 
   useEffect(() => { setNickname(profile.nickname); setTeam(profile.team ?? "hcd"); }, [profile.nickname, profile.team]);
@@ -43,11 +39,6 @@ export default function ProfileTeamPanel({ profile, onSaved, teamLocked, confirm
     } finally { setBusy(false); }
   }
 
-  function selectAvatar(next: number) {
-    try { localStorage.setItem("hitsch-fan-quest.avatar", String(next)); setPose(next); setMessage("Avatar saved on this device."); setError(""); }
-    catch { setError("Your avatar could not be saved on this device."); }
-  }
-
   return <div className="profile-team-layout">
       <section className="profile-nickname-section">
         <h2 className="sr-only">Profile</h2>
@@ -61,21 +52,7 @@ export default function ProfileTeamPanel({ profile, onSaved, teamLocked, confirm
           </>}
         </div>
       </section>
-    <div className="profile-pass-column">
-      <article className="profile-fanpass" aria-label="Your fan pass preview">
-        <QuestPhoto className="profile-pass-background" team={team} kind="your-team" alt="" />
-        <div className="profile-pass-identity"><img src={team ? `/images/logos/${team}_logo.png` : CUP_LOGO} alt="" /><span>Fan pass</span></div>
-        <div className="profile-pass-name"><h2 className="display">{nickname.trim() || "Your name"}</h2><p>{theme.name}</p></div>
-        <img className="profile-pass-mascot" src={failedMascot === mascot ? "/images/mascots/cup_mascot5.png" : mascot} alt={`Hitsch wearing ${theme.name} colours`} onError={() => setFailedMascot(mascot)} />
-        <dl className="profile-pass-stats">
-          <div><dt>Knowledge level</dt><dd className="profile-pass-level">{profile.level}</dd></div>
-        </dl>
-      </article>
-      <div className="profile-pass-actions"><button type="button" className="profile-secondary" aria-expanded={avatarOpen} aria-controls="profile-avatar-options" onClick={() => setAvatarOpen((value) => !value)}>Edit avatar</button></div>
-      {avatarOpen && <div className="profile-avatar-options" id="profile-avatar-options" role="group" aria-label="Choose your Hitsch avatar">
-        {[1, 2, 3, 4, 5, 6].map((value) => <button type="button" key={value} aria-label={`Hitsch pose ${value}`} aria-pressed={pose === value} onClick={() => selectAvatar(value)}><img src={`/images/mascots/${team}_mascot${value}.png`} alt="" /></button>)}
-      </div>}
-    </div>
+    <div className="profile-pass-column">{pass}</div>
     {children}
     <form id="profile-edit-form" className="profile-edit-form" onSubmit={(event) => void save(event)}>
       {confirmTeam && <>

@@ -190,3 +190,11 @@
   .ps-flip-back { background: var(--color-ink-2); }
   .ps-detail::backdrop { background: #0a0b0de6; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* Compact: on Profile & Team the booklet stands where the fan pass was, its count and actions below. */
+.ps[data-compact] { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: 0; }
+.ps[data-compact] .ps-book { order: -1; max-width: 420px; justify-self: center; }
+.ps[data-compact] .ps-copy { gap: 12px; max-width: none; }
+.ps[data-compact] .ps-count { margin-top: 0; }
+.ps[data-compact] .ps-toggle { margin-top: 2px; }
+.ps[data-compact] .ps-cards-link { max-width: none; }

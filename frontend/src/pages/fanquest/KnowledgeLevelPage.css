@@ -80,3 +80,22 @@
 .knowledge-card { border-radius: var(--radius-card); }
 .knowledge-card-photo { border-radius: var(--radius-small); }
 .knowledge-preview-switch button { border-radius: var(--radius-button); }
+
+/* Hockey knowledge: the radar of the five areas in a panel like the others, with the weakest area
+   as the next step. */
+.knowledge-radar { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); align-items: center; gap: 16px clamp(24px, 4vw, 64px); margin-bottom: 28px; padding: 20px clamp(20px, 3vw, 40px); border: 1px solid #ecebe650; border-radius: var(--radius-card); }
+.knowledge-radar-chart { min-width: 0; padding: 12px 24px; }
+.knowledge-radar-side { display: grid; gap: 14px; min-width: 0; max-width: 480px; }
+.knowledge-radar-title { font-size: var(--quest-section-size); line-height: 1.15; }
+.knowledge-radar-source { padding-bottom: 14px; border-bottom: 1px solid #ecebe630; color: #ecebe6b0; font-size: var(--quest-body-size); line-height: 1.6; }
+.knowledge-next { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.knowledge-next-title { font-weight: 800; font-size: 16px; line-height: 1.3; }
+.knowledge-next-meta { margin-top: 2px; color: #ecebe699; font-size: 13px; }
+.fanquest-page .knowledge-play { display: inline-flex; flex-shrink: 0; align-items: center; min-height: 46px; padding: 0 24px; border-radius: var(--radius-button); background: var(--color-volt); color: var(--color-ink); font-weight: 900; letter-spacing: .04em; text-decoration: none; }
+.knowledge-play:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 3px; }
+@media (hover: hover) { .fanquest-page .knowledge-play:hover { background: var(--color-paper); } }
+@media (max-width: 900px) {
+  .knowledge-radar { grid-template-columns: minmax(0, 1fr); }
+  .knowledge-radar-chart { width: 100%; max-width: 360px; justify-self: center; padding: 8px 36px; }
+  .knowledge-radar-side { max-width: none; }
+}

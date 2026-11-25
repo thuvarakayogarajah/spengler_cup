@@ -21,7 +21,8 @@ const CARD_PREVIEW = ["calle-andersson", "enzo-corvi", "filip-zadina"] as const;
 const TILTS = [-8, 5, -3, 7, -6, 4, 6, -7, 3, -4, 8, -5];
 const tilt = (index: number) => TILTS[index % TILTS.length];
 
-export default function ProfilePassPanel({ nickname, team, teamName }: { nickname: string; team: TeamId | null; teamName: string }) {
+/** compact: in the Profile & Team column, the booklet with its count and actions, without the intro. */
+export default function ProfilePassPanel({ nickname, team, teamName, compact = false }: { nickname: string; team: TeamId | null; teamName: string; compact?: boolean }) {
   const [open, setOpen] = useState(false);
   // Stamps earned by playing take their status, date and story from this device.
   const [unlocks] = useState(readUnlocks);
@@ -131,11 +132,13 @@ export default function ProfilePassPanel({ nickname, team, teamName }: { nicknam
     aria-label={`${stamp.title}, ${stamp.collected ? "collected" : "not collected yet"}. Show details`} aria-haspopup="dialog" onClick={(event) => showStamp(stamp, index, event.currentTarget.parentElement)} />;
   const all = [...PASS_STAMPS, ...BADGES];
   const collected = all.filter((stamp) => stamp.collected).length;
-  return <div className="ps">
+  return <div className="ps" data-compact={compact || undefined}>
     <div className="ps-copy">
+      {compact ? <h2 className="sr-only">Your tournament pass</h2> : <>
       <p className="ps-label">Spengler Cup Davos · 26–31 Dec 2026</p>
       <h2 className="display ps-title">Your tournament <span>pass.</span></h2>
       <p className="ps-text">Yours to fill and yours to keep. Collect a stamp for every game day you follow, every challenge milestone and every level you reach, and earn badges on the second page. Long after the final, it still shows the Spengler Cup you played along.</p>
+      </>}
       <p className="ps-count"><b>{collected}</b> of {all.length} stamps & badges collected</p>
       <div className="ps-count-bar" aria-hidden="true"><span style={{ width: `${(collected / all.length) * 100}%` }} /></div>
       <button type="button" className="ps-toggle" aria-expanded={open} aria-controls="ps-stamps" onClick={() => setOpen((value) => !value)}>
