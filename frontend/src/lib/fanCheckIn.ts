@@ -1,7 +1,9 @@
 import { useMemo, useSyncExternalStore } from "react";
+import { unlockStamp } from "./fanStamps";
 
-// Daily check-in: the days a fan opened Fan Quest and checked in. Kept on this device only (like the
-// guest profile and the stamps); nothing is sent to the server yet.
+// Daily check-in: the days a fan opened Fan Quest and checked in. Signed-in fans are checked in
+// automatically on the first page they open each day (components/DailyCheckIn.tsx); guests press
+// the button in their profile. Kept on this device only (like the stamps); nothing is sent to the server yet.
 
 const KEY = "hitsch-fan-quest.checkins";
 const CHANGED = "hitsch-fan-quest:checkins";
@@ -60,4 +62,12 @@ export function checkInToday(): { streakDay: number; points: number } | null {
   try { localStorage.setItem(KEY, JSON.stringify([...days, dayKey(new Date())].slice(-120))); } catch { return null; }
   window.dispatchEvent(new Event(CHANGED));
   return { streakDay: before.streakBefore + 1, points: pointsForDay(before.streakBefore + 1) };
+}
+
+/** Checks in for today; on the seventh day in a row this also unlocks the 7-day streak stamp. */
+export function checkInAndReward(): { streakDay: number; points: number; unlocked: boolean } | null {
+  const done = checkInToday();
+  if (!done) return null;
+  const unlocked = done.streakDay >= STREAK_GOAL && unlockStamp("streak", "You opened Fan Quest seven days in a row.");
+  return { ...done, unlocked };
 }

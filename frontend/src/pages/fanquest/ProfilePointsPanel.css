@@ -48,18 +48,7 @@
 .pp-checkin:active { scale: .96; transition-duration: 80ms; }
 .pp-checked { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; color: var(--color-volt); font: 700 15px var(--font-sans); }
 
-/* Check-in window: a streak ring where a game shows its stamp, and seven dots for the week. */
-.pp-streak-ring { position: relative; width: 108px; height: 108px; }
-.pp-streak-ring svg { display: block; width: 100%; height: 100%; rotate: -90deg; }
-.pp-streak-ring circle { fill: none; stroke: #ecebe61f; stroke-width: 7; }
-.pp-streak-ring circle + circle { stroke: var(--color-volt); stroke-linecap: round; stroke-dasharray: var(--ring-c); stroke-dashoffset: var(--ring-offset); animation: pp-ring-in 1.1s cubic-bezier(.32, .72, 0, 1) .9s both; }
-.pp-streak-ring span { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: var(--color-paper); font: 900 40px/1 var(--font-display); letter-spacing: -.03em; }
-.pp-streak-ring small { display: block; margin-bottom: 2px; color: #ecebe699; font: 600 11px var(--font-sans); letter-spacing: 0; }
-.pp-streak-dots { position: relative; z-index: 1; display: flex; gap: 8px; margin-top: 18px; animation: wm-line 600ms cubic-bezier(.32, .72, 0, 1) 1s both; }
-.pp-streak-dots li { flex: 1; height: 8px; border-radius: 999px; background: #ecebe61f; }
-.pp-streak-dots li[data-done] { background: var(--color-volt); }
-.pp-streak-dots li[data-now] { box-shadow: 0 0 12px color-mix(in srgb, var(--color-volt) 70%, transparent); }
-@media (prefers-reduced-motion: reduce) { .pp-checkin { transition: none; } .pp-streak-ring circle + circle, .pp-streak-dots { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pp-checkin { transition: none; } }
 
 .pp-earn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1vw, 16px); }
 .pp-earn { display: grid; grid-template-columns: clamp(84px, 9vw, 140px) minmax(0, 1fr) auto; align-items: center; gap: clamp(12px, 1.4vw, 22px); height: 100%; padding: 12px; border: 1px solid #ecebe640; background: #1b1c1f; color: var(--color-paper); text-decoration: none; transition: border-color .2s; }

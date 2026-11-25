@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { fanThemeStyle, getFanTheme, NEUTRAL_THEME, type FanProfile } from "../lib/fanProfile";
 import FanQuestHeader, { type ChallengeNotification } from "./FanQuestHeader";
 import ChristmasSnow from "./ChristmasSnow";
+import DailyCheckIn from "./DailyCheckIn";
 import HitschChat from "./HitschChat";
 import RinkBackdrop from "./RinkBackdrop";
 
@@ -23,5 +24,7 @@ export default function FanQuestLayout({ profile, pageId, pageTitle, notificatio
     <ChristmasSnow />
     {/* Hitsch chat button; hides itself while a challenge game is open. */}
     <HitschChat />
+    {/* Signed-in fans are checked in on the first page they open each day. */}
+    <DailyCheckIn />
   </main>;
 }
