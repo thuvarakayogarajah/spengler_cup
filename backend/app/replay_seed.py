@@ -128,3 +128,91 @@ def ensure_replay_seed(engine: Engine) -> None:
             {"version": SEED_VERSION},
         )
         LOGGER.info("Approved Final replay seed installed")
+
+
+PLAYER_STATS_VERSION = "018_player_stats_seed"
+PLAYER_STATS_PATH = Path(__file__).resolve().parents[1] / "seeds" / "player_stats_seed.sql"
+
+
+def ensure_player_stats_seed(engine: Engine) -> None:
+    """Seed the processed player stats once where the pipeline never ran (Render).
+
+    Player cards and the Fan Duel read player_stats; the Final replay seed links its players to
+    them through replay_players.stats_player_id. A database that already has player stats (a
+    local one filled by the pipeline) keeps them; the seed is then only marked as applied.
+    The file comes from scripts/export_player_stats_seed.sh.
+    """
+    if engine.dialect.name != "postgresql":
+        return
+    if not PLAYER_STATS_PATH.is_file():
+        LOGGER.warning("Player stats seed skipped: %s is missing", PLAYER_STATS_PATH.name)
+        return
+
+    with engine.begin() as connection:
+        connection.execute(text("SELECT pg_advisory_xact_lock(7456018)"))
+        connection.execute(text("""CREATE TABLE IF NOT EXISTS public.fanquest_schema_migrations (
+            version TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())"""))
+        if connection.execute(
+            text("SELECT 1 FROM public.fanquest_schema_migrations WHERE version = :version"),
+            {"version": PLAYER_STATS_VERSION},
+        ).first():
+            return
+        if connection.execute(text("SELECT to_regclass('public.player_stats')")).scalar() is None:
+            LOGGER.warning("Player stats seed skipped: player_stats does not exist")
+            return
+        if connection.execute(text("SELECT EXISTS (SELECT 1 FROM public.player_stats)")).scalar():
+            LOGGER.info("Player stats seed skipped: player_stats already has rows")
+        else:
+            sql = "\n".join(
+                line for line in PLAYER_STATS_PATH.read_text(encoding="utf-8").splitlines()
+                if not line.startswith("\\")
+            )
+            cursor = connection.connection.cursor()
+            try:
+                cursor.execute(sql)
+                # Same as the replay seed: pg_dump empties search_path for the session.
+                cursor.execute("RESET search_path")
+            finally:
+                cursor.close()
+            LOGGER.info("Player stats seed installed")
+        connection.execute(
+            text("INSERT INTO public.fanquest_schema_migrations (version) VALUES (:version)"),
+            {"version": PLAYER_STATS_VERSION},
+        )
+
+
+def link_replay_players(engine: Engine) -> None:
+    """Link replay players to their stats by name where the replay seed left the link empty.
+
+    The Fan Duel's key moments find a player's events through replay_players.stats_player_id.
+    Names are matched, not team sides: the replay's Home/Away labels are the reverse of
+    replay_match_info. Only unique matches are linked and existing links stay; safe on every start.
+    """
+    if engine.dialect.name != "postgresql":
+        return
+    with engine.begin() as connection:
+        if connection.execute(text("""
+            SELECT to_regclass('public.replay_players') IS NULL
+                OR to_regclass('public.player_stats') IS NULL
+        """)).scalar():
+            return
+        linked = connection.execute(text("""
+            WITH candidates AS (
+                SELECT rp.player_id, ps.player_id AS stats_id,
+                       COUNT(*) OVER (PARTITION BY rp.player_id) AS per_replay,
+                       COUNT(*) OVER (PARTITION BY ps.player_id) AS per_stats
+                FROM public.replay_players rp
+                JOIN public.player_stats ps
+                  ON lower(trim(ps.full_name)) = lower(trim(rp.full_name))
+                WHERE rp.stats_player_id IS NULL
+                  AND NOT EXISTS (
+                      SELECT 1 FROM public.replay_players used
+                      WHERE used.stats_player_id = ps.player_id
+                  )
+            )
+            UPDATE public.replay_players rp SET stats_player_id = c.stats_id
+            FROM candidates c
+            WHERE rp.player_id = c.player_id AND c.per_replay = 1 AND c.per_stats = 1
+        """)).rowcount
+        if linked:
+            LOGGER.info("Linked %s replay players to their stats", linked)
