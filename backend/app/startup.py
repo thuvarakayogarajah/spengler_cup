@@ -12,7 +12,7 @@ import uvicorn
 
 from .auth_schema import ensure_auth_schema
 from .database import get_engine
-from .replay_seed import ensure_replay_seed
+from .replay_seed import ensure_player_stats_seed, ensure_replay_seed, link_replay_players
 
 SEED_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "seed_demo_fans.py"
 
@@ -35,5 +35,8 @@ if __name__ == "__main__":
     engine = get_engine()
     ensure_auth_schema(engine)
     ensure_replay_seed(engine)
+    # After the replay seed: stats first, then the replay players are linked to them by name.
+    ensure_player_stats_seed(engine)
+    link_replay_players(engine)
     seed_demo_fans(engine)
     uvicorn.run("backend.app.main:app", host="0.0.0.0", port=int(os.getenv("PORT", "8000")), forwarded_allow_ips="*")
