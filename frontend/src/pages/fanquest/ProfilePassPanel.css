@@ -7,8 +7,8 @@
 .ps-text { color: #ecebe6cc; font-size: clamp(15px, 1.2vw, 18px); line-height: 1.55; }
 .ps-count { margin-top: 6px; font: 600 14px var(--font-mono); letter-spacing: .01em; color: #ecebe6b3; }
 .ps-count b { color: var(--color-volt); font-size: 1.3em; }
-.ps-count-bar { height: 8px; background: #ecebe61f; }
-.ps-count-bar span { display: block; height: 100%; background: var(--color-volt); }
+.ps-count-bar { height: 8px; overflow: hidden; border-radius: 999px; background: #ecebe61f; }
+.ps-count-bar span { display: block; height: 100%; border-radius: inherit; background: var(--color-volt); }
 .ps-toggle { display: inline-flex; align-items: center; gap: 10px; width: fit-content; min-height: 48px; margin-top: 8px; padding: 0 22px; background: var(--color-volt); color: var(--color-ink); font: 800 14px var(--font-sans); letter-spacing: .01em; }
 .ps-toggle span { transition: transform .25s; }
 .ps-note { font: 500 12px var(--font-sans); letter-spacing: .01em; color: #ecebe680; }
@@ -18,23 +18,56 @@
 .ps-book[data-open] .ps-book-inner { transform: rotateY(-180deg); }
 .ps-face { grid-area: 1 / 1; min-width: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 
-/* Cover: dark grained board with a volt and red spine, the brand, the cup and the holder. */
-.ps-cover { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 40px 48px 32px 56px; overflow: hidden; border-radius: 4px 14px 14px 4px; background: repeating-radial-gradient(circle at 30% 20%, #ffffff06 0 1px, transparent 1px 3px), radial-gradient(circle at 30% 20%, #2a2c30, #111214 75%); box-shadow: 0 30px 60px #0009, inset 0 0 0 1px #ecebe622; color: var(--color-paper); text-align: center; cursor: pointer; }
-.ps-cover-edge { position: absolute; inset: 0 auto 0 0; width: 22px; background: linear-gradient(var(--color-volt) 0 55%, #d52b1e 55% 80%, #ecebe6 80%); }
-.ps-cover-tab { position: absolute; top: 18%; right: 0; padding: 18px 7px; border-radius: 10px 0 0 10px; background: var(--color-volt); color: var(--color-ink); font: 700 12px var(--font-sans); letter-spacing: .01em; writing-mode: vertical-rl; }
+/* Cover: a dark board like a real pass. A soft sheen and fine grain, a thin gold foil frame, a
+   stitched spine, the tournament colours as a ribbon bookmark, the holder and a machine-readable line. */
+.ps-cover {
+  --ps-foil: linear-gradient(135deg, #f7dc6f 0%, #c8961a 38%, #fff1b0 52%, #b9871a 70%, #f3d36a 100%);
+  position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  padding: 66px 40px 24px 54px; overflow: hidden; border-radius: 6px 16px 16px 6px;
+  background:
+    linear-gradient(115deg, transparent 30%, #ffffff0d 45%, transparent 60%),
+    repeating-radial-gradient(circle at 30% 20%, #ffffff05 0 1px, transparent 1px 3px),
+    radial-gradient(120% 90% at 30% 15%, #2c2e33, #16171a 60%, #0e0f11);
+  box-shadow: 0 30px 60px #0009, 0 2px 0 #ffffff0f inset, inset 0 0 0 1px #ecebe61f;
+  color: var(--color-paper); text-align: center; cursor: pointer;
+  transition: transform 450ms cubic-bezier(.32, .72, 0, 1), box-shadow 450ms ease;
+}
+/* Spine: a darker band with a stitched seam. */
+.ps-cover-edge { position: absolute; inset: 0 auto 0 0; z-index: -1; width: 26px; background: linear-gradient(90deg, #0b0c0e, #1d1f23 70%, #0e0f11); box-shadow: 1px 0 0 #ffffff14, 4px 0 10px #0007; }
+.ps-cover-edge::after { content: ""; position: absolute; inset: 14px auto 14px 17px; width: 0; border-left: 1.5px dashed #ecebe63d; }
+/* Gold foil frame, inset like the border of a passport cover. */
+.ps-cover-frame { position: absolute; inset: 14px 14px 14px 38px; z-index: -1; border-radius: 4px 10px 10px 4px; padding: 1px; background: var(--ps-foil); opacity: .55; pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+/* Bookmark ribbon in the tournament colours, hanging over the top edge. */
+.ps-cover-tab { position: absolute; top: 0; right: 28px; display: flex; align-items: flex-end; justify-content: center; width: 26px; height: 54px; padding-bottom: 12px;
+  background: linear-gradient(90deg, var(--color-volt) 0 34%, #d52b1e 34% 67%, #ecebe6 67%); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+  box-shadow: 0 6px 12px #0006; color: transparent; font-size: 0; }
 .ps-cover-mountain { width: 64px; }
 .ps-cover-brand { margin-top: -10px; font: 900 clamp(18px, 2vw, 24px) var(--font-display); text-transform: uppercase; }
 .ps-cover-brand i { color: var(--color-volt); font-style: normal; }
 .ps-cover-cup { width: clamp(96px, 11vw, 140px); margin-block: 10px; }
-.ps-cover-kind { font: 700 13px var(--font-sans); letter-spacing: .01em; color: var(--color-volt); }
-.ps-cover-year { font: 900 clamp(56px, 7vw, 92px)/.9 var(--font-display); letter-spacing: -.02em; }
-.ps-cover-owner { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 14px; border-top: 1px solid #ecebe640; text-align: left; }
+/* "Tournament pass" in the same gold foil as the frame. */
+.ps-cover-kind { font: 700 13px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--color-volt); background: var(--ps-foil); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+/* The year pressed into the board: light on top, a dark edge below. */
+.ps-cover-year { font: 900 clamp(56px, 7vw, 92px)/.9 var(--font-display); letter-spacing: -.02em; background: linear-gradient(180deg, #f6f5f0 30%, #c9c7bf); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 2px 0 #00000080) drop-shadow(0 -1px 0 #ffffff14); }
+.ps-cover-owner { display: flex; align-items: center; gap: 12px; margin-top: auto; padding: 9px 14px; border: 1px solid #ecebe624; border-radius: 10px; background: #0000002e; text-align: left; }
 .ps-cover-owner img { width: 40px; height: 40px; object-fit: contain; }
 .ps-cover-owner > span { display: grid; font: 800 16px var(--font-sans); }
 .ps-cover-owner small { font: 500 10px var(--font-sans); letter-spacing: .08em; color: #ecebe6b3; }
+/* Machine-readable zone: two mono lines along the bottom, as on a passport. */
+.ps-cover-code { display: grid; gap: 1px; width: 100%; margin-top: 4px; color: #ecebe64d; font: 500 clamp(7px, .62vw, 9px)/1.35 var(--font-mono); letter-spacing: .14em; text-align: left; white-space: nowrap; overflow: hidden; }
+@media (hover: hover) and (pointer: fine) {
+  .ps-book:not([data-open]) .ps-cover:hover { transform: translateY(-4px) rotate(-.6deg); }
+}
 
 /* Inside: a paper page with the stamps. */
-.ps-pages { display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; gap: 10px; padding: 22px; border-radius: 14px 4px 4px 14px; background: #ecebe6; color: var(--color-ink); box-shadow: 0 30px 60px #0009; transform: rotateY(180deg); }
+.ps-pages { display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; gap: 10px; padding: 22px 22px 22px 26px; border-radius: 16px 6px 6px 16px;
+  background:
+    linear-gradient(270deg, #1112142e, transparent 7%),
+    repeating-radial-gradient(circle at 50% 46%, transparent 0 9px, #1d3f8f0b 9px 10px),
+    repeating-linear-gradient(45deg, transparent 0 7px, #b3201a06 7px 8px),
+    linear-gradient(180deg, #f2f1ec, #e6e4dc);
+  color: var(--color-ink); box-shadow: 0 30px 60px #0009, inset 0 0 0 1px #11121414; transform: rotateY(180deg); }
 .ps-pages-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid #11121433; font: 700 13px var(--font-sans); letter-spacing: .01em; }
 .ps-pages-head button { min-height: 36px; padding: 0 10px; border: 1px solid var(--color-ink); font: inherit; letter-spacing: .06em; }
 .ps-stamps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); min-height: 0; animation: ps-turn-next .35s var(--ease-out, cubic-bezier(.2, .8, .2, 1)); align-content: space-evenly; gap: 10px; }
@@ -86,12 +119,15 @@
 }
 @media (max-width: 600px) {
   .ps-cover { padding: 28px 30px 22px 40px; gap: 10px; }
-  .ps-cover-edge { width: 14px; }
+  .ps-cover-edge { width: 16px; }
+  .ps-cover-edge::after { left: 10px; }
+  .ps-cover-frame { inset: 10px 10px 10px 24px; }
+  .ps-cover-tab { right: 20px; width: 22px; height: 44px; }
   .ps-pages { padding: 14px; }
   .ps-stamp-top, .ps-stamp-bottom { font-size: 7px; letter-spacing: 0; }
   .ps-stamp-main { font-size: 18px; }
 }
-@media (prefers-reduced-motion: reduce) { .ps-book-inner, .ps-toggle span, .ps-page-dots > span { transition: none; } .ps-stamps, .ps-badge-art > *, .ps-badge-shine { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ps-book-inner, .ps-toggle span, .ps-page-dots > span, .ps-cover { transition: none; } .ps-book:not([data-open]) .ps-cover:hover { transform: none; } .ps-stamps, .ps-badge-art > *, .ps-badge-shine { animation: none; } }
 
 /* Link to the collectible player cards: three cards fanned out in a glass row. */
 .ps-cards-link {
@@ -198,3 +234,8 @@
 .ps[data-compact] .ps-count { margin-top: 0; }
 .ps[data-compact] .ps-toggle { margin-top: 2px; }
 .ps[data-compact] .ps-cards-link { max-width: none; }
+/* In the narrower Profile column the cover sizes its year and cup to the column, so the holder and
+   both code lines stay inside the frame. */
+.ps[data-compact] .ps-cover { padding-top: 58px; }
+.ps[data-compact] .ps-cover-cup { width: clamp(90px, 8vw, 116px); margin-block: 6px; }
+.ps[data-compact] .ps-cover-year { font-size: clamp(52px, 5.2vw, 76px); }

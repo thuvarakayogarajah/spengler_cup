@@ -21,6 +21,13 @@ const CARD_PREVIEW = ["calle-andersson", "enzo-corvi", "filip-zadina"] as const;
 const TILTS = [-8, 5, -3, 7, -6, 4, 6, -7, 3, -4, 8, -5];
 const tilt = (index: number) => TILTS[index % TILTS.length];
 
+/** A passport-style machine-readable zone for the cover: two lines of 30 characters, "<" as filler. */
+function passCode(nickname: string, team: TeamId | null): [string, string] {
+  const clean = (text: string) => text.normalize("NFD").replace(/[^A-Za-z0-9]+/g, "<").toUpperCase();
+  const line = (text: string) => text.slice(0, 30).padEnd(30, "<");
+  return [line("P<DAVOS<SPENGLER<CUP<2026<<"), line(`${clean(nickname)}<<${(team ?? "cup").toUpperCase()}<<FANQUEST`)];
+}
+
 /** compact: in the Profile & Team column, the booklet with its count and actions, without the intro. */
 export default function ProfilePassPanel({ nickname, team, teamName, compact = false }: { nickname: string; team: TeamId | null; teamName: string; compact?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -158,6 +165,7 @@ export default function ProfilePassPanel({ nickname, team, teamName, compact = f
       <div className="ps-book-inner">
         <button type="button" className="ps-face ps-cover" onClick={() => setOpen(true)} aria-label="Open your tournament pass" tabIndex={open ? -1 : 0}>
           <span className="ps-cover-edge" aria-hidden="true" />
+          <span className="ps-cover-frame" aria-hidden="true" />
           <span className="ps-cover-tab" aria-hidden="true">Stamps</span>
           <img src="/images/background/mountain_white.png" alt="" className="ps-cover-mountain" />
           <span className="ps-cover-brand">Hitsch.Fan Quest<i>.</i></span>
@@ -168,6 +176,7 @@ export default function ProfilePassPanel({ nickname, team, teamName, compact = f
             {team && <img src={`/images/logos/${team}_logo.png`} alt="" />}
             <span><small>Holder</small>{nickname}<small>{teamName}</small></span>
           </span>
+          <span className="ps-cover-code" aria-hidden="true">{passCode(nickname, team).map((code) => <span key={code}>{code}</span>)}</span>
         </button>
         <section id="ps-stamps" className="ps-face ps-pages" aria-label="Your stamps and badges" aria-hidden={!open} onKeyDown={handleKeys} onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }} onTouchEnd={handleTouchEnd}>
           <header className="ps-pages-head">
