@@ -1,17 +1,7 @@
-/* Shared challenge pieces: Hitsch intro, info button, scoring panel. */
+/* Shared challenge pieces: Hitsch intro, info button, game frame. */
 
-/* Scoring table that becomes the result */
-.ck-tiers { margin-top: 14px; }
-.ck-tier { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 11px 14px; border-radius: 8px; font-size: 15px; color: color-mix(in srgb, var(--color-paper) 78%, transparent); transition: background-color 300ms var(--ease-out), color 300ms var(--ease-out); }
-.ck-tier + .ck-tier { margin-top: 4px; }
-/* Panels sit in the player-card frame; their text stays above the card art. */
+/* Side panels (Top predictors): their text stays above any card art. */
 .ck-panel > * { position: relative; }
-.ck-tier-points { font: 600 14px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--color-paper); }
-.ck-tier[data-hit] { background: var(--accent); color: var(--color-ink); font-weight: 700; animation: ck-hit 420ms 750ms var(--ease-out) backwards; }
-.ck-tier[data-hit] .ck-tier-points { color: var(--color-ink); }
-@keyframes ck-hit {
-  from { background-color: transparent; color: color-mix(in srgb, var(--color-paper) 78%, transparent); }
-}
 
 .ck-mascot { animation: rise 500ms 800ms var(--ease-out) backwards; }
 
@@ -20,8 +10,6 @@
 .ck-info.info-quest .info-quest-trigger { width: 36px; height: 36px; min-height: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ck-tier { transition: none; }
-  .ck-tier[data-hit],
   .ck-mascot { animation: none; }
 }
 /* Shared rule views retain their exact text and callbacks, using the redesigned shell. */
@@ -32,9 +20,6 @@
 .ck-game-header > div:first-child { min-width: 0; }
 .ck-game-header .ck-game-title { margin-top: 8px; font-family: var(--font-display); font-size: var(--quest-title-size); font-weight: 900; font-style: normal; letter-spacing: -.02em; text-transform: uppercase; text-wrap: balance; overflow-wrap: normal; }
 .ck-game-header > div > p { font-size: var(--quest-body-size); }
-.ck-game-meta { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; max-width: 100%; }
-.ck-playing-for { max-width: 100%; }
-.ck-playing-for .ck-break-type { margin-top: 4px; font: 600 var(--quest-label-size)/1.5 var(--font-sans); color: var(--accent-soft); }
 .ck-game-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: stretch; }
 .ck-game-layout > * { min-width: 0; }
 .ck-game-layout > .ck-main { padding: clamp(14px, 1.4vw, 22px); border: 1px solid #ecebe650; background: #1b1c1f; }
@@ -44,9 +29,6 @@
 .ck-sidebar .ck-panel h3.display { font-size: var(--quest-section-size); }
 .ck-sidebar .ck-panel p, .ck-sidebar .ck-panel li { font-size: var(--quest-label-size); line-height: 1.6; }
 .ck-sidebar .pk-box, .ck-sidebar img, .ck-sidebar .fd-track, .ck-sidebar .fd-bar { }
-.ck-sidebar .ck-tiers { margin-top: 10px; }
-.ck-sidebar .ck-tier { padding: 7px 8px; gap: 8px; }
-.ck-sidebar .ck-tier-points { font-size: var(--quest-label-size); white-space: nowrap; }
 .ck-sidebar .ck-mascot { max-width: 80px; height: 95px; margin-bottom: -12px; }
 .ck-sidebar .truncate { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
 @media (min-width: 1000px) {
@@ -59,13 +41,9 @@
 @media (max-width: 600px) {
   .ck-game-header { align-items: start; }
   .ck-game-header .ck-game-title { font-size: var(--quest-title-size); }
-  .ck-playing-for { width: 100%; }
-  .ck-game-meta { width: 100%; }
-  .ck-game-meta .ck-playing-for { flex: 1; }
 }
 .ck-sidebar .fd-left, .ck-sidebar .fd-right { position: static; order: 0; }
 .ck-sidebar .ck-panel h3.display { font-size: clamp(20px, 1.8vw, 26px); }
-.ck-game-meta > .fan-glass { }
 
 @keyframes ck-caret { 50% { opacity: 0; } }
 @keyframes ck-mascot-hello { 0%, 100% { transform: rotate(0); } 15%, 45% { transform: rotate(-3deg) translateY(-2px); } 30%, 60% { transform: rotate(2deg); } 75% { transform: rotate(-1deg); } }
@@ -139,12 +117,9 @@
 .fanquest-page .ck-panel,
 .fanquest-page .pd-game { border-radius: var(--ck-radius, 16px); }
 .fanquest-page .ck-panel .pk-box,
-.fanquest-page .ck-main button,
-.fanquest-page .ck-game-meta > .fan-glass,
-.fanquest-page .ck-playing-for { border-radius: 8px; }
+.fanquest-page .ck-main button { border-radius: 8px; }
 .fanquest-page .ck-sidebar .ck-panel p,
-.fanquest-page .ck-sidebar .ck-panel li,
-.fanquest-page .ck-sidebar .ck-tier-points { font-size: var(--quest-body-size); line-height: 1.55; }
+.fanquest-page .ck-sidebar .ck-panel li { font-size: var(--quest-body-size); line-height: 1.55; }
 @media (min-width: 1000px) {
   .ck-game-layout[data-stage="rules"] { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
   .ck-game-layout[data-stage="rules"] > .ck-main { display: flex; }

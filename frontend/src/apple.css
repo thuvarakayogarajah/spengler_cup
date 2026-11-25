@@ -60,13 +60,11 @@ main.fanquest-page .fan-glass {
 .onboarding-card { border-radius: var(--apple-radius-lg); corner-shape: squircle; }
 .knowledge-comparison,
 .ck-game-layout > .ck-main,
-.ck-sidebar .ck-panel,
-.ck-game-meta > .fan-glass {
+.ck-sidebar .ck-panel {
   border-radius: var(--apple-radius);
   corner-shape: squircle;
 }
 .ck-sidebar .pk-box, .ck-sidebar img, .ck-sidebar .fd-track, .ck-sidebar .fd-bar { border-radius: var(--apple-radius-sm); }
-.ck-playing-for { border-radius: 999px; }
 
 /* ---- Controls ----------------------------------------------------------- */
 /* One shape per kind, app-wide: actions (buttons and button links) are capsules; tiles and
@@ -151,8 +149,7 @@ main.fanquest-page .fan-glass {
 .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) { --accent-soft: color-mix(in srgb, var(--color-paper) 62%, transparent); }
 .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .ck-sidebar .ck-panel { --card-soft: color-mix(in srgb, var(--color-paper) 62%, transparent) !important; }
 .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .ck-game-layout > .ck-main,
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .ck-sidebar .ck-panel,
-.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .ck-playing-for {
+.fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .ck-sidebar .ck-panel {
   border: 1px solid var(--apple-hairline);
   background: var(--apple-material);
   -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
@@ -193,7 +190,9 @@ main.fanquest-page .fan-glass {
 .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .ck-main button.ck-primary { border-radius: 999px; padding-inline: 28px; }
 .fanquest-page :is(.rf-page, .gc-page, .fd-page, .pq-page, .gn-page, .tc-page, .pd-page) .ck-main > .border-t { border-color: var(--apple-hairline); }
 .qz-option-id { border-radius: 999px; }
-.qz-reveal, .pq-summary li, .ck-tier, .gc-game { border-radius: var(--apple-radius-sm); }
+.qz-reveal,
+.pq-summary li,
+.gc-game { border-radius: var(--apple-radius-sm); }
 .gc-handle { border-radius: 999px; }
 .pd-stepper button { border-radius: 50%; }
 .pk-box { border-radius: 10px; }
@@ -231,11 +230,6 @@ main.fanquest-page .fan-glass {
    neutral instead of orange and blue; team names and logos label every bar. */
 .fanquest-page .fd-page .fd-side-left { --side: var(--accent); }
 .fanquest-page .fd-page .fd-side-right { --side: color-mix(in srgb, var(--color-paper) 82%, transparent); }
-.fanquest-page .fd-page .ck-game-meta > .fan-glass {
-  border: 1px solid var(--apple-hairline); background: var(--apple-material);
-  -webkit-backdrop-filter: var(--apple-blur); backdrop-filter: var(--apple-blur);
-  box-shadow: inset 0 1px 0 var(--apple-edge);
-}
 .fanquest-page .fd-page .fd-track, .fanquest-page .fd-page .fd-bar { border-radius: 999px; }
 .fanquest-page .fd-page .fd-progress li { height: 6px; border-radius: 999px; }
 /* The result sits directly on the game card, not as a card inside the card. */

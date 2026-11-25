@@ -12,12 +12,3 @@ export type ShotResolution = {
 export const RATINGS: Record<number, string> = { 10: "Right call!", 0: "Not this time" };
 // Hitsch's reaction: cheering for a right call, thumbs up to cheer the fan on after a miss.
 export const REACTION_POSE: Record<number, number> = { 10: 5, 0: 1 };
-
-// Same rule as the backend's K1 scoring; shown here for transparency only.
-export function tiersFor(level: "beginner" | "expert") {
-  const call = level === "expert" ? "outcome" : "call";
-  return [
-    { label: `Right ${call}`, points: 10 },
-    { label: `Wrong ${call}`, points: 0 },
-  ];
-}
