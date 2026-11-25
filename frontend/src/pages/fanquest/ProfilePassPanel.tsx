@@ -194,7 +194,7 @@ export default function ProfilePassPanel({ nickname, team, teamName, compact = f
               {/* Artwork badge: the light band is clipped to the badge's own shape through a mask. */}
               <img src={stamp.image} alt="" draggable={false} />
               {/* Outline that follows the badge's own contour: solid once collected, dashed while still to collect. */}
-              <svg className="ps-badge-outline" viewBox="0 0 512 512" aria-hidden="true"><path d={BADGE_OUTLINES[stamp.image.split("/").pop()!.replace(".png", "")]} /></svg>
+              <svg className="ps-badge-outline" viewBox="0 0 512 512" aria-hidden="true"><path d={BADGE_OUTLINES[stamp.image.split("/").pop()!.replace(/\.(png|svg)$/, "")]} /></svg>
               <span className="ps-badge-shine" aria-hidden="true" style={{ maskImage: `url(${stamp.image})`, WebkitMaskImage: `url(${stamp.image})` }} />
             </li> : <li key={stamp.id} className="ps-stamp" data-collected={stamp.collected || undefined} data-fresh={fresh.has(stamp.id) || undefined} onAnimationEnd={(event) => stampLanded(event, stamp.id)} style={{ rotate: `${tilt(index)}deg` }}>
               {stampButton(stamp, index)}
