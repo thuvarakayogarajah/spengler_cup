@@ -21,7 +21,15 @@ const CARD_PREVIEW = ["calle-andersson", "enzo-corvi", "filip-zadina"] as const;
 const TILTS = [-8, 5, -3, 7, -6, 4, 6, -7, 3, -4, 8, -5];
 const tilt = (index: number) => TILTS[index % TILTS.length];
 
-export default function ProfilePassPanel({ nickname, team, teamName }: { nickname: string; team: TeamId | null; teamName: string }) {
+/** A passport-style machine-readable zone for the cover: two lines of 30 characters, "<" as filler. */
+function passCode(nickname: string, team: TeamId | null): [string, string] {
+  const clean = (text: string) => text.normalize("NFD").replace(/[^A-Za-z0-9]+/g, "<").toUpperCase();
+  const line = (text: string) => text.slice(0, 30).padEnd(30, "<");
+  return [line("P<DAVOS<SPENGLER<CUP<2026<<"), line(`${clean(nickname)}<<${(team ?? "cup").toUpperCase()}<<FANQUEST`)];
+}
+
+/** compact: in the Profile & Team column, the booklet with its count and actions, without the intro. */
+export default function ProfilePassPanel({ nickname, team, teamName, compact = false }: { nickname: string; team: TeamId | null; teamName: string; compact?: boolean }) {
   const [open, setOpen] = useState(false);
   // Stamps earned by playing take their status, date and story from this device.
   const [unlocks] = useState(readUnlocks);
@@ -131,11 +139,13 @@ export default function ProfilePassPanel({ nickname, team, teamName }: { nicknam
     aria-label={`${stamp.title}, ${stamp.collected ? "collected" : "not collected yet"}. Show details`} aria-haspopup="dialog" onClick={(event) => showStamp(stamp, index, event.currentTarget.parentElement)} />;
   const all = [...PASS_STAMPS, ...BADGES];
   const collected = all.filter((stamp) => stamp.collected).length;
-  return <div className="ps">
+  return <div className="ps" data-compact={compact || undefined}>
     <div className="ps-copy">
+      {compact ? <h2 className="sr-only">Your tournament pass</h2> : <>
       <p className="ps-label">Spengler Cup Davos · 26–31 Dec 2026</p>
       <h2 className="display ps-title">Your tournament <span>pass.</span></h2>
       <p className="ps-text">Yours to fill and yours to keep. Collect a stamp for every game day you follow, every challenge milestone and every level you reach, and earn badges on the second page. Long after the final, it still shows the Spengler Cup you played along.</p>
+      </>}
       <p className="ps-count"><b>{collected}</b> of {all.length} stamps & badges collected</p>
       <div className="ps-count-bar" aria-hidden="true"><span style={{ width: `${(collected / all.length) * 100}%` }} /></div>
       <button type="button" className="ps-toggle" aria-expanded={open} aria-controls="ps-stamps" onClick={() => setOpen((value) => !value)}>
@@ -155,6 +165,7 @@ export default function ProfilePassPanel({ nickname, team, teamName }: { nicknam
       <div className="ps-book-inner">
         <button type="button" className="ps-face ps-cover" onClick={() => setOpen(true)} aria-label="Open your tournament pass" tabIndex={open ? -1 : 0}>
           <span className="ps-cover-edge" aria-hidden="true" />
+          <span className="ps-cover-frame" aria-hidden="true" />
           <span className="ps-cover-tab" aria-hidden="true">Stamps</span>
           <img src="/images/background/mountain_white.png" alt="" className="ps-cover-mountain" />
           <span className="ps-cover-brand">Hitsch.Fan Quest<i>.</i></span>
@@ -165,11 +176,17 @@ export default function ProfilePassPanel({ nickname, team, teamName }: { nicknam
             {team && <img src={`/images/logos/${team}_logo.png`} alt="" />}
             <span><small>Holder</small>{nickname}<small>{teamName}</small></span>
           </span>
+          <span className="ps-cover-code" aria-hidden="true">{passCode(nickname, team).map((code) => <span key={code}>{code}</span>)}</span>
         </button>
         <section id="ps-stamps" className="ps-face ps-pages" aria-label="Your stamps and badges" aria-hidden={!open} onKeyDown={handleKeys} onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }} onTouchEnd={handleTouchEnd}>
+          <span className="ps-pages-mark" aria-hidden="true" />
           <header className="ps-pages-head">
-            <span>{current.title}</span>
-            <button type="button" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1}>Close <span aria-hidden="true">×</span></button>
+            <div className="ps-pages-heading">
+              <small>Spengler Cup · 2026</small>
+              <span className="ps-pages-title">{current.title}</span>
+            </div>
+            <span className="ps-pages-count"><b>{current.items.filter((stamp) => stamp.collected).length}</b> of {current.items.length} collected</span>
+            <button type="button" className="ps-pages-close" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1} aria-label="Close pass"><span aria-hidden="true">×</span></button>
           </header>
           <ol key={current.id} className="ps-stamps" data-page={current.id} data-direction={direction} aria-label={`Page ${page + 1} of ${PAGES.length}: ${current.title}`}>
             {current.items.map((stamp, index) => stamp.image ? <li key={stamp.id} className="ps-stamp ps-badge-art" data-collected={stamp.collected || undefined} data-fresh={fresh.has(stamp.id) || undefined} onAnimationEnd={(event) => stampLanded(event, stamp.id)} style={{ rotate: `${tilt(index)}deg` }}>

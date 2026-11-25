@@ -56,9 +56,6 @@
 .fanquest-page .profile-page :is(.profile-team-points-heading h2, .pp-heading, .profile-nickname-value) { font-weight: 900; text-transform: uppercase; letter-spacing: -.02em; }
 .fanquest-page .profile-page .pp-link { letter-spacing: .01em; font-size: 12px; color: var(--profile-accent); }
 
-/* Fan pass: square card with a glowing accent rim. */
-.fanquest-page .profile-page .profile-fanpass { border-radius: var(--radius-card); border-top: 6px solid var(--profile-accent); box-shadow: inset 0 0 0 1px var(--forged-line), var(--forged-glow); }
-.fanquest-page .profile-page .profile-pass-stats dt { font: 600 10px var(--font-sans); letter-spacing: .01em; color: var(--color-muted); }
 
 /* Levels: current tile ringed and glowing; check-in days square. */
 .fanquest-page .profile-page .pp-level-tile[data-current] { border-color: var(--color-volt); box-shadow: inset 0 0 0 1px var(--color-volt), 0 0 24px color-mix(in srgb, var(--color-volt) 25%, transparent); }
@@ -68,7 +65,7 @@
 .fanquest-page .profile-page .pp-day[data-state="done"] { border-color: transparent; }
 
 /* Team picker: square options. */
-.fanquest-page .profile-page :is(.profile-team-option, .profile-selected-team, .profile-avatar-options button, .profile-nickname-field input) { border-radius: var(--radius-small); border-color: var(--forged-line); }
+.fanquest-page .profile-page :is(.profile-team-option, .profile-selected-team, .profile-nickname-field input) { border-radius: var(--radius-small); border-color: var(--forged-line); }
 
 @media (prefers-reduced-motion: reduce) {
   .fanquest-page .profile-page :is(.pp-panel, .pp-level-tile, .profile-tabs button) { transition: none; }

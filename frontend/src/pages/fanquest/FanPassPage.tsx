@@ -15,9 +15,9 @@ import { TEAM_IDS, TEAM_THEMES } from "../../lib/fanProfile";
 import "./FanPassPage.css";
 import "./ProfileForged.css";
 
-const TABS = ["team", "knowledge", "pass"] as const;
+const TABS = ["team", "knowledge"] as const;
 type ProfileTab = typeof TABS[number];
-const TAB_LABEL: Record<ProfileTab, string> = { team: "Profile & Team", knowledge: "Knowledge Level", pass: "Pass" };
+const TAB_LABEL: Record<ProfileTab, string> = { team: "Profile & Team", knowledge: "Knowledge Level" };
 
 /** Combined profile entry for the fan identity, team and knowledge overview. */
 export default function FanPassPage() {
@@ -27,6 +27,7 @@ export default function FanPassPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const signedIn = useSignedIn();
   const requested = searchParams.get("tab");
+  // The tournament pass now sits on Profile & Team, so older links to ?tab=pass (with ?stamp=) land there.
   const activeTab: ProfileTab = TABS.find((tab) => tab === requested) ?? "team";
 
   useEffect(() => {
@@ -51,13 +52,17 @@ export default function FanPassPage() {
 
 
   function selectTab(tab: ProfileTab) {
-    setSearchParams({ tab }, { replace: true });
+    // A linked stamp (?stamp=) belongs to the pass on Profile & Team; it goes when the fan leaves the tab.
+    const next = new URLSearchParams(searchParams);
+    next.set("tab", tab);
+    if (tab !== "team") next.delete("stamp");
+    setSearchParams(next, { replace: true });
   }
 
   return (
     <FanQuestLayout profile={profile} pageId="fan-pass">
       <div className="fanquest-body profile-page">
-        <header className="profile-heading"><h1 className="display quest-page-title">{activeTab === "pass" ? <><span className="quest-heading-group">Your cup.</span>{" "}<span className="quest-heading-group profile-heading-accent">Your stamps.</span></> : activeTab === "knowledge" ? <><span className="quest-heading-group">Your game.</span>{" "}<span className="quest-heading-group profile-heading-accent">Your level.</span></> : <><span className="quest-heading-group">Make it</span>{" "}<span className="quest-heading-group profile-heading-accent">your quest.</span></>}</h1></header>
+        <header className="profile-heading"><h1 className="display quest-page-title">{activeTab === "knowledge" ? <><span className="quest-heading-group">Your game.</span>{" "}<span className="quest-heading-group profile-heading-accent">Your level.</span></> : <><span className="quest-heading-group">Make it</span>{" "}<span className="quest-heading-group profile-heading-accent">your quest.</span></>}</h1></header>
         <div className="profile-toolbar">
           <div className="profile-tabs" role="tablist" aria-label="Profile sections">
             {TABS.map((tab) => <button type="button" key={tab} role="tab" id={`profile-${tab}-tab`} aria-controls={`profile-${tab}-panel`} aria-selected={activeTab === tab} tabIndex={activeTab === tab ? 0 : -1} onClick={() => selectTab(tab)} onKeyDown={handleTabKeys}>{TAB_LABEL[tab]}</button>)}
@@ -91,6 +96,7 @@ export default function FanPassPage() {
             </aside>
           )}
           <ProfileTeamPanel profile={profile} teamLocked={signedIn && teamChosen} confirmTeam={signedIn && !teamChosen}
+            pass={<ProfilePassPanel compact nickname={profile.nickname} team={profile.team} teamName={profile.team ? getFanTheme(profile.team).name : "Spengler Cup fan"} />}
             onSaved={(next) => { setProfile(next); if (signedIn) setTeamChosen(true); }}>
             <section className="profile-team-points" aria-labelledby="profile-team-points-heading">
               <header className="profile-team-points-heading">
@@ -106,9 +112,6 @@ export default function FanPassPage() {
         </section>
         <section id="profile-knowledge-panel" role="tabpanel" aria-labelledby="profile-knowledge-tab" hidden={activeTab !== "knowledge"}>
           <KnowledgeLevelPage embedded profile={profile} onSaved={setProfile} />
-        </section>
-        <section id="profile-pass-panel" role="tabpanel" aria-labelledby="profile-pass-tab" hidden={activeTab !== "pass"}>
-          <ProfilePassPanel nickname={profile.nickname} team={profile.team} teamName={profile.team ? getFanTheme(profile.team).name : "Spengler Cup fan"} />
         </section>
         <QuestFooter />
       </div>
