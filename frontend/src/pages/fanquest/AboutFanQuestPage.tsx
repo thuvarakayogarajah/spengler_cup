@@ -5,6 +5,7 @@ import FanQuestLayout from "../../components/FanQuestLayout";
 import QuestFooter from "../../components/QuestFooter";
 import { getFanTheme, readFanProfile } from "../../lib/fanProfile";
 import { fanProfileDestination } from "../../lib/fanProfileNavigation";
+import { TOUR_REPLAY_PATH } from "../../lib/walkthrough";
 import "./AboutFanQuestPage.css";
 
 // About in the layout of the Paper redesign: one readable column, a short heading, the four steps
@@ -36,6 +37,8 @@ export default function AboutFanQuestPage() {
           <span className="about-step-arrow" aria-hidden="true">›</span>
         </Link>)}
       </section>
+
+      <Link to={TOUR_REPLAY_PATH} className="about-tour">Take the tour again <span aria-hidden="true">→</span></Link>
 
       <AboutDetails />
       <QuestFooter />

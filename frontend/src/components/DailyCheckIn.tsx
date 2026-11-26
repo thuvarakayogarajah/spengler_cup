@@ -3,6 +3,7 @@ import ThanksWindow, { type ThanksContent } from "./ThanksWindow";
 import { STREAK_GOAL, checkInAndReward, pointsForDay } from "../lib/fanCheckIn";
 import { findStamp, toneOf } from "../lib/passStamps";
 import { useSignedIn } from "../lib/useSignedIn";
+import { TOUR_END_EVENT, tourPending } from "../lib/walkthrough";
 import "./DailyCheckIn.css";
 
 /** What the window says after a check-in: a streak ring instead of a stamp, streak dots, confetti that rains. */
@@ -39,15 +40,21 @@ export function checkInThanks(streakDay: number, points: number, unlocked: boole
 /**
  * Signed-in fans keep their streak just by coming back: the first page they open on a new day
  * checks them in and shows the check-in window once. Guests check in by hand in their profile.
+ * While the Home tour is about to run, the check-in waits for it to end, so the two never stack.
  */
 export default function DailyCheckIn() {
   const signedIn = useSignedIn();
   const [thanks, setThanks] = useState<ThanksContent | null>(null);
   useEffect(() => {
     if (!signedIn) return;
-    // Returns null once today is done, so the window shows only on the first page of the day.
-    const done = checkInAndReward();
-    if (done) setThanks(checkInThanks(done.streakDay, done.points, done.unlocked));
+    const checkIn = () => {
+      // Returns null once today is done, so the window shows only on the first page of the day.
+      const done = checkInAndReward();
+      if (done) setThanks(checkInThanks(done.streakDay, done.points, done.unlocked));
+    };
+    if (!tourPending(window.location.pathname, window.location.search)) { checkIn(); return; }
+    window.addEventListener(TOUR_END_EVENT, checkIn, { once: true });
+    return () => window.removeEventListener(TOUR_END_EVENT, checkIn);
   }, [signedIn]);
   return <ThanksWindow content={thanks} />;
 }

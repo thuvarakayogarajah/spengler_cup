@@ -1,0 +1,72 @@
+/* First-visit tour on Home: the page dims, a yellow-ringed hole lights up one element, a small card
+   in the welcome window's look (.wm in WelcomeModal.css) sits next to it. The dialog covers the
+   screen untransformed, so the spot and the card can use viewport coordinates. */
+.wt {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; overflow: hidden; background: transparent; color: var(--color-paper);
+}
+.wt::backdrop { background: transparent; }
+
+/* The dim is the spot's own shadow, so the lit element shows through the hole. */
+.wt-spot {
+  position: fixed; top: 50%; left: 50%; width: 0; height: 0; border-radius: 18px; corner-shape: squircle; pointer-events: none;
+  box-shadow: 0 0 0 2px var(--color-volt), 0 0 0 200vmax #0a0b0dc4;
+  opacity: 0;
+}
+/* Movement is only animated once placed, so the first step appears in place. */
+.wt-spot[data-ready] {
+  opacity: 1;
+  transition: top 460ms cubic-bezier(.32, .72, 0, 1), left 460ms cubic-bezier(.32, .72, 0, 1),
+    width 460ms cubic-bezier(.32, .72, 0, 1), height 460ms cubic-bezier(.32, .72, 0, 1), opacity 260ms ease-out;
+}
+
+.wt-card {
+  --wt-line: color-mix(in srgb, var(--color-volt) 45%, transparent);
+  position: fixed; top: 0; left: 0; width: min(340px, calc(100vw - 32px)); padding: 18px 18px 14px;
+  border: 1px solid #ecebe61f; border-radius: 22px; corner-shape: squircle;
+  background: radial-gradient(120% 80% at 100% 0%, #2a2410, transparent 60%), linear-gradient(180deg, #16171a, #0b0c0e);
+  box-shadow: inset 0 1px 0 var(--wt-line), 0 24px 60px #000b;
+  visibility: hidden; opacity: 0;
+}
+.wt-card[data-ready] { visibility: visible; opacity: 1; transition: top 460ms cubic-bezier(.32, .72, 0, 1), left 460ms cubic-bezier(.32, .72, 0, 1), opacity 260ms ease-out; }
+
+/* Each step's text rises in on its own (keyed by step). */
+.wt-card-body { animation: wt-in 420ms cubic-bezier(.32, .72, 0, 1) both; }
+.wt-count { font: 600 11px/1 var(--font-sans); letter-spacing: .14em; color: var(--color-volt); font-variant-numeric: tabular-nums; }
+.wt-title { margin-top: 10px; font: 900 26px/1.02 var(--font-display); letter-spacing: -.02em; text-wrap: balance; }
+.wt-text { margin-top: 8px; font-size: 15px; line-height: 1.45; color: #ecebe6cc; text-wrap: pretty; }
+
+.wt-dots { display: flex; gap: 6px; margin-top: 16px; }
+.wt-dots li { width: 6px; height: 6px; border-radius: 999px; background: #ecebe62e; transition: width 320ms cubic-bezier(.32, .72, 0, 1), background-color 200ms ease; }
+.wt-dots li[data-done] { background: #ecebe673; }
+.wt-dots li[data-now] { width: 20px; background: var(--color-volt); }
+
+.wt-actions { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
+.wt-skip, .wt-back {
+  min-height: 44px; padding: 0 12px; border-radius: 999px; color: #ecebe6a6; font: 600 14px var(--font-sans);
+  transition: color 160ms ease, background-color 160ms ease;
+}
+.wt-skip { margin-left: -12px; }
+.wt-next {
+  margin-left: auto; min-height: 44px; padding: 0 20px; border-radius: 999px; background: var(--color-paper); color: var(--color-ink);
+  font: 800 15px var(--font-sans); transition: scale 380ms cubic-bezier(.32, .72, 0, 1), background-color 200ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wt-skip:hover, .wt-back:hover { color: var(--color-paper); background: #ecebe614; }
+  .wt-next:hover { background: #fff; }
+}
+.wt-next:active { scale: .97; transition-duration: 80ms; }
+.wt-skip:focus-visible, .wt-back:focus-visible, .wt-next:focus-visible { outline: 3px solid var(--color-volt); outline-offset: 2px; }
+
+@keyframes wt-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* Reduced motion: the light and the card jump to the next element, the text only fades. */
+@media (prefers-reduced-motion: reduce) {
+  .wt-spot[data-ready], .wt-card[data-ready] { transition: opacity 200ms ease-out; }
+  .wt-card-body { animation: wt-fade 200ms ease-out both; }
+  .wt-dots li { transition: none; }
+}
+@keyframes wt-fade { from { opacity: 0; } }
+@media (prefers-reduced-transparency: reduce) {
+  .wt-spot { box-shadow: 0 0 0 2px var(--color-volt), 0 0 0 200vmax #0a0b0d; }
+}

@@ -2,6 +2,7 @@ import QuestPhoto from "../../components/QuestPhoto";
 import { useState } from "react";
 import { Link } from "react-router";
 import FanQuestLayout from "../../components/FanQuestLayout";
+import Walkthrough from "../../components/Walkthrough";
 import QuestFooter from "../../components/QuestFooter";
 import { readFanProfile, type TeamId } from "../../lib/fanProfile";
 import { useSignedIn } from "../../lib/useSignedIn";
@@ -16,7 +17,7 @@ const CARDS = [
 ] as const;
 
 function QuestCard({ card, index, team, destination, action }: { card: typeof CARDS[number]; index: number; team: TeamId | null; destination: string; action: string }) {
-  return <Link to={destination} className="quest-card" style={{ animationDelay: `${index * 75}ms` }}>
+  return <Link to={destination} className="quest-card" data-tour={card.id} style={{ animationDelay: `${index * 75}ms` }}>
     <QuestPhoto team={team} kind={card.id} alt="" />
     <span className="quest-card-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
     <div className="quest-card-content">
@@ -48,5 +49,7 @@ export default function HomePage() {
       </section>
       <QuestFooter note="Points & rankings coming soon" />
     </div>
+    {/* First visit (or ?tour=1): a short tour of the cards, the fan pass and Hitsch. */}
+    <Walkthrough signedIn={signedIn} hasProfile={profile.hasProfile} />
   </FanQuestLayout>;
 }
