@@ -21,7 +21,7 @@ export default function FanQuestNavigation({ mobile = false }: { mobile?: boolea
     {ITEMS.map(({ label, path, icon }) => {
       const active = pathname === path || (path === "/challenges" && pathname.startsWith("/challenges/"));
       const destination = path === "/profile" ? fanProfileDestination(profile) : path;
-      return <button key={path} type="button" title={label} aria-current={active ? "page" : undefined} onClick={() => navigate(destination)} className={`flex min-h-12 min-w-0 items-center justify-center border-l-2 p-2 transition-colors lg:justify-start lg:gap-3 lg:px-4 lg:py-3 lg:text-left ${active ? "border-[var(--accent)] bg-[var(--surface)] text-paper" : "border-transparent text-paper/70 hover:bg-[var(--surface)] hover:text-paper"}`}>
+      return <button key={path} type="button" title={label} data-tour={path === "/profile" ? "profile" : undefined} aria-current={active ? "page" : undefined} onClick={() => navigate(destination)} className={`flex min-h-12 min-w-0 items-center justify-center border-l-2 p-2 transition-colors lg:justify-start lg:gap-3 lg:px-4 lg:py-3 lg:text-left ${active ? "border-[var(--accent)] bg-[var(--surface)] text-paper" : "border-transparent text-paper/70 hover:bg-[var(--surface)] hover:text-paper"}`}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
         <span className="fanquest-nav-label">{label}</span>
       </button>;

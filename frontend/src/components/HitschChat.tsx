@@ -143,7 +143,7 @@ export default function HitschChat() {
       </>}
     </section>}
 
-    <button ref={toggleRef} type="button" className="hc-toggle" aria-expanded={open} aria-controls="hitsch-chat"
+    <button ref={toggleRef} type="button" className="hc-toggle" data-tour="hitsch" aria-expanded={open} aria-controls="hitsch-chat"
       aria-label={open ? "Close chat with Hitsch" : "Chat with Hitsch"} onClick={() => (open ? close() : setOpen(true))}>
       <HitschFace className="hc-toggle-icon" size={60} />
     </button>

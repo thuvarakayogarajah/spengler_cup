@@ -50,4 +50,9 @@
 .about-cta:hover { background: var(--color-volt-2, #ffdb4d); }
 .about-cta:active { scale: .97; }
 .about-cta:focus-visible { outline: 2px solid var(--color-volt); outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { .about-step-arrow, .about-cta { transition: none; } }
+/* Replays the Home tour; sits under the steps, before the details. */
+.about-tour { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: -28px 0 28px; color: var(--color-volt); font-weight: 600; font-size: 15px; text-decoration: none; }
+.about-tour span { transition: translate 250ms cubic-bezier(.32, .72, 0, 1); }
+@media (hover: hover) and (pointer: fine) { .about-tour:hover span { translate: 4px 0; } }
+.about-tour:focus-visible { outline: 3px solid var(--color-volt); outline-offset: 3px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { .about-step-arrow, .about-cta, .about-tour span { transition: none; } }
