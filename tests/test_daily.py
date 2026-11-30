@@ -130,8 +130,8 @@ def test_only_games_on_the_davos_day_are_today(engine: Engine) -> None:
 def test_daily_and_prediction_points_count_for_fan_and_team_rankings(engine: Engine) -> None:
     answer(TOPIC["answer"])
     top = client().get("/api/v1/leaderboard/fans/top").json()
-    assert top[0] == {"nickname": "fan1", "team": "HC Davos", "points": 25, "place": 1, "tied": False,
-                      "played": top[0]["played"]}
+    assert top[0] == {"nickname": "fan1", "team": "HC Davos", "points": 25, "place": 1,
+                      "tied": False, "played": top[0]["played"]}
     teams = {row["team"]: row["avg_points"] for row in
              client().get("/api/v1/leaderboard/teams").json()}
     assert teams == {"HC Davos": 25, "Team Canada": 10}
