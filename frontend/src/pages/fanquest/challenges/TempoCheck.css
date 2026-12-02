@@ -53,11 +53,12 @@
 .tc-groove {
   position: absolute;
   inset: 50% 0 auto;
-  height: 4px;
-  margin-top: -2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #739fb700, #739fb780);
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, transparent, var(--accent));
   transform-origin: left;
+  transition: opacity 140ms var(--ease-out);
 }
 
 /* After the reveal: the distance between guess and real speed */
@@ -68,7 +69,13 @@
   margin-top: -8px;
   border-radius: 8px;
   background: color-mix(in srgb, var(--accent) 55%, transparent);
-  animation: fade 300ms 650ms var(--ease-out) backwards;
+  animation: tc-gap-in 420ms 780ms var(--ease-out) backwards;
+}
+/* The gap between guess and real speed lights up once the real puck has stopped */
+@keyframes tc-gap-in {
+  0% { opacity: 0; transform: scaleY(.4); }
+  55% { opacity: 1; transform: scaleY(1.3); }
+  100% { opacity: 1; transform: scaleY(1); }
 }
 
 .tc-puck {
@@ -97,11 +104,58 @@
   border-radius: 50%;
   background: radial-gradient(ellipse at 100% 50%, #ffffff, #e6f1f7cc 38%, transparent 70%);
   z-index: -1;
+  transform-origin: right center;
+  transition: transform 140ms var(--ease-out), opacity 140ms var(--ease-out);
+}
+
+/* Speed streaks behind the puck: longer and stronger the faster the guess */
+.tc-trail {
+  position: absolute;
+  right: 50%;
+  top: 50%;
+  width: 160px;
+  height: 24px;
+  margin-top: -12px;
+  background: repeating-linear-gradient(180deg, transparent 0 2px, var(--accent) 2px 6px, transparent 6px 9px);
+  -webkit-mask-image: linear-gradient(to left, #000 15%, transparent);
+  mask-image: linear-gradient(to left, #000 15%, transparent);
+  transform-origin: right center;
+  z-index: -1;
+  transition: transform 140ms var(--ease-out), opacity 140ms var(--ease-out);
+}
+
+/* Team-colour glow under the puck, brighter at high speed */
+.tc-glow {
+  position: absolute;
+  inset: -22px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent), color-mix(in srgb, var(--accent) 45%, transparent) 45%, transparent 70%);
+  z-index: -1;
+  transition: opacity 140ms var(--ease-out);
+}
+
+/* The real puck: its streaks show only while it is shot across the ice */
+.tc-puck-real .tc-trail { opacity: 0; transition: none; }
+
+/* Ring that pops where the real puck stops */
+.tc-impact {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  opacity: 0;
+  animation: tc-impact 500ms 780ms var(--ease-out);
+}
+@keyframes tc-impact {
+  from { opacity: .9; transform: scale(1); }
+  to { opacity: 0; transform: scale(2.4); }
 }
 
 .tc-puck-ghost { background: none; box-shadow: none; border: 2px dashed var(--boards); }
 .tc-puck-ghost::after,
-.tc-puck-ghost .tc-spray { display: none; }
+.tc-puck-ghost .tc-spray,
+.tc-puck-ghost .tc-trail,
+.tc-puck-ghost .tc-glow { display: none; }
 
 /* Invisible native range input on top: keyboard, screen readers and touch work as usual.
    The thumb is as wide as the ice is tall, so its centre matches the puck at both ends. */
@@ -128,5 +182,9 @@
   .tc-ice,
   .tc-readout-value { transition: none; }
   .tc-ice:has(.tc-input:active) .tc-puck { transform: none; }
-  .tc-gap { animation: none; }
+  .tc-gap { animation: fade 300ms var(--ease-out) backwards; }
+  .tc-trail,
+  .tc-spray,
+  .tc-glow { transition: opacity 140ms var(--ease-out); }
+  .tc-impact { display: none; }
 }
