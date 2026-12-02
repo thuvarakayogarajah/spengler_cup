@@ -1,6 +1,7 @@
 import { compareReplayOrder } from "./api.ts";
 import type { KnowledgeLevel } from "../lib/fanProfile";
 import type { ReplayEvent, ReplayFrame, ReplayMatch, ReplayPlayer, TeamSide } from "./api";
+import { displayScore } from "./displayOrder.ts";
 
 export type TimelineEntry = {
   event: ReplayEvent;
@@ -8,6 +9,8 @@ export type TimelineEntry = {
   participants: string[];
   description: string;
   searchText: string;
+  /** Score after the event, "a:b" in display order (host first). */
+  score: string;
 };
 export type TimelineFilters = { period: number | null; types: string[]; query: string };
 export const TIMELINE_PAGE_SIZE = 25;
@@ -54,7 +57,8 @@ export function timelineEntries(events: readonly ReplayEvent[], match: ReplayMat
         return [player?.full_name, player?.jersey_number != null ? `#${player.jersey_number}` : null];
       }),
     ].filter(Boolean).join(" "));
-    return { event, team, participants, description, searchText };
+    const score = displayScore(`${event.home_score}:${event.away_score}`, match?.away_team_name);
+    return { event, team, participants, description, searchText, score };
   });
 }
 
@@ -85,7 +89,7 @@ export function explainReplayEvent(entry: TimelineEntry, level: KnowledgeLevel) 
   const { event, team, participants, description } = entry;
   const player = participants[0] ?? null;
   const subject = player ?? team ?? "This team";
-  const score = `${event.home_score}–${event.away_score}`;
+  const score = entry.score.replace(":", "–");
   if (level === "beginner") {
     if (event.event_type === "Goal") return `${team ?? "A team"} scores. The score is now ${score}.`;
     if (event.event_type === "Penalty") return `${team ?? "A team"} takes a penalty. The other team may have an advantage while it is served.`;

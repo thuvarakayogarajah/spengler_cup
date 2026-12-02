@@ -13,6 +13,7 @@ import uvicorn
 from .auth_schema import ensure_auth_schema
 from .database import get_engine
 from .replay_seed import (
+    align_replay_player_sides,
     ensure_player_stats_seed,
     ensure_replay_seed,
     fix_replay_team_names,
@@ -41,6 +42,7 @@ if __name__ == "__main__":
     ensure_auth_schema(engine)
     ensure_replay_seed(engine)
     fix_replay_team_names(engine)
+    align_replay_player_sides(engine)
     # After the replay seed: stats first, then the replay players are linked to them by name.
     ensure_player_stats_seed(engine)
     link_replay_players(engine)

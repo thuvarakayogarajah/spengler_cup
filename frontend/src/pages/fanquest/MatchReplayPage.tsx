@@ -14,8 +14,9 @@ import { eventCallout, shortName } from "../../replay/callout";
 import { eventTitle, explainReplayEvent, planEventSeek, timelineEntries } from "../../replay/timeline";
 import {
   eventClock, loadReplayData,
-  type ReplayEvent, type ReplayFrame, type ReplayMatch, type ReplayPlayer,
+  type ReplayEvent, type ReplayFrame, type ReplayMatch, type ReplayPlayer, type TeamSide,
 } from "../../replay/api";
+import { displaySides } from "../../replay/displayOrder";
 import {
   blendFactor, blendPoint, blendPositions, changeClock, clockPosition, frameIndexAt, puckPosition, shotTrace,
   type PlaybackClock, type RinkPoint,
@@ -160,6 +161,10 @@ export default function MatchReplayPage() {
     (!playing || timestamp - (frame?.timestamp_ms ?? 0) <= 1500);
   const homeName = data?.match?.home_team_name ?? "Home team";
   const awayName = data?.match?.away_team_name ?? "Away team";
+  // HC Davos is shown as the home team: first, on the left, its score first.
+  const [firstSide, secondSide] = displaySides(awayName);
+  const nameOf = (side: TeamSide) => side === "Home" ? homeName : awayName;
+  const scoreOf = (item: { home_score: number; away_score: number }, side: TeamSide) => side === "Home" ? item.home_score : item.away_score;
   const homeColors = replayTeamColors(homeName, "Home");
   const awayColors = replayTeamColors(awayName, "Away");
   const teamFill = useMemo(() => ({ Home: homeColors.fill, Away: awayColors.fill }), [homeColors.fill, awayColors.fill]);
@@ -268,10 +273,11 @@ export default function MatchReplayPage() {
     document.getElementById(`mc-tab-${next.id}`)?.focus();
   }
 
+  const finalLine = finalScore ? `${scoreOf({ home_score: finalScore.home, away_score: finalScore.away }, firstSide)}:${scoreOf({ home_score: finalScore.home, away_score: finalScore.away }, secondSide)}` : "";
   const pct = (ms: number) => durationMs > 0 ? Math.max(0, Math.min(100, ms / durationMs * 100)) : 0;
   const nowTitle = fullTime && finalScore
-    ? finalScore.home === finalScore.away ? `Final · ${finalScore.home}:${finalScore.away}`
-      : `Final · ${teamDisplayName(finalScore.home > finalScore.away ? homeName : awayName).replace(/^HC /, "")} win ${finalScore.home}:${finalScore.away}`
+    ? finalScore.home === finalScore.away ? `Final · ${finalLine}`
+      : `Final · ${teamDisplayName(finalScore.home > finalScore.away ? homeName : awayName).replace(/^HC /, "")} win ${finalLine}`
     : snapshotEvent ? [eventTitle(snapshotEvent.event_type), shortName(snapshotEntry?.participants[0])].filter(Boolean).join(" · ") : "No event yet";
   const nowMeta = fullTime
     ? winningGoal ? `Winning goal: ${winningGoal.participants[0] ?? winningGoal.team ?? "unknown player"}. Press replay to watch again.` : "Press replay to watch again."
@@ -305,9 +311,9 @@ export default function MatchReplayPage() {
         <div className="rd-two-col mc-layout">
           <div className="mc-main">
             <section className="replay-scoreboard" aria-label="Match score at selected event">
-              <div className="replay-score-team"><ReplayTeamMark name={homeName} /><h2><span className="mc-team-full">{teamDisplayName(homeName)}</span><span className="mc-team-code" aria-hidden="true">{teamCodeFor(homeName)}</span></h2></div>
+              <div className="replay-score-team"><ReplayTeamMark name={nameOf(firstSide)} /><h2><span className="mc-team-full">{teamDisplayName(nameOf(firstSide))}</span><span className="mc-team-code" aria-hidden="true">{teamCodeFor(nameOf(firstSide))}</span></h2></div>
               <div className="replay-score">
-                <strong>{event?.home_score ?? "–"}<span aria-hidden="true">:</span><span className="sr-only"> to </span>{event?.away_score ?? "–"}</strong>
+                <strong>{event ? scoreOf(event, firstSide) : "–"}<span aria-hidden="true">:</span><span className="sr-only"> to </span>{event ? scoreOf(event, secondSide) : "–"}</strong>
                 <p className="replay-game-clock">
                   <span className="mc-badge">{fullTime ? "Full time" : "Replay"}</span>
                   <span className="mc-status-part">2025 final</span>
@@ -316,7 +322,7 @@ export default function MatchReplayPage() {
                   <InfoQuest topic="clocks" label="Explain Game Clock" />
                 </p>
               </div>
-              <div className="replay-score-team replay-away-team"><h2><span className="mc-team-full">{teamDisplayName(awayName)}</span><span className="mc-team-code" aria-hidden="true">{teamCodeFor(awayName)}</span></h2><ReplayTeamMark name={awayName} /></div>
+              <div className="replay-score-team replay-away-team"><h2><span className="mc-team-full">{teamDisplayName(nameOf(secondSide))}</span><span className="mc-team-code" aria-hidden="true">{teamCodeFor(nameOf(secondSide))}</span></h2><ReplayTeamMark name={nameOf(secondSide)} /></div>
             </section>
 
             <section className="replay-viewer" aria-label="Match replay player" aria-busy={loading}>

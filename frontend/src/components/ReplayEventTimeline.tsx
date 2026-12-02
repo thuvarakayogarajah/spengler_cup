@@ -22,7 +22,7 @@ const toneOf = (event: ReplayEvent) => event.event_type === "Goal" ? (event.prim
 
 function EventRows({ entries, currentId, selectedId, onSeek }: Pick<Props, "entries" | "currentId" | "selectedId" | "onSeek">) {
   return <ol className="event-timeline-list">
-    {entries.map(({ event, team, participants, description }) => {
+    {entries.map(({ event, team, participants, description, score }) => {
       const current = event.event_index === currentId;
       const selected = event.event_index === selectedId;
       const title = eventTitle(event.event_type);
@@ -33,7 +33,7 @@ function EventRows({ entries, currentId, selectedId, onSeek }: Pick<Props, "entr
           <i className={`event-timeline-dot ${toneOf(event)}`} aria-hidden="true" />
           <span className="event-timeline-detail">
             <span className="event-timeline-title">{[title, ...participants.map((name) => shortName(name))].filter(Boolean).join(" · ")}{current && <span className="event-timeline-status">Now</span>}{selected && <span className="event-timeline-status selected">Selected</span>}</span>
-            <span>{[team, event.event_type === "Goal" ? `${event.home_score}:${event.away_score}` : description].filter(Boolean).join(" · ") || "Team and player details unavailable"}</span>
+            <span>{[team, event.event_type === "Goal" ? score : description].filter(Boolean).join(" · ") || "Team and player details unavailable"}</span>
           </span>
         </button>
         <button type="button" className="event-timeline-play" aria-label={`Play ${label} with up to 3 seconds of lead-in`} title="Play from up to 3 seconds before this event" onClick={() => onSeek(event, true)}>

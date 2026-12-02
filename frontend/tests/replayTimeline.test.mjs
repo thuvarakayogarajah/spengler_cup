@@ -140,3 +140,11 @@ test("missing frame and zero-duration recording fail safely without a second tim
   assert.equal(single.playing, false);
   assert.equal(single.positionMs, 0);
 });
+
+test("scores read host first when HC Davos is the away side in the data", () => {
+  const hostAway = { ...match, home_team_name: "Test Visitors", away_team_name: "HC Davos" };
+  const goal = timelineEntries([makeEvent(1, 1000, { event_type: "Goal", home_score: 2, away_score: 5 })], hostAway, []);
+  assert.equal(goal[0].score, "5:2");
+  assert.match(explainReplayEvent(goal[0], "beginner"), /5–2/);
+  assert.equal(timelineEntries([makeEvent(1, 1000, { home_score: 2, away_score: 5 })], match, [])[0].score, "2:5");
+});

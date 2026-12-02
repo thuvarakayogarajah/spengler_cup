@@ -10,6 +10,19 @@ import GameThanks from "./GameThanks";
 import { CountUp, GameTimeline, RevealTimeline, SortableTimeline, type Card, type Moment } from "./ChronicleParts";
 import ChroniclePlayers from "./ChroniclePlayers";
 import "./GameChronicle.css";
+import { HOST_TEAM, displayScore } from "../../../replay/displayOrder";
+
+/** HC Davos is shown as the home team: its name and its score come first. */
+function hostFirst(round: Round): Round {
+  const question = round.question;
+  if (question.away_team !== HOST_TEAM) return round;
+  return { ...round, question: {
+    ...question,
+    home_team: question.away_team,
+    away_team: question.home_team,
+    cards: question.cards.map((card) => card.score ? { ...card, score: displayScore(card.score, question.away_team) } : card),
+  } };
+}
 
 type Round = {
   round_id: number;
@@ -74,7 +87,7 @@ export default function GameChroniclePage({ preview }: { preview?: PreviewTransp
     setStatus("");
     try {
       const next = await request<Round>(`/api/v1/rounds/next?game_code=L3&skip=${offset}&${watchParams()}`);
-      setRound(next);
+      setRound(hostFirst(next));
       setOrder(next.question.cards.map((card) => card.card_id));
     } catch (cause) {
       setRound(null);
