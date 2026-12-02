@@ -64,10 +64,6 @@
 .ck-shot-answers .pk-tile-label { font-size: 18px; }
 .tc-scene-layout { margin-top: 12px; }
 .tc-scene-layout > .mt-8 { margin-top: 12px; }
-@media (min-width: 700px) {
-  .tc-scene-with-clip { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: center; }
-  .tc-scene-with-clip > .ck-round-clip, .tc-scene-with-clip > .mt-8 { margin-top: 0; }
-}
 .ck-main .tc-readout-value { font-size: clamp(34px, 3vw, 46px); }
 .ck-main .tc-play { padding-top: 0; }
 .ck-main .tc-rink { margin-top: 16px; }
@@ -128,15 +124,24 @@
 /* Challenges without a sidebar use the full width in every stage. */
 .ck-game-page.ck-game-page .ck-game-layout:not(:has(> .ck-sidebar)),
 .fanquest-page .ck-game-page.ck-game-page .ck-game-layout[data-stage]:not(:has(> .ck-sidebar)) { grid-template-columns: minmax(0, 1fr); }
-/* Goal or Not lives on its clip: on a laptop the scene gets most of the screen height. */
+/* Goal or Not and Tempo Check live on their clip: on a laptop the scene gets most of the screen height. */
 @media (min-width: 1000px) {
-  .gn-page { --ck-scene-height: clamp(300px, calc(100svh - 420px), 560px); }
+  :is(.gn-page, .tc-page) { --ck-scene-height: clamp(300px, calc(100svh - 420px), 560px); }
 }
 /* On a phone the clip takes the full width at its own 16:9 shape, as big as it gets without bars. */
 @media (max-width: 600px) {
-  .gn-page { --ck-scene-height: 190px; }
-  .gn-page .ck-round-clip .ck-clip-media { height: auto; aspect-ratio: 16 / 9; }
+  :is(.gn-page, .tc-page) { --ck-scene-height: 190px; }
+  :is(.gn-page, .tc-page) .ck-round-clip .ck-clip-media { height: auto; aspect-ratio: 16 / 9; }
 }
+/* Tempo Check: the clip keeps its own 16:9 shape (no black bars) and grows as big as it can while
+   the puck track and the "Lock in" button below it still fit on a laptop screen. */
+.tc-page .ck-round-clip { width: min(100%, max(460px, calc((100svh - 460px) * 16 / 9))); margin-inline: auto; }
+.tc-page .ck-round-clip .ck-clip-media { height: auto; aspect-ratio: 16 / 9; }
+/* A compact puck track under the clip */
+.tc-page .tc-scene-layout > .mt-8 { margin-top: 8px; }
+.tc-page .ck-main .tc-readout-value { font-size: clamp(28px, 2.4vw, 36px); }
+.tc-page .ck-main .tc-readout-label { margin-top: 2px; }
+.tc-page .ck-main .tc-play:not([data-revealed]) .tc-rink { padding-top: 6px; margin-top: 6px; }
 
 /* ---- Game intro: the same for every game --------------------------------------------------
    Hitsch with his greeting and the lead, the steps as numbered rows divided by hairlines, an

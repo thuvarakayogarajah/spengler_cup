@@ -211,7 +211,7 @@ export default function TempoCheckPage({ preview }: { preview?: PreviewTransport
                 <HowToPlayButton game="Tempo Check" onClick={() => setIntroOpen(true)} />
               </div>
               <p className="mt-2 text-sm text-paper/70">{[round.period ? `Period ${round.period}` : null, round.question.shooting_team ? `${round.question.shooting_team} shooting` : null, level === "expert" ? "Expert · 0.1 km/h steps" : "Beginner · 10 km/h steps"].filter(Boolean).join(" · ")}</p>
-              <div className={`tc-scene-layout ${round.question.has_clip ? "tc-scene-with-clip" : ""}`}>
+              <div className="tc-scene-layout">
               {round.question.has_clip && <RoundClip key={`clip-${round.round_id}`} path={`/api/v1/rounds/${round.round_id}/clip?${watchParams()}`} token={token} label="Game scene with the shot, without its speed" withSound={false} onEnded={() => setWatched(true)} />}
 
               <div className="mt-8">
