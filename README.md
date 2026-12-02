@@ -419,7 +419,9 @@ Für das aktuelle Match gilt: **Home = U.S. Collegiate Selects, Away = HC Davos*
 (mit der umgekehrten Zuordnung standen in den Spielen alle Spieler beim falschen Team).
 `backend/migrations/004_replay_team_names.sql` hatte die Namen in `replay_match_info`
 auf Home = HC Davos gedreht; `backend/migrations/014_replay_team_names_swap.sql` dreht
-sie zurück. Beide ändern ausschließlich die Teamnamen in `replay_match_info`. Die
+sie zurück. Weil der Replay-Seed noch die Namen von 004 enthält, führt der App-Start
+dieselbe Korrektur bei jedem Start aus (`fix_replay_team_names` in
+`backend/app/replay_seed.py`), auch auf Render. Beide ändern ausschließlich die Teamnamen in `replay_match_info`. Die
 gespeicherten Home/Away-Kennzeichen von Events und Positionen bleiben unverändert.
 Spielerstatistiken und bereits erzeugte Runden (K1, K2, L1, L3) tragen den Teamnamen
 vom Zeitpunkt ihrer Erzeugung und müssen neu erzeugt werden.

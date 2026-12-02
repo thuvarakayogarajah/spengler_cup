@@ -181,12 +181,37 @@ def ensure_player_stats_seed(engine: Engine) -> None:
         )
 
 
+def fix_replay_team_names(engine: Engine) -> None:
+    """Set the confirmed team names of the Final replay: Home = U.S. Collegiate Selects.
+
+    The replay seed still carries the names of migration 004 (Home = HC Davos), so every player
+    showed up with the other team. This is migration 014, run on every start because Render has
+    no shell. It only touches the one swapped row; Home/Away labels and positions stay as they are.
+    """
+    if engine.dialect.name != "postgresql":
+        return
+    with engine.begin() as connection:
+        exists = connection.execute(text("SELECT to_regclass('public.replay_match_info')"))
+        if exists.scalar() is None:
+            return
+        fixed = connection.execute(text("""
+            UPDATE public.replay_match_info
+            SET home_team_name = 'U.S. Collegiate Selects', away_team_name = 'HC Davos'
+            WHERE match_id = 1
+              AND (match_date IS NULL OR match_date = DATE '2025-12-31')
+              AND home_team_name = 'HC Davos'
+              AND away_team_name = 'U.S. Collegiate Selects'
+        """)).rowcount
+        if fixed:
+            LOGGER.info("Replay team names corrected: Home = U.S. Collegiate Selects")
+
+
 def link_replay_players(engine: Engine) -> None:
     """Link replay players to their stats by name where the replay seed left the link empty.
 
     The Fan Duel's key moments find a player's events through replay_players.stats_player_id.
-    Names are matched, not team sides: the replay's Home/Away labels are the reverse of
-    replay_match_info. Only unique matches are linked and existing links stay; safe on every start.
+    Names are matched, not team sides. Only unique matches are linked and existing links stay;
+    safe on every start.
     """
     if engine.dialect.name != "postgresql":
         return
