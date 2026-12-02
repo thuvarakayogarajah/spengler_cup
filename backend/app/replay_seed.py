@@ -206,6 +206,42 @@ def fix_replay_team_names(engine: Engine) -> None:
             LOGGER.info("Replay team names corrected: Home = U.S. Collegiate Selects")
 
 
+def fix_round_team_names(engine: Engine) -> None:
+    """Set each shot round's shooting team from its event: Home = U.S. Collegiate Selects.
+
+    Rounds keep the team name from when they were built. Fan Duel rounds built before the
+    team fix of 15 Nov 2026 still name the other team, e.g. a HC Davos shooter as
+    U.S. Collegiate Selects. Only rounds whose name differs from their event are changed.
+    """
+    if engine.dialect.name != "postgresql":
+        return
+    with engine.begin() as connection:
+        missing = connection.execute(text("""
+            SELECT to_regclass('public.rounds') IS NULL OR to_regclass('public.events') IS NULL
+        """)).scalar()
+        if missing:
+            return
+        fixed = connection.execute(text("""
+            WITH expected AS (
+                SELECT r.round_id,
+                       CASE e.primary_team WHEN 'Home' THEN 'U.S. Collegiate Selects'
+                                           ELSE 'HC Davos' END AS team
+                FROM public.rounds r
+                JOIN public.events e ON e.event_index = (r.solution->>'event_index')::int
+                WHERE r.question ? 'shooting_team'
+                  AND r.solution->>'event_index' ~ '^[0-9]+$'
+                  AND e.primary_team IN ('Home', 'Away')
+            )
+            UPDATE public.rounds r
+            SET question = jsonb_set(r.question, '{shooting_team}', to_jsonb(x.team))
+            FROM expected x
+            WHERE r.round_id = x.round_id
+              AND r.question->>'shooting_team' IS DISTINCT FROM x.team
+        """)).rowcount
+        if fixed:
+            LOGGER.info("Shooting team corrected in %s rounds", fixed)
+
+
 FLIP_SIDE_SQL = "CASE {v} WHEN 'Home' THEN 'Away' WHEN 'Away' THEN 'Home' ELSE {v} END"
 
 
