@@ -3,6 +3,7 @@ import { eventClock, type ReplayPlayer, type TeamSide } from "../replay/api";
 import { passPoints, teamCode, type PassScene, type PuckKey, type SceneFrame, type Score, type Vec } from "../replay/gameMode";
 import { shortName } from "../replay/callout";
 import "./ReplayGameMode.css";
+import { displaySides } from "../replay/displayOrder";
 
 type Props = {
   scenes: PassScene[];
@@ -31,6 +32,8 @@ const POPUP_MS = 2500;
 const PLAYER_SIZE = 1.4;
 
 export default function ReplayGameMode({ scenes, players, homeName, awayName, teamFill, teamTrim }: Props) {
+  const [first, second] = displaySides(awayName);
+  const nameOf = (side: TeamSide) => side === "Home" ? homeName : awayName;
   const canvas = useRef<HTMLCanvasElement>(null);
   const advanceRef = useRef<() => void>(() => {});
   const [hud, setHud] = useState<Hud | null>(null);
@@ -309,7 +312,7 @@ export default function ReplayGameMode({ scenes, players, homeName, awayName, te
       <div className="game-mode-status">
         <span className={`tag game-mode-state is-${hud?.state ?? "lead"}`}>{STATUS[hud?.state ?? "lead"]}</span>
         <span className="tag">Scene {(hud?.scene ?? 0) + 1}/{scenes.length} · Pass {Math.min((hud?.pass ?? 0) + 1, passCount)}/{passCount}</span>
-        <span className="tag game-mode-scoreline">{teamCode(homeName)} {hud?.score.Home ?? scene.before.Home}<span>:</span>{hud?.score.Away ?? scene.before.Away} {teamCode(awayName)} · {hud?.clock ?? "—"}</span>
+        <span className="tag game-mode-scoreline">{teamCode(nameOf(first))} {hud?.score[first] ?? scene.before[first]}<span>:</span>{hud?.score[second] ?? scene.before[second]} {teamCode(nameOf(second))} · {hud?.clock ?? "—"}</span>
         <span className="game-mode-running"><strong>{hud?.total ?? 0}</strong> P · {hud?.predictions ?? 0} predictions</span>
       </div>
       <div className="replay-ice-wrap game-mode-ice">

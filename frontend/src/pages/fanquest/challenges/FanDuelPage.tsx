@@ -464,7 +464,7 @@ export default function FanDuelPage() {
       { title: "Compare", text: "Both players on the radar and their key moments on the rink. The stats that decide the battle stay hidden. Hitsch adds his view: stay or switch?" },
       { title: "Bet and flip", text: "Hold the card to bet: a hunch, sure or certain. The surer you are, the more instinct points you win, or lose. Your team gets a share of every right call. A perfect duel turns your cards gold." },
     ]}
-    note="All stats come from the 2025 final, U.S. Collegiate Selects against HC Davos."
+    note="All stats come from the 2025 final, HC Davos against U.S. Collegiate Selects."
     onStart={() => setIntroOpen(false)}
   />
     : players === undefined ? <p className="py-10 text-paper/75">Loading the players …</p>
