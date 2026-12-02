@@ -169,7 +169,6 @@
 .replay-content .replay-team-list button { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--color-line); border-radius: var(--radius-small); background: none; box-shadow: none; color: var(--color-paper); font: 500 14px var(--font-sans); letter-spacing: 0; text-align: left; text-transform: none; }
 .replay-team-list button[aria-pressed="true"] { font-weight: 700; }
 .replay-jersey { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #0B2A6B; box-shadow: inset 0 0 0 2px #F2C230; color: #FFFFFF; font: 700 12px var(--font-sans); font-feature-settings: "tnum"; }
-.replay-jersey.away { background: #FFFFFF; box-shadow: inset 0 0 0 2px #C8102E; color: #C8102E; }
 .replay-team-list button[aria-pressed="true"] .replay-jersey { outline: 2px solid var(--color-volt); outline-offset: 2px; }
 .replay-no-players { margin: 6px 0 0; color: var(--color-fog); font-size: 13px; }
 .replay-selected-player { margin-top: 16px; color: var(--color-fog); font-size: 13px; line-height: 18px; }

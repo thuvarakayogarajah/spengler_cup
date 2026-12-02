@@ -17,6 +17,7 @@ from .replay_seed import (
     ensure_player_stats_seed,
     ensure_replay_seed,
     fix_replay_team_names,
+    fix_round_team_names,
     link_replay_players,
 )
 
@@ -43,6 +44,7 @@ if __name__ == "__main__":
     ensure_replay_seed(engine)
     fix_replay_team_names(engine)
     align_replay_player_sides(engine)
+    fix_round_team_names(engine)
     # After the replay seed: stats first, then the replay players are linked to them by name.
     ensure_player_stats_seed(engine)
     link_replay_players(engine)
